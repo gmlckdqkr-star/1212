@@ -1,0 +1,183 @@
+"""원자료 수집. 모든 출처는 키 없는 공개 주소. 실패하면 이전 파일을 그대로 두고 상태 파일에 기록한다.
+
+출력 (data_raw/):
+  yf_<티커>.csv          야후 일봉 (분할 조정 가격 + Adj Close, 배당)
+  nasdaq_<티커>.csv      Nasdaq.com 종가 (교차검증용, 최근 1년)
+  fred_<계열>.csv         FRED 계열
+  oecd_money.csv, oecd_cpi.csv, ecb_<이름>.csv, bis_cbpol.csv
+  cnn_fg.json, wsts_hist.xlsx, cal_fomc.html, cal_bea.html
+  _status.json           출처별 성공 여부, 마지막 성공 시각, 최신 관측일
+"""
+import io, json, os, re, time
+import pandas as pd
+import requests
+
+# FRED는 브라우저처럼 보이는 요청에 응답하지 않는다(2026-12 GitHub 실행기에서 확인). 일반 프로그램 이름을 쓴다.
+UA_PLAIN = {"User-Agent": "python-requests/2.32 gridlab"}
+UA_BROWSER = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36",
+              "Accept": "application/json, text/plain, */*", "Accept-Language": "en-US,en;q=0.9"}
+
+YAHOO = ["SOXL", "USD", "SOXX", "QQQM", "QLD", "TQQQ", "SPY", "SCHD", "GDE",
+         "^SOX", "^NDX", "^GSPC", "QQQ", "GLD", "GC=F", "^IRX", "VYM", "DVY", "^VIX", "^VIX3M", "^W5000", "^TNX", "^VXN", "TLT", "RSP"]
+ETFS = YAHOO[:9]
+FRED = ["GDP", "NCBEILQ027S", "BAMLH0A0HYM2", "BAA10Y", "DGS10", "T10Y2Y", "T10Y3M", "DGS2", "DFII10", "DFEDTARU", "MORTGAGE30US", "USREC",
+        "UNRATE", "NFCI", "A191RL1Q225SBEA", "GDPNOW", "INDPRO", "RSAFS", "CFNAI", "UMCSENT", "CPIAUCSL", "CPILFESL", "PCEPI", "PCEPILFE",
+        "T10YIE", "DCOILWTICO", "PAYEMS", "ICSA", "JTSJOL", "SAHMREALTIME", "M2SL", "WM2NS", "WALCL", "WRESBAL", "RRPONTSYD", "WTREGEN",
+        "STLFSI4", "DRTSCILM", "DTWEXBGS", "DEXUSEU", "DEXJPUS", "DEXCHUS", "DEXKOUS", "DEXUSUK", "DTB3"]
+OECD_AREAS = ["USA", "EA20", "JPN", "CHN", "KOR", "GBR"]
+BIS_AREAS = {"US": "USA", "XM": "EA20", "JP": "JPN", "CN": "CHN", "KR": "KOR", "GB": "GBR"}
+
+def _fname(t): return t.replace("^", "_").replace("=", "_")
+
+def _get(url, headers=UA_PLAIN, tries=3, timeout=(8, 30)):
+    err = None
+    for k in range(tries):
+        try:
+            r = requests.get(url, headers=headers, timeout=timeout)
+            if r.status_code == 200: return r
+            err = f"HTTP {r.status_code}"
+            if r.status_code in (403, 404): break
+        except Exception as e:
+            err = type(e).__name__
+        time.sleep(2 * (k + 1))
+    raise RuntimeError(err)
+
+class Status:
+    def __init__(self, d):
+        self.path = os.path.join(d, "_status.json")
+        self.s = json.load(open(self.path)) if os.path.exists(self.path) else {}
+    def ok(self, key, last_obs=None):
+        self.s[key] = dict(ok=True, last_success=pd.Timestamp.utcnow().isoformat(timespec="minutes"), last_obs=str(last_obs) if last_obs is not None else None)
+    def fail(self, key, err):
+        prev = self.s.get(key, {})
+        prev.update(ok=False, last_error=str(err)[:160], last_try=pd.Timestamp.utcnow().isoformat(timespec="minutes"))
+        self.s[key] = prev
+    def save(self): json.dump(self.s, open(self.path, "w"), indent=1, ensure_ascii=False)
+
+def fetch_yahoo(d, st):
+    import yfinance as yf
+    for t in YAHOO:
+        key = "yahoo:" + t
+        try:
+            df = None
+            for k in range(3):
+                try:
+                    df = yf.Ticker(t).history(period="max", auto_adjust=False, actions=True)
+                    if len(df): break
+                except Exception:
+                    pass
+                time.sleep(3 * (k + 1))
+            if df is None or len(df) < 50: raise RuntimeError("empty")
+            df.index.name = "Date"
+            df.to_csv(os.path.join(d, f"yf_{_fname(t)}.csv"))
+            st.ok(key, df.index[-1].date())
+        except Exception as e:
+            st.fail(key, e)
+        time.sleep(0.4)
+
+def fetch_nasdaq(d, st):
+    start = (pd.Timestamp.today() - pd.Timedelta(days=400)).strftime("%Y-%m-%d"); end = pd.Timestamp.today().strftime("%Y-%m-%d")
+    for t in ETFS:
+        key = "nasdaq:" + t
+        try:
+            j = _get(f"https://api.nasdaq.com/api/quote/{t}/historical?assetclass=etf&fromdate={start}&limit=9999&todate={end}", headers=UA_BROWSER).json()
+            x = pd.DataFrame(j["data"]["tradesTable"]["rows"]); x["date"] = pd.to_datetime(x["date"])
+            for c in ["close", "open", "high", "low"]:
+                x[c] = x[c].astype(str).str.replace("$", "", regex=False).str.replace(",", "", regex=False).astype(float)
+            x = x.set_index("date").sort_index()[["close", "open", "high", "low"]]
+            x.to_csv(os.path.join(d, f"nasdaq_{t}.csv")); st.ok(key, x.index[-1].date())
+        except Exception as e:
+            st.fail(key, e)
+        time.sleep(1.0)
+
+def fetch_fred(d, st):
+    for s in FRED:
+        key = "fred:" + s
+        try:
+            r = _get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={s}")
+            x = pd.read_csv(io.StringIO(r.text))
+            x.columns = ["date", "value"]; x["value"] = pd.to_numeric(x["value"], errors="coerce"); x = x.dropna()
+            if len(x) < 5: raise RuntimeError("too few rows")
+            x.to_csv(os.path.join(d, f"fred_{s}.csv"), index=False); st.ok(key, x["date"].iloc[-1])
+        except Exception as e:
+            st.fail(key, e)
+        time.sleep(0.4)
+
+def fetch_oecd(d, st):
+    # 광의통화(MABM, 자국통화 XDC). 키는 9칸이어야 한다.
+    for nm, flow, key_tpl in (("money", "OECD.SDD.STES,DSD_STES@DF_MONAGG,", "{a}.M.MABM......"),
+                              ("cpi", "OECD.SDD.TPS,DSD_PRICES@DF_PRICES_ALL,", "{a}.M..CPI.PA._T..GY")):
+        frames = []
+        for a in OECD_AREAS:
+            try:
+                r = _get(f"https://sdmx.oecd.org/public/rest/data/{flow}/{key_tpl.format(a=a)}?startPeriod=1990-01&format=csvfile", timeout=(8, 60))
+                frames.append(pd.read_csv(io.StringIO(r.text))); st.ok(f"oecd_{nm}:{a}", frames[-1]["TIME_PERIOD"].max())
+            except Exception as e:
+                st.fail(f"oecd_{nm}:{a}", e)
+            time.sleep(2.0)
+        if frames:
+            pd.concat(frames).to_csv(os.path.join(d, f"oecd_{nm}.csv"), index=False)
+
+def fetch_ecb(d, st):
+    series = {"M3": "BSI/M.U2.Y.V.M30.X.1.U2.2300.Z01.E", "M2": "BSI/M.U2.Y.V.M20.X.1.U2.2300.Z01.E", "HICP": "ICP/M.U2.N.000000.4.ANR"}
+    for nm, k in series.items():
+        try:
+            r = _get(f"https://data-api.ecb.europa.eu/service/data/{k}?format=csvdata&startPeriod=1997-01")
+            x = pd.read_csv(io.StringIO(r.text))[["TIME_PERIOD", "OBS_VALUE"]]
+            x.to_csv(os.path.join(d, f"ecb_{nm}.csv"), index=False); st.ok("ecb:" + nm, x["TIME_PERIOD"].max())
+        except Exception as e:
+            st.fail("ecb:" + nm, e)
+
+def fetch_bis(d, st):
+    frames = []
+    for c in BIS_AREAS:
+        try:
+            r = _get(f"https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/M.{c}?format=csv&startPeriod=1995-01")
+            x = pd.read_csv(io.StringIO(r.text))[["TIME_PERIOD", "OBS_VALUE"]]; x["area"] = BIS_AREAS[c]
+            frames.append(x); st.ok("bis:" + c, x["TIME_PERIOD"].max())
+        except Exception as e:
+            st.fail("bis:" + c, e)
+    if frames: pd.concat(frames).to_csv(os.path.join(d, "bis_cbpol.csv"), index=False)
+
+def fetch_cnn(d, st):
+    # 정상 응답일 때만 쓴다. 막히면 우회하지 않고 자체 계산판을 쓴다.
+    try:
+        r = _get("https://production.dataviz.cnn.io/index/fearandgreed/graphdata", headers=UA_BROWSER, tries=2)
+        j = r.json(); assert "fear_and_greed" in j
+        json.dump(j, open(os.path.join(d, "cnn_fg.json"), "w")); st.ok("cnn_fg", j["fear_and_greed"].get("timestamp", "")[:10])
+    except Exception as e:
+        st.fail("cnn_fg", e)
+
+def fetch_wsts(d, st):
+    try:
+        page = _get("https://www.wsts.org/67/Historical-Billings-Report", headers=UA_BROWSER).text
+        links = re.findall(r'href="([^"]+Historical-Billings-Report[^"]*\.xlsx)"', page)
+        if not links: raise RuntimeError("no xlsx link")
+        url = links[0] if links[0].startswith("http") else "https://www.wsts.org" + links[0]
+        r = _get(url, headers=UA_BROWSER)
+        open(os.path.join(d, "wsts_hist.xlsx"), "wb").write(r.content)
+        m = re.search(r"Report-([A-Za-z]+)_?(\d{4})", url); st.ok("wsts", (m.group(1) + " " + m.group(2)) if m else url[-30:])
+    except Exception as e:
+        st.fail("wsts", e)
+
+def fetch_calendars(d, st):
+    for nm, url in (("fomc", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"), ("bea", "https://www.bea.gov/news/schedule")):
+        try:
+            open(os.path.join(d, f"cal_{nm}.html"), "w").write(_get(url, headers=UA_BROWSER).text); st.ok("cal:" + nm)
+        except Exception as e:
+            st.fail("cal:" + nm, e)
+
+def fetch_all(d, parts=None):
+    os.makedirs(d, exist_ok=True); st = Status(d)
+    jobs = dict(yahoo=fetch_yahoo, nasdaq=fetch_nasdaq, fred=fetch_fred, oecd=fetch_oecd, ecb=fetch_ecb, bis=fetch_bis, cnn=fetch_cnn, wsts=fetch_wsts, cal=fetch_calendars)
+    for k, f in jobs.items():
+        if parts and k not in parts: continue
+        t = time.time(); f(d, st); st.save()
+        print(f"  fetch {k}: {time.time()-t:.0f}s", flush=True)
+    bad = [k for k, v in st.s.items() if not v.get("ok")]
+    print(f"  fetch done, failed: {bad if bad else 'none'}", flush=True)
+    return st.s
+
+if __name__ == "__main__":
+    import sys
+    fetch_all(sys.argv[1] if len(sys.argv) > 1 else "data_raw", sys.argv[2].split(",") if len(sys.argv) > 2 else None)

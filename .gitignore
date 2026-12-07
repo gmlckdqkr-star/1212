@@ -1,4 +1,7 @@
 reference/
 data_raw/
+work/
 __pycache__/
 *.pkl
+*.pyc
+.venv/

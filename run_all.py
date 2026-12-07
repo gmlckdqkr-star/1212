@@ -1,0 +1,75 @@
+"""격자 변곡점 대시보드 — 전체 실행.
+
+    python run_all.py                          # 오늘 기준, 원자료 받기부터 화면용 JSON까지
+    python run_all.py --asof 2026-12-04 --data reference/data --no-fetch   # 기준선 재현
+    python run_all.py --steps sims,finalize    # 일부 단계만
+
+모든 계산은 --asof 날짜까지의 자료만 쓴다(미래 정보 차단)."""
+import argparse, os, subprocess, sys, time
+from concurrent.futures import ThreadPoolExecutor
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+TICKERS = ["SOXL", "USD", "SOXX", "TQQQ", "QLD", "QQQM", "SPY", "SCHD", "GDE"]
+# walk-forward backtests: family, theta, bounce level x0, bust drift, number of parts (as in the 2026-12 analysis)
+BACKTESTS = [("SEMI", 0.25, 0.38, -0.50, 2), ("NDX", 0.20, 0.32, -0.35, 2), ("SPX", 0.15, 0.33, -0.25, 3)]
+STEPS = ["fetch", "grid", "sims", "backtest", "analogs", "btsum", "finalize", "touch", "sensitivity", "report", "big", "publish"]
+
+def sh(mod, *args, log=None):
+    cmd = [sys.executable, "-m", f"gridlab.core.{mod}", *map(str, args)]
+    t = time.time()
+    with open(log, "w") if log else open(os.devnull, "w") as fh:
+        r = subprocess.run(cmd, cwd=ROOT, stdout=fh, stderr=subprocess.STDOUT)
+    print(f"  {mod} {' '.join(map(str, args))} -> {'ok' if r.returncode == 0 else 'FAILED'} ({time.time()-t:.0f}s)", flush=True)
+    if r.returncode != 0:
+        raise SystemExit(f"step failed: {mod} {args} (log: {log})")
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--asof", default=None, help="기준일 YYYY-MM-DD (기본: 자료의 마지막 거래일)")
+    ap.add_argument("--data", default=os.path.join(ROOT, "data_raw"))
+    ap.add_argument("--out", default=os.path.join(ROOT, "work"))
+    ap.add_argument("--paths", type=int, default=200000)
+    ap.add_argument("--jobs", type=int, default=os.cpu_count() or 2)
+    ap.add_argument("--steps", default=",".join(STEPS))
+    ap.add_argument("--no-fetch", action="store_true")
+    a = ap.parse_args()
+    steps = [s for s in a.steps.split(",") if s]
+    if a.no_fetch and "fetch" in steps: steps.remove("fetch")
+    if "fetch" in steps:
+        from gridlab.data import fetch
+        fetch.fetch_all(a.data)
+    if a.asof is None:
+        import pandas as pd
+        a.asof = str(pd.read_csv(os.path.join(a.data, "yf_SPY.csv"), index_col=0).index[-1])[:10]
+    os.environ.update(GRIDLAB_ASOF=a.asof, GRIDLAB_DATA=os.path.abspath(a.data), GRIDLAB_OUT=os.path.abspath(a.out), GRIDLAB_PATHS=str(a.paths))
+    os.makedirs(a.out, exist_ok=True); logs = os.path.join(a.out, "logs"); os.makedirs(logs, exist_ok=True)
+    print(f"as-of {a.asof} | data {a.data} | out {a.out} | paths {a.paths} | jobs {a.jobs}", flush=True)
+    pool = ThreadPoolExecutor(a.jobs)
+    def par(calls):
+        list(pool.map(lambda c: sh(*c[0], log=c[1]), calls))
+    if "grid" in steps: sh("grid_fair", log=f"{logs}/grid.txt")
+    if "sims" in steps or "backtest" in steps:
+        calls = []
+        if "sims" in steps: calls += [(("run_sim", tk, a.paths), f"{logs}/sim_{tk}.txt") for tk in TICKERS]
+        if "backtest" in steps:
+            for fam, th, x0, bust, k in BACKTESTS:
+                calls += [(("backtest", fam, th, x0, bust, p, k, "_F", 0.15, 0.5, 0.15), f"{logs}/bt_{fam}_{p}.txt") for p in range(k)]
+        if "big" in steps: calls += [(("run_big",), f"{logs}/run_big.txt")]
+        par(calls)
+    if "analogs" in steps: par([(("analog2", u), f"{logs}/analog_{u}.txt") for u in ("SEMI", "NDX")])
+    if "btsum" in steps:
+        sh("bt_analysis", "SEMI", "NDX", "SPX", log=f"{logs}/bt_analysis.txt"); sh("bt_summary_final", log=f"{logs}/bt_summary.txt")
+    if "finalize" in steps: sh("finalize", *TICKERS, log=f"{logs}/finalize.txt")
+    if "touch" in steps: sh("touch_tables", log=f"{logs}/touch.txt")
+    if "sensitivity" in steps: sh("sensitivity", log=f"{logs}/sensitivity.txt")
+    if "report" in steps: sh("build_report", log=f"{logs}/report.txt")
+    if "big" in steps:
+        if "sims" not in steps and "backtest" not in steps: sh("run_big", log=f"{logs}/run_big.txt")
+        for m in ("big2", "big3", "components", "sent_events", "integrate"): sh(m, log=f"{logs}/{m}.txt")
+    if "publish" in steps:
+        from gridlab.publish import build_json
+        build_json.main()
+    print("done", flush=True)
+
+if __name__ == "__main__":
+    main()
