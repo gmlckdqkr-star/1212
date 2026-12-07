@@ -14,7 +14,7 @@
     "bottom_rank1_hit": 41,
     "top_rank1_pred": 14,
     "top_rank1_hit": 12,
-    "cov80_bottom": 75,
+    "cov80_bottom": 72,
     "cov80_top": 85
    },
    {
@@ -44,7 +44,7 @@
     "bottom_rank1_hit": 22,
     "top_rank1_pred": 11,
     "top_rank1_hit": 12,
-    "cov80_bottom": 83,
+    "cov80_bottom": 75,
     "cov80_top": 92
    },
    {
@@ -59,7 +59,7 @@
     "bottom_rank1_hit": 33,
     "top_rank1_pred": 11,
     "top_rank1_hit": 15,
-    "cov80_bottom": 75,
+    "cov80_bottom": 81,
     "cov80_top": 92
    },
    {
@@ -74,7 +74,7 @@
     "bottom_rank1_hit": 50,
     "top_rank1_pred": 12,
     "top_rank1_hit": 7,
-    "cov80_bottom": 54,
+    "cov80_bottom": 60,
     "cov80_top": 71
    },
    {
@@ -165,7 +165,7 @@
     "after": 58.5,
     "method": "경로모형+과거빈도 반반(이전 분석)",
     "logscore_before": -0.7014,
-    "logscore_after": -0.6731,
+    "logscore_after": -0.673,
     "small_sample": false
    },
    {
@@ -430,7 +430,7 @@
     "item": "저점 유지: 경로모형 그대로",
     "n": 36,
     "logscore": -0.6079,
-    "brier": 0.2084,
+    "brier": 0.2083,
     "adopted": false
    },
    {
@@ -546,7 +546,7 @@
     "lev": "1배",
     "item": "저점 유지: 경로모형+과거빈도 반반(이전 분석)",
     "n": 48,
-    "logscore": -0.6731,
+    "logscore": -0.673,
     "brier": 0.2429,
     "adopted": true
    },
@@ -712,7 +712,7 @@
    "ok": true,
    "ok_count": 6,
    "total": 6,
-   "last": "2026-10",
+   "last": "2026-11",
    "note": null
   },
   {

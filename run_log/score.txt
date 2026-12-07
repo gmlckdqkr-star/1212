@@ -1,0 +1,40 @@
+        3~4 n  56  1y mean   +9.2 med  +13.0 up  73% worst10  -30.6 | 3y mean 36.7
+        5~6 n  53  1y mean  +11.6 med  +13.1 up  85% worst10   -3.2 | 3y mean 40.8
+        7~8 n  57  1y mean  +10.7 med  +11.7 up  84% worst10   -2.3 | 3y mean 28.1
+       9~10 n  93  1y mean  +10.6 med  +11.7 up  87% worst10   -1.2 | 3y mean 31.5
+DIA   score  2 (pct  17) gap   +2.0% dd   -6.1% | n 217 diff 1.1 p 0.391 rho -0.113 -> 미통과
+        1~2 n  37  1y mean   +8.2 med  +14.0 up  68% worst10  -34.4 | 3y mean 40.3
+        3~4 n  51  1y mean  +15.2 med  +15.2 up  92% worst10   +3.0 | 3y mean 49.7
+        5~6 n  50  1y mean  +12.5 med  +13.1 up  94% worst10   +0.3 | 3y mean 45.1
+        7~8 n  44  1y mean  +10.8 med  +11.6 up  80% worst10   -4.9 | 3y mean 36.8
+       9~10 n  35  1y mean  +10.7 med  +10.3 up  91% worst10   +1.5 | 3y mean 33.7
+GDE   score  3 (pct  24) gap   +7.4% dd  -26.5% | n 185 diff -3.3 p 0.625 rho 0.123 -> 미통과
+        1~2 n  22  1y mean  +24.3 med  +23.3 up 100% worst10  +12.1 | 3y mean 116.3
+        3~4 n  30  1y mean  +14.3 med   +9.5 up  77% worst10   -8.0 | 3y mean 52.4
+        5~6 n  30  1y mean   +5.9 med   +1.3 up  60% worst10  -11.1 | 3y mean 51.0
+        7~8 n  38  1y mean  +19.8 med  +15.0 up  79% worst10  -11.9 | 3y mean 51.2
+       9~10 n  65  1y mean  +23.0 med  +19.5 up  82% worst10   -7.6 | 3y mean 43.0
+TLT   score  5 (pct  42) gap   -3.5% dd  -12.5% | n 162 diff -1.1 p 0.504 rho -0.003 -> 미통과
+        1~2 n  52  1y mean   +0.2 med   -0.1 up  50% worst10  -14.1 | 3y mean 4.7
+        3~4 n  43  1y mean   +1.5 med   +0.4 up  51% worst10  -10.0 | 3y mean 12.6
+        5~6 n  27  1y mean   +1.3 med   -3.0 up  41% worst10  -13.2 | 3y mean 8.8
+        7~8 n  21  1y mean   +0.9 med   -4.8 up  38% worst10   -9.8 | 3y mean 0.0
+       9~10 n  19  1y mean   +0.9 med   -5.9 up  42% worst10  -15.7 | 3y mean -15.5
+GLD   score  3 (pct  24) gap   -1.3% dd  -30.0% | n 185 diff -24.7 p 0.996 rho 0.512 -> 미통과
+        1~2 n  21  1y mean   -8.6 med   -9.6 up  19% worst10  -19.4 | 3y mean -16.9
+        3~4 n  33  1y mean   +0.5 med   -0.4 up  48% worst10  -18.6 | 3y mean 21.1
+        5~6 n  35  1y mean   +7.1 med   +6.6 up  69% worst10   -7.8 | 3y mean 34.0
+        7~8 n  39  1y mean   +6.0 med   +1.6 up  62% worst10   -4.6 | 3y mean 36.2
+       9~10 n  57  1y mean  +23.7 med  +23.7 up  79% worst10   -6.5 | 3y mean 24.3
+XLE   score  8 (pct  79) gap  +25.7% dd  -10.2% | n 206 diff 14.5 p 0.123 rho -0.154 -> 미통과
+        1~2 n  25  1y mean  +34.6 med  +29.3 up  88% worst10   +1.3 | 3y mean 97.9
+        3~4 n  26  1y mean   +0.4 med   +2.0 up  54% worst10  -29.0 | 3y mean 24.0
+        5~6 n  47  1y mean   +7.9 med   +5.9 up  70% worst10  -33.5 | 3y mean 25.3
+        7~8 n  53  1y mean  +15.7 med  +11.7 up  81% worst10   -9.6 | 3y mean 27.2
+       9~10 n  55  1y mean   +6.7 med   +2.1 up  51% worst10  -15.5 | 3y mean 9.2
+XLV   score  8 (pct  74) gap  +17.2% dd   -2.3% | n 206 diff -3.7 p 0.747 rho 0.113 -> 미통과
+        1~2 n  25  1y mean  +16.4 med  +15.8 up  92% worst10   +4.3 | 3y mean 33.2
+        3~4 n  54  1y mean  +11.9 med  +11.2 up  89% worst10   -0.5 | 3y mean 40.1
+        5~6 n  40  1y mean   +9.8 med   +8.9 up  80% worst10   -3.1 | 3y mean 44.0
+        7~8 n  52  1y mean  +14.6 med  +14.0 up  85% worst10   -2.2 | 3y mean 49.5
+       9~10 n  35  1y mean  +17.9 med  +21.2 up  91% worst10   +1.6 | 3y mean 65.3

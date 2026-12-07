@@ -14,7 +14,7 @@ top_rank1_hit                 12           8          12          15           7
 top_rank1_pred                14          13          11          11          12          11
 top_top3_hit                  31          31          35          27          17          12
 top_top3_pred                 30          29          25          24          26          24
-cov80_bottom_price            75          81          83          75          54          62
+cov80_bottom_price            72          81          75          81          60          62
 cov80_top_price_M1            75          75          80          80          74          72
 cov80_top_price_mix           85          88          92          92          71          71
 cov80_top_date_M1             84          88          70          70          66          64
@@ -33,7 +33,7 @@ pitmean_newlow_date         0.37        0.35        0.46         0.4        0.31
 2008-11-26     69.8     0.495      True  0.599      0.061      0.592      0.599  5.716      0.262      1.860      7.937    0.861    561.0        15.0        76.0       372.0    9.54
 2020-03-24     92.2     0.473      True  0.557      0.046      0.518      0.557 11.869      0.225      1.899      8.030    0.931    450.0        12.0        58.0       264.0   21.30
 2022-06-02     40.8     0.408     False  0.238      0.045      0.554      0.674  2.634      0.214      2.064     16.467    0.604    528.0        57.0       239.0       881.0   11.09
-2022-10-28     35.7     0.427      True  0.652      0.037      0.563      0.652  7.231      0.177      2.120     18.880    0.798    425.0        84.0       353.0      1039.0   11.09
+2022-10-28     35.7     0.427      True  0.652      0.037      0.563      0.652  7.231      0.177      2.120     18.879    0.798    425.0        84.0       353.0      1039.0   11.09
 2025-04-09     61.8     0.558      True  0.561      0.067      0.561      0.561 23.498      0.303      1.927     11.308    0.944    300.0        20.0       129.0       662.0   41.86
 SEMI analog n=39 held=41% | 3x fwd median 126d -28.5% 252d 0.1% P(3x>0 @252d) 50% | U fwd median 252d 12.8% | not-held 3x bottom vs t0 median -75.9% (IQR -86.5..-62.9), days to final median 60 | 3x top mult median 8.5 (IQR 3.4..16.4), days to top median 289 | rv next252 median 44%
 NDX analog n=38 held=34% | 3x fwd median 126d -26.0% 252d 14.1% P(3x>0 @252d) 55% | U fwd median 252d 21.4% | not-held 3x bottom vs t0 median -58.4% (IQR -76.0..-48.0), days to final median 31 | 3x top mult median 5.8 (IQR 3.5..11.2), days to top median 574 | rv next252 median 34%
