@@ -1,0 +1,380 @@
+{
+ "fred": {
+  "GDP": {
+   "status": 200,
+   "first": "1947-01-01",
+   "last": "2026-07-01",
+   "val": 33056.203
+  },
+  "NCBEILQ027S": {
+   "status": 200,
+   "first": "1945-10-01",
+   "last": "2026-04-01",
+   "val": 83050847.0
+  },
+  "BAMLH0A0HYM2": {
+   "status": 200,
+   "first": "2023-12-05",
+   "last": "2026-12-03",
+   "val": 3.48
+  },
+  "BAA10Y": {
+   "status": 200,
+   "first": "1986-01-02",
+   "last": "2026-12-03",
+   "val": 1.52
+  },
+  "DGS10": {
+   "status": 200,
+   "first": "1962-01-02",
+   "last": "2026-12-03",
+   "val": 5.08
+  },
+  "T10Y2Y": {
+   "status": 200,
+   "first": "1976-06-01",
+   "last": "2026-12-04",
+   "val": 0.22
+  },
+  "T10Y3M": {
+   "status": 200,
+   "first": "1982-01-04",
+   "last": "2026-12-04",
+   "val": 0.67
+  },
+  "DGS2": {
+   "status": 200,
+   "first": "1976-06-01",
+   "last": "2026-12-03",
+   "val": 4.86
+  },
+  "DFII10": {
+   "status": 200,
+   "first": "2003-01-02",
+   "last": "2026-12-03",
+   "val": 2.95
+  },
+  "DFEDTARU": {
+   "status": 200,
+   "first": "2008-12-16",
+   "last": "2026-12-06",
+   "val": 4.0
+  },
+  "MORTGAGE30US": {
+   "status": 200,
+   "first": "1971-04-02",
+   "last": "2026-12-03",
+   "val": 7.21
+  },
+  "USREC": {
+   "status": 200,
+   "first": "1854-12-01",
+   "last": "2026-11-01",
+   "val": 0.0
+  },
+  "UNRATE": {
+   "status": 200,
+   "first": "1948-01-01",
+   "last": "2026-11-01",
+   "val": 4.0
+  },
+  "NFCI": {
+   "status": 200,
+   "first": "1971-01-08",
+   "last": "2026-11-27",
+   "val": -0.407
+  },
+  "A191RL1Q225SBEA": {
+   "status": 200,
+   "first": "1947-04-01",
+   "last": "2026-07-01",
+   "val": 4.3
+  },
+  "GDPNOW": {
+   "status": 200,
+   "first": "2011-07-01",
+   "last": "2026-10-01",
+   "val": 3.1036
+  },
+  "INDPRO": {
+   "status": 200,
+   "first": "1919-01-01",
+   "last": "2026-10-01",
+   "val": 102.2421
+  },
+  "RSAFS": {
+   "status": 200,
+   "first": "1992-01-01",
+   "last": "2026-10-01",
+   "val": 748220.0
+  },
+  "CFNAI": {
+   "status": 200,
+   "first": "1967-03-01",
+   "last": "2026-10-01",
+   "val": -0.06
+  },
+  "UMCSENT": {
+   "status": 200,
+   "first": "1952-11-01",
+   "last": "2026-10-01",
+   "val": 48.0
+  },
+  "CPIAUCSL": {
+   "status": 200,
+   "first": "1947-01-01",
+   "last": "2026-10-01",
+   "val": 337.476
+  },
+  "CPILFESL": {
+   "status": 200,
+   "first": "1957-01-01",
+   "last": "2026-10-01",
+   "val": 339.9
+  },
+  "PCEPI": {
+   "status": 200,
+   "first": "1959-01-01",
+   "last": "2026-10-01",
+   "val": 132.703
+  },
+  "PCEPILFE": {
+   "status": 200,
+   "first": "1959-01-01",
+   "last": "2026-10-01",
+   "val": 131.312
+  },
+  "T10YIE": {
+   "status": 200,
+   "first": "2003-01-02",
+   "last": "2026-12-04",
+   "val": 2.11
+  },
+  "DCOILWTICO": {
+   "status": 200,
+   "first": "1986-01-02",
+   "last": "2026-12-01",
+   "val": 86.72
+  },
+  "PAYEMS": {
+   "status": 200,
+   "first": "1939-01-01",
+   "last": "2026-11-01",
+   "val": 159209.0
+  },
+  "ICSA": {
+   "status": 200,
+   "first": "1967-01-07",
+   "last": "2026-11-28",
+   "val": 181000.0
+  },
+  "JTSJOL": {
+   "status": 200,
+   "first": "2000-12-01",
+   "last": "2026-10-01",
+   "val": 7739.0
+  },
+  "SAHMREALTIME": {
+   "status": 200,
+   "first": "1959-12-01",
+   "last": "2026-11-01",
+   "val": -0.03
+  },
+  "M2SL": {
+   "status": 200,
+   "first": "1959-01-01",
+   "last": "2026-10-01",
+   "val": 23532.8
+  },
+  "WM2NS": {
+   "status": 200,
+   "first": "1981-01-05",
+   "last": "2026-11-02",
+   "val": 23489.1
+  },
+  "WALCL": {
+   "status": 200,
+   "first": "2002-12-18",
+   "last": "2026-12-02",
+   "val": 6737773.0
+  },
+  "WRESBAL": {
+   "status": 200,
+   "first": "2002-12-18",
+   "last": "2026-12-02",
+   "val": 2905422.0
+  },
+  "RRPONTSYD": {
+   "status": 200,
+   "first": "2003-02-07",
+   "last": "2026-12-04",
+   "val": 0.504
+  },
+  "WTREGEN": {
+   "status": 200,
+   "first": "2002-12-18",
+   "last": "2026-12-02",
+   "val": 962700.0
+  },
+  "STLFSI4": {
+   "status": 200,
+   "first": "1993-12-31",
+   "last": "2026-11-27",
+   "val": -0.143
+  },
+  "DRTSCILM": {
+   "status": 200,
+   "first": "1990-04-01",
+   "last": "2026-10-01",
+   "val": 1.7
+  },
+  "DTWEXBGS": {
+   "status": 200,
+   "first": "2006-01-02",
+   "last": "2026-11-27",
+   "val": 123.9881
+  },
+  "DEXUSEU": {
+   "status": 200,
+   "first": "1999-01-04",
+   "last": "2026-11-23",
+   "val": 1.0894
+  },
+  "DEXJPUS": {
+   "status": 200,
+   "first": "1971-01-04",
+   "last": "2026-11-23",
+   "val": 159.28
+  },
+  "DEXCHUS": {
+   "status": 200,
+   "first": "1981-01-02",
+   "last": "2026-11-23",
+   "val": 6.6643
+  },
+  "DEXKOUS": {
+   "status": 200,
+   "first": "1981-04-13",
+   "last": "2026-11-23",
+   "val": 1343.12
+  },
+  "DEXUSUK": {
+   "status": 200,
+   "first": "1971-01-04",
+   "last": "2026-11-23",
+   "val": 1.3023
+  }
+ },
+ "oecd": {
+  "USA_money": {
+   "status": 200,
+   "rows": 66,
+   "last": "2026-10",
+   "keys": [
+    "USA|M|MABM|IX|_Z|N|_Z|_Z",
+    "USA|M|MABM|IX|_Z|Y|_Z|_Z",
+    "USA|M|MABM|XDC|_Z|N|_Z|_Z",
+    "USA|M|MABM|XDC|_Z|Y|_Z|_Z"
+   ]
+  },
+  "USA_cpi": {
+   "status": 200,
+   "rows": 15,
+   "last": "2026-09",
+   "keys": [
+    "USA|M|N|CPI|PA|_T|N|GY"
+   ]
+  },
+  "EA20_money": {
+   "status": 200,
+   "rows": 66,
+   "last": "2026-10",
+   "keys": [
+    "EA20|M|MABM|IX|_Z|N|_Z|_Z",
+    "EA20|M|MABM|IX|_Z|Y|_Z|_Z",
+    "EA20|M|MABM|XDC|_Z|N|_Z|_Z",
+    "EA20|M|MABM|XDC|_Z|Y|_Z|_Z"
+   ]
+  },
+  "EA20_cpi": {
+   "status": 200,
+   "rows": 14,
+   "last": "2025-12",
+   "keys": [
+    "EA20|M|HICP|CPI|PA|_T|N|GY",
+    "EA20|M|N|CPI|PA|_T|N|GY"
+   ]
+  },
+  "JPN_money": {
+   "status": 200,
+   "rows": 66,
+   "last": "2026-10",
+   "keys": [
+    "JPN|M|MABM|IX|_Z|N|_Z|_Z",
+    "JPN|M|MABM|IX|_Z|Y|_Z|_Z",
+    "JPN|M|MABM|XDC|_Z|N|_Z|_Z",
+    "JPN|M|MABM|XDC|_Z|Y|_Z|_Z"
+   ]
+  },
+  "JPN_cpi": {
+   "status": 404,
+   "msg": "NoRecordsFound"
+  },
+  "CHN_money": {
+   "status": 200,
+   "rows": 32,
+   "last": "2026-09",
+   "keys": [
+    "CHN|M|MABM|IX|_Z|N|_Z|_Z",
+    "CHN|M|MABM|XDC|_Z|N|_Z|_Z"
+   ]
+  },
+  "CHN_cpi": {
+   "status": 200,
+   "rows": 17,
+   "last": "2026-10",
+   "keys": [
+    "CHN|M|N|CPI|PA|_T|N|GY"
+   ]
+  },
+  "KOR_money": {
+   "status": 200,
+   "rows": 62,
+   "last": "2026-09",
+   "keys": [
+    "KOR|M|MABM|IX|_Z|N|_Z|_Z",
+    "KOR|M|MABM|IX|_Z|Y|_Z|_Z",
+    "KOR|M|MABM|XDC|_Z|N|_Z|_Z",
+    "KOR|M|MABM|XDC|_Z|Y|_Z|_Z"
+   ]
+  },
+  "KOR_cpi": {
+   "status": 200,
+   "rows": 17,
+   "last": "2026-10",
+   "keys": [
+    "KOR|M|N|CPI|PA|_T|N|GY"
+   ]
+  },
+  "GBR_money": {
+   "status": 200,
+   "rows": 66,
+   "last": "2026-10",
+   "keys": [
+    "GBR|M|MABM|IX|_Z|N|_Z|_Z",
+    "GBR|M|MABM|IX|_Z|Y|_Z|_Z",
+    "GBR|M|MABM|XDC|_Z|N|_Z|_Z",
+    "GBR|M|MABM|XDC|_Z|Y|_Z|_Z"
+   ]
+  },
+  "GBR_cpi": {
+   "status": 200,
+   "rows": 34,
+   "last": "2026-10",
+   "keys": [
+    "GBR|M|HICP|CPI|PA|_T|N|GY",
+    "GBR|M|N|CPI|PA|_T|N|GY"
+   ]
+  }
+ }
+}
