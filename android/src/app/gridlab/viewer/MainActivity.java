@@ -2,6 +2,7 @@ package app.gridlab.viewer;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -28,7 +29,8 @@ public class MainActivity extends Activity {
     private static final long STALE_MS = 30L * 60L * 1000L;
 
     private WebView web;
-    private boolean offline = false;
+    private boolean offline = false;      // 지금 "연결 안 됨" 화면을 보여 주는 중인지
+    private boolean loadFailed = false;   // 방금 불러오기가 실패했는지
     private long pausedAt = 0L;
 
     @Override
@@ -93,13 +95,22 @@ public class MainActivity extends Activity {
         }
 
         @Override
+        public void onPageStarted(WebView view, String url, Bitmap favicon) {
+            if (url != null && url.startsWith(HOME)) loadFailed = false;
+        }
+
+        @Override
         public void onPageFinished(WebView view, String url) {
-            if (url != null && url.startsWith(HOME)) offline = false;
+            // 실패한 불러오기도 "끝났다"는 신호가 오므로, 성공했을 때만 표시를 지운다.
+            if (url != null && url.startsWith(HOME) && !loadFailed) offline = false;
         }
 
         @Override
         public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError err) {
-            if (req.isForMainFrame() && isOurs(req.getUrl())) showOffline();
+            if (req.isForMainFrame() && isOurs(req.getUrl())) {
+                loadFailed = true;
+                showOffline();
+            }
         }
 
         @Override
