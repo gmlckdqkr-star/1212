@@ -4,7 +4,7 @@
 
   var app = document.getElementById('app');
   var DISCLAIMER = '수리적 참고 자료이며 투자 조언이 아님';
-  var FALLBACK_TICKERS = ['SOXL', 'USD', 'SOXX', 'TQQQ', 'QLD', 'QQQM', 'SPY', 'SCHD', 'DIA', 'IWM', 'EFA', 'XLE', 'XLV', 'XLF', 'SHLD', 'TLT', 'GLD', 'GDE', 'RSST', 'DBMF'];
+  var FALLBACK_TICKERS = ['SOXL', 'USD', 'SOXX', 'TQQQ', 'QLD', 'QQQM', 'VOO', 'SCHD', 'IWM', 'VEA', 'XLE', 'XLV', 'XLF', 'SHLD', 'TLT', 'GLDM', 'GDE', 'RSST', 'DBMF'];
 
   /* ---------------- 자료 불러오기 ---------------- */
   var store = {};
@@ -1829,6 +1829,7 @@
       '<p class="tprice"><b>' + fmt(t.price) + '</b> ' + chg(t.chg_1d, '%') + '</p>' +
       ((unc || chk) ? '<p class="tbadges">' + chk + (unc ? badge('불확실성 큼', 'warn') : '') + '</p>' : '') +
       (isObj(t.history) && t.history.synthetic ? '<div class="warnline">' + badge('합성 이력', 'warn') + ' ' + synthText(t.history) + '</div>' : '') +
+      (isObj(t.history) && has(t.history.link) && !t.history.synthetic ? '<div class="linkline">' + linkText(t.history) + '</div>' : '') +
       (isObj(t.history) && t.history.short && !t.history.synthetic ? '<p class="warnline">' + badge('자료 짧음', 'warn') + ' ' + esc(t.history.since) + '년부터의 자료 ' + fmt(t.history.years) + '년치로만 계산했습니다. 겪어 본 사이클이 몇 번 안 되니 아래 숫자는 참고만 하세요.</p>' : '') +
       '<p class="muted small">' + (has(t.asof) ? esc(t.asof) + ' 종가' : '종가 기준일 자료 없음') + ' · 자료 기준 ' + dataTime(meta, tk) + '</p></header>';
     var l = isObj(t.lines) ? t.lines : (row && isObj(row.lines) ? row.lines : {});
@@ -1916,6 +1917,23 @@
   }
 
   /* ---------------- 종목 묶음 화면 ---------------- */
+  function overlapList(o) {
+    var yrs = typeof o.n_days === 'number' ? Math.round(o.n_days / 252 * 10) / 10 : null;
+    return '<ul class="plain">' +
+      '<li>견준 기간: 상장 뒤 ' + (yrs !== null ? '약 ' + fmt(yrs) + '년' : '') + ' (' + esc(o.start || '') + '부터)</li>' +
+      '<li>주간 수익률 상관 ' + fmt(o.corr_w) + ' (1에 가까울수록 같이 움직임)</li>' +
+      '<li>연 오차 약 ' + fmt(o.te_ann) + '%p</li>' +
+      '<li>같은 기간 수익: 실제 ' + sgn(o.cum_actual) + '%, 연결한 자료 ' + sgn(o.cum_synth) + '%</li>' +
+      '<li>연 변동성: 실제 ' + fmt(o.vol_actual) + '%, 연결한 자료 ' + fmt(o.vol_synth) + '%</li></ul>';
+  }
+  /* 같은(비슷한) 지수를 따르는 긴 이력의 ETF로 연결한 종목: 조용한 한 줄 + 접힌 비교 */
+  function linkText(hh) {
+    var o = isObj(hh.overlap) ? hh.overlap : null;
+    var weak = !!o && ((typeof o.corr_w === 'number' && o.corr_w < 0.95) || (typeof o.cum_actual === 'number' && typeof o.cum_synth === 'number' && Math.abs(o.cum_actual - o.cum_synth) > 30));
+    return 'ⓘ 상장' + (has(hh.listed) ? '(' + esc(String(hh.listed).slice(0, 7)) + ')' : '') + ' 전 기간은 ' + esc(hh.parts || hh.link) + '로 연결했습니다.' +
+      (weak ? ' 겹치는 기간에 차이가 있었으니 상장 전 기간은 참고로만 보세요.' : '') +
+      (o ? '<details class="synthd"><summary>실제와 얼마나 비슷했나</summary>' + overlapList(o) + '</details>' : '');
+  }
   function synthText(hh) {
     var o = isObj(hh.overlap) ? hh.overlap : null;
     var weak = !!o && ((typeof o.corr_w === 'number' && o.corr_w < 0.85) || (typeof o.cum_actual === 'number' && typeof o.cum_synth === 'number' && Math.abs(o.cum_actual - o.cum_synth) > 30));

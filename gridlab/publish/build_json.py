@@ -127,15 +127,34 @@ def _history(t):
         yrs = (S.ASOF - pd.Timestamp(sy["since"])).days / 365.25
         return dict(since=int(sy["since"][:4]), years=int(yrs), short=bool(yrs < 15), synthetic=True, listed=sy.get("listed"),
                     parts="S&P500(SPY)와 추세추종 펀드 2개(AQMIX·ASFYX) 평균", lam=sy.get("lam"), overlap=sy.get("overlap"))
-    if not v.get("self"): return None
+    from ..core.gridlib import pre_chain, pre_returns
+    tr = lambda df: df["Adj Close"].pct_change() if "Adj Close" in df.columns else df["Close"].pct_change()
+    def linked(own):
+        """같은(비슷한) 지수를 따르는 긴 이력의 ETF로 연결한 종목: 겹치는 기간에 얼마나 같았나."""
+        lk = v.get("link")
+        if not lk: return {}
+        try:
+            return dict(link=lk, listed=str(own.index[0].date()), parts=v.get("pre_name", lk), overlap=_overlap(tr(own), tr(_raw(lk))))
+        except Exception:
+            return {}
+    if not v.get("self"):
+        if not v.get("link"): return None
+        try: return linked(_raw(t)) or None
+        except Exception: return None
     try:
-        own = _raw(t); e = _raw(v["pre"][0]) if v.get("pre") else own
+        own = _raw(t); ch = pre_chain(v)
+        e = own
+        for c in ch:                              # 가장 옛 자료까지 이어진 길이
+            try: z = _raw(c[0]); e = z if z.index[0] < e.index[0] else e
+            except Exception: pass
         yrs = (S.ASOF - e.index[0]).days / 365.25
         out = dict(since=int(e.index[0].year), years=int(yrs), short=bool(yrs < 15))
-        if v.get("pre") and (S.ASOF - own.index[0]).days / 365.25 < 15:          # 자기 자료가 짧아 대부분이 이어 붙인 자료인 종목
-            a = own["Adj Close"].pct_change() if "Adj Close" in own.columns else own["Close"].pct_change()
-            out.update(synthetic=True, listed=str(own.index[0].date()), parts=v.get("pre_name", v["pre"][0]),
-                       overlap=_overlap(a, e["Close"].pct_change() + float(v["pre"][1]) / 252))
+        if v.get("link"):
+            out.update(linked(own))
+        elif ch and (S.ASOF - own.index[0]).days / 365.25 < 15:          # 자기 자료가 짧아 대부분이 이어 붙인 자료인 종목
+            z = _raw(ch[0][0])
+            out.update(synthetic=True, listed=str(own.index[0].date()), parts=v.get("pre_name", ch[0][0]),
+                       overlap=_overlap(tr(own), pre_returns(z, ch[0][1], ch[0][2])))
         return out
     except Exception:
         return None
@@ -547,6 +566,10 @@ def main():
                             p_top_big=b["p_top_in"]["value"] if b and b.get("p_top_in") else None))
     changes = changes_vs_previous(summary)
     json.dump(dict(asof=asof, tickers=summary), open(os.path.join(SITE_DATA, "tickers.json"), "w"), ensure_ascii=False, indent=0)
+    for f in glob.glob(os.path.join(SITE_DATA, "t_*.json")):          # 목록에서 뺀 종목의 옛 파일은 지운다(그날만 실패한 종목 것은 남긴다)
+        if os.path.basename(f)[2:-5] not in _TK:
+            try: os.remove(f)
+            except OSError: pass
     publish_macro(asof)
     try: outlook(asof)
     except Exception as ex: print("outlook publish failed:", repr(ex))

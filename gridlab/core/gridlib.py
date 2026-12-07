@@ -33,6 +33,17 @@ def _frame(r, intr):
     out["valid"] = out["valid"].fillna(False).astype(bool)
     return out.dropna(subset=["r"])
 
+def pre_chain(v):
+    """설정의 pre를 [(티커, 연 가산율, 방식)] 목록으로. 방식 "tr" = 배당 포함 수익률(쌍둥이 ETF), "px" = 가격 수익률 + 연 가산율."""
+    p = v.get("pre") if isinstance(v, dict) else None
+    if not p: return []
+    if isinstance(p[0], str): p = [p]
+    return [(str(c[0]), float(c[1]) if len(c) > 1 else 0.0, str(c[2]) if len(c) > 2 else "px") for c in p]
+
+def pre_returns(df, add, mode):
+    col = "Adj Close" if mode == "tr" and "Adj Close" in df.columns else "Close"
+    return df[col].pct_change() + float(add) / 252
+
 _cache = {}
 def build_underlyings(verbose=False):
     if "U" in _cache: return _cache["U"]
@@ -40,7 +51,7 @@ def build_underlyings(verbose=False):
     _cfgT = _yaml.safe_load(open(_os.path.join(S.ROOT, "config", "tickers.yaml"), encoding="utf-8"))
     _tk = list(_cfgT.keys())
     _tk = [t for t in _tk if _os.path.exists(f"{DATA}/yf_{t}.csv")]          # 자료가 없는 종목은 건너뛴다(그 종목만 계산 제외)
-    T = {t: load(t) for t in _tk + [x for x in ["^SOX","^NDX","^GSPC","QQQ","GLD","GC=F","^IRX","VYM","DVY","AQMIX","ASFYX"] + [v["pre"][0] for v in _cfgT.values() if v.get("pre")]
+    T = {t: load(t) for t in _tk + [x for x in ["^SOX","^NDX","^GSPC","QQQ","SPY","GLD","GC=F","^IRX","VYM","DVY","AQMIX","ASFYX"] + [c[0] for v in _cfgT.values() for c in pre_chain(v)]
                                            if x not in _tk and _os.path.exists(f"{DATA}/yf_{x.replace('^','_').replace('=','_')}.csv")]}
     rf = (T["^IRX"]["Close"]/100.0)
     U = {}
@@ -144,12 +155,11 @@ def build_underlyings(verbose=False):
     for tk, v in _cfgT.items():
         if not v.get("self") or tk not in T: continue
         a = _frame(T[tk]["Adj Close"].pct_change(), _intraday(T[tk]))
-        if v.get("pre") and v["pre"][0] in T:
-            pz = T[v["pre"][0]]
-            b = _frame(pz["Close"].pct_change() + float(v["pre"][1])/252, _intraday(pz))
-            U[v["U"]] = _splice(a, b)
-        else:
-            U[v["U"]] = a
+        for ptk, add, mode in pre_chain(v):                    # 차례로 더 옛 구간을 잇는다
+            if ptk not in T: continue
+            pz = T[ptk]
+            a = _splice(a, _frame(pre_returns(pz, add, mode), _intraday(pz)))
+        U[v["U"]] = a
     info = dict(beta_usd_semi=beta_us, schd_vym_spy=c1.tolist(), schd_dvy_spy=c2.tolist(), schd_spy=c3, gde_coef=cg.tolist(),
                 gde_r2=float(1 - ((x["g"] - X@cg).var()/x["g"].var())), schd_r2=float(1-((y["s"]-(y["vym"]*c1[0]+y["spy"]*c1[1])).var()/y["s"].var())))
     for k in U:

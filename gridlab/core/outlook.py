@@ -9,7 +9,8 @@ import numpy as np, pandas as pd
 from .. import settings as S
 from . import gridlib as gl, cgarch as cg, engine as en, config as cf
 
-UNAME = "SPX"; TICKER = "SPY"
+UNAME = "SPX"
+TICKER = next((k for k, v in cf.CFG.items() if v.get("U") == UNAME), None)      # S&P500 계열을 쓰는 종목의 설정값(θ, bust)을 따른다
 EVENTS = {"crash": dict(h=252, kind="min", thr=0.80), "surge": dict(h=252, kind="max", thr=1.30), "boom": dict(h=756, kind="end", thr=1.50)}
 STEP = 63; MIN_HIST = 2520; H = 756
 FILE = os.path.join(S.OUT, "backtest_outlook.csv")

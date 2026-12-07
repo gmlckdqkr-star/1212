@@ -7,6 +7,13 @@ import json, sys, os
 import numpy as np, pandas as pd
 
 TK = ["SOXL", "USD", "SOXX", "TQQQ", "QLD", "QQQM", "SPY", "SCHD", "GDE"]
+# 2026-12: 화면 종목 SPY는 VOO로 바뀌었다(같은 S&P500 계열). 지금 설정에 없는 종목은 대조에서 건너뛴다.
+import yaml as _yaml
+_HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_NOW = set(_yaml.safe_load(open(os.path.join(_HERE, "config", "tickers.yaml"), encoding="utf-8")).keys())
+_SKIP = [t for t in TK if t not in _NOW]
+if _SKIP: print("설정에 없어 건너뜀:", ", ".join(_SKIP))
+TK = [t for t in TK if t in _NOW]
 rows = []
 def chk(area, name, new, ref, kind):
     ok = True; diff = ""
