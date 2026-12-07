@@ -4,6 +4,7 @@ import json, os, re
 import numpy as np, pandas as pd
 from .. import settings as S
 from .load import fred, yf, pctile, cfg, stale_days
+from . import load as L
 from . import recession
 
 def _transform(s, it):
@@ -11,9 +12,8 @@ def _transform(s, it):
     s = s * it.get("scale", 1.0)
     t = it["transform"]
     if t == "level": return s
-    per = {"M": 12, "Q": 4, "W": 52}.get(it["freq"], 12)
-    if t == "yoy": return (s / s.shift(per) - 1).dropna() * 100
-    if t == "diff": return s.diff().dropna()
+    if t == "yoy": return L.yoy(s)
+    if t == "diff": return L.diff_cal(s, {"M": 40, "Q": 100, "W": 10, "D": 5}.get(it["freq"], 40))
     return s
 
 def _netliq():
@@ -107,7 +107,7 @@ def regime_series(asof=None):
     def lagged(s, lag_days):
         s = s.copy(); s.index = s.index + pd.offsets.MonthEnd(0) + pd.Timedelta(days=lag_days)
         return s.resample("ME").last().ffill()
-    ipy = lagged((ip / ip.shift(12) - 1) * 100, 17); cpy = lagged((cp / cp.shift(12) - 1) * 100, 14)
+    ipy = lagged(L.yoy(ip), 17); cpy = lagged(L.yoy(cp), 14)
     df = pd.DataFrame({"g": ipy, "i": cpy}).dropna()
     df["g_up"] = df["g"] > df["g"].shift(3); df["i_up"] = df["i"] > df["i"].shift(3)
     df = df.iloc[3:]

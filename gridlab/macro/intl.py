@@ -4,6 +4,7 @@ import json, os
 import numpy as np, pandas as pd
 from .. import settings as S
 from .load import fred
+from . import load as L
 
 AREAS = [("USA", "미국", "M2"), ("EA20", "유로존", "M3"), ("JPN", "일본", "M3(광의)"), ("CHN", "중국", "M2"), ("KOR", "한국", "M2(광의)"), ("GBR", "영국", "M4(광의)")]
 FX = {"EA20": ("DEXUSEU", True), "JPN": ("DEXJPUS", False), "CHN": ("DEXCHUS", False), "KOR": ("DEXKOUS", False), "GBR": ("DEXUSUK", True)}   # True: 1단위당 달러
@@ -34,7 +35,7 @@ def _ecb(nm):
     d = pd.read_csv(f); s = pd.Series(d["OBS_VALUE"].astype(float).values, index=pd.to_datetime(d["TIME_PERIOD"]) + pd.offsets.MonthEnd(0)).sort_index()
     return s.loc[:S.ASOF]
 
-def _yoy(s): return (s / s.shift(12) - 1).dropna() * 100
+def _yoy(s): return L.yoy(s, 4)
 
 def _ds(s, n=120):
     s = s.loc[s.index[-1] - pd.DateOffset(years=15):]

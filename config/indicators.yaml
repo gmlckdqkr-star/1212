@@ -4,52 +4,52 @@ groups:
   - id: growth
     name: 성장
     items:
-      - {id: A191RL1Q225SBEA, name: 실질 GDP 성장률(연율), transform: level, unit: "%", freq: Q, lag_days: 30}
-      - {id: GDPNOW, name: GDPNow(이번 분기 추정), transform: level, unit: "%", freq: Q, lag_days: 0}
-      - {id: INDPRO, name: 산업생산(전년비), transform: yoy, unit: "%", freq: M, lag_days: 17}
-      - {id: RSAFS, name: 소매판매(전년비), transform: yoy, unit: "%", freq: M, lag_days: 16}
-      - {id: CFNAI, name: 시카고연준 활동지수, transform: level, unit: "", freq: M, lag_days: 25}
-      - {id: UMCSENT, name: 소비자심리(미시간대), transform: level, unit: "", freq: M, lag_days: 0}
+      - {id: A191RL1Q225SBEA, name: "실질 GDP 성장률(연율)", transform: level, unit: "%", freq: Q, lag_days: 30}
+      - {id: GDPNOW, name: "GDPNow(이번 분기 추정)", transform: level, unit: "%", freq: Q, lag_days: 0}
+      - {id: INDPRO, name: "산업생산(전년비)", transform: yoy, unit: "%", freq: M, lag_days: 17}
+      - {id: RSAFS, name: "소매판매(전년비)", transform: yoy, unit: "%", freq: M, lag_days: 16}
+      - {id: CFNAI, name: "시카고연준 활동지수", transform: level, unit: "", freq: M, lag_days: 25}
+      - {id: UMCSENT, name: "소비자심리(미시간대)", transform: level, unit: "", freq: M, lag_days: 0}
   - id: inflation
     name: 물가
     items:
-      - {id: CPIAUCSL, name: CPI(전년비), transform: yoy, unit: "%", freq: M, lag_days: 14}
-      - {id: CPILFESL, name: 근원 CPI(전년비), transform: yoy, unit: "%", freq: M, lag_days: 14}
-      - {id: PCEPI, name: PCE 물가(전년비), transform: yoy, unit: "%", freq: M, lag_days: 30}
-      - {id: PCEPILFE, name: 근원 PCE(전년비), transform: yoy, unit: "%", freq: M, lag_days: 30}
-      - {id: T10YIE, name: 10년 기대인플레이션, transform: level, unit: "%", freq: D, lag_days: 1}
-      - {id: DCOILWTICO, name: 유가(WTI), transform: level, unit: "$", freq: D, lag_days: 7}
+      - {id: CPIAUCSL, name: "CPI(전년비)", transform: yoy, unit: "%", freq: M, lag_days: 14}
+      - {id: CPILFESL, name: "근원 CPI(전년비)", transform: yoy, unit: "%", freq: M, lag_days: 14}
+      - {id: PCEPI, name: "PCE 물가(전년비)", transform: yoy, unit: "%", freq: M, lag_days: 30}
+      - {id: PCEPILFE, name: "근원 PCE(전년비)", transform: yoy, unit: "%", freq: M, lag_days: 30}
+      - {id: T10YIE, name: "10년 기대인플레이션", transform: level, unit: "%", freq: D, lag_days: 1}
+      - {id: DCOILWTICO, name: "유가(WTI)", transform: level, unit: "$", freq: D, lag_days: 7}
   - id: labor
     name: 고용
     items:
-      - {id: UNRATE, name: 실업률, transform: level, unit: "%", freq: M, lag_days: 5}
-      - {id: PAYEMS, name: 비농업 고용(전월 대비, 천 명), transform: diff, unit: "천 명", freq: M, lag_days: 5}
-      - {id: ICSA, name: 신규 실업수당 청구(천 건), transform: level, unit: "천 건", freq: W, lag_days: 5, scale: 0.001}
-      - {id: JTSJOL, name: 구인 건수(백만), transform: level, unit: "백만", freq: M, lag_days: 40, scale: 0.001}
-      - {id: SAHMREALTIME, name: 삼의 법칙 지표, transform: level, unit: "%p", freq: M, lag_days: 5}
+      - {id: UNRATE, name: "실업률", transform: level, unit: "%", freq: M, lag_days: 5}
+      - {id: PAYEMS, name: "비농업 고용(전월 대비, 천 명)", transform: diff, unit: "천 명", freq: M, lag_days: 5}
+      - {id: ICSA, name: "신규 실업수당 청구(천 건)", transform: level, unit: "천 건", freq: W, lag_days: 5, scale: 0.001}
+      - {id: JTSJOL, name: "구인 건수(백만)", transform: level, unit: "백만", freq: M, lag_days: 40, scale: 0.001}
+      - {id: SAHMREALTIME, name: "삼의 법칙 지표", transform: level, unit: "%p", freq: M, lag_days: 5}
   - id: policy
     name: 정책·금리
     items:
-      - {id: DFEDTARU, name: 기준금리 상단, transform: level, unit: "%", freq: D, lag_days: 0}
-      - {id: DGS2, name: 2년물 국채금리, transform: level, unit: "%", freq: D, lag_days: 1}
-      - {id: DGS10, name: 10년물 국채금리, transform: level, unit: "%", freq: D, lag_days: 1}
-      - {id: DFII10, name: 10년 실질금리, transform: level, unit: "%", freq: D, lag_days: 1}
-      - {id: T10Y3M, name: 10년-3개월 금리차, transform: level, unit: "%p", freq: D, lag_days: 1}
-      - {id: MORTGAGE30US, name: 30년 주택담보금리, transform: level, unit: "%", freq: W, lag_days: 1}
+      - {id: DFEDTARU, name: "기준금리 상단", transform: level, unit: "%", freq: D, lag_days: 0}
+      - {id: DGS2, name: "2년물 국채금리", transform: level, unit: "%", freq: D, lag_days: 1}
+      - {id: DGS10, name: "10년물 국채금리", transform: level, unit: "%", freq: D, lag_days: 1}
+      - {id: DFII10, name: "10년 실질금리", transform: level, unit: "%", freq: D, lag_days: 1}
+      - {id: T10Y3M, name: "10년-3개월 금리차", transform: level, unit: "%p", freq: D, lag_days: 1}
+      - {id: MORTGAGE30US, name: "30년 주택담보금리", transform: level, unit: "%", freq: W, lag_days: 1}
   - id: liquidity
     name: 유동성
     items:
-      - {id: M2SL, name: M2 통화량(전년비), transform: yoy, unit: "%", freq: M, lag_days: 25}
-      - {id: WALCL, name: 연준 총자산(조 달러), transform: level, unit: "조$", freq: W, lag_days: 1, scale: 0.000001}
-      - {id: WRESBAL, name: 지급준비금(조 달러), transform: level, unit: "조$", freq: W, lag_days: 1, scale: 0.000001}
-      - {id: RRPONTSYD, name: 역레포(십억 달러), transform: level, unit: "십억$", freq: D, lag_days: 1}
-      - {id: WTREGEN, name: 재무부 일반계정(조 달러), transform: level, unit: "조$", freq: W, lag_days: 1, scale: 0.000001}
-      - {id: NETLIQ, name: 순유동성(연준 자산-재무부-역레포, 조 달러), transform: level, unit: "조$", freq: W, lag_days: 1, derived: true}
+      - {id: M2SL, name: "M2 통화량(전년비)", transform: yoy, unit: "%", freq: M, lag_days: 25}
+      - {id: WALCL, name: "연준 총자산(조 달러)", transform: level, unit: "조$", freq: W, lag_days: 1, scale: 0.000001}
+      - {id: WRESBAL, name: "지급준비금(조 달러)", transform: level, unit: "조$", freq: W, lag_days: 1, scale: 0.000001}
+      - {id: RRPONTSYD, name: "역레포(십억 달러)", transform: level, unit: "십억$", freq: D, lag_days: 1}
+      - {id: WTREGEN, name: "재무부 일반계정(조 달러)", transform: level, unit: "조$", freq: W, lag_days: 1, scale: 0.000001}
+      - {id: NETLIQ, name: "순유동성(연준 자산-재무부-역레포, 조 달러)", transform: level, unit: "조$", freq: W, lag_days: 1, derived: true}
   - id: credit
     name: 신용·금융여건
     items:
-      - {id: NFCI, name: 금융여건지수(시카고연준, +면 긴축), transform: level, unit: "", freq: W, lag_days: 5}
-      - {id: BAA10Y, name: Baa-10년 스프레드, transform: level, unit: "%p", freq: D, lag_days: 1}
-      - {id: STLFSI4, name: 금융스트레스(세인트루이스), transform: level, unit: "", freq: W, lag_days: 5}
-      - {id: DRTSCILM, name: 은행 대출태도(+면 깐깐), transform: level, unit: "%", freq: Q, lag_days: 35}
-      - {id: DTWEXBGS, name: 달러지수(광의), transform: level, unit: "", freq: D, lag_days: 7}
+      - {id: NFCI, name: "금융여건지수(시카고연준, +면 긴축)", transform: level, unit: "", freq: W, lag_days: 5}
+      - {id: BAA10Y, name: "Baa-10년 스프레드", transform: level, unit: "%p", freq: D, lag_days: 1}
+      - {id: STLFSI4, name: "금융스트레스(세인트루이스)", transform: level, unit: "", freq: W, lag_days: 5}
+      - {id: DRTSCILM, name: "은행 대출태도(+면 깐깐)", transform: level, unit: "%", freq: Q, lag_days: 35}
+      - {id: DTWEXBGS, name: "달러지수(광의)", transform: level, unit: "", freq: D, lag_days: 7}

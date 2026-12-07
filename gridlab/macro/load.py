@@ -39,6 +39,18 @@ def band(p, rules=None):
     if p < b["low"]: return "low"
     return "mid"
 
+def yoy(s, tol_days=4):
+    """달력 기준 전년비(%): 1년 전 같은 날짜(±tol_days)의 값과 비교. 빠진 달이 있어도 13개월 전과 비교하는 일이 없다."""
+    s = s.dropna()
+    prev = s.reindex(s.index - pd.DateOffset(years=1), method="nearest", tolerance=pd.Timedelta(days=tol_days))
+    out = pd.Series(s.values / prev.values - 1, index=s.index) * 100
+    return out.dropna()
+
+def diff_cal(s, max_gap_days=40):
+    """전기 대비 변화. 직전 관측이 max_gap_days보다 멀면(빠진 달) 비워 둔다."""
+    s = s.dropna(); d = s.diff(); gap = s.index.to_series().diff().dt.days
+    return d[gap <= max_gap_days].dropna()
+
 def chg(s, days):
     """달력 기준 days일 전 값 대비 변화."""
     if s is None or len(s) < 2: return None

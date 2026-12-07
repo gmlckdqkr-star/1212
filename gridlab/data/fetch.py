@@ -119,14 +119,22 @@ def fetch_oecd(d, st):
             pd.concat(frames).to_csv(os.path.join(d, f"oecd_{nm}.csv"), index=False)
 
 def fetch_ecb(d, st):
-    series = {"M3": "BSI/M.U2.Y.V.M30.X.1.U2.2300.Z01.E", "M2": "BSI/M.U2.Y.V.M20.X.1.U2.2300.Z01.E", "HICP": "ICP/M.U2.N.000000.4.ANR"}
-    for nm, k in series.items():
-        try:
-            r = _get(f"https://data-api.ecb.europa.eu/service/data/{k}?format=csvdata&startPeriod=1997-01")
-            x = pd.read_csv(io.StringIO(r.text))[["TIME_PERIOD", "OBS_VALUE"]]
+    # HICP: 2026년 불가리아 가입 뒤 옛 ICP U2 계열이 2025-12에서 멈춤 → 새 HICP 데이터셋(I10)을 먼저, 옛 계열로 앞부분을 이어 붙임
+    series = {"M3": ["BSI/M.U2.Y.V.M30.X.1.U2.2300.Z01.E"], "M2": ["BSI/M.U2.Y.V.M20.X.1.U2.2300.Z01.E"],
+              "HICP": ["HICP/M.I10.N.000000.4D0.ANR", "ICP/M.U2.N.000000.4.ANR"]}
+    for nm, keys in series.items():
+        parts, err = [], None
+        for k in keys:
+            try:
+                r = _get(f"https://data-api.ecb.europa.eu/service/data/{k}?format=csvdata&startPeriod=1997-01")
+                parts.append(pd.read_csv(io.StringIO(r.text))[["TIME_PERIOD", "OBS_VALUE"]])
+            except Exception as e:
+                err = e
+        if parts:
+            x = pd.concat(parts).drop_duplicates("TIME_PERIOD", keep="first").sort_values("TIME_PERIOD")
             x.to_csv(os.path.join(d, f"ecb_{nm}.csv"), index=False); st.ok("ecb:" + nm, x["TIME_PERIOD"].max())
-        except Exception as e:
-            st.fail("ecb:" + nm, e)
+        else:
+            st.fail("ecb:" + nm, err)
 
 def fetch_bis(d, st):
     frames = []
