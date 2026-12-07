@@ -36,6 +36,9 @@ jobs:
           json.dump(dict(fund=f, entity_names=names, sizes=sizes, edgar_status={k: v for k, v in st.items() if k.startswith('edgar')},
                          size_out=os.path.getsize('work/site_new/fundamentals.json')), open('probe/res_co/res.json', 'w'), ensure_ascii=False, indent=1)
           PY
+      - name: news site check
+        continue-on-error: true
+        run: python probe/p_site.py probe/res_co/site.json
       - name: commit result
         if: always()
         run: |

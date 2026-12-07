@@ -1,17 +1,18 @@
 # 주요 기업 재무(화면 표시 전용, 계산에는 쓰지 않음). cik: 미국 증권거래위원회(SEC) 등록번호.
 # 이 목록은 "후보"입니다. 매일 실행 때 시가총액(최근 분기 희석 주식 수 × 종가) 상위 10곳을 자동으로 골라 화면에 보여 줍니다.
+# semi: true = 반도체 기업. 상위 10곳에 못 들어도 반도체 가운데 큰 순서로 3곳을 따로 보여 줍니다.
 # 미국에 분기 보고서(10-Q)를 내는 기업만 가능합니다(TSMC·ASML 같은 해외 기업은 형식이 달라 제외).
 # 버크셔 해서웨이는 주식 구조(A·B주)와 투자 손익 때문에 이 화면의 계산이 맞지 않아 넣지 않았습니다.
-NVDA: {name: "엔비디아", cik: 1045810}
+NVDA: {name: "엔비디아", cik: 1045810, semi: true}
 MSFT: {name: "마이크로소프트", cik: 789019}
 AAPL: {name: "애플", cik: 320193}
 AMZN: {name: "아마존", cik: 1018724}
 GOOGL: {name: "알파벳(구글)", cik: 1652044}
 META: {name: "메타", cik: 1326801}
-AVGO: {name: "브로드컴", cik: 1730168}
+AVGO: {name: "브로드컴", cik: 1730168, semi: true}
 TSLA: {name: "테슬라", cik: 1318605}
-AMD: {name: "AMD", cik: 2488}
-MU: {name: "마이크론", cik: 723125}
+AMD: {name: "AMD", cik: 2488, semi: true}
+MU: {name: "마이크론", cik: 723125, semi: true}
 LLY: {name: "일라이 릴리", cik: 59478}
 WMT: {name: "월마트", cik: 104169}
 JPM: {name: "JP모건", cik: 19617}
@@ -28,9 +29,9 @@ PG: {name: "P&G", cik: 80424}
 ABBV: {name: "애브비", cik: 1551152}
 CSCO: {name: "시스코", cik: 858877}
 IBM: {name: "IBM", cik: 51143}
-INTC: {name: "인텔", cik: 50863}
-QCOM: {name: "퀄컴", cik: 804328}
+INTC: {name: "인텔", cik: 50863, semi: true}
+QCOM: {name: "퀄컴", cik: 804328, semi: true}
 UNH: {name: "유나이티드헬스", cik: 731766}
 CVX: {name: "셰브론", cik: 93410}
-AMAT: {name: "어플라이드 머티어리얼즈", cik: 6951}
-LRCX: {name: "램리서치", cik: 707549}
+AMAT: {name: "어플라이드 머티어리얼즈", cik: 6951, semi: true}
+LRCX: {name: "램리서치", cik: 707549, semi: true}

@@ -2193,7 +2193,7 @@
     if (!list.length) return na('기업 재무 자료가 아직 없습니다. 다음 자동 실행 뒤에 채워집니다.');
     var capTxt = function (v) { return typeof v !== 'number' ? '' : (v >= 1000 ? '약 ' + fmt(Math.round(v / 100) / 10) + '조 달러' : '약 ' + fmt(Math.round(v / 10) * 100) + '억 달러'); };
     var h = '<p class="muted small">' + (has(f.rule) ? esc(f.rule) + ' ' : '') + '공시된 실적으로 계산한 값이며 전망치는 없습니다.' + (SIMPLE ? '' : ' 작은 선은 지난 추이입니다.') + '</p>';
-    h += list.map(function (c) {
+    var coCard = function (c) {
       var s = isObj(c.series) ? c.series : {};
       var per = has(c.per) ? fmt(c.per) + '<small>배</small>' : (typeof c.eps_ttm === 'number' && c.eps_ttm <= 0 ? '적자' : '–');
       var pr = isObj(c.per_range) ? c.per_range : null;
@@ -2207,7 +2207,10 @@
         (typeof c.lag_days === 'number' && c.lag_days > 120 ? '<p class="warnline">다음 분기 보고서가 공시 자료에 아직 없습니다. 아래는 ' + esc(c.period || '') + ' 분기까지의 값입니다.</p>' : '') +
         '<p class="muted small">' + (has(c.period) ? esc(c.period) + ' 분기까지' : '') + (has(c.filed) ? ' · 공시 ' + esc(c.filed) : '') +
         (pr && !SIMPLE ? ' · PER ' + esc(pr.since || '') + '년부터 보통 ' + fmt(pr.low) + '~' + fmt(pr.high) + '배(가운데 ' + fmt(pr.mid) + ')' : '') + '</p></article>';
-    }).join('');
+    };
+    h += list.map(coCard).join('');
+    var semis = arr(f.semis).filter(isObj);
+    if (!SIMPLE && semis.length) h += '<h2 class="cosub2">반도체 <span class="tname">상위 10곳 밖에서 큰 순서</span></h2>' + semis.map(coCard).join('');
     var oth = arr(f.others).filter(isObj);
     if (!SIMPLE && oth.length) h += '<p class="muted small">그다음 순위: ' + oth.map(function (o) { return (typeof o.rank === 'number' ? o.rank + '위 ' : '') + esc(o.name || o.ticker || ''); }).join(', ') + '</p>';
     if (has(f.note)) h += '<p class="muted small x-detail">ⓘ ' + esc(f.note) + '</p>';

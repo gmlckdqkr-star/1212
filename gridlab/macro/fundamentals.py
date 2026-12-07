@@ -110,6 +110,7 @@ def one(t, name):
     return d
 
 N_SHOW = 10          # 화면에 보일 기업 수: 후보 가운데 시가총액 상위
+N_SEMI = 3           # 상위 밖의 반도체 기업을 따로 보일 수
 
 def build(site_dir):
     comps = cfg("companies.yaml") or {}
@@ -125,9 +126,10 @@ def build(site_dir):
     rows.sort(key=lambda r: -(r.get("mcap_bn") or 0))
     for i, r in enumerate(rows): r["rank"] = i + 1
     top, rest = rows[:N_SHOW], rows[N_SHOW:]
-    out = dict(asof=S.ASOF.strftime("%Y-%m-%d"), companies=top, missing=miss, pool_n=len(comps),
+    semis = [r for r in rest if (comps.get(r["ticker"]) or {}).get("semi")][:N_SEMI]      # 상위 10곳 밖의 반도체 기업, 큰 순서
+    out = dict(asof=S.ASOF.strftime("%Y-%m-%d"), companies=top, semis=semis, missing=miss, pool_n=len(comps),
                others=[dict(ticker=r["ticker"], name=r["name"], rank=r["rank"], mcap_bn=r.get("mcap_bn")) for r in rest[:5]],
-               rule=f"후보 {len(comps)}곳 가운데 시가총액 상위 {N_SHOW}곳을 매일 자동으로 고릅니다. 시가총액은 최근 분기 희석 주식 수 × 종가로 구한 근삿값입니다.",
+               rule=f"후보 {len(comps)}곳 가운데 시가총액 상위 {N_SHOW}곳을 매일 자동으로 고릅니다. 시가총액은 최근 분기 희석 주식 수 × 종가로 구한 근삿값입니다. 그 밖의 반도체 기업은 큰 순서로 {N_SEMI}곳을 따로 보여 줍니다.",
                note="미국 증권거래위원회(SEC) 공시 원자료와 야후 종가로 계산합니다. 매출·이익률은 최근 4개 분기 합 기준, 후행 PER은 종가 ÷ 최근 4개 분기 희석 주당순이익. 애널리스트 전망은 넣지 않습니다. 화면 표시용이며 다른 계산에는 쓰지 않습니다. 실적 발표 뒤 정식 보고서가 공시 자료에 들어올 때까지 며칠에서 몇 주 늦을 수 있습니다. 미국에 분기 보고서를 내는 기업만 후보에 넣을 수 있어 TSMC·ASML 같은 해외 기업은 빠져 있고, 버크셔 해서웨이는 주식 구조가 달라 넣지 않았습니다. 후보 밖의 회사가 상위에 오르면 후보 목록(config/companies.yaml)에 추가해야 합니다.")
     json.dump(out, open(os.path.join(site_dir, "fundamentals.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     return out
