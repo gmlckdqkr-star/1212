@@ -20,11 +20,24 @@ UA_BROWSER = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebK
 import yaml as _yaml
 ETFS = list(_yaml.safe_load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "config", "tickers.yaml"), encoding="utf-8")).keys())
 YAHOO = ETFS + [x for x in ["^SOX", "^NDX", "^GSPC", "QQQ", "GLD", "GC=F", "^IRX", "VYM", "DVY", "^VIX", "^VIX3M", "^W5000", "^TNX", "^VXN", "TLT", "RSP",
-                            "^RUT", "IWM", "HG=F", "CL=F", "BTC-USD", "DX-Y.NYB"] if x not in ETFS]
+                            "^RUT", "IWM", "HG=F", "CL=F", "BTC-USD", "DX-Y.NYB", "AQMIX", "ASFYX", "ITA"] if x not in ETFS]
 FRED = ["GDP", "NCBEILQ027S", "BAMLH0A0HYM2", "BAA10Y", "DGS10", "T10Y2Y", "T10Y3M", "DGS2", "DFII10", "DFEDTARU", "MORTGAGE30US", "USREC",
         "UNRATE", "NFCI", "A191RL1Q225SBEA", "GDPNOW", "INDPRO", "RSAFS", "CFNAI", "UMCSENT", "CPIAUCSL", "CPILFESL", "PCEPI", "PCEPILFE",
         "T10YIE", "DCOILWTICO", "PAYEMS", "ICSA", "JTSJOL", "SAHMREALTIME", "M2SL", "WM2NS", "WALCL", "WRESBAL", "RRPONTSYD", "WTREGEN",
         "STLFSI4", "DRTSCILM", "DTWEXBGS", "BAA", "GS10", "DEXUSEU", "DEXJPUS", "DEXCHUS", "DEXKOUS", "DEXUSUK", "DTB3"]
+COMPANIES = _yaml.safe_load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "config", "companies.yaml"), encoding="utf-8")) or {}
+YAHOO += [x for x in COMPANIES if x not in YAHOO]
+# SEC는 자동 요청에 프로그램 이름을 요구한다. 개인 연락처는 넣지 않는다(2026-12 GitHub 실행기에서 이 이름으로 200 확인).
+UA_SEC = {"User-Agent": "etf-dashboard-bot/1.0", "Accept-Encoding": "gzip, deflate"}
+EDGAR_TAGS = ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet", "OperatingIncomeLoss", "NetIncomeLoss", "ProfitLoss",
+              "NetIncomeLossAvailableToCommonStockholdersBasic", "EarningsPerShareDiluted", "WeightedAverageNumberOfDilutedSharesOutstanding"]
+# 뉴스 제목(RSS). 2026-12 GitHub 실행기에서 열리는 것만. (CNBC·한국경제·매일경제 RSS는 403)
+_GN = "https://news.google.com/rss/search?q={}+when:2d&hl=ko&gl=KR&ceid=KR:ko"
+NEWS_FEEDS = [("fed", "https://www.federalreserve.gov/feeds/press_all.xml"),
+              ("g_market", _GN.format("%EB%89%B4%EC%9A%95%EC%A6%9D%EC%8B%9C")),
+              ("g_fed", _GN.format("%EC%97%B0%EC%A4%80+OR+FOMC")),
+              ("g_semi", _GN.format("%EB%B0%98%EB%8F%84%EC%B2%B4%EC%A3%BC+OR+%EC%97%94%EB%B9%84%EB%94%94%EC%95%84")),
+              ("mw", "https://feeds.content.dowjones.io/public/rss/mw_topstories")]
 OECD_AREAS = ["USA", "EA20", "JPN", "CHN", "KOR", "GBR"]
 BIS_AREAS = {"US": "USA", "XM": "EA20", "JP": "JPN", "CN": "CHN", "KR": "KOR", "GB": "GBR"}
 
@@ -176,9 +189,56 @@ def fetch_calendars(d, st):
         except Exception as e:
             st.fail("cal:" + nm, e)
 
+def fetch_news(d, st):
+    """뉴스 제목·링크·시각만 모은다(본문은 받지 않음). 결과: news_raw.json"""
+    import xml.etree.ElementTree as ET
+    from email.utils import parsedate_to_datetime
+    items = []
+    for fid, url in NEWS_FEEDS:
+        key = "news:" + fid
+        try:
+            r = _get(url)
+            if len(r.content) > 3_000_000 or b"<!ENTITY" in r.content or b"<!DOCTYPE" in r.content[:300]: raise RuntimeError("unexpected feed")
+            n = 0; newest = None
+            for rank, it in enumerate(ET.fromstring(r.content).findall(".//item")[:80]):
+                title = " ".join(re.sub(r"<[^>]{1,40}>", "", it.findtext("title") or "").split()); link = (it.findtext("link") or "").strip(); src = " ".join((it.findtext("source") or "").split())
+                try: ts = parsedate_to_datetime(it.findtext("pubDate") or "")
+                except Exception: continue
+                if ts.tzinfo is None or not title or not link.startswith("https://"): continue
+                if src and title.endswith(" - " + src): title = title[: -len(src) - 3]
+                iso = pd.Timestamp(ts).tz_convert("UTC").strftime("%Y-%m-%dT%H:%M:%SZ")
+                items.append(dict(f=fid, t=title[:160], u=link[:700], s=src[:40], ts=iso, r=rank)); n += 1
+                newest = iso if newest is None or iso > newest else newest
+            if n == 0: raise RuntimeError("no items")
+            st.ok(key, newest)
+        except Exception as e:
+            st.fail(key, e)
+        time.sleep(0.5)
+    if items: json.dump(items, open(os.path.join(d, "news_raw.json"), "w"), ensure_ascii=False)
+
+def fetch_edgar(d, st):
+    """SEC EDGAR 공시 원자료(companyfacts)에서 필요한 항목만 남겨 저장. 결과: edgar_<티커>.json"""
+    for t, v in COMPANIES.items():
+        key = "edgar:" + t
+        try:
+            j = _get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{int(v['cik']):010d}.json", headers=UA_SEC, timeout=(8, 60)).json()
+            g = j.get("facts", {}).get("us-gaap", {}); out = {}
+            for tg in EDGAR_TAGS:
+                rows = []
+                for unit, arr in (g.get(tg, {}).get("units", {}) or {}).items():
+                    if unit not in ("USD", "USD/shares", "shares"): continue
+                    rows += [dict(start=x.get("start"), end=x["end"], val=x["val"], filed=x.get("filed"), form=x.get("form")) for x in arr if x.get("start") and x.get("filed")]
+                if rows: out[tg] = rows
+            if not out: raise RuntimeError("no facts")
+            json.dump(dict(name=j.get("entityName"), facts=out), open(os.path.join(d, f"edgar_{t}.json"), "w"))
+            st.ok(key, max(x["end"] for r in out.values() for x in r))
+        except Exception as e:
+            st.fail(key, e)
+        time.sleep(0.4)
+
 def fetch_all(d, parts=None):
     os.makedirs(d, exist_ok=True); st = Status(d)
-    jobs = dict(yahoo=fetch_yahoo, nasdaq=fetch_nasdaq, fred=fetch_fred, oecd=fetch_oecd, ecb=fetch_ecb, bis=fetch_bis, cnn=fetch_cnn, wsts=fetch_wsts, cal=fetch_calendars)
+    jobs = dict(yahoo=fetch_yahoo, nasdaq=fetch_nasdaq, fred=fetch_fred, oecd=fetch_oecd, ecb=fetch_ecb, bis=fetch_bis, cnn=fetch_cnn, wsts=fetch_wsts, cal=fetch_calendars, news=fetch_news, edgar=fetch_edgar)
     for k, f in jobs.items():
         if parts and k not in parts: continue
         t = time.time(); f(d, st); st.save()

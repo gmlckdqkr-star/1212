@@ -117,13 +117,38 @@ def _cycle_rows(cy, out, from_peak_pct=None, price=None):
 def _history(t):
     """자기 가격을 기초로 쓰는 종목(self)의 모형 자료 길이. 15년이 안 되면 화면에 '자료 짧음'으로 알린다."""
     v = _TK[t]
+    if v.get("U") == "RSSTU":                    # 상장 전을 실제 수익률을 합쳐 만든 종목
+        sy = _j("synth_RSST.json") or {}
+        if not sy.get("since"):                   # 합성에 필요한 자료가 없으면 자기 가격(3년)만 쓴 것
+            try:
+                e = _raw(t); yrs = (S.ASOF - e.index[0]).days / 365.25
+                return dict(since=int(e.index[0].year), years=int(yrs), short=True)
+            except Exception: return None
+        yrs = (S.ASOF - pd.Timestamp(sy["since"])).days / 365.25
+        return dict(since=int(sy["since"][:4]), years=int(yrs), short=bool(yrs < 15), synthetic=True, listed=sy.get("listed"),
+                    parts="S&P500(SPY)와 추세추종 펀드 2개(AQMIX·ASFYX) 평균", lam=sy.get("lam"), overlap=sy.get("overlap"))
     if not v.get("self"): return None
     try:
-        e = _raw(v["pre"][0]) if v.get("pre") else _raw(t)
+        own = _raw(t); e = _raw(v["pre"][0]) if v.get("pre") else own
         yrs = (S.ASOF - e.index[0]).days / 365.25
-        return dict(since=int(e.index[0].year), years=int(yrs), short=bool(yrs < 15))
+        out = dict(since=int(e.index[0].year), years=int(yrs), short=bool(yrs < 15))
+        if v.get("pre") and (S.ASOF - own.index[0]).days / 365.25 < 15:          # 자기 자료가 짧아 대부분이 이어 붙인 자료인 종목
+            a = own["Adj Close"].pct_change() if "Adj Close" in own.columns else own["Close"].pct_change()
+            out.update(synthetic=True, listed=str(own.index[0].date()), parts=v.get("pre_name", v["pre"][0]),
+                       overlap=_overlap(a, e["Close"].pct_change() + float(v["pre"][1]) / 252))
+        return out
     except Exception:
         return None
+
+def _overlap(a, b):
+    """상장 뒤 실제(a)와 이어 붙인 자료(b)가 얼마나 같았나 (일간 수익률)."""
+    o = pd.DataFrame({"a": a, "b": b}).dropna()
+    if len(o) < 120: return None
+    wk = (1 + o).resample("W-FRI").prod() - 1
+    return dict(start=str(o.index[0].date()), n_days=int(len(o)), corr_w=round(float(wk["a"].corr(wk["b"])), 3),
+                te_ann=round(float((o["a"] - o["b"]).std() * np.sqrt(252) * 100), 1),
+                cum_actual=round(float(((1 + o["a"]).prod() - 1) * 100), 1), cum_synth=round(float(((1 + o["b"]).prod() - 1) * 100), 1),
+                vol_actual=round(float(o["a"].std() * np.sqrt(252) * 100), 1), vol_synth=round(float(o["b"].std() * np.sqrt(252) * 100), 1))
 
 def _fair(t):
     gf = (_j("grid_fair.json") or {}).get(t, {}).get("fair")
@@ -451,7 +476,8 @@ def publish_macro(asof):
         json.dump(e, open(os.path.join(SITE_DATA, "econ.json"), "w"), ensure_ascii=False, separators=(",", ":"), default=float)
 
 SRC_NAMES = {"yahoo": "야후 파이낸스(가격·VIX·윌셔5000)", "nasdaq": "Nasdaq.com(종가 교차검증)", "fred": "FRED(미국 경제지표)", "oecd_money": "OECD 통화량",
-             "oecd_cpi": "OECD 물가", "ecb": "ECB(유로존 통화량·물가)", "bis": "BIS 정책금리", "cnn_fg": "CNN 공포탐욕", "wsts": "WSTS 반도체 매출", "cal": "연준·BEA 일정"}
+             "oecd_cpi": "OECD 물가", "ecb": "ECB(유로존 통화량·물가)", "bis": "BIS 정책금리", "cnn_fg": "CNN 공포탐욕", "wsts": "WSTS 반도체 매출", "cal": "연준·BEA 일정",
+             "news": "뉴스 제목(구글 뉴스 검색·연준·MarketWatch)", "edgar": "미국 SEC 공시(기업 재무)"}
 
 def sources_status():
     st = {}
@@ -516,7 +542,7 @@ def main():
             if len(ps) > 1: doc["presets"] = ps
         json.dump(doc, open(os.path.join(SITE_DATA, f"t_{t}.json"), "w"), ensure_ascii=False, separators=(",", ":"), default=float)
         summary.append(dict(ticker=t, name=NAMES[t], price=doc["price"], chg_1d=doc["chg_1d"], lines=lines, uncertain=q["uncertain"],
-                            group=GROUPS.get(t, ""), bundle=_TK[t].get("bundle"), short_years=(doc["history"] or {}).get("years") if (doc["history"] or {}).get("short") else None, score=(doc["score"] or {}).get("score"), score_ok=bool((doc["score"] or {}).get("validated")), check=doc["scorecard"].get("grade", doc["scorecard"]["kind"]), q_phase=q.get("phase", "down"), big_phase=(b or {}).get("phase", "down") if b else None,
+                            group=GROUPS.get(t, ""), bundle=_TK[t].get("bundle"), short_years=(doc["history"] or {}).get("years") if (doc["history"] or {}).get("short") else None, synth=bool((doc["history"] or {}).get("synthetic")), score=(doc["score"] or {}).get("score"), score_ok=bool((doc["score"] or {}).get("validated")), check=doc["scorecard"].get("grade", doc["scorecard"]["kind"]), q_phase=q.get("phase", "down"), big_phase=(b or {}).get("phase", "down") if b else None,
                             p_bottom_q=qp.get("value"), p_top_q=(q.get("p_top_in") or {}).get("value"), p_bottom_big=b["p_bottom_in"]["value"] if b and b.get("p_bottom_in") else None,
                             p_top_big=b["p_top_in"]["value"] if b and b.get("p_top_in") else None))
     changes = changes_vs_previous(summary)
@@ -536,6 +562,13 @@ def main():
         warns.append(dict(level="warn", text=f"오늘 대단위급 계산이 실패한 종목({', '.join(names)})은 대단위급 결과를 표시하지 않습니다."))
     for nm in ("macro_market.json", "macro_intl.json"):
         for w in (_j(nm) or {}).get("warnings", []): warns.append(dict(level="warn", text=w))
+    # 화면 표시 전용 자료(뉴스 제목, 기업 재무). 실패해도 나머지 발행은 계속하고, 어제 것이 남는다.
+    from . import news as _news
+    from ..macro import fundamentals as _fund
+    for label, fn in (("뉴스", _news.build), ("기업 재무", _fund.build)):
+        try: fn(SITE_DATA)
+        except Exception as e:
+            print(f"  {label}: {e!r}", flush=True); warns.append(dict(level="warn", text=f"{label} 자료를 새로 만들지 못해 이전 것을 보여 줍니다 ({type(e).__name__})"))
     wd = "월화수목금토일"[S.ASOF.weekday()]
     meta = dict(asof=asof, generated_at=pd.Timestamp.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), data_time_note=f"{asof}({wd}) 미국 장 마감 기준",
                 warnings=warns, changes_today=changes, ok=True, preset="neutral", disclaimer=DISCLAIMER)

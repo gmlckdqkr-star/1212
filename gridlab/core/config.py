@@ -9,7 +9,7 @@ from .. import settings as _S
 _A = _yaml.safe_load(open(_os.path.join(_S.ROOT, "config", "assumptions.yaml"), encoding="utf-8"))["model"]
 ERP = _A["ERP"]; W_BUST = _A["W_BUST"]; W_BOOM = _A["W_BOOM"]; P_ARITH = _A["P_ARITH"]
 _T = _yaml.safe_load(open(_os.path.join(_S.ROOT, "config", "tickers.yaml"), encoding="utf-8"))
-CFG = {k: {kk: vv for kk, vv in v.items() if kk not in ("big_d", "name", "L", "group", "calib", "self", "pre", "bundle")} for k, v in _T.items()}
+CFG = {k: {kk: vv for kk, vv in v.items() if kk not in ("big_d", "name", "L", "group", "calib", "self", "pre", "bundle", "pre_name")} for k, v in _T.items()}
 BIG_D = {k: v["big_d"] for k, v in _T.items()}
 LEVN = {k: int(v.get("L", 1)) for k, v in _T.items()}            # 레버리지 배수
 NAMES = {k: v.get("name", k) for k, v in _T.items()}
