@@ -93,7 +93,7 @@ def _cycles(t):
             print(f"  cycles {t}: {e!r}", flush=True); _CYC[t] = None
     return _CYC[t]
 
-def _cycle_rows(cy, out, from_peak_pct=None):
+def _cycle_rows(cy, out, from_peak_pct=None, price=None):
     """화면용 과거 사이클 표(최근 8개)와, 지금 낙폭이 과거에 확정된 분기급 하락 몇 번보다 깊은지."""
     if cy is None or not len(cy): return
     c8 = cy.tail(8)
@@ -103,9 +103,27 @@ def _cycle_rows(cy, out, from_peak_pct=None):
                      for a, b, c, d, e, f, g, h, k, m in zip(c8["etf_prev_top_date"], c8["etf_bottom_date"], c8["etf_decline"], c8["etf_bear_days"],
                                                              c8["etf_top_date"], c8["etf_mult"], c8["etf_bull_days"], c8["synthetic"], c8["trough_confirmed"], c8["peak_confirmed"])]
     done = cy[cy["trough_confirmed"].astype(bool)].dropna(subset=["etf_decline"])     # 끝난(확정된) 하락만. 진행 중인 이번 하락은 비교 대상에서 뺀다
+    last = cy.iloc[-1]
+    if price is not None and from_peak_pct is not None and not bool(last["trough_confirmed"]) and pd.notna(last["etf_prev_top"]) and float(last["etf_prev_top"]) > 0 \
+            and str(last["etf_prev_top_date"])[:10] != str(out["state"].get("peak_date"))[:10]:
+        # 화면의 '고점'은 최근 2년 고점이라, 그 사이에 파동이 여러 번 있었으면 이번 하락 파동의 고점과 다르다.
+        # 과거 하락(파동 하나씩)과 견줄 때는 이번 파동의 고점 기준으로 맞춘다.
+        from_peak_pct = (price / float(last["etf_prev_top"]) - 1) * 100
+        out["state"].update(leg_peak_date=str(last["etf_prev_top_date"])[:10], leg_from_peak_pct=int(round(from_peak_pct)))
     if len(done) >= 3 and from_peak_pct is not None:
         k = int((done["etf_decline"] >= from_peak_pct).sum())
         out["state"].update(decline_pctile=int(round(k / len(done) * 100)), decline_n=int(len(done)), decline_deeper_than=k)
+
+def _history(t):
+    """자기 가격을 기초로 쓰는 종목(self)의 모형 자료 길이. 15년이 안 되면 화면에 '자료 짧음'으로 알린다."""
+    v = _TK[t]
+    if not v.get("self"): return None
+    try:
+        e = _raw(v["pre"][0]) if v.get("pre") else _raw(t)
+        yrs = (S.ASOF - e.index[0]).days / 365.25
+        return dict(since=int(e.index[0].year), years=int(yrs), short=bool(yrs < 15))
+    except Exception:
+        return None
 
 def _fair(t):
     gf = (_j("grid_fair.json") or {}).get(t, {}).get("fair")
@@ -206,7 +224,7 @@ def quarterly(t):
         x = tt[tt["ticker"] == t]
         out["ladder"] = [dict(side="down" if "하락" in s else "up", level=sig(l), vs_now=round(v), p21=int(round(a)), p63=int(round(b)), p252=int(round(c)))
                          for s, l, v, a, b, c in zip(x["side"], x["level"], x["vs_now_pct"], x["21d"], x["63d"], x["252d"])]
-    _cycle_rows(_cycles(t), out, out["state"]["from_peak_pct"])
+    _cycle_rows(_cycles(t), out, out["state"]["from_peak_pct"], None if _TK[t].get("tr_basis") else price)
     out["reasons"] = reasons_q(out)
     return out
 
@@ -489,7 +507,7 @@ def main():
                      next_top=nb or f"다음 분기급 고점 중앙 {q['top']['median_price']} ({q['top']['median_when']})")
         qp = q.get("p_bottom_in") or {}
         doc = dict(ticker=t, name=NAMES[t], asof=asof, price=sig(price), chg_1d=round((price / prev - 1) * 100, 1), lines=lines,
-                   quarterly=q, big=b, chart=chart(t, q, b), scorecard=scorecard(t), score=score_of(t), disclaimer=DISCLAIMER)
+                   quarterly=q, big=b, chart=chart(t, q, b), scorecard=scorecard(t), score=score_of(t), history=_history(t), disclaimer=DISCLAIMER)
         if b:
             ps = {"neutral": b}
             for k, tag in (("optimistic", "_opt"), ("pessimistic", "_pes"), ("rule", "_rule")):
@@ -498,7 +516,7 @@ def main():
             if len(ps) > 1: doc["presets"] = ps
         json.dump(doc, open(os.path.join(SITE_DATA, f"t_{t}.json"), "w"), ensure_ascii=False, separators=(",", ":"), default=float)
         summary.append(dict(ticker=t, name=NAMES[t], price=doc["price"], chg_1d=doc["chg_1d"], lines=lines, uncertain=q["uncertain"],
-                            group=GROUPS.get(t, ""), score=(doc["score"] or {}).get("score"), score_ok=bool((doc["score"] or {}).get("validated")), check=doc["scorecard"].get("grade", doc["scorecard"]["kind"]), q_phase=q.get("phase", "down"), big_phase=(b or {}).get("phase", "down") if b else None,
+                            group=GROUPS.get(t, ""), bundle=_TK[t].get("bundle"), short_years=(doc["history"] or {}).get("years") if (doc["history"] or {}).get("short") else None, score=(doc["score"] or {}).get("score"), score_ok=bool((doc["score"] or {}).get("validated")), check=doc["scorecard"].get("grade", doc["scorecard"]["kind"]), q_phase=q.get("phase", "down"), big_phase=(b or {}).get("phase", "down") if b else None,
                             p_bottom_q=qp.get("value"), p_top_q=(q.get("p_top_in") or {}).get("value"), p_bottom_big=b["p_bottom_in"]["value"] if b and b.get("p_bottom_in") else None,
                             p_top_big=b["p_top_in"]["value"] if b and b.get("p_top_in") else None))
     changes = changes_vs_previous(summary)
