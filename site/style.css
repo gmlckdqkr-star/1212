@@ -631,3 +631,46 @@ table.ptable td { white-space: nowrap; }
 .favnote { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
 .mrb .favword { font-size: 12.5px; }
 .lvl { font-size: 13px; color: var(--muted); } .lvl b { color: var(--text); font-weight: 600; }
+
+/* ---------- 화면 보기 전환(심플/자세히) ---------- */
+.topact { display: flex; align-items: center; gap: 8px; }
+.modeseg { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); }
+.modeseg button {
+  min-height: 36px; padding: 0 12px; border: 0; border-radius: 18px; background: transparent; color: var(--muted);
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.modeseg button[aria-pressed="true"] { background: var(--accent-weak); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
+body.simple .x-detail, body.simple .tapnote { display: none !important; }
+.simplenote { margin: 4px 2px 14px; font-size: 14px; color: var(--muted); text-align: center; }
+.linkbtn { border: 0; background: none; padding: 10px 2px; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.setlab { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+
+/* ---------- 초대 코드 화면 ---------- */
+body.locked .tabs, body.locked .topact { display: none; }
+.lockcard { margin-top: 24px; text-align: center; padding: 26px 18px 20px; }
+.lockcard h1 { font-size: 22px; margin: 6px 0 8px; }
+.lockmark { margin: 0; color: var(--accent); }
+#lockform { display: flex; gap: 8px; margin: 18px 0 8px; }
+#lockform input {
+  flex: 1; min-width: 0; min-height: 50px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--card2); color: var(--text); font: inherit; font-size: 18px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+}
+#lockform input::placeholder { color: var(--muted); font-weight: 400; letter-spacing: 0; text-transform: none; font-size: 16px; }
+#lockform input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.lockbtn {
+  min-height: 50px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--accent); color: #fff;
+  font: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+}
+.lockbtn:disabled { opacity: 0.6; }
+.lockmsg { min-height: 22px; margin: 4px 0 10px; color: var(--warn); font-size: 15px; }
+.lockmsg.wait { color: var(--muted); }
+
+/* ---------- 표: 화면보다 넓으면 안내, 점수표는 폭에 맞춤 ---------- */
+.tw.ovf::before {
+  content: "표를 옆으로 밀면 더 보입니다 →"; display: block; position: sticky; left: 0;
+  font-size: 12.5px; color: var(--muted); text-align: right; padding: 0 2px 4px;
+}
+table.ptable { font-size: 12.5px; letter-spacing: -0.02em; }
+table.ptable th, table.ptable td { padding: 8px 2px; min-width: 0; }
+table.ptable thead th { min-width: 0; font-size: 12px; }
+table.ptable th small, table.ptable td small { font-size: 11px; }

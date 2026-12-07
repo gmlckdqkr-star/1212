@@ -1,0 +1,65 @@
+name: invite-codes
+# 초대 코드 관리: 번호별로 끄기·켜기·만료일 정하기, 잠금 전체 끄기·켜기.
+# GitHub의 Actions 탭 → invite-codes → Run workflow 에서 고르고 실행하면 1~2분 뒤 앱에 반영된다.
+# 코드 원문은 여기서 다루지 않는다. 실행 기록이 공개되므로 새 코드 만들기(new/init)는 여기에 넣지 않는다.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: '무엇을 할까요'
+        type: choice
+        required: true
+        default: '상태만 보기'
+        options: ['상태만 보기', '끄기', '켜기', '만료일 정하기', '만료 없애기', '잠금 전체 끄기', '잠금 전체 켜기']
+      number:
+        description: '코드 번호 (예: 3). 끄기·켜기·만료에만 필요'
+        required: false
+      date:
+        description: '만료일 (예: 2027-03-31). 만료일 정하기에만 필요'
+        required: false
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency: { group: invite-codes, cancel-in-progress: false }
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env: { ACT: '${{ inputs.action }}', N: '${{ inputs.number }}', D: '${{ inputs.date }}' }
+    outputs: { changed: '${{ steps.c.outputs.changed }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply
+        shell: bash
+        run: |
+          case "$ACT" in
+            '끄기') python3 tools/invite_codes.py off "$N" ;;
+            '켜기') python3 tools/invite_codes.py on "$N" ;;
+            '만료일 정하기') [ -n "$D" ] || { echo "만료일을 적어 주세요 (예: 2027-03-31)"; exit 1; }; python3 tools/invite_codes.py exp "$N" "$D" ;;
+            '만료 없애기') python3 tools/invite_codes.py exp "$N" none ;;
+            '잠금 전체 끄기') python3 tools/invite_codes.py lock off ;;
+            '잠금 전체 켜기') python3 tools/invite_codes.py lock on ;;
+            *) python3 tools/invite_codes.py list ;;
+          esac | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: commit
+        id: c
+        shell: bash
+        run: |
+          if git diff --quiet -- site/access.json; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add site/access.json
+          git commit -q -m "invite codes: $ACT ${N:+#$N} [skip ci]"
+          git pull --rebase -q && git push -q
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.c.outputs.changed == 'true'
+        with: { path: site }
+  deploy:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.dp.outputs.page_url }}' }
+    steps:
+      - id: dp
+        uses: actions/deploy-pages@v4

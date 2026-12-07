@@ -1,0 +1,70 @@
+{
+ "enabled": true,
+ "kdf": {
+  "name": "PBKDF2-SHA256",
+  "iter": 100000,
+  "salt": "1a22d3b843c1170cf58a70e6f2739a4d"
+ },
+ "codes": [
+  {
+   "n": 1,
+   "h": "3b4abe5ea75230e241c4e01d45a5104e0f042227396938c0b67538f113f15fb6",
+   "on": true,
+   "exp": null
+  },
+  {
+   "n": 2,
+   "h": "15d62cfd0c1f0303bcb340642d0c11150fae816428e5860cd89f566b7e1e4bc3",
+   "on": true,
+   "exp": null
+  },
+  {
+   "n": 3,
+   "h": "e6fce8ca87b1ad18eb98940160dd0cd46398f0241a1d40cfe3d573959f93314b",
+   "on": true,
+   "exp": null
+  },
+  {
+   "n": 4,
+   "h": "b28e6892eff1bf2cf7715fe55765c34922f6c68836b27fa76f59977a072df7f7",
+   "on": true,
+   "exp": null
+  },
+  {
+   "n": 5,
+   "h": "bc55ca7e1a6004a2f21001736c875edfc440cf458a1771dee66297597861bb0d",
+   "on": true,
+   "exp": null
+  },
+  {
+   "n": 6,
+   "h": "2f6be51d43085fc65b681901121dbefa63ea0fa413d9141a54661b4a932c466f",
+   "on": true,
+   "exp": null
+  },
+  {
+   "n": 7,
+   "h": "9726cfd0c9267ba45088acfc8dee3b84af1cc9cb069a4a04e8bb194664d903e0",
+   "on": true,
+   "exp": null
+  },
+  {
+   "n": 8,
+   "h": "2f97f98729f0bb8a6e879e787b3db3e1a964a5c33f60dc6fb0d0d07b73e21af6",
+   "on": true,
+   "exp": null
+  },
+  {
+   "n": 9,
+   "h": "2282a82f6ac5900eac327d35578c62ddfb5d52f4c20b6dea14b325fb235f6cda",
+   "on": true,
+   "exp": null
+  },
+  {
+   "n": 10,
+   "h": "cb451ecb79dfbc048022bdd440b96411372032d2dc2a588f25d987310494ef5f",
+   "on": true,
+   "exp": null
+  }
+ ]
+}

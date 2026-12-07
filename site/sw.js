@@ -1,7 +1,7 @@
 /* 격자 변곡점 service worker
    - 앱 껍데기(html/css/js/아이콘): 캐시에서 바로 보여 주고 뒤에서 갱신
-   - data/*.json: 네트워크 우선, 실패하면 마지막 캐시 (X-SW-Fallback 헤더로 표시) */
-const SHELL_CACHE = 'shell-v7';
+   - data/*.json, access.json: 네트워크 우선, 실패하면 마지막 캐시 (X-SW-Fallback 헤더로 표시) */
+const SHELL_CACHE = 'shell-v8';
 const DATA_CACHE = 'data-v1';
 const SHELL = [
   './', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
@@ -20,8 +20,9 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+/* access.json(초대 코드 목록)도 항상 새로 받아야 코드 끄기·만료가 바로 반영된다 */
 function isData(url) {
-  return /\/data\/[^/]+\.json$/.test(url.pathname);
+  return /\/data\/[^/]+\.json$/.test(url.pathname) || /\/access\.json$/.test(url.pathname);
 }
 
 async function networkFirst(req) {
