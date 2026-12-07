@@ -146,7 +146,7 @@ ul.plain li { margin: 4px 0; }
   display: flex; flex-direction: column; gap: 2px; min-width: 0;
   background: var(--card2); border-radius: 12px; padding: 10px 12px; text-decoration: none; color: var(--text); min-height: 44px;
 }
-.mname { font-size: 13.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mname { font-size: 13.5px; color: var(--muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-height: 2.6em; line-height: 1.3; }
 .mval { font-size: 24px; font-weight: 700; line-height: 1.2; }
 .mval small { font-size: 14px; font-weight: 500; margin-left: 2px; color: var(--muted); }
 .mrow { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 4px; }
@@ -505,3 +505,37 @@ svg.icsvg { touch-action: pan-y; cursor: crosshair; }
 .xh { stroke: var(--text); stroke-opacity: 0.55; }
 #pricesec .legend { margin-top: 8px; }
 .ictip[hidden], .icreset[hidden] { display: none; }
+
+/* 홈: 지금 눈여겨볼 것 */
+.focus .fcap { margin: 14px 0 6px; font-size: 13.5px; color: var(--muted); }
+.focus .fcap:first-of-type { margin-top: 10px; }
+.focus .fcap b { font-weight: 600; color: var(--text); }
+.focus .flist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.focus .flist a {
+  display: grid; grid-template-columns: minmax(0, 1fr) 76px 3.4em; align-items: center; gap: 10px;
+  min-height: 44px; padding: 2px 2px; text-decoration: none; color: var(--text);
+}
+.focus .flist a:active { background: var(--card2); border-radius: 10px; }
+.fnm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+.fnm b { font-size: 16px; margin-right: 5px; }
+.fnm .muted { font-size: 13.5px; }
+.fbar { display: block; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.fbar i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+.fbar.top i { background: var(--warn); }
+.fpc { text-align: right; font-size: 17px; font-variant-numeric: tabular-nums; }
+.fext { margin: 14px 0 0; font-size: 13.5px; line-height: 1.6; }
+.fext .sep { color: var(--muted); margin: 0 6px; }
+.fext a { text-decoration: none; }
+
+/* 홈: 종목 줄의 확률 막대 */
+.tmeter { display: flex; align-items: center; gap: 8px; margin: 6px 0 8px; }
+.tmbar { flex: 1 1 auto; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.tmbar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+.tmeter.top .tmbar i { background: var(--warn); }
+.tmlab { flex: 0 0 auto; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tmlab b { color: var(--text); font-weight: 600; }
+
+/* 자료 기준: 경고가 없을 때는 카드 없이 한 줄 */
+.timeline { display: block; margin: 0 0 4px; padding: 0 2px; }
+.timeline .dtime { margin: 0; font-size: 13.5px; color: var(--muted); }
+.timeline .dtime b { font-weight: 600; color: var(--text); }

@@ -927,6 +927,25 @@
     var c = CHECK[v] || ['검증 ' + v, 'muted'];
     return badge(c[0], c[1]);
   }
+  /* 분기급 확률: 하락 파동이면 '바닥이 이미 형성됐을 확률', 상승 파동이면 '고점이 이미 형성됐을 확률' */
+  function qProb(t) {
+    if (!isObj(t)) return null;
+    if (typeof t.p_bottom_q === 'number') return { v: t.p_bottom_q, kind: 'bot', word: '바닥 형성' };
+    if (typeof t.p_top_q === 'number') return { v: t.p_top_q, kind: 'top', word: '고점 형성' };
+    return null;
+  }
+  /* 막대가 확률을 이미 보여 주므로, 줄 글에서 같은 확률 문구는 뺀다 */
+  function qLineText(line, p) {
+    var s = String(line).replace(/^분기급\s*/, '');
+    if (p) s = s.replace(/,?\s*(바닥|고점 형성) 확률\s*\d+%\s*$/, '');
+    return s || '–';
+  }
+  function tmeter(p) {
+    if (!p) return '';
+    var w = Math.max(0, Math.min(100, p.v));
+    return '<span class="tmeter ' + p.kind + '"><span class="tmbar"><i style="width:' + w + '%"></i></span>' +
+      '<span class="tmlab">' + esc(p.word) + ' <b>' + fmt(p.v) + '%</b></span></span>';
+  }
   function tickerBtn(t) {
     if (!isObj(t) || !has(t.ticker)) return '';
     var l = isObj(t.lines) ? t.lines : {};
@@ -934,7 +953,8 @@
     return '<a class="tbtn" href="#/t/' + encodeURIComponent(t.ticker) + '">' +
       '<span class="trow"><span class="tid"><b>' + esc(t.ticker) + '</b><span class="tname">' + esc(t.name || '') + '</span></span>' +
       '<span class="tpx"><b>' + fmt(t.price) + '</b>' + chg(t.chg_1d, '%') + '</span></span>' +
-      '<span class="tline"><i>분기급</i><span>' + (has(l.quarterly) ? esc(String(l.quarterly).replace(/^분기급\s*/, '')) : '자료 없음') + '</span></span>' +
+      tmeter(qProb(t)) +
+      '<span class="tline"><i>분기급</i><span>' + (has(l.quarterly) ? esc(qLineText(l.quarterly, qProb(t))) : '자료 없음') + '</span></span>' +
       '<span class="tline"><i>대단위급</i><span>' + (has(l.big) ? esc(String(l.big).replace(/^대단위급\s*/, '')) : '계산 준비 중') + '</span></span>' +
       (badges ? '<span class="tbadges">' + badges + '</span>' : '') +
       '</a>';
@@ -952,12 +972,40 @@
     }).join('');
   }
 
+  /* 맨 위 '지금 눈여겨볼 것': 분기급 확률이 높은 종목과 극단 구간 지표 */
+  function focusBlock(tk, market) {
+    var list = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker) && qProb(t); });
+    if (!list.length) return null;
+    var byKind = function (k) {
+      return list.filter(function (t) { return qProb(t).kind === k; })
+        .sort(function (a, b) { return qProb(b).v - qProb(a).v; }).slice(0, 3);
+    };
+    var row = function (t) {
+      var p = qProb(t), w = Math.max(0, Math.min(100, p.v));
+      return '<li><a href="#/t/' + encodeURIComponent(t.ticker) + '">' +
+        '<span class="fnm"><b>' + esc(t.ticker) + '</b> <span class="muted">' + esc(t.name || '') + '</span></span>' +
+        '<span class="fbar ' + p.kind + '"><i style="width:' + w + '%"></i></span>' +
+        '<b class="fpc">' + fmt(p.v) + '%</b></a></li>';
+    };
+    var h = '', bot = byKind('bot'), top = byKind('top');
+    if (bot.length) h += '<p class="fcap">분기급 <b>바닥이 이미 형성됐을</b> 확률이 높은 순</p><ol class="flist">' + bot.map(row).join('') + '</ol>';
+    if (top.length) h += '<p class="fcap">분기급 <b>고점이 이미 형성됐을</b> 확률이 높은 순</p><ol class="flist">' + top.map(row).join('') + '</ol>';
+    var ext = sortCards(market && market.cards).filter(function (c) { return /extreme/.test(String(c.band_key || '')) || c.band === '극단'; });
+    if (ext.length) {
+      h += '<p class="fext"><span class="muted">극단 구간 지표</span> ' + ext.map(function (c) {
+        return '<a href="' + cardHref(c) + '">' + esc(c.name || '–') + '</a>';
+      }).join('<span class="sep">·</span>') + '</p>';
+    }
+    return h || null;
+  }
+
   async function viewHome() {
     var r = await Promise.all([load('meta'), load('tickers'), load('market'), load('econ')]);
     var meta = r[0], tk = r[1], market = r[2], econ = r[3];
     var h = '<h1 class="sr">홈</h1>';
-    /* 1. 자료 시각과 경고 */
-    h += '<section class="card timecard" aria-label="자료 기준"><p class="dtime"><span class="muted">자료 기준</span> <b>' + dataTime(meta, tk) + '</b></p>';
+    /* 1. 자료 시각과 경고 — 경고가 없으면 한 줄로만 */
+    var hasWarn = !meta || (isObj(meta.stale) && meta.stale.is_stale) || arr(meta && meta.warnings).some(function (w) { return isObj(w) && has(w.text); });
+    h += '<section class="' + (hasWarn ? 'card timecard' : 'timeline') + '" aria-label="자료 기준"><p class="dtime"><span class="muted">자료 기준</span> <b>' + dataTime(meta, tk) + '</b></p>';
     if (meta && isObj(meta.stale) && meta.stale.is_stale) {
       h += '<div class="banner warn" role="alert">⚠ 자료가 ' + (has(meta.stale.hours) ? esc(meta.stale.hours) + '시간째 ' : '') + '갱신되지 않았습니다. 마지막 결과입니다.</div>';
     }
@@ -970,7 +1018,11 @@
     }
     h += '</section>';
 
-    /* 2. 핵심 지표 */
+    /* 2. 지금 눈여겨볼 것 */
+    var fb = focusBlock(tk, market);
+    if (fb) h += '<section class="card lead-sec focus"><h2>지금 눈여겨볼 것</h2>' + fb + '</section>';
+
+    /* 3. 핵심 지표 */
     var sp = splitCore(market && market.cards);
     h += '<section class="card lead-sec"><h2>핵심 지표</h2>' + safe(function () {
       if (!sp.core.length) return null;
