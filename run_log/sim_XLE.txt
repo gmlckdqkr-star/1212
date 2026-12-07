@@ -1,4 +1,4 @@
-XLE simulated n=200000 H=2520 in 118.6s
+XLE simulated n=200000 H=2520 in 53.1s
   P(bottom intraday low already in [59.55]) = 37.9% | P(closing low already in [59.87]) = 39.4% | bottom confirmed within horizon: 100.0%
   P(underlying closing trough already in) = 40.6%
   new-low branch (62.1%): bottom price pct [5,10,25,50,75,90,95] = [22.64 27.98 39.33 50.79 56.54 58.55 59.07] ; date pct = ['2026-12-18', '2026-12-30', '2027-02-04', '2027-05-20', '2028-02-14', '2028-11-08', '2029-05-04']
