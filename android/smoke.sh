@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# 가상 휴대폰에서 앱을 깔고 켜 본다. 잠금 화면이 뜨고, 틀린 코드를 넣으면 "맞지 않습니다"가 나와야 통과.
+# (진짜 초대 코드는 여기서 절대 쓰지 않는다.)
+set -uo pipefail
+PKG=app.gridlab.viewer
+OUT=smoke_out; mkdir -p "$OUT"
+
+dump() {  # $1 = 이름. 화면에 보이는 글자를 뽑아 저장
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb exec-out cat /sdcard/ui.xml > "$OUT/$1.xml" 2>/dev/null
+  python3 - "$OUT/$1.xml" <<'PY' > "$OUT/$1.txt" 2>/dev/null || true
+import re, sys
+s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+for m in re.finditer(r'<node [^>]*>', s):
+    n = m.group(0)
+    t = re.search(r' text="([^"]*)"', n); c = re.search(r' class="([^"]*)"', n); b = re.search(r' bounds="([^"]*)"', n)
+    if (t and t.group(1)) or (c and 'EditText' in c.group(1)):
+        print((c.group(1) if c else ''), (b.group(1) if b else ''), (t.group(1) if t else ''), sep='\t')
+PY
+}
+
+adb install -r etf-app.apk || { echo "설치 실패"; exit 1; }
+adb shell am start -W -n "$PKG/.MainActivity" || { echo "실행 실패"; exit 1; }
+sleep 30
+adb exec-out screencap -p > "$OUT/shot1.png"
+dump ui1; sleep 3; dump ui1
+echo "--- 화면 1 ---"; cut -c1-160 "$OUT/ui1.txt" | head -20
+
+# 입력 칸을 눌러 틀린 코드를 넣어 본다
+XY="$(awk -F'\t' '/EditText/ {print $2; exit}' "$OUT/ui1.txt" | python3 -c "
+import re,sys
+m = re.findall(r'\d+', sys.stdin.read())
+print((int(m[0])+int(m[2]))//2, (int(m[1])+int(m[3]))//2) if len(m) >= 4 else print('')")"
+if [ -n "$XY" ]; then
+  adb shell input tap $XY; sleep 2
+  adb shell input text "9-TEST-FAIL"; sleep 1
+  adb shell input keyevent 66
+  sleep 20
+  adb exec-out screencap -p > "$OUT/shot2.png"
+  dump ui2
+  echo "--- 화면 2 ---"; cut -c1-160 "$OUT/ui2.txt" | head -20
+fi
+
+adb logcat -d > "$OUT/logcat_all.txt" 2>/dev/null
+grep -E "AndroidRuntime|FATAL EXCEPTION|chromium" "$OUT/logcat_all.txt" | tail -80 > "$OUT/log.txt"; rm -f "$OUT/logcat_all.txt"
+PID="$(adb shell pidof "$PKG" | tr -d '\r')"
+FOCUS="$(adb shell dumpsys window | grep -E 'mCurrentFocus' | tr -d '\r')"
+echo "pid=$PID"; echo "$FOCUS"
+
+fail=0
+[ -n "$PID" ] || { echo "실패: 앱이 꺼져 있습니다"; fail=1; }
+grep -q "FATAL EXCEPTION" "$OUT/log.txt" && grep -q "$PKG" "$OUT/log.txt" && { echo "실패: 앱 오류 기록이 있습니다"; fail=1; }
+grep -q "초대 코드를 넣어 주세요" "$OUT/ui1.txt" || { echo "실패: 잠금 화면 글자를 찾지 못했습니다"; fail=1; }
+if [ -n "$XY" ]; then
+  grep -q "코드가 맞지 않습니다" "$OUT/ui2.txt" || { echo "실패: 틀린 코드에 대한 안내가 나오지 않았습니다"; fail=1; }
+else
+  echo "실패: 입력 칸을 찾지 못했습니다"; fail=1
+fi
+{ echo "pid=$PID"; echo "$FOCUS"; echo "fail=$fail"; } > "$OUT/result.txt"
+exit $fail
