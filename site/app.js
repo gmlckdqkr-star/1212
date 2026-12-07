@@ -972,6 +972,17 @@
     }).join('');
   }
 
+  /* 마지막 계산 뒤 지난 시간. 평일마다 계산하므로 주말을 넘겨도 약 3일. 100시간을 넘으면 멈춘 것으로 본다.
+     계산이 멈추면 자료 파일도 그대로라서, 멈췄는지는 화면에서 지금 시각과 비교해 판단한다. */
+  function staleHours(meta) {
+    if (!isObj(meta)) return null;
+    if (isObj(meta.stale) && meta.stale.is_stale) return has(meta.stale.hours) ? Number(meta.stale.hours) || 100 : 100;
+    var g = Date.parse(meta.generated_at);
+    if (!isFinite(g)) return null;
+    var hrs = (Date.now() - g) / 3600000;
+    return hrs > 100 ? hrs : null;
+  }
+
   /* 맨 위 '지금 눈여겨볼 것': 분기급 확률이 높은 종목과 극단 구간 지표 */
   function focusBlock(tk, market) {
     var list = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker) && qProb(t); });
@@ -1004,10 +1015,11 @@
     var meta = r[0], tk = r[1], market = r[2], econ = r[3];
     var h = '<h1 class="sr">홈</h1>';
     /* 1. 자료 시각과 경고 — 경고가 없으면 한 줄로만 */
-    var hasWarn = !meta || (isObj(meta.stale) && meta.stale.is_stale) || arr(meta && meta.warnings).some(function (w) { return isObj(w) && has(w.text); });
+    var staleH = staleHours(meta);
+    var hasWarn = !meta || staleH != null || arr(meta && meta.warnings).some(function (w) { return isObj(w) && has(w.text); });
     h += '<section class="' + (hasWarn ? 'card timecard' : 'timeline') + '" aria-label="자료 기준"><p class="dtime"><span class="muted">자료 기준</span> <b>' + dataTime(meta, tk) + '</b></p>';
-    if (meta && isObj(meta.stale) && meta.stale.is_stale) {
-      h += '<div class="banner warn" role="alert">⚠ 자료가 ' + (has(meta.stale.hours) ? esc(meta.stale.hours) + '시간째 ' : '') + '갱신되지 않았습니다. 마지막 결과입니다.</div>';
+    if (staleH != null) {
+      h += '<div class="banner warn" role="alert">⚠ 자료가 ' + (staleH >= 48 ? Math.floor(staleH / 24) + '일째 ' : Math.round(staleH) + '시간째 ') + '갱신되지 않았습니다. 마지막 결과를 보여 드립니다. 자동 실행이 멈췄을 수 있습니다.</div>';
     }
     if (!meta) h += '<p class="muted small">자료 기준 정보(meta)를 받지 못했습니다.</p>';
     var warns = arr(meta && meta.warnings).filter(function (w) { return isObj(w) && has(w.text); });
