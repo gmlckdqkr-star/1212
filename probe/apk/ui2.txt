@@ -1,0 +1,10 @@
+android.webkit.WebView	[0,24][320,640]	초대 코드 · 격자 변곡점
+android.widget.TextView	[16,38][98,64]	격자 변곡점
+android.widget.TextView	[35,177][285,206]	초대 코드를 넣어 주세요
+android.widget.TextView	[35,213][285,293]	초대받은 사람만 보는 화면입니다. 코드를 한 번 넣으면 이 기기에서는 다시 묻지 않습니다.
+android.view.View	[35,310][36,312]	초대 코드
+android.widget.EditText	[35,310][208,361]	9-TEST-FAIL
+android.widget.Button	[215,310][285,361]	확인
+android.view.View	[35,368][285,416]	코드가 맞지 않습니다. 글자와 숫자를 다시 확인해 주세요.
+android.widget.TextView	[35,425][285,491]	대문자·소문자와 줄표(-)는 상관없습니다. 아이폰은 홈 화면에 추가한 앱에서 처음 한 번 코드를 다시 묻습니다.
+android.widget.TextView	[16,545][304,566]	수리적 참고 자료이며 투자 조언이 아님
