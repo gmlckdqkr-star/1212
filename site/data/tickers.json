@@ -13,7 +13,8 @@
 },
 "uncertain": true,
 "p_bottom_q": 39,
-"p_bottom_big": 17
+"p_bottom_big": 17,
+"p_top_big": null
 },
 {
 "ticker": "USD",
@@ -22,12 +23,13 @@
 "chg_1d": -14.2,
 "lines": {
 "quarterly": "분기급 하락 중, 바닥 확률 28%",
-"big": "대단위급 계산 준비 중",
-"next_top": "다음 분기급 고점 중앙 72.6 (2027년 6월 하순)"
+"big": "대단위급 바닥 확률 15% (검증 표본 적음)",
+"next_top": "다음 대고점 중앙 133.0 (2028년 12월 상순), 80% 구간 13.6~788.0"
 },
 "uncertain": true,
 "p_bottom_q": 28,
-"p_bottom_big": null
+"p_bottom_big": 15,
+"p_top_big": null
 },
 {
 "ticker": "SOXX",
@@ -36,12 +38,13 @@
 "chg_1d": -6.6,
 "lines": {
 "quarterly": "분기급 하락 중, 바닥 확률 44%",
-"big": "대단위급 계산 준비 중",
-"next_top": "다음 분기급 고점 중앙 195.0 (2027년 6월 상순)"
+"big": "대단위급 바닥 확률 38% (검증 표본 적음)",
+"next_top": "다음 대고점 중앙 228.0 (2027년 12월 상순), 80% 구간 126.0~649.0"
 },
 "uncertain": false,
 "p_bottom_q": 44,
-"p_bottom_big": null
+"p_bottom_big": 38,
+"p_top_big": null
 },
 {
 "ticker": "TQQQ",
@@ -50,12 +53,13 @@
 "chg_1d": -8.0,
 "lines": {
 "quarterly": "분기급 하락 중, 바닥 확률 20%",
-"big": "대단위급 계산 준비 중",
-"next_top": "다음 분기급 고점 중앙 98.3 (2028년 8월 상순)"
+"big": "대단위급 상승 중, 고점 형성 확률 52% (검증 표본 적음)",
+"next_top": "다음 대바닥 중앙 14.5 (2028년 8월 하순), 80% 구간 1.1~288.0"
 },
 "uncertain": false,
 "p_bottom_q": 20,
-"p_bottom_big": null
+"p_bottom_big": null,
+"p_top_big": 52
 },
 {
 "ticker": "QLD",
@@ -64,12 +68,13 @@
 "chg_1d": -5.3,
 "lines": {
 "quarterly": "분기급 하락 중, 바닥 확률 23%",
-"big": "대단위급 계산 준비 중",
-"next_top": "다음 분기급 고점 중앙 127.0 (2028년 8월 중순)"
+"big": "대단위급 상승 중, 고점 형성 확률 49% (검증 표본 적음)",
+"next_top": "다음 대바닥 중앙 39.2 (2028년 5월 중순), 80% 구간 11.3~230.0"
 },
 "uncertain": false,
 "p_bottom_q": 23,
-"p_bottom_big": null
+"p_bottom_big": null,
+"p_top_big": 49
 },
 {
 "ticker": "QQQM",
@@ -78,12 +83,13 @@
 "chg_1d": -2.6,
 "lines": {
 "quarterly": "분기급 하락 중, 바닥 확률 28%",
-"big": "대단위급 계산 준비 중",
-"next_top": "다음 분기급 고점 중앙 388.0 (2028년 9월 상순)"
+"big": "대단위급 상승 중, 고점 형성 확률 48% (검증 표본 적음)",
+"next_top": "다음 대바닥 중앙 214.0 (2027년 10월 상순), 80% 구간 134.0~438.0"
 },
 "uncertain": false,
 "p_bottom_q": 28,
-"p_bottom_big": null
+"p_bottom_big": null,
+"p_top_big": 48
 },
 {
 "ticker": "SPY",
@@ -92,12 +98,13 @@
 "chg_1d": -1.5,
 "lines": {
 "quarterly": "분기급 하락 중, 바닥 확률 57%",
-"big": "대단위급 계산 준비 중",
-"next_top": "다음 분기급 고점 중앙 1061.0 (2029년 3월 하순)"
+"big": "대단위급 상승 중, 고점 형성 확률 27% (검증 표본 적음)",
+"next_top": "다음 대바닥 중앙 620.0 (2028년 8월 하순), 80% 구간 453.0~1304.0"
 },
 "uncertain": false,
 "p_bottom_q": 57,
-"p_bottom_big": null
+"p_bottom_big": null,
+"p_top_big": 27
 },
 {
 "ticker": "SCHD",
@@ -106,12 +113,13 @@
 "chg_1d": 0.3,
 "lines": {
 "quarterly": "분기급 하락 중, 바닥 확률 87%",
-"big": "대단위급 계산 준비 중",
-"next_top": "다음 분기급 고점 중앙 44.0 (2028년 1월 하순)"
+"big": "대단위급 상승 중, 고점 형성 확률 13% (검증 표본 적음)",
+"next_top": "다음 대바닥 중앙 32.4 (2028년 11월 상순), 80% 구간 23.4~53.0"
 },
 "uncertain": false,
 "p_bottom_q": 87,
-"p_bottom_big": null
+"p_bottom_big": null,
+"p_top_big": 13
 },
 {
 "ticker": "GDE",
@@ -120,12 +128,13 @@
 "chg_1d": 0.3,
 "lines": {
 "quarterly": "분기급 하락 중, 바닥 확률 71%",
-"big": "대단위급 계산 준비 중",
-"next_top": "다음 분기급 고점 중앙 64.2 (2027년 9월 중순)"
+"big": "대단위급 바닥 확률 62% (검증 표본 적음)",
+"next_top": "다음 대고점 중앙 65.7 (2028년 2월 상순), 80% 구간 48.6~128.0"
 },
 "uncertain": false,
 "p_bottom_q": 71,
-"p_bottom_big": null
+"p_bottom_big": 62,
+"p_top_big": null
 }
 ]
 }
