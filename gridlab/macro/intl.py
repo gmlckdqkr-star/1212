@@ -37,9 +37,9 @@ def _ecb(nm):
 
 def _yoy(s): return L.yoy(s, 4)
 
-def _ds(s, n=120):
-    s = s.loc[s.index[-1] - pd.DateOffset(years=15):]
-    if len(s) > n: s = s.iloc[np.linspace(0, len(s) - 1, n).astype(int)]
+def _ds(s):
+    """차트용 월별 값. 받아 둔 기간 전체를 솎아 내지 않고 그대로 싣는다(화면에서 넓게 축소해 볼 수 있게)."""
+    s = s.dropna()
     return [[d.strftime("%Y-%m"), round(float(v), 2)] for d, v in s.items()]
 
 def build():
