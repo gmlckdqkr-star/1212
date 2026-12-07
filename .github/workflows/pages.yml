@@ -1,0 +1,23 @@
+name: pages-only
+# 화면 코드(site/)만 바뀌었을 때, 다시 계산하지 않고 배포만 한다.
+# 숫자 계산과 배포는 daily-update가 맡는다.
+on:
+  push:
+    branches: [claude/project-thread-bu8wdq]
+    paths: ['site/**', '!site/data/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: { group: pages-only, cancel-in-progress: true }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.dp.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - id: dp
+        uses: actions/deploy-pages@v4
