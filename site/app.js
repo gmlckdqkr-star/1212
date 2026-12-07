@@ -920,11 +920,12 @@
     if (!r) return '';
     var hasFav = typeof r.fav === 'number';
     var cls = hasFav ? (TONE[r.tone] || 'mid') : 'none';
-    var conv = r.basis === 'convention';
+    var conv = r.basis === 'convention' || r.basis === 'data_short';
+    var tag = r.basis === 'convention' ? '통념' : r.basis === 'data_short' ? '자료 짧음' : '';
     var word = hasFav ? esc(r.tone || '') : '방향 없음';
     var bar = '<span class="favtrack' + (conv ? ' conv' : '') + '" aria-hidden="true">' +
       (hasFav ? '<i class="' + cls + '" style="left:' + Math.max(0, Math.min(100, r.fav)) + '%"></i>' : '') + '</span>';
-    var lab = '<b class="favword ' + cls + '">' + word + '</b>' + (conv && hasFav ? '<small class="favtag">통념</small>' : '');
+    var lab = '<b class="favword ' + cls + '">' + word + '</b>' + (tag && hasFav ? '<small class="favtag">' + tag + '</small>' : '');
     if (!full) return '<span class="fav" title="' + esc(r.note || '') + '">' + bar + lab + '</span>';
     return '<div class="favfull"><div class="favends"><span>부담</span><span>시장에 우호적</span></div>' +
       '<div class="fav">' + bar + lab + '</div>' +
@@ -1112,7 +1113,7 @@
     var sp = splitCore(market && market.cards);
     h += '<section class="card lead-sec"><h2>핵심 지표</h2>' + safe(function () {
       if (!sp.core.length) return null;
-      return '<div class="mgrid">' + sp.core.map(marketMini).join('') + '</div><p class="muted small tapnote">막대는 모두 같은 방향입니다. 오른쪽일수록 시장에 우호적, 왼쪽일수록 부담입니다. 과거에 그 구간일 때 1년 뒤 수익률이 근거이고, 근거가 약하면 ‘통념’이라고 표시합니다. 카드를 누르면 추이 차트가 열립니다.</p>';
+      return '<div class="mgrid">' + sp.core.map(marketMini).join('') + '</div><p class="muted small tapnote">막대는 모두 같은 방향입니다. 오른쪽일수록 시장에 우호적, 왼쪽일수록 부담입니다. 과거에 그 구간일 때 1년 뒤 수익률이 근거이고, 근거가 약하면 ‘통념’이나 ‘자료 짧음’이라고 표시합니다. 카드를 누르면 추이 차트가 열립니다.</p>';
     }) + '</section>';
 
     /* 3. 종목 (분야별 목차) */

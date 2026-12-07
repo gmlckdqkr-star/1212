@@ -55,13 +55,16 @@ def reading(cid, x, p_now, target=None, target_name="S&P500"):
             elif pb is not None and pb > 0.95: out.update(good="high", basis="data")
     except Exception:
         pass
+    if out["basis"] == "data" and out.get("n", 0) < 360: out["basis"] = "data_short"      # 30년 미만: 우연일 가능성을 표시
     if out["good"] is None and conv: out.update(good=conv, basis="convention")
     if out["good"] and p_now is not None:
         fav = 100 - p_now if out["good"] == "low" else p_now
         out["fav"] = int(round(fav)); out["tone"] = "우호적" if fav >= 200 / 3 else "부담" if fav <= 100 / 3 else "중립"
     zs = out.get("zones")
     ev = f"(과거 {out['since']}년부터: 낮은 구간일 때 {target_name} 1년 뒤 평균 {zs[0]['mean']:+.1f}%, 높은 구간일 때 {zs[2]['mean']:+.1f}%)" if zs else ""
-    if out["basis"] == "data": out["note"] = f"{WORD[out['good']]} 우호적 {ev}" + (" 통념과는 반대입니다." if conv and conv != out["good"] else "")
+    if out["basis"] in ("data", "data_short"):
+        out["note"] = (f"{WORD[out['good']]} 우호적 {ev}" + (" 통념과는 반대입니다." if conv and conv != out["good"] else "")
+                       + (f" 자료가 {out['n'] // 12}년치뿐이라 우연일 수 있습니다." if out["basis"] == "data_short" else ""))
     elif out["basis"] == "convention": out["note"] = f"통념상 {WORD[out['good']]} 우호적. 다만 과거 자료에서는 차이가 뚜렷하지 않았습니다 {ev}" if zs else f"통념상 {WORD[out['good']]} 우호적 (검증할 과거 자료가 짧음)"
     else: out["note"] = "높낮이와 그 뒤 수익률 사이에 뚜렷한 관계가 없었습니다 " + ev if zs else "방향을 판단할 과거 자료가 부족합니다"
     return out
