@@ -4,7 +4,9 @@ import numpy as np, pandas as pd
 from .. import settings as S
 from .load import fred, yf, pctile, band, chg, spark, stale_days, cfg, series_pack, yoy, wsts_monthly
 
+_SIG = {}
 def _card(id, name, s, unit, hist, rules, period, digits=2, extra=None, value=None):
+    _SIG[id] = hist
     v = float(s.iloc[-1]) if value is None else value
     p = pctile(hist, v); bd = band(p, rules)
     d = dict(id=id, name=name, value=round(v, digits), unit=unit, chg_1w=None if chg(s, 7) is None else round(chg(s, 7), digits),
@@ -13,6 +15,56 @@ def _card(id, name, s, unit, hist, rules, period, digits=2, extra=None, value=No
              stale_days=stale_days(s.index[-1]), spark=spark(s), series=series_pack(s, 4 if digits >= 2 else 2))
     if extra: d.update(extra)
     return d
+
+# ---------------- 같은 방향으로 읽기: 이 구간일 때 그 뒤 시장은 어땠나 ----------------
+# 통념상 '시장에 우호적'인 쪽. 과거 자료에서 방향이 뚜렷하면 자료를 따르고, 뚜렷하지 않을 때만 통념을 (표시를 달고) 쓴다.
+CONV = {"buffett": "low", "feargreed": "low", "m2": "high", "netliq": "high", "vix": None, "hy": "low", "semis": None,
+        "rates": "low", "real10y": "low", "trend": "high", "dollar": "low", "copper_gold": "high"}
+WORD = {"low": "낮을수록", "high": "높을수록"}
+LAG = {"m2": 1, "semis": 2}
+
+def _target(name="^GSPC"):
+    e = yf(name)
+    return None if e is None else e["Close"].resample("ME").last().dropna()
+
+def _boot(lo, hi, f, reps=2000, block=12, seed=3):
+    """낮은 구간 − 높은 구간의 1년 뒤 평균 수익률 차이가 0 이하일 비율(12개월 블록 부트스트랩)."""
+    rng = np.random.default_rng(seed); n = len(f); nb = int(np.ceil(n / block)); bad = 0; ok = 0
+    for _ in range(reps):
+        st = rng.integers(0, n, nb); ii = (st[:, None] + np.arange(block)[None, :]).ravel()[:n] % n
+        l2 = lo[ii]; h2 = hi[ii]; f2 = f[ii]
+        if l2.sum() < 3 or h2.sum() < 3: continue
+        ok += 1; bad += (f2[l2].mean() - f2[h2].mean()) <= 0
+    return bad / ok if ok else None
+
+def reading(cid, x, p_now, target=None, target_name="S&P500"):
+    """지표 x의 과거 구간(하위 1/3·가운데·상위 1/3)별로 그 뒤 1년 target 수익률을 비교해, 어느 쪽이 우호적이었는지 판단."""
+    conv = CONV.get(cid); out = dict(good=None, basis="none", fav=None, tone=None, target=target_name)
+    try:
+        tg = _target() if target is None else target
+        xm = x.resample("ME").last().dropna()
+        d = pd.DataFrame({"x": xm, "f": (tg.shift(-12) / tg - 1).reindex(xm.index)}).dropna()
+        if len(d) >= 120:
+            pr = d["x"].rank(pct=True).values * 100; f = d["f"].values
+            lo = pr < 100 / 3; hi = pr > 200 / 3; mid = ~lo & ~hi
+            z = lambda m, lab: dict(label=lab, n=int(m.sum()), mean=round(float(f[m].mean()) * 100, 1), up=int(round(float((f[m] > 0).mean()) * 100)))
+            zones = [z(lo, "낮은 구간"), z(mid, "가운데"), z(hi, "높은 구간")]
+            pb = _boot(lo, hi, f)
+            out.update(zones=zones, all_mean=round(float(f.mean()) * 100, 1), n=int(len(d)), since=str(d.index[0].year), p=None if pb is None else round(float(pb), 3))
+            if pb is not None and pb < 0.05: out.update(good="low", basis="data")
+            elif pb is not None and pb > 0.95: out.update(good="high", basis="data")
+    except Exception:
+        pass
+    if out["good"] is None and conv: out.update(good=conv, basis="convention")
+    if out["good"] and p_now is not None:
+        fav = 100 - p_now if out["good"] == "low" else p_now
+        out["fav"] = int(round(fav)); out["tone"] = "우호적" if fav >= 200 / 3 else "부담" if fav <= 100 / 3 else "중립"
+    zs = out.get("zones")
+    ev = f"(과거 {out['since']}년부터: 낮은 구간일 때 {target_name} 1년 뒤 평균 {zs[0]['mean']:+.1f}%, 높은 구간일 때 {zs[2]['mean']:+.1f}%)" if zs else ""
+    if out["basis"] == "data": out["note"] = f"{WORD[out['good']]} 우호적 {ev}" + (" 통념과는 반대입니다." if conv and conv != out["good"] else "")
+    elif out["basis"] == "convention": out["note"] = f"통념상 {WORD[out['good']]} 우호적. 다만 과거 자료에서는 차이가 뚜렷하지 않았습니다 {ev}" if zs else f"통념상 {WORD[out['good']]} 우호적 (검증할 과거 자료가 짧음)"
+    else: out["note"] = "높낮이와 그 뒤 수익률 사이에 뚜렷한 관계가 없었습니다 " + ev if zs else "방향을 판단할 과거 자료가 부족합니다"
+    return out
 
 def buffett():
     """미국 전체 시가총액(Wilshire 5000 지수, 1포인트≈10억 달러로 근사) ÷ 명목 GDP(연율, 10억 달러)."""
@@ -57,7 +109,7 @@ def own_feargreed():
     return tot, {k: (None if pd.isna(df[k].iloc[-1]) else int(round(df[k].iloc[-1]))) for k in df.columns}
 
 def build():
-    R = cfg("rules_text.yaml"); cards = []; warn = []
+    R = cfg("rules_text.yaml"); cards = []; warn = []; _SIG.clear()
     # 1 버핏지수
     try:
         r, m, gap, cross = buffett()
@@ -175,6 +227,18 @@ def build():
                      extra=dict(note="경기에 민감한 구리를 안전자산 금으로 나눈 값(×1000). 오르면 경기 낙관, 내리면 경기 걱정 쪽."))
     for fn, lb in ((m2, "M2"), (netliq, "순유동성"), (real10y, "실질금리"), (dollar, "달러"), (semis, "반도체 매출"), (copper_gold, "구리/금")):
         add(fn, lb)
+    for c in cards:          # 같은 방향 읽기
+        try:
+            x = _SIG.get(c["id"])
+            if x is None: continue
+            if c["id"] in LAG:          # 발표가 늦는 월간 자료는 실제로 알 수 있었던 달로 늦춘다
+                x = x.resample("ME").last().shift(LAG[c["id"]])
+            pn = c.get("pctile")
+            if c["id"] == "feargreed": pn = c.get("value")          # 공포탐욕은 점수 자체가 0~100
+            tg = (_target("^SOX"), "반도체지수(SOX)") if c["id"] == "semis" else (None, "S&P500")
+            c["reading"] = reading(c["id"], x, pn, target=tg[0], target_name=tg[1])
+        except Exception as e:
+            warn.append(f"{c.get('name')} 방향 읽기 실패: {type(e).__name__}")
     RANK = ["buffett", "feargreed", "m2", "netliq", "vix", "hy", "semis", "rates", "real10y", "trend", "dollar", "copper_gold"]
     CORE = {"buffett", "feargreed", "m2", "netliq", "vix", "hy"}
     for c in cards: c["rank"] = RANK.index(c["id"]) if c["id"] in RANK else 99; c["core"] = c["id"] in CORE

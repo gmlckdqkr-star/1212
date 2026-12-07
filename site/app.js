@@ -913,13 +913,31 @@
     return { core: core, rest: list.filter(function (c) { return core.indexOf(c) < 0; }) };
   }
   function cardHref(c) { return '#/market' + (has(c.id) ? '/' + encodeURIComponent(c.id) : ''); }
+  /* 같은 방향 눈금: 오른쪽일수록 시장에 우호적, 왼쪽일수록 부담 */
+  var TONE = { '우호적': 'good', '부담': 'bad', '중립': 'mid' };
+  function favBar(c, full) {
+    var r = isObj(c) && isObj(c.reading) ? c.reading : null;
+    if (!r) return '';
+    var hasFav = typeof r.fav === 'number';
+    var cls = hasFav ? (TONE[r.tone] || 'mid') : 'none';
+    var conv = r.basis === 'convention';
+    var word = hasFav ? esc(r.tone || '') : '방향 없음';
+    var bar = '<span class="favtrack' + (conv ? ' conv' : '') + '" aria-hidden="true">' +
+      (hasFav ? '<i class="' + cls + '" style="left:' + Math.max(0, Math.min(100, r.fav)) + '%"></i>' : '') + '</span>';
+    var lab = '<b class="favword ' + cls + '">' + word + '</b>' + (conv && hasFav ? '<small class="favtag">통념</small>' : '');
+    if (!full) return '<span class="fav" title="' + esc(r.note || '') + '">' + bar + lab + '</span>';
+    return '<div class="favfull"><div class="favends"><span>부담</span><span>시장에 우호적</span></div>' +
+      '<div class="fav">' + bar + lab + '</div>' +
+      (has(r.note) ? '<p class="favnote">' + esc(r.note) + '</p>' : '') + '</div>';
+  }
   function marketMini(c) {
     if (!isObj(c)) return '';
     var u = chgUnit(c.unit);
     return '<a class="mcard" href="' + cardHref(c) + '" aria-label="' + esc((c.name || '') + ' ' + (has(c.value) ? c.value : '자료 없음') + (c.unit || '') + ' ' + (c.band || '')) + ' 추이 보기">' +
       '<span class="mname">' + esc(c.name || '–') + '</span>' +
       '<span class="mval">' + fmt(c.value) + '<small>' + esc(c.unit || '') + '</small></span>' +
-      '<span class="mrow">' + band(c.band) + spark(sparkPts(c)) + '</span>' +
+      '<span class="mrow">' + (isObj(c.reading) ? '<span class="lvl">수준 <b>' + (has(c.band) ? esc(c.band) : '–') + '</b></span>' : band(c.band)) + spark(sparkPts(c)) + '</span>' +
+      favBar(c) +
       (typeof c.chg_1m === 'number' ? '<span class="msub">1개월 ' + chg(c.chg_1m, u) + '</span>' : '') +
       (c.stale_days > 0 ? '<span class="mstale">' + esc(c.stale_days) + '일 전 값</span>' : '') +
       '</a>';
@@ -928,7 +946,7 @@
     if (!isObj(c)) return '';
     return '<a class="mrowlink" href="' + cardHref(c) + '"><span class="mrn">' + esc(c.name || '–') + '</span>' + spark(sparkPts(c)) +
       '<span class="mrv">' + fmt(c.value) + '<small>' + esc(c.unit || '') + '</small></span>' +
-      '<span class="mrb">' + (has(c.band) ? esc(c.band) : '') + '</span></a>';
+      '<span class="mrb">' + (isObj(c.reading) ? '<b class="favword ' + (typeof c.reading.fav === 'number' ? (TONE[c.reading.tone] || 'mid') : 'none') + '">' + (typeof c.reading.fav === 'number' ? esc(c.reading.tone) : '방향 없음') + '</b>' : (has(c.band) ? esc(c.band) : '')) + '</span></a>';
   }
   var CHECK = { '좋음': ['확률 검증 좋음', 'good'], '보통': ['확률 검증 보통', 'mid'], '주의': ['확률 검증 주의', 'warn'], 'none': ['확률 검증 없음', 'muted'] };
   function checkBadge(v) {
@@ -1094,7 +1112,7 @@
     var sp = splitCore(market && market.cards);
     h += '<section class="card lead-sec"><h2>핵심 지표</h2>' + safe(function () {
       if (!sp.core.length) return null;
-      return '<div class="mgrid">' + sp.core.map(marketMini).join('') + '</div><p class="muted small tapnote">카드를 누르면 기간별 추이 차트가 열립니다.</p>';
+      return '<div class="mgrid">' + sp.core.map(marketMini).join('') + '</div><p class="muted small tapnote">막대는 모두 같은 방향입니다. 오른쪽일수록 시장에 우호적, 왼쪽일수록 부담입니다. 과거에 그 구간일 때 1년 뒤 수익률이 근거이고, 근거가 약하면 ‘통념’이라고 표시합니다. 카드를 누르면 추이 차트가 열립니다.</p>';
     }) + '</section>';
 
     /* 3. 종목 (분야별 목차) */
@@ -1978,6 +1996,7 @@
       (can ? '<button type="button" class="mmain" data-act="mtrend" data-k="' + i + '" aria-expanded="' + !!open + '">' + main + '</button>' +
         '<div class="mchart" id="mc-' + i + '"' + (open ? '' : ' hidden') + '>' + (open ? marketChart(i) : '') + '</div>'
         : '<div class="mmain">' + main + '</div>') +
+      favBar(c, true) +
       '<p class="mchg"><span>1주 ' + chg(c.chg_1w, u) + '</span><span>1개월 ' + chg(c.chg_1m, u) + '</span>' +
       (typeof c.chg_3m === 'number' ? '<span>3개월 ' + chg(c.chg_3m, u) + '</span>' : '') +
       (typeof c.chg_1y === 'number' ? '<span>1년 ' + chg(c.chg_1y, u) + '</span>' : '') + '</p>' +
