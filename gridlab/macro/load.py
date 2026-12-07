@@ -17,6 +17,30 @@ def yf(t, asof=None):
     df.index = pd.to_datetime(df.index, utc=True).tz_convert("America/New_York").tz_localize(None).normalize()
     return df[~df.index.duplicated(keep="last")].sort_index().loc[:asof or S.ASOF]
 
+def hist_monthly(name, col):
+    """config/history 의 옛 월평균 자료(월말 날짜로 맞춤). 없으면 None."""
+    f = os.path.join(S.ROOT, "config", "history", name)
+    if not os.path.exists(f): return None
+    d = pd.read_csv(f, comment="#")
+    s = pd.Series(d[col].astype(float).values, index=pd.to_datetime(d["month"]) + pd.offsets.MonthEnd(0)).dropna()
+    return s.loc[:S.ASOF]
+
+def splice_monthly(s, old, min_overlap=60):
+    """일별 계열 s 앞에 옛 월평균 계열 old를 이어 붙인 월평균 계열을 만든다(실제 자료끼리만 잇는다).
+    겹치는 달의 중앙값 비율로 수준을 맞추고, 얼마나 잘 맞는지를 함께 돌려준다. 겹침이 부족하면 None."""
+    if s is None or old is None or len(old) == 0: return None
+    g = s.resample("ME")
+    new = g.mean()[(g.count() >= 15)].dropna()
+    new = new[new.index <= s.index[-1]]                     # 끝나지 않은 달은 뺀다
+    both = pd.DataFrame({"o": old, "n": new}).dropna()
+    if len(both) < min_overlap: return None
+    k = float((both["n"] / both["o"]).median())
+    head = old[old.index < new.index[0]] * k
+    if len(head) < 12: return None
+    info = dict(since=int(head.index[0].year), joined=new.index[0].strftime("%Y-%m"), overlap=int(len(both)), factor=round(k, 3),
+                corr=round(float(both["o"].corr(both["n"])), 3), dev=round(float((both["n"] / (both["o"] * k) - 1).abs().median() * 100), 1))
+    return pd.concat([head, new]), info
+
 def status():
     f = os.path.join(S.DATA, "_status.json")
     return json.load(open(f)) if os.path.exists(f) else {}

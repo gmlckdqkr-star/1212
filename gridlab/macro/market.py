@@ -2,7 +2,7 @@
 import json, os
 import numpy as np, pandas as pd
 from .. import settings as S
-from .load import fred, yf, pctile, band, chg, spark, stale_days, cfg, series_pack, yoy, wsts_monthly
+from .load import fred, yf, pctile, band, chg, spark, stale_days, cfg, series_pack, yoy, wsts_monthly, hist_monthly, splice_monthly
 
 _SIG = {}
 def _card(id, name, s, unit, hist, rules, period, digits=2, extra=None, value=None):
@@ -159,11 +159,21 @@ def build():
         warn.append(f"VIX 실패: {type(e).__name__}")
     # 4 하이일드 (현재값은 BAMLH0A0HYM2, 장기 백분위는 BAA10Y)
     try:
-        hy = fred("BAMLH0A0HYM2"); baa = fred("BAA10Y")
-        p = pctile(baa, float(baa.iloc[-1]))
-        d = _card("hy", "하이일드 스프레드", hy if hy is not None else baa, "%p", baa, R, f"Baa-10년 스프레드 {baa.index[0].year}~ 기준", digits=2)
+        hy = fred("BAMLH0A0HYM2"); baa = fred("BAA10Y"); hb = baa; more = ""
+        try:          # 1986년 이전은 같은 스프레드의 월평균(무디스 Baa 금리 − 10년 국채 금리)으로 잇는다. 실제 자료끼리만.
+            mb = fred("BAA"); mg = fred("GS10")
+            old = None if mb is None or mg is None else (mb - mg).dropna()
+            if old is not None: old.index = old.index + pd.offsets.MonthEnd(0)
+            sp = splice_monthly(baa, old, min_overlap=120)
+            if sp is not None and sp[1]["corr"] >= 0.98 and abs(sp[1]["factor"] - 1) <= 0.05:
+                hb = sp[0]; more = f" {baa.index[0].year}년 이전은 같은 스프레드의 월평균(무디스 Baa 금리 − 10년 국채 금리)으로 이어 붙였습니다."
+        except Exception:
+            hb = baa
+        if not more: warn.append(f"하이일드 옛 자료를 잇지 못해 {baa.index[0].year}년 이후 자료만 썼습니다")
+        p = pctile(hb, float(baa.iloc[-1]))
+        d = _card("hy", "하이일드 스프레드", hy if hy is not None else baa, "%p", hb, R, f"Baa-10년 스프레드 {hb.index[0].year}~", digits=2)
         d["pctile"] = None if p is None else int(round(p)); bd = band(p, R); d["band"] = R["band_words"][bd]; d["band_key"] = bd; d["text"] = R["cards"]["hy"][bd]
-        d["baa10y"] = round(float(baa.iloc[-1]), 2); d["note"] = "하이일드 지수는 FRED에서 최근 3년치만 제공되어, 장기 비교는 Baa-10년 스프레드로 합니다."
+        d["baa10y"] = round(float(baa.iloc[-1]), 2); d["note"] = "하이일드 지수는 FRED에서 최근 3년치만 제공되어, 장기 비교는 Baa-10년 스프레드로 합니다." + more
         cards.append(d)
     except Exception as e:
         warn.append(f"하이일드 실패: {type(e).__name__}")
@@ -213,9 +223,21 @@ def build():
         return _card("real10y", "10년 실질금리", s, "%", s, R, f"{s.index[0].year}~", digits=2,
                      extra=dict(note="물가를 뺀 금리. 오르면 성장주·금에 부담인 경우가 많습니다."))
     def dollar():
-        s = fred("DTWEXBGS")
-        return _card("dollar", "달러 가치(광의)", s, "", s, R, f"{s.index[0].year}~", digits=1,
-                     extra=dict(chg_1y=None if chg(s, 365) is None else round(chg(s, 365), 1), note="주요 교역국 통화 대비 달러지수(연준). 오르면 해외 매출 비중 큰 기업에 부담."))
+        b = fred("DTWEXBGS"); dx = yf("DX-Y.NYB")
+        s = None if dx is None else dx["Close"].dropna()
+        c1 = lambda x: None if chg(x, 365) is None else round(chg(x, 365), 1)
+        if s is not None and len(s) >= 7500 and stale_days(s.index[-1]) <= 10:      # 30년 넘는 실제 자료(DXY)가 있을 때만 그쪽을 기준으로
+            ex = dict(chg_1y=c1(s), note="주요 6개 통화(유로·엔·파운드 등) 대비 달러지수(DXY). 오르면 해외 매출 비중 큰 기업에 부담. "
+                                         "연준 광의 지수는 2006년부터라 짧아서, 1971년부터 있는 이 지수로 백분위와 방향을 계산합니다.")
+            if b is not None and len(b) > 250:
+                pb = pctile(b, float(b.iloc[-1]))
+                ex["cross_check"] = dict(name="연준 광의 달러지수", value=round(float(b.iloc[-1]), 1), asof=b.index[-1].strftime("%Y-%m-%d"),
+                                         pctile=None if pb is None else int(round(pb)), period=f"{b.index[0].year}~")
+            return _card("dollar", "달러지수(DXY)", s, "", s, R, f"{s.index[0].year}~", digits=1, extra=ex)
+        if b is None: return None
+        warn.append("달러지수(DXY)를 받지 못해 연준 광의 지수(2006년부터)로 표시했습니다")
+        return _card("dollar", "달러 가치(광의)", b, "", b, R, f"{b.index[0].year}~", digits=1,
+                     extra=dict(chg_1y=c1(b), note="주요 교역국 통화 대비 달러지수(연준). 오르면 해외 매출 비중 큰 기업에 부담."))
     def semis():
         m = wsts_monthly()
         if m is None or len(m) < 30: return None
@@ -229,8 +251,18 @@ def build():
         if hg is None or gc is None: return None
         s = (hg["Close"] / gc["Close"].reindex(hg.index).ffill() * 1000).dropna()
         s = s[s.index >= "2000-01-01"]
-        return _card("copper_gold", "구리/금 비율", s, "", s, R, f"{s.index[0].year}~", digits=2,
-                     extra=dict(note="경기에 민감한 구리를 안전자산 금으로 나눈 값(×1000). 오르면 경기 낙관, 내리면 경기 걱정 쪽."))
+        note = "경기에 민감한 구리를 안전자산 금으로 나눈 값(×1000). 오르면 경기 낙관, 내리면 경기 걱정 쪽."
+        try: sp = splice_monthly(s, hist_monthly("copper_gold_monthly.csv", "ratio"))
+        except Exception: sp = None
+        if sp is None:
+            warn.append("구리/금 옛 자료를 잇지 못해 2000년 이후 자료만 썼습니다")
+            return _card("copper_gold", "구리/금 비율", s, "", s, R, f"{s.index[0].year}~", digits=2, extra=dict(note=note))
+        hm, inf = sp          # 백분위·방향은 1980년부터의 월평균 계열로(실제 가격만 이어 붙임)
+        note += (f" {inf['joined'][:4]}년 이전은 실제 월평균 가격(구리 IMF, 금 세계은행)으로 이어 붙였습니다."
+                 f" 겹치는 {inf['overlap']}개월에서 두 자료는 거의 같게 움직였습니다(상관 {inf['corr']:.3f}, 차이는 보통 {inf['dev']:.0f}% 안팎).")
+        d = _card("copper_gold", "구리/금 비율", s, "", hm, R, f"{inf['since']}~ 월평균", digits=2, extra=dict(note=note, history=inf))
+        d["series"]["all"] = series_pack(pd.concat([hm, s.iloc[-1:]]) if s.index[-1] > hm.index[-1] else hm, 4)["all"]
+        return d
     for fn, lb in ((m2, "M2"), (netliq, "순유동성"), (real10y, "실질금리"), (dollar, "달러"), (semis, "반도체 매출"), (copper_gold, "구리/금")):
         add(fn, lb)
     for c in cards:          # 같은 방향 읽기

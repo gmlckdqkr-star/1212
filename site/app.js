@@ -2098,7 +2098,6 @@
     switch (c.id) {
       case 'buffett':
         if (has(c.trend_gap_pct)) rows.push(['장기 추세선 대비', sgn(c.trend_gap_pct) + '%']);
-        if (isObj(c.cross_check)) rows.push(['교차 확인', esc(c.cross_check.name || '') + ' ' + fmt(c.cross_check.value) + (has(c.cross_check.asof) ? ' <span class="muted small">(' + esc(c.cross_check.asof) + ')</span>' : '')]);
         break;
       case 'feargreed':
         if (has(c.source) && c.source !== 'CNN') {
@@ -2121,6 +2120,12 @@
       case 'trend':
         if (has(c.above200)) rows.push(['200일선 위 종목', fmt(c.above200) + (has(c.of) ? ' / ' + fmt(c.of) : '') + '개']);
         break;
+    }
+    if (isObj(c.cross_check)) {
+      var x = c.cross_check;
+      rows.push(['교차 확인', esc(x.name || '') + ' ' + fmt(x.value) +
+        (has(x.pctile) ? ' · 백분위 ' + fmt(x.pctile) + (has(x.period) ? ' <span class="muted small">(' + esc(x.period) + ' 기준)</span>' : '') : '') +
+        (has(x.asof) ? ' <span class="muted small">(' + esc(x.asof) + ')</span>' : '')]);
     }
     if (c.id !== 'feargreed' && has(c.source) && c.source !== 'CNN' && /fear|공포/.test(String(c.name))) {
       rows.push(['출처', badge('자체 계산(근사)', 'warn')]);
