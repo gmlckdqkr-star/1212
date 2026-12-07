@@ -13,7 +13,7 @@ import yaml
 TICKERS = list(yaml.safe_load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "config", "tickers.yaml"), encoding="utf-8")).keys())
 # walk-forward backtests: family, theta, bounce level x0, bust drift, number of parts (as in the 2026-12 analysis)
 BACKTESTS = [("SEMI", 0.25, 0.38, -0.50, 2), ("NDX", 0.20, 0.32, -0.35, 2), ("SPX", 0.15, 0.33, -0.25, 3)]
-STEPS = ["fetch", "macro", "grid", "sims", "backtest", "analogs", "btsum", "calib", "finalize", "touch", "sensitivity", "report", "big", "publish"]
+STEPS = ["fetch", "macro", "grid", "sims", "backtest", "analogs", "btsum", "calib", "finalize", "touch", "sensitivity", "report", "big", "outlook", "score", "publish"]
 
 PROGRESS = None
 def note(msg):
@@ -57,6 +57,9 @@ def main():
     for nm in ("big_failed.txt", "ticker_failed.txt"):
         bf = os.path.join(a.out, nm)
         if os.path.exists(bf): os.remove(bf)
+    for nm in ("outlook.json", "score.json"):       # 오늘 계산이 실패하면 어제 값이 남지 않게
+        fp = os.path.join(a.out, nm)
+        if os.path.exists(fp) and ("outlook" in steps if nm == "outlook.json" else "score" in steps): os.remove(fp)
     if a.skip_backtest:
         steps = [s for s in steps if s not in ("backtest", "analogs", "btsum", "calib")]
         note("  backtest reused from cache (weekly refresh)")
@@ -107,6 +110,10 @@ def main():
         except SystemExit as e:
             note(f"  big frame failed, continuing without it: {e}")
             with open(os.path.join(os.environ["GRIDLAB_OUT"], "big_failed.txt"), "a") as fh: fh.write(f"SOXL: {e}\n")
+    for m in ("outlook", "score"):          # 실패해도 나머지는 발행한다(화면에 '자료 없음')
+        if m in steps:
+            try: sh(m, log=f"{logs}/{m}.txt")
+            except SystemExit as e: note(f"  {m} failed, continuing without it: {e}")
     if "publish" in steps:
         from gridlab.publish import build_json
         build_json.main()

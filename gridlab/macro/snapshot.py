@@ -189,5 +189,7 @@ def build():
                past_regimes=past_regimes(rs), calendar=cal, calendar_stale=cal_stale)
     if rec is not None:
         out["recession_model"] = {k: v for k, v in rec.items() if k != "history"}
+        try: out["recession_model"]["series"] = L.series_pack(rec["history"] * 100, 1)      # 지금 모형으로 다시 본 과거 값(%)
+        except Exception: pass
     json.dump(out, open(os.path.join(S.OUT, "macro_econ.json"), "w"), ensure_ascii=False, indent=1, default=float)
     return out

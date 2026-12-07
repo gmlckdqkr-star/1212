@@ -299,6 +299,89 @@ def chart(t, q, b):
                         dict(frame="q", type="top", p=q["top"]["p80_price"], when=q["top"]["p80_when"])]
     return out
 
+# ---------------- 시장 전망 확률 네 가지 ----------------
+OUTLOOK_DEF = {
+    "crash": ("급락 위험", "1년 안 −20%", "앞으로 1년 안에 S&P500이 지금보다 20% 넘게 떨어진 적이 있을 확률"),
+    "recession": ("경기침체", "12개월 안", "앞으로 12개월 안에 미국이 경기침체(NBER 판정 기준)에 들어가 있을 확률"),
+    "boom": ("장기 호황", "3년 뒤 +50%", "3년 뒤 S&P500이 지금보다 50% 넘게 올라 있을 확률"),
+    "surge": ("급등", "1년 안 +30%", "앞으로 1년 안에 S&P500이 지금보다 30% 넘게 오른 적이 있을 확률"),
+}
+def _verdict(skill):
+    """과거 검증에서 '평소 빈도만 말하는 것'보다 나았는지."""
+    if skill is None: return dict(key="none", label="검증 자료 부족", text="과거 검증 표본이 부족합니다.")
+    if skill > 0.02: return dict(key="good", label="검증: 평소보다 조금 나음", text="과거 검증에서 '평소 빈도'만 말하는 것보다 조금 더 잘 맞았습니다. 차이는 크지 않습니다.")
+    if skill >= -0.02: return dict(key="same", label="검증: 평소 빈도 수준", text="과거 검증에서 '평소 빈도'만 말하는 것과 비슷했습니다. 평소 빈도와 함께 보세요.")
+    return dict(key="worse", label="검증: 평소 빈도보다 못함", text="과거 검증에서 '평소 빈도'만 말하는 것보다 못했습니다. 이 숫자보다 평소 빈도를 우선 참고하세요.")
+
+def _pack_q(hist, today):
+    """분기 간격 과거 값 + 오늘 값 → 추이 차트용."""
+    pts = [[d, float(v)] for d, v in hist if d < today[0]] + [today]
+    cut = (pd.Timestamp(today[0]) - pd.DateOffset(years=10)).strftime("%Y-%m-%d")
+    return {"10y": [x for x in pts if x[0] >= cut], "all": pts}
+
+def outlook(asof):
+    o = _j("outlook.json"); e = _j("macro_econ.json") or {}; rm = e.get("recession_model")
+    prev = {}
+    try:
+        for it in json.load(open(os.path.join(SITE_DATA, "outlook.json"))).get("items", []): prev[it["id"]] = it.get("daily", [])
+    except Exception: pass
+    items = []
+    for k in ("crash", "recession", "boom", "surge"):
+        nm, short, df = OUTLOOK_DEF[k]
+        if k == "recession":
+            if not rm: continue
+            sk = None if not rm.get("brier_base") else 1 - rm["brier"] / rm["brier_base"]
+            cal = []
+            for c in rm.get("calibration", []):
+                try: a, b = [float(x) for x in c["bin"].strip("(]").split(",")]; lab = "%d~%d%%" % (round(max(a, 0) * 100), round(b * 100))
+                except Exception: a, b, lab = 0, 1, c["bin"]
+                cal.append(dict(bin=lab, lo=max(a, 0), hi=b, n=c["n"], pred=c["pred"], real=c["real"]))
+            p = rm["p_now"]; base = None
+            tot = sum(c["n"] for c in cal)
+            if tot: base = sum(c["n"] * c["real"] for c in cal) / tot / 100
+            it = dict(id=k, name=nm, short=short, definition=df, p=p100(p), base=None if base is None else int(round(base * 100)), skill=sk, n=rm.get("oos_n"),
+                      period=["1995", str(rm.get("asof_month", ""))[:4]], calibration=cal, series=rm.get("series") or {},
+                      basis="금리차(10년−3개월)·회사채 스프레드·실업률 변화·금융여건으로 맞춘 프로빗 모형. 1995년부터 매년 그때까지의 자료만으로 다시 맞춰 검증.",
+                      asof=rm.get("asof_month"))
+        else:
+            ev = (o or {}).get("events", {}).get(k)
+            if not ev: continue
+            pct = round(ev["p"] * 100, 1)
+            it = dict(id=k, name=nm, short=short, definition=df, p=p100(ev["p"]), base=None if ev.get("base_rate") is None else int(round(ev["base_rate"] * 100)),
+                      skill=ev.get("skill"), n=ev.get("n"), period=[str(ev.get("first") or "")[:4], str(ev.get("last") or "")[:4]],
+                      calibration=[dict(bin=c["bin"], lo=c["lo"], hi=c["hi"], n=c["n"], pred=c["pred"], real=c["real"]) for c in ev.get("calibration", [])],
+                      series=_pack_q(ev.get("history", []), [o["asof"], pct]),
+                      basis=f"{o['basis']}. 종목 계산과 같은 경로 모형을 1960년부터 약 분기마다 그날까지의 자료만으로 다시 돌려 검증(과거 시점은 경로 {o['paths_past']:,}개).",
+                      asof=o["asof"])
+        pv = it["p"] / 100.0
+        it["my_bin"] = next((c for c in it["calibration"] if c["lo"] <= pv < c["hi"] or (pv >= c["hi"] >= 1)), None)
+        it["verdict"] = _verdict(it["skill"]); it["skill"] = None if it["skill"] is None else round(float(it["skill"]), 3)
+        d = [x for x in prev.get(k, []) if x[0] != asof] + [[asof, it["p"]]]
+        it["daily"] = d[-400:]
+        items.append(it)
+    if not items: return None
+    doc = dict(asof=asof, items=items, disclaimer=DISCLAIMER,
+               note="확률은 모형값입니다. 숫자 옆 '평소'는 과거에 아무 날이나 골랐을 때 같은 일이 일어난 비율입니다. 예측할 수 없는 사건(블랙스완)은 어떤 확률에도 들어 있지 않습니다.")
+    json.dump(doc, open(os.path.join(SITE_DATA, "outlook.json"), "w"), ensure_ascii=False, separators=(",", ":"), default=float)
+    return doc
+
+# ---------------- 가격 위치 점수 ----------------
+def score_of(t):
+    s = (_j("score.json") or {}).get(t)
+    if not s: return None
+    if s.get("score") is None: return dict(score=None, reason=s.get("reason"))
+    v = s.get("validation") or {}
+    out = dict(score=s["score"], pct=s["pct"], asof=s.get("asof"), parts=s.get("parts"), synthetic=bool(s.get("synthetic")), leverage=s.get("leverage"),
+               validated=bool(v.get("passed")), validation=v, history=s.get("history", [])[-360:])
+    out["label"] = "쌈" if s["score"] <= 3 else "비쌈" if s["score"] >= 8 else "중간"
+    if v.get("passed"):
+        out["text"] = (f"과거 {v['n']}개월 검증에서 점수가 낮을 때(1~3) 1년 뒤 평균 수익률이 높을 때(8~10)보다 {v['diff_low_high']}%p 높았습니다. "
+                       "평균의 차이일 뿐이고, 낮은 점수에서도 크게 잃은 해가 있었습니다(표의 '나쁜 경우').")
+    else:
+        out["text"] = ("이 점수는 '지금 가격이 자기 과거에 비해 어디쯤인가'만 보여 줍니다. 과거 검증에서 점수가 낮다고 1년 뒤 수익률이 뚜렷하게 높지 않았습니다"
+                       + (f"({v['reason']})." if v.get("reason") else ".") + " 사고팔 근거로 쓰지 마세요.")
+    return out
+
 def publish_macro(asof):
     m = _j("macro_market.json")
     if m: json.dump(m, open(os.path.join(SITE_DATA, "market.json"), "w"), ensure_ascii=False, separators=(",", ":"), default=float)
@@ -364,7 +447,7 @@ def main():
                      next_top=nb or f"다음 분기급 고점 중앙 {q['top']['median_price']} ({q['top']['median_when']})")
         qp = q.get("p_bottom_in") or {}
         doc = dict(ticker=t, name=NAMES[t], asof=asof, price=sig(price), chg_1d=round((price / prev - 1) * 100, 1), lines=lines,
-                   quarterly=q, big=b, chart=chart(t, q, b), scorecard=scorecard(t), disclaimer=DISCLAIMER)
+                   quarterly=q, big=b, chart=chart(t, q, b), scorecard=scorecard(t), score=score_of(t), disclaimer=DISCLAIMER)
         if b:
             ps = {"neutral": b}
             for k, tag in (("optimistic", "_opt"), ("pessimistic", "_pes"), ("rule", "_rule")):
@@ -373,12 +456,14 @@ def main():
             if len(ps) > 1: doc["presets"] = ps
         json.dump(doc, open(os.path.join(SITE_DATA, f"t_{t}.json"), "w"), ensure_ascii=False, separators=(",", ":"), default=float)
         summary.append(dict(ticker=t, name=NAMES[t], price=doc["price"], chg_1d=doc["chg_1d"], lines=lines, uncertain=q["uncertain"],
-                            group=GROUPS.get(t, ""), check=doc["scorecard"].get("grade", doc["scorecard"]["kind"]), q_phase=q.get("phase", "down"), big_phase=(b or {}).get("phase", "down") if b else None,
+                            group=GROUPS.get(t, ""), score=(doc["score"] or {}).get("score"), score_ok=bool((doc["score"] or {}).get("validated")), check=doc["scorecard"].get("grade", doc["scorecard"]["kind"]), q_phase=q.get("phase", "down"), big_phase=(b or {}).get("phase", "down") if b else None,
                             p_bottom_q=qp.get("value"), p_top_q=(q.get("p_top_in") or {}).get("value"), p_bottom_big=b["p_bottom_in"]["value"] if b and b.get("p_bottom_in") else None,
                             p_top_big=b["p_top_in"]["value"] if b and b.get("p_top_in") else None))
     changes = changes_vs_previous(summary)
     json.dump(dict(asof=asof, tickers=summary), open(os.path.join(SITE_DATA, "tickers.json"), "w"), ensure_ascii=False, indent=0)
     publish_macro(asof)
+    try: outlook(asof)
+    except Exception as ex: print("outlook publish failed:", repr(ex))
     src = sources_status()
     warns = [dict(level="warn", text=f"{x['name']}: {x['note']}") for x in src if not x["ok"]]
     tf = os.path.join(S.OUT, "ticker_failed.txt")
