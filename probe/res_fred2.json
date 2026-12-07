@@ -1,0 +1,88 @@
+{
+ "graph_csv_browser": {
+  "status": "ERR",
+  "err": "ReadTimeout(ReadTimeoutError(\"HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=20)\"))",
+  "sec": 20.1
+ },
+ "graph_csv_plain": {
+  "status": 200,
+  "bytes": 269627,
+  "sec": 0.1,
+  "head": "observation_date,DGS10 | 1962-01-02,4.06 | 1962-01-03,4.03 | 1962-01-04,3.99 | 1962-01-05,4.02 | 1962-01-08,4.03 | 1962-01-09,4.05 | 1962-01-10,4.07 | 1962-01-11,4.08 | 1962-01-1",
+  "tail": "-11-24,4.91 | 2026-11-25,4.85 | 2026-11-26, | 2026-11-27,4.94 | 2026-11-30,4.93 | 2026-12-01,5.06 | 2026-12-02,5.07 | 2026-12-03,5.08 | "
+ },
+ "graph_csv_cosd": {
+  "status": "ERR",
+  "err": "ReadTimeout(ReadTimeoutError(\"HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=20)\"))",
+  "sec": 20.1
+ },
+ "data_txt": {
+  "status": "ERR",
+  "err": "ReadTimeout(ReadTimeoutError(\"HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=20)\"))",
+  "sec": 20.1
+ },
+ "download_csv": {
+  "status": "ERR",
+  "err": "ReadTimeout(ReadTimeoutError(\"HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=20)\"))",
+  "sec": 20.1
+ },
+ "alfred_csv": {
+  "status": "ERR",
+  "err": "ReadTimeout(ReadTimeoutError(\"HTTPSConnectionPool(host='alfred.stlouisfed.org', port=443): Read timed out. (read timeout=20)\"))",
+  "sec": 20.1
+ },
+ "fred_home": {
+  "status": "ERR",
+  "err": "ReadTimeout(ReadTimeoutError(\"HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=20)\"))",
+  "sec": 20.1
+ },
+ "oecd_money_plain": {
+  "status": 403,
+  "bytes": 49,
+  "sec": 0.6,
+  "head": "Not enough key values in query, expecting 9 got 7",
+  "tail": "Not enough key values in query, expecting 9 got 7"
+ },
+ "oecd_money_csvlabels": {
+  "status": 403,
+  "bytes": 49,
+  "sec": 0.5,
+  "head": "Not enough key values in query, expecting 9 got 7",
+  "tail": "Not enough key values in query, expecting 9 got 7"
+ },
+ "oecd_money_all": {
+  "status": 404,
+  "bytes": 65,
+  "sec": 0.5,
+  "head": "Could not find Dataflow and/or DSD related with this data request",
+  "tail": "Could not find Dataflow and/or DSD related with this data request"
+ },
+ "oecd_money_dot": {
+  "status": 403,
+  "bytes": 49,
+  "sec": 0.5,
+  "head": "Not enough key values in query, expecting 9 got 6",
+  "tail": "Not enough key values in query, expecting 9 got 6"
+ },
+ "oecd_cpi_jpn": {
+  "status": 404,
+  "bytes": 14,
+  "sec": 0.7,
+  "head": "NoResultsFound",
+  "tail": "NoResultsFound"
+ },
+ "oecd_hicp_ea": {
+  "status": 200,
+  "bytes": 791,
+  "sec": 0.9,
+  "head": "DATAFLOW,REF_AREA,FREQ,METHODOLOGY,MEASURE,UNIT_MEASURE,EXPENDITURE,ADJUSTMENT,TRANSFORMATION,TIME_PERIOD,OBS_VALUE,OBS_STATUS,UNIT_MULT,BASE_PER,DURABILITY,DEC",
+  "tail": ",PA,_T,N,GY,2025-06,2,A,,,,2\r | OECD.SDD.TPS:DSD_PRICES@DF_PRICES_ALL(1.0),EA20,M,HICP,CPI,PA,_T,N,GY,2025-12,1.9,A,,,,2\r | "
+ },
+ "ecb_hicp": {
+  "status": 200,
+  "bytes": 1236,
+  "sec": 4.6,
+  "head": "KEY,FREQ,REF_AREA,ADJUSTMENT,ICP_ITEM,STS_INSTITUTION,ICP_SUFFIX,TIME_PERIOD,OBS_VALUE,OBS_STATUS,OBS_CONF,OBS_PRE_BREAK,OBS_COM,TIME_FORMAT,BREAKS,COLLECTION,C",
+  "tail": "position) - HICP - Overall index, Annual rate of change, Eurostat, Neither seasonally nor working day adjusted\",PCCH,0\r | "
+ }
+}
