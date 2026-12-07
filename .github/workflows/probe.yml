@@ -15,14 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
       - run: pip install -q numpy pandas requests yfinance
-      - { name: bench, run: python probe/p_bench.py, timeout-minutes: 5, continue-on-error: true }
-      - { name: yahoo, run: python probe/p_yahoo.py, timeout-minutes: 5, continue-on-error: true }
-      - { name: oecd_money, run: python probe/p_oecd_money.py, timeout-minutes: 4, continue-on-error: true }
-      - { name: oecd_cpi, run: python probe/p_oecd_cpi.py, timeout-minutes: 4, continue-on-error: true }
-      - { name: ecb, run: python probe/p_ecb.py, timeout-minutes: 3, continue-on-error: true }
-      - { name: bis, run: python probe/p_bis.py, timeout-minutes: 3, continue-on-error: true }
-      - { name: pages, run: python probe/p_pages.py, timeout-minutes: 4, continue-on-error: true }
-      - { name: fred, run: python probe/p_fred.py, timeout-minutes: 12, continue-on-error: true }
+      - { name: fred2, run: python probe/p_fred2.py, timeout-minutes: 8, continue-on-error: true }
       - name: commit result
         if: always()
         run: |
