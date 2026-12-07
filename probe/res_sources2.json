@@ -1,0 +1,1219 @@
+{
+ "feeds": {
+  "fed_all": {
+   "status": 200,
+   "bytes": 14541,
+   "n": 20,
+   "first": [
+    {
+     "t": "Federal Reserve Board announces approval of application by First Bancorp",
+     "d": "Fri, 4 Dec 2026 21:30:00 GMT",
+     "s": null
+    },
+    {
+     "t": "Federal Reserve Board finalizes rule that will allow U.S. banks and credit unions to use intermediaries to tra",
+     "d": "Tue, 1 Dec 2026 21:00:00 GMT",
+     "s": null
+    }
+   ],
+   "last_date": "Fri, 9 Oct 2026 14:00:00 GMT"
+  },
+  "fed_monetary": {
+   "status": 200,
+   "bytes": 9683,
+   "n": 15,
+   "first": [
+    {
+     "t": "Minutes of the Board's discount rate meetings on October 19 and October 28, 2026",
+     "d": "Tue, 24 Nov 2026 19:00:00 GMT",
+     "s": null
+    },
+    {
+     "t": "Minutes of the Federal Open Market Committee, October 27-28, 2026",
+     "d": "Wed, 18 Nov 2026 19:00:00 GMT",
+     "s": null
+    }
+   ],
+   "last_date": "Wed, 17 Jun 2026 18:00:00 GMT"
+  },
+  "gnews_ko_market": {
+   "status": 200,
+   "bytes": 116264,
+   "n": 100,
+   "first": [
+    {
+     "t": "뉴욕증시 23시간 거래에 亞증시 긴장…6000조원 투자자금 쟁탈전 - 동아일보",
+     "d": "Mon, 07 Dec 2026 01:31:12 GMT",
+     "s": "동아일보"
+    },
+    {
+     "t": "\"점심시간에 엔비디아 산다\"…오늘부터, 뉴욕증시 ‘하루 23시간’ 거래 - 조세일보",
+     "d": "Mon, 07 Dec 2026 00:10:00 GMT",
+     "s": "조세일보"
+    }
+   ],
+   "last_date": "Sun, 06 Dec 2026 01:21:22 GMT"
+  },
+  "gnews_ko_fed": {
+   "status": 200,
+   "bytes": 118950,
+   "n": 100,
+   "first": [
+    {
+     "t": "[FOMC 폴] 12월 '25bp 인상' 만장일치…내년 인상은 1분기까지만 - 연합인포맥스",
+     "d": "Mon, 07 Dec 2026 01:00:04 GMT",
+     "s": "연합인포맥스"
+    },
+    {
+     "t": "트럼프 압박·증시 불안에도…\"연준 연속 금리인상\" 전망 제기 - 연합뉴스",
+     "d": "Mon, 07 Dec 2026 08:14:29 GMT",
+     "s": "연합뉴스"
+    }
+   ],
+   "last_date": "Mon, 07 Dec 2026 03:47:00 GMT"
+  },
+  "gnews_ko_semi": {
+   "status": 200,
+   "bytes": 118902,
+   "n": 100,
+   "first": [
+    {
+     "t": "대만 엔비디아 직원, AI서버 74대 中밀수출…\"일부 日 경유\" - 연합뉴스",
+     "d": "Mon, 07 Dec 2026 02:29:01 GMT",
+     "s": "연합뉴스"
+    },
+    {
+     "t": "엔비디아 또 뚫렸다…대만 직원, AI서버 74대 中 밀수출 적발 - 중앙일보",
+     "d": "Mon, 07 Dec 2026 03:18:09 GMT",
+     "s": "중앙일보"
+    }
+   ],
+   "last_date": "Mon, 07 Dec 2026 03:47:00 GMT"
+  },
+  "gnews_ko_business": {
+   "status": 200,
+   "bytes": 204272,
+   "n": 70,
+   "first": [
+    {
+     "t": "배터리 세계 3위 LG엔솔, 초유의 글로벌 셧다운…‘랜섬웨어 추정’ 공격 - 한겨레",
+     "d": "Mon, 07 Dec 2026 07:31:00 GMT",
+     "s": "한겨레"
+    },
+    {
+     "t": "경북도, 방산 중소기업 국내외 판로개척 지원 - 데일리대구경북뉴스",
+     "d": "Mon, 07 Dec 2026 05:34:56 GMT",
+     "s": "데일리대구경북뉴스"
+    }
+   ],
+   "last_date": "Mon, 07 Dec 2026 06:39:13 GMT"
+  },
+  "cnbc_top": {
+   "status": 403,
+   "bytes": 418,
+   "parse_err": "ParseError('mismatched tag: line 9, column 2')"
+  },
+  "cnbc_economy": {
+   "status": 403,
+   "bytes": 417,
+   "parse_err": "ParseError('mismatched tag: line 9, column 2')"
+  },
+  "mw_top": {
+   "status": 200,
+   "bytes": 8271,
+   "n": 10,
+   "first": [
+    {
+     "t": "The dollar is breaking out ahead of the Fed and key inflation data. Should the stock market worry?",
+     "d": "Mon, 07 Dec 2026 12:06:00 GMT",
+     "s": null
+    },
+    {
+     "t": "Plus-size clothing sales are falling as GLP-1 use grows: ‘This is a real turning point.’",
+     "d": "Mon, 07 Dec 2026 12:00:00 GMT",
+     "s": null
+    }
+   ],
+   "last_date": "Sun, 06 Dec 2026 23:15:00 GMT"
+  },
+  "yna_economy": {
+   "status": 200,
+   "bytes": 92357,
+   "n": 120,
+   "first": [
+    {
+     "t": "한준호, 공개 사과에도 잇단 새 의혹…청문회 앞두고 논란 확산(종합)",
+     "d": "Mon, 7 Dec 2026 20:08:38 +0900",
+     "s": null
+    },
+    {
+     "t": "근로복지공단, 파업 직전 임협 잠정합의…총인건비 4.0% 내 인상",
+     "d": "Mon, 7 Dec 2026 19:19:36 +0900",
+     "s": null
+    }
+   ],
+   "last_date": "Mon, 7 Dec 2026 10:17:25 +0900"
+  },
+  "hankyung_finance": {
+   "status": 403,
+   "bytes": 5172,
+   "parse_err": "ParseError('not well-formed (invalid token): line 1, column 1341')"
+  },
+  "mk_stock": {
+   "status": 403,
+   "bytes": 4542,
+   "parse_err": "ParseError('undefined entity: line 68, column 50')"
+  },
+  "bea": {
+   "status": 200,
+   "bytes": 94031,
+   "n": 51,
+   "first": [
+    {
+     "t": "GDP by County and Personal Income by County, 2025",
+     "d": "Wed, 02 Dec 2026 08:30:00 EST",
+     "s": null
+    },
+    {
+     "t": "GDP, (Second Estimate) and Corporate Profits, 3rd Quarter 2026",
+     "d": "Wed, 25 Nov 2026 08:30:00 EST",
+     "s": null
+    }
+   ],
+   "last_date": "Thu, 18 Apr 2013 08:30:00 EDT"
+  }
+ },
+ "prices": {
+  "RSST": {
+   "n": 816,
+   "first": "2023-09-06",
+   "last": "2026-12-04"
+  },
+  "DBMF": {
+   "n": 1906,
+   "first": "2019-05-08",
+   "last": "2026-12-04"
+  },
+  "AQMIX": {
+   "n": 4256,
+   "first": "2010-01-05",
+   "last": "2026-12-04"
+  },
+  "ASFYX": {
+   "n": 4111,
+   "first": "2010-08-03",
+   "last": "2026-12-04"
+  },
+  "PQTIX": {
+   "n": 3249,
+   "first": "2014-01-06",
+   "last": "2026-12-04"
+  },
+  "KMLM": {
+   "n": 1509,
+   "first": "2020-12-02",
+   "last": "2026-12-04"
+  },
+  "EFA": {
+   "n": 6356,
+   "first": "2001-08-27",
+   "last": "2026-12-04"
+  },
+  "IWM": {
+   "n": 6671,
+   "first": "2000-05-26",
+   "last": "2026-12-04"
+  },
+  "^SP500TR": {
+   "n": 9805,
+   "first": "1988-01-04",
+   "last": "2026-12-04"
+  },
+  "^IRX": {
+   "n": 16717,
+   "first": "1960-01-04",
+   "last": "2026-12-04"
+  },
+  "SPY": {
+   "n": 8521,
+   "first": "1993-01-29",
+   "last": "2026-12-04"
+  }
+ },
+ "rsst": {
+  "rsst_vs_spx+dbmf": {
+   "n": 815,
+   "start": "2023-09-07",
+   "corr_d": 0.9257,
+   "corr_w": 0.9374,
+   "te_ann": 9.09,
+   "diff_ann": -4.23,
+   "cum_a": 64.9,
+   "cum_b": 92.3,
+   "vol_a": 24.0,
+   "vol_b": 21.7
+  },
+  "rsst_vs_spx+blend": {
+   "n": 815,
+   "start": "2023-09-07",
+   "corr_d": 0.9319,
+   "corr_w": 0.9491,
+   "te_ann": 9.02,
+   "diff_ann": 0.71,
+   "cum_a": 64.9,
+   "cum_b": 65.8,
+   "vol_a": 24.0,
+   "vol_b": 20.0
+  },
+  "rsst_vs_spx+pqtix": {
+   "n": 815,
+   "start": "2023-09-07",
+   "corr_d": 0.8992,
+   "corr_w": 0.9216,
+   "te_ann": 11.24,
+   "diff_ann": 2.68,
+   "cum_a": 64.9,
+   "cum_b": 58.0,
+   "vol_a": 24.0,
+   "vol_b": 17.6
+  },
+  "rsst_vs_spx+kmlm": {
+   "n": 815,
+   "start": "2023-09-07",
+   "corr_d": 0.8574,
+   "corr_w": 0.8733,
+   "te_ann": 12.45,
+   "diff_ann": 5.58,
+   "cum_a": 64.9,
+   "cum_b": 42.6,
+   "vol_a": 24.0,
+   "vol_b": 19.0
+  },
+  "rsst_vs_spx_only": {
+   "n": 815,
+   "start": "2023-09-07",
+   "corr_d": 0.8553,
+   "corr_w": 0.8748,
+   "te_ann": 13.41,
+   "diff_ann": 0.66,
+   "cum_a": 64.9,
+   "cum_b": 70.5,
+   "vol_a": 24.0,
+   "vol_b": 15.5
+  },
+  "ols_weekly": {
+   "alpha_ann": -4.97,
+   "beta_spx": 1.1,
+   "beta_mf": 0.822,
+   "n": 170
+  },
+  "dbmf_vs_blend": {
+   "n": 1905,
+   "start": "2019-05-09",
+   "corr_w": 0.767,
+   "vol_ratio": 1.133,
+   "beta_w": 0.806
+  },
+  "dbmf_vs_pqtix": {
+   "n": 1905,
+   "start": "2019-05-09",
+   "corr_w": 0.572,
+   "vol_ratio": 1.251,
+   "beta_w": 0.64
+  },
+  "dbmf_vs_kmlm": {
+   "n": 1508,
+   "start": "2020-12-03",
+   "corr_w": 0.55,
+   "vol_ratio": 0.854,
+   "beta_w": 0.446
+  }
+ },
+ "edgar": {
+  "NVDA": {
+   "tries": [
+    200
+   ],
+   "name": "NVIDIA CORP",
+   "bytes": 4092966,
+   "Revenues": {
+    "unit": "USD",
+    "n": 280,
+    "n_q": 167,
+    "first": "2008-01-27",
+    "last_end": "2026-07-26",
+    "last_val": 177837000000,
+    "last_form": "10-Q",
+    "last_fp": "Q2",
+    "last_filed": "2026-08-26"
+   },
+   "RevenueFromContractWithCustomerExcludingAssessedTax": {
+    "unit": "USD",
+    "n": 28,
+    "n_q": 16,
+    "first": "2017-01-29",
+    "last_end": "2022-01-30",
+    "last_val": 26914000000,
+    "last_form": "10-K",
+    "last_fp": "FY",
+    "last_filed": "2022-03-18"
+   },
+   "OperatingIncomeLoss": {
+    "unit": "USD",
+    "n": 225,
+    "n_q": 104,
+    "first": "2008-01-27",
+    "last_end": "2026-07-26",
+    "last_val": 117270000000,
+    "last_form": "10-Q",
+    "last_fp": "Q2",
+    "last_filed": "2026-08-26"
+   },
+   "NetIncomeLoss": {
+    "unit": "USD",
+    "n": 314,
+    "n_q": 185,
+    "first": "2008-01-27",
+    "last_end": "2026-07-26",
+    "last_val": 118010000000,
+    "last_form": "10-Q",
+    "last_fp": "Q2",
+    "last_filed": "2026-08-26"
+   },
+   "EarningsPerShareDiluted": {
+    "unit": "USD/shares",
+    "n": 309,
+    "n_q": 185,
+    "first": "2008-01-27",
+    "last_end": "2026-07-26",
+    "last_val": 4.85,
+    "last_form": "10-Q",
+    "last_fp": "Q2",
+    "last_filed": "2026-08-26"
+   },
+   "WeightedAverageNumberOfDilutedSharesOutstanding": {
+    "unit": "shares",
+    "n": 231,
+    "n_q": 108,
+    "first": "2008-01-27",
+    "last_end": "2026-07-26",
+    "last_val": 24338000000,
+    "last_form": "10-Q",
+    "last_fp": "Q2",
+    "last_filed": "2026-08-26"
+   }
+  },
+  "MSFT": {
+   "tries": [
+    200
+   ],
+   "name": "MICROSOFT CORP",
+   "bytes": 4938072,
+   "Revenues": {
+    "unit": "USD",
+    "n": 31,
+    "n_q": 22,
+    "first": "2007-09-30",
+    "last_end": "2010-12-31",
+    "last_val": 36148000000,
+    "last_form": "10-Q",
+    "last_fp": "Q2",
+    "last_filed": "2011-01-27"
+   },
+   "RevenueFromContractWithCustomerExcludingAssessedTax": {
+    "unit": "USD",
+    "n": 136,
+    "n_q": 74,
+    "first": "2016-06-30",
+    "last_end": "2026-09-30",
+    "last_val": 92279000000,
+    "last_form": "10-Q",
+    "last_fp": "Q1",
+    "last_filed": "2026-10-28"
+   },
+   "SalesRevenueNet": {
+    "unit": "USD",
+    "n": 173,
+    "n_q": 116,
+    "first": "2009-06-30",
+    "last_end": "2018-03-31",
+    "last_val": 80275000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2018-04-26"
+   },
+   "OperatingIncomeLoss": {
+    "unit": "USD",
+    "n": 280,
+    "n_q": 152,
+    "first": "2008-06-30",
+    "last_end": "2026-09-30",
+    "last_val": 45915000000,
+    "last_form": "10-Q",
+    "last_fp": "Q1",
+    "last_filed": "2026-10-28"
+   },
+   "NetIncomeLoss": {
+    "unit": "USD",
+    "n": 347,
+    "n_q": 214,
+    "first": "2007-09-30",
+    "last_end": "2026-09-30",
+    "last_val": 36629000000,
+    "last_form": "10-Q",
+    "last_fp": "Q1",
+    "last_filed": "2026-10-28"
+   },
+   "EarningsPerShareDiluted": {
+    "unit": "USD/shares",
+    "n": 342,
+    "n_q": 214,
+    "first": "2007-09-30",
+    "last_end": "2026-09-30",
+    "last_val": 4.92,
+    "last_form": "10-Q",
+    "last_fp": "Q1",
+    "last_filed": "2026-10-28"
+   },
+   "WeightedAverageNumberOfDilutedSharesOutstanding": {
+    "unit": "shares",
+    "n": 234,
+    "n_q": 106,
+    "first": "2008-06-30",
+    "last_end": "2026-09-30",
+    "last_val": 7446000000,
+    "last_form": "10-Q",
+    "last_fp": "Q1",
+    "last_filed": "2026-10-28"
+   }
+  },
+  "AAPL": {
+   "tries": [
+    200
+   ],
+   "name": "Apple Inc.",
+   "bytes": 3859564,
+   "Revenues": {
+    "unit": "USD",
+    "n": 11,
+    "n_q": 8,
+    "first": "2016-09-24",
+    "last_end": "2018-09-29",
+    "last_val": 265595000000,
+    "last_form": "10-K",
+    "last_fp": "FY",
+    "last_filed": "2018-11-05"
+   },
+   "RevenueFromContractWithCustomerExcludingAssessedTax": {
+    "unit": "USD",
+    "n": 120,
+    "n_q": 64,
+    "first": "2017-09-30",
+    "last_end": "2026-09-26",
+    "last_val": 478834000000,
+    "last_form": "10-K",
+    "last_fp": "FY",
+    "last_filed": "2026-11-03"
+   },
+   "SalesRevenueNet": {
+    "unit": "USD",
+    "n": 210,
+    "n_q": 136,
+    "first": "2007-09-29",
+    "last_end": "2018-06-30",
+    "last_val": 202695000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2018-08-01"
+   },
+   "OperatingIncomeLoss": {
+    "unit": "USD",
+    "n": 237,
+    "n_q": 104,
+    "first": "2007-09-29",
+    "last_end": "2026-09-26",
+    "last_val": 158063000000,
+    "last_form": "10-K",
+    "last_fp": "FY",
+    "last_filed": "2026-11-03"
+   },
+   "NetIncomeLoss": {
+    "unit": "USD",
+    "n": 341,
+    "n_q": 208,
+    "first": "2007-09-29",
+    "last_end": "2026-09-26",
+    "last_val": 132175000000,
+    "last_form": "10-K",
+    "last_fp": "FY",
+    "last_filed": "2026-11-03"
+   },
+   "EarningsPerShareDiluted": {
+    "unit": "USD/shares",
+    "n": 341,
+    "n_q": 208,
+    "first": "2007-09-29",
+    "last_end": "2026-09-26",
+    "last_val": 8.98,
+    "last_form": "10-K",
+    "last_fp": "FY",
+    "last_filed": "2026-11-03"
+   },
+   "WeightedAverageNumberOfDilutedSharesOutstanding": {
+    "unit": "shares",
+    "n": 237,
+    "n_q": 104,
+    "first": "2007-09-29",
+    "last_end": "2026-09-26",
+    "last_val": 14720306000,
+    "last_form": "10-K",
+    "last_fp": "FY",
+    "last_filed": "2026-11-03"
+   }
+  },
+  "AVGO": {
+   "tries": [
+    200
+   ],
+   "name": "Broadcom Inc.",
+   "bytes": 2351559,
+   "Revenues": {
+    "unit": "USD",
+    "n": 19,
+    "n_q": 12,
+    "first": "2016-10-30",
+    "last_end": "2018-11-04",
+    "last_val": 20848000000,
+    "last_form": "10-K",
+    "last_fp": "FY",
+    "last_filed": "2018-12-21"
+   },
+   "RevenueFromContractWithCustomerExcludingAssessedTax": {
+    "unit": "USD",
+    "n": 128,
+    "n_q": 72,
+    "first": "2017-10-29",
+    "last_end": "2026-08-02",
+    "last_val": 71089000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-09-10"
+   },
+   "SalesRevenueNet": {
+    "unit": "USD",
+    "n": 4,
+    "n_q": 2,
+    "first": "2017-04-30",
+    "last_end": "2018-05-06",
+    "last_val": 10341000000,
+    "last_form": "10-Q",
+    "last_fp": "Q2",
+    "last_filed": "2018-06-14"
+   },
+   "OperatingIncomeLoss": {
+    "unit": "USD",
+    "n": 147,
+    "n_q": 84,
+    "first": "2016-10-30",
+    "last_end": "2026-08-02",
+    "last_val": 35306000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-09-10"
+   },
+   "NetIncomeLoss": {
+    "unit": "USD",
+    "n": 32,
+    "n_q": 18,
+    "first": "2016-10-30",
+    "last_end": "2024-11-03",
+    "last_val": 5895000000,
+    "last_form": "10-K",
+    "last_fp": "FY",
+    "last_filed": "2024-12-20"
+   },
+   "EarningsPerShareDiluted": {
+    "unit": "USD/shares",
+    "n": 147,
+    "n_q": 84,
+    "first": "2016-10-30",
+    "last_end": "2026-08-02",
+    "last_val": 6.09,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-09-10"
+   },
+   "WeightedAverageNumberOfDilutedSharesOutstanding": {
+    "unit": "shares",
+    "n": 115,
+    "n_q": 52,
+    "first": "2016-10-30",
+    "last_end": "2026-08-02",
+    "last_val": 4884000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-09-10"
+   }
+  },
+  "AMZN": {
+   "tries": [
+    200
+   ],
+   "name": "AMAZON.COM, INC.",
+   "bytes": 4554378,
+   "RevenueFromContractWithCustomerExcludingAssessedTax": {
+    "unit": "USD",
+    "n": 132,
+    "n_q": 74,
+    "first": "2016-12-31",
+    "last_end": "2026-09-30",
+    "last_val": 584069000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-10-30"
+   },
+   "SalesRevenueNet": {
+    "unit": "USD",
+    "n": 185,
+    "n_q": 120,
+    "first": "2007-12-31",
+    "last_end": "2018-06-30",
+    "last_val": 103928000000,
+    "last_form": "10-Q",
+    "last_fp": "Q2",
+    "last_filed": "2018-07-27"
+   },
+   "OperatingIncomeLoss": {
+    "unit": "USD",
+    "n": 293,
+    "n_q": 170,
+    "first": "2007-12-31",
+    "last_end": "2026-09-30",
+    "last_val": 79389000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-10-30"
+   },
+   "NetIncomeLoss": {
+    "unit": "USD",
+    "n": 428,
+    "n_q": 194,
+    "first": "2007-12-31",
+    "last_end": "2026-09-30",
+    "last_val": 134779000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-10-30"
+   },
+   "EarningsPerShareDiluted": {
+    "unit": "USD/shares",
+    "n": 317,
+    "n_q": 194,
+    "first": "2007-12-31",
+    "last_end": "2026-09-30",
+    "last_val": 10.42,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-10-30"
+   },
+   "WeightedAverageNumberOfDilutedSharesOutstanding": {
+    "unit": "shares",
+    "n": 317,
+    "n_q": 194,
+    "first": "2007-12-31",
+    "last_end": "2026-09-30",
+    "last_val": 10903000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-10-30"
+   }
+  },
+  "META": {
+   "tries": [
+    200
+   ],
+   "name": "Meta Platforms, Inc.",
+   "bytes": 2810958,
+   "Revenues": {
+    "unit": "USD",
+    "n": 86,
+    "n_q": 40,
+    "first": "2010-12-31",
+    "last_end": "2018-09-30",
+    "last_val": 38924000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2018-10-31"
+   },
+   "RevenueFromContractWithCustomerExcludingAssessedTax": {
+    "unit": "USD",
+    "n": 114,
+    "n_q": 54,
+    "first": "2016-12-31",
+    "last_end": "2026-09-30",
+    "last_val": 181712000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-10-22"
+   },
+   "OperatingIncomeLoss": {
+    "unit": "USD",
+    "n": 190,
+    "n_q": 88,
+    "first": "2010-12-31",
+    "last_end": "2026-09-30",
+    "last_val": 54635000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-10-22"
+   },
+   "NetIncomeLoss": {
+    "unit": "USD",
+    "n": 208,
+    "n_q": 91,
+    "first": "2010-12-31",
+    "last_end": "2026-09-30",
+    "last_val": 52481000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-10-22"
+   },
+   "EarningsPerShareDiluted": {
+    "unit": "USD/shares",
+    "n": 193,
+    "n_q": 91,
+    "first": "2010-12-31",
+    "last_end": "2026-09-30",
+    "last_val": 20.44,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-10-22"
+   },
+   "WeightedAverageNumberOfDilutedSharesOutstanding": {
+    "unit": "shares",
+    "n": 193,
+    "n_q": 91,
+    "first": "2010-12-31",
+    "last_end": "2026-09-30",
+    "last_val": 2568000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-10-22"
+   }
+  },
+  "GOOGL": {
+   "tries": [
+    200
+   ],
+   "name": "Alphabet Inc.",
+   "bytes": 3251685,
+   "Revenues": {
+    "unit": "USD",
+    "n": 81,
+    "n_q": 36,
+    "first": "2013-12-31",
+    "last_end": "2026-09-30",
+    "last_val": 357269000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-10-29"
+   },
+   "RevenueFromContractWithCustomerExcludingAssessedTax": {
+    "unit": "USD",
+    "n": 87,
+    "n_q": 44,
+    "first": "2016-12-31",
+    "last_end": "2025-03-31",
+    "last_val": 90234000000,
+    "last_form": "10-Q",
+    "last_fp": "Q1",
+    "last_filed": "2025-04-25"
+   },
+   "OperatingIncomeLoss": {
+    "unit": "USD",
+    "n": 150,
+    "n_q": 68,
+    "first": "2013-12-31",
+    "last_end": "2026-09-30",
+    "last_val": 121042000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-10-29"
+   },
+   "NetIncomeLoss": {
+    "unit": "USD",
+    "n": 156,
+    "n_q": 69,
+    "first": "2013-12-31",
+    "last_end": "2026-09-30",
+    "last_val": 201239000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-10-29"
+   },
+   "EarningsPerShareDiluted": {
+    "unit": "USD/shares",
+    "n": 131,
+    "n_q": 62,
+    "first": "2013-12-31",
+    "last_end": "2026-09-30",
+    "last_val": 16.33,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-10-29"
+   },
+   "WeightedAverageNumberOfDilutedSharesOutstanding": {
+    "unit": "shares",
+    "n": 34,
+    "n_q": 16,
+    "first": "2022-12-31",
+    "last_end": "2026-09-30",
+    "last_val": 12324000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-10-29"
+   }
+  },
+  "TSLA": {
+   "tries": [
+    200
+   ],
+   "name": "Tesla, Inc.",
+   "bytes": 3700279,
+   "Revenues": {
+    "unit": "USD",
+    "n": 286,
+    "n_q": 174,
+    "first": "2009-12-31",
+    "last_end": "2026-09-30",
+    "last_val": 78669000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-10-22"
+   },
+   "RevenueFromContractWithCustomerExcludingAssessedTax": {
+    "unit": "USD",
+    "n": 49,
+    "n_q": 23,
+    "first": "2018-03-31",
+    "last_end": "2026-09-30",
+    "last_val": 78669000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-10-22"
+   },
+   "OperatingIncomeLoss": {
+    "unit": "USD",
+    "n": 206,
+    "n_q": 94,
+    "first": "2009-12-31",
+    "last_end": "2026-09-30",
+    "last_val": 2057000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-10-22"
+   },
+   "NetIncomeLoss": {
+    "unit": "USD",
+    "n": 294,
+    "n_q": 177,
+    "first": "2009-12-31",
+    "last_end": "2026-09-30",
+    "last_val": 2378000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-10-22"
+   },
+   "EarningsPerShareDiluted": {
+    "unit": "USD/shares",
+    "n": 132,
+    "n_q": 65,
+    "first": "2012-03-31",
+    "last_end": "2026-09-30",
+    "last_val": 0.67,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-10-22"
+   },
+   "WeightedAverageNumberOfDilutedSharesOutstanding": {
+    "unit": "shares",
+    "n": 129,
+    "n_q": 62,
+    "first": "2012-03-31",
+    "last_end": "2026-09-30",
+    "last_val": 3539000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-10-22"
+   }
+  },
+  "AMD": {
+   "tries": [
+    200
+   ],
+   "name": "ADVANCED MICRO DEVICES INC",
+   "bytes": 3733700,
+   "Revenues": {
+    "unit": "USD",
+    "n": 4,
+    "n_q": 2,
+    "first": "2017-07-01",
+    "last_end": "2017-09-30",
+    "last_val": 3913000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2018-10-31"
+   },
+   "RevenueFromContractWithCustomerExcludingAssessedTax": {
+    "unit": "USD",
+    "n": 136,
+    "n_q": 76,
+    "first": "2016-12-31",
+    "last_end": "2026-09-26",
+    "last_val": 35166000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-11-04"
+   },
+   "SalesRevenueNet": {
+    "unit": "USD",
+    "n": 78,
+    "n_q": 40,
+    "first": "2010-12-25",
+    "last_end": "2018-03-31",
+    "last_val": 1647000000,
+    "last_form": "10-Q",
+    "last_fp": "Q1",
+    "last_filed": "2018-05-03"
+   },
+   "OperatingIncomeLoss": {
+    "unit": "USD",
+    "n": 296,
+    "n_q": 180,
+    "first": "2008-12-27",
+    "last_end": "2026-09-26",
+    "last_val": 6298000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-11-04"
+   },
+   "NetIncomeLoss": {
+    "unit": "USD",
+    "n": 246,
+    "n_q": 148,
+    "first": "2010-12-25",
+    "last_end": "2026-09-26",
+    "last_val": 6108000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-11-04"
+   },
+   "EarningsPerShareDiluted": {
+    "unit": "USD/shares",
+    "n": 296,
+    "n_q": 180,
+    "first": "2008-12-27",
+    "last_end": "2026-09-26",
+    "last_val": 3.69,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-11-04"
+   },
+   "WeightedAverageNumberOfDilutedSharesOutstanding": {
+    "unit": "shares",
+    "n": 296,
+    "n_q": 180,
+    "first": "2008-12-27",
+    "last_end": "2026-09-26",
+    "last_val": 1657000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2026-11-04"
+   }
+  },
+  "MU": {
+   "tries": [
+    200
+   ],
+   "name": "Micron Technology, Inc.",
+   "bytes": 4157290,
+   "Revenues": {
+    "unit": "USD",
+    "n": 11,
+    "n_q": 8,
+    "first": "2016-09-01",
+    "last_end": "2018-08-30",
+    "last_val": 30391000000,
+    "last_form": "10-K",
+    "last_fp": "FY",
+    "last_filed": "2018-10-15"
+   },
+   "RevenueFromContractWithCustomerExcludingAssessedTax": {
+    "unit": "USD",
+    "n": 120,
+    "n_q": 64,
+    "first": "2017-08-31",
+    "last_end": "2026-09-03",
+    "last_val": 133188000000,
+    "last_form": "10-K",
+    "last_fp": "FY",
+    "last_filed": "2026-10-09"
+   },
+   "SalesRevenueNet": {
+    "unit": "USD",
+    "n": 181,
+    "n_q": 122,
+    "first": "2008-12-04",
+    "last_end": "2018-05-31",
+    "last_val": 21951000000,
+    "last_form": "10-Q",
+    "last_fp": "Q3",
+    "last_filed": "2018-06-22"
+   },
+   "OperatingIncomeLoss": {
+    "unit": "USD",
+    "n": 312,
+    "n_q": 194,
+    "first": "2008-12-04",
+    "last_end": "2026-09-03",
+    "last_val": 99340000000,
+    "last_form": "10-K",
+    "last_fp": "FY",
+    "last_filed": "2026-10-09"
+   },
+   "NetIncomeLoss": {
+    "unit": "USD",
+    "n": 344,
+    "n_q": 221,
+    "first": "2008-12-04",
+    "last_end": "2026-09-03",
+    "last_val": 84969000000,
+    "last_form": "DEF 14A",
+    "last_fp": null,
+    "last_filed": "2026-11-24"
+   },
+   "EarningsPerShareDiluted": {
+    "unit": "USD/shares",
+    "n": 312,
+    "n_q": 194,
+    "first": "2008-12-04",
+    "last_end": "2026-09-03",
+    "last_val": 74.33,
+    "last_form": "10-K",
+    "last_fp": "FY",
+    "last_filed": "2026-10-09"
+   },
+   "WeightedAverageNumberOfDilutedSharesOutstanding": {
+    "unit": "shares",
+    "n": 216,
+    "n_q": 98,
+    "first": "2008-12-04",
+    "last_end": "2026-09-03",
+    "last_val": 1143000000,
+    "last_form": "10-K",
+    "last_fp": "FY",
+    "last_filed": "2026-10-09"
+   }
+  },
+  "_ua_index_ok": 0
+ },
+ "yf_fund": {
+  "NVDA": {
+   "q_cols": [
+    "2026-07-31",
+    "2026-04-30",
+    "2026-01-31",
+    "2025-10-31",
+    "2025-07-31"
+   ],
+   "a_cols": [
+    "2026-01-31",
+    "2025-01-31",
+    "2024-01-31",
+    "2023-01-31",
+    "2022-01-31"
+   ],
+   "q_rows": {
+    "Total Revenue": [
+     96221000000.0,
+     81615000000.0,
+     68127000000.0,
+     57006000000.0,
+     46743000000.0
+    ],
+    "Operating Income": [
+     63734000000.0,
+     53536000000.0,
+     44299000000.0,
+     36010000000.0,
+     28440000000.0
+    ],
+    "Net Income": [
+     59688000000.0,
+     58321000000.0,
+     42960000000.0,
+     31910000000.0,
+     26422000000.0
+    ],
+    "Diluted EPS": null
+   },
+   "info": {
+    "trailingPE": 14.909774,
+    "trailingEps": 9.31,
+    "forwardPE": 8.359389,
+    "profitMargins": 0.62535,
+    "revenueGrowth": 1.032,
+    "marketCap": 3351845011456
+   }
+  },
+  "GOOGL": {
+   "q_cols": [
+    "2026-09-30",
+    "2026-06-30",
+    "2026-03-31",
+    "2025-12-31",
+    "2025-09-30",
+    "2025-06-30",
+    "2025-03-31"
+   ],
+   "a_cols": [
+    "2025-12-31",
+    "2024-12-31",
+    "2023-12-31",
+    "2022-12-31"
+   ],
+   "q_rows": {
+    "Total Revenue": [
+     127577000000.0,
+     119796000000.0,
+     109896000000.0,
+     113829000000.0,
+     102346000000.0
+    ],
+    "Operating Income": [
+     40576000000.0,
+     40770000000.0,
+     39696000000.0,
+     35934000000.0,
+     31228000000.0
+    ],
+    "Net Income": [
+     26468000000.0,
+     112193000000.0,
+     62578000000.0,
+     34455000000.0,
+     34979000000.0
+    ],
+    "Diluted EPS": null
+   },
+   "info": {
+    "trailingPE": 14.802386,
+    "trailingEps": 19.28,
+    "forwardPE": 18.52317,
+    "profitMargins": 0.50031,
+    "revenueGrowth": 0.247,
+    "marketCap": 3508584841216
+   }
+  }
+ }
+}
