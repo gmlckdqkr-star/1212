@@ -2177,7 +2177,7 @@
         (has(c.price) ? '<span class="muted small">' + fmt(c.price) + '달러</span>' : '') + '</header><div class="cogrid">' +
         coCell('매출 성장률', has(c.rev_yoy_ttm) ? sgn(c.rev_yoy_ttm) + '<small>%</small>' : '–', '1년 전 대비', s.rev_yoy) +
         (SIMPLE ? '' : coCell('영업이익률', has(c.op_margin) ? fmt(c.op_margin) + '<small>%</small>' : '–', '', s.op_margin)) +
-        coCell('순이익률', has(c.net_margin) ? fmt(c.net_margin) + '<small>%</small>' : '–', '', s.net_margin) +
+        (SIMPLE ? '' : coCell('순이익률', has(c.net_margin) ? fmt(c.net_margin) + '<small>%</small>' : '–', '', s.net_margin)) +
         coCell('후행 PER', per, has(c.per_pctile) ? '10년 중 백분위 ' + fmt(c.per_pctile) : '', s.per) + '</div>' +
         '<p class="muted small">' + (has(c.period) ? esc(c.period) + ' 분기까지' : '') + (has(c.filed) ? ' · 공시 ' + esc(c.filed) : '') +
         (pr && !SIMPLE ? ' · PER ' + esc(pr.since || '') + '년부터 보통 ' + fmt(pr.low) + '~' + fmt(pr.high) + '배(가운데 ' + fmt(pr.mid) + ')' : '') + '</p></article>';
