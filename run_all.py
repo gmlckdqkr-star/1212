@@ -53,6 +53,8 @@ def main():
     os.environ.update(GRIDLAB_ASOF=a.asof, GRIDLAB_DATA=os.path.abspath(a.data), GRIDLAB_OUT=os.path.abspath(a.out), GRIDLAB_PATHS=str(a.paths))
     os.makedirs(a.out, exist_ok=True); logs = os.path.join(a.out, "logs"); os.makedirs(logs, exist_ok=True)
     global PROGRESS; PROGRESS = os.path.join(logs, "progress.txt")
+    bf = os.path.join(a.out, "big_failed.txt")
+    if os.path.exists(bf): os.remove(bf)
     if a.skip_backtest:
         steps = [s for s in steps if s not in ("backtest", "analogs", "btsum", "calib")]
         note("  backtest reused from cache (weekly refresh)")
@@ -85,8 +87,12 @@ def main():
     if "report" in steps: sh("build_report", log=f"{logs}/report.txt")
     if "big" in steps:
         if "sims" not in steps and "backtest" not in steps: sh("run_big", log=f"{logs}/run_big.txt")
-        for m in ("big2", "big3", "components", "sent_events", "integrate"): sh(m, log=f"{logs}/{m}.txt")
-        if os.environ.get("GRIDLAB_CALIB", "1") != "0": sh("presets", log=f"{logs}/presets.txt")
+        try:  # 대단위급이 실패해도 분기급·지표는 발행한다 (화면에 경고 표시)
+            for m in ("big2", "big3", "components", "sent_events", "integrate"): sh(m, log=f"{logs}/{m}.txt")
+            if os.environ.get("GRIDLAB_CALIB", "1") != "0": sh("presets", log=f"{logs}/presets.txt")
+        except SystemExit as e:
+            note(f"  big frame failed, continuing without it: {e}")
+            with open(os.path.join(os.environ["GRIDLAB_OUT"], "big_failed.txt"), "w") as fh: fh.write(str(e))
     if "publish" in steps:
         from gridlab.publish import build_json
         build_json.main()

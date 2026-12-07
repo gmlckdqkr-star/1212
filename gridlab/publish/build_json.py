@@ -255,6 +255,8 @@ def main():
     publish_macro(asof)
     src = sources_status()
     warns = [dict(level="warn", text=f"{x['name']}: {x['note']}") for x in src if not x["ok"]]
+    if os.path.exists(os.path.join(S.OUT, "big_failed.txt")):
+        warns.append(dict(level="warn", text="오늘 대단위급 계산이 실패해 대단위급 결과를 표시하지 않습니다."))
     for nm in ("macro_market.json", "macro_intl.json"):
         for w in (_j(nm) or {}).get("warnings", []): warns.append(dict(level="warn", text=w))
     wd = "월화수목금토일"[S.ASOF.weekday()]

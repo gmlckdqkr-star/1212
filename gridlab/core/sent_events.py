@@ -8,7 +8,9 @@ from . import gridlib as gl
 pd.set_option("display.width", 250); pd.set_option("display.max_rows", 200)
 U = gl.build_underlyings()["SEMI"]["idx"]            # 반도체 기초지수(1994~, SOXX 가격 환산용)
 px = U*137.60/U.iloc[-1]
-vix = pd.read_csv(S.DATA + "/yf__VIX.csv", index_col=0, parse_dates=True)["Close"].reindex(px.index).ffill()
+vix = pd.read_csv(S.DATA + "/yf__VIX.csv", index_col=0)["Close"]
+vix.index = pd.to_datetime(vix.index.astype(str).str[:10])   # 야후 원자료는 시간대 포함/미포함이 섞여 있어 날짜만 쓴다
+vix = vix[~vix.index.duplicated(keep="last")].sort_index().loc[:S.ASOF].reindex(px.index).ffill()
 c = px.values; n = len(c); dates = px.index
 roll_max = pd.Series(c).rolling(756, min_periods=60).max().values
 roll_min250 = pd.Series(c).rolling(250, min_periods=60).min().values
