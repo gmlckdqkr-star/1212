@@ -16,7 +16,7 @@
         .then(function (r) {
           if (r.headers.get('X-SW-Fallback')) offline = true;
           if (!r.ok) return null;
-          return r.json().catch(function () { return null; });
+          return r.json().then(function (j) { return j && j.sample ? null : j; }, function () { return null; });
         })
         .catch(function () {
           if (navigator.onLine === false) offline = true;

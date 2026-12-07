@@ -7,11 +7,13 @@
 "price": 38.2,
 "chg_1d": -19.8,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 40%",
+"quarterly": "분기급 하락 중, 바닥 확률 39%",
 "big": "대단위급 바닥 확률 17% (검증 표본 적음)",
-"next_top": "다음 대고점 중앙 121.0 (2028년 9월 하순), 80% 구간 3.2~916.0"
+"next_top": "다음 대고점 중앙 122.0 (2028년 9월 하순), 80% 구간 3.3~925.0"
 },
-"uncertain": true
+"uncertain": true,
+"p_bottom_q": 39,
+"p_bottom_big": 17
 },
 {
 "ticker": "USD",
@@ -23,7 +25,9 @@
 "big": "대단위급 계산 준비 중",
 "next_top": "다음 분기급 고점 중앙 77.5 (2027년 8월 하순)"
 },
-"uncertain": true
+"uncertain": true,
+"p_bottom_q": 33,
+"p_bottom_big": null
 },
 {
 "ticker": "SOXX",
@@ -35,7 +39,9 @@
 "big": "대단위급 계산 준비 중",
 "next_top": "다음 분기급 고점 중앙 201.0 (2027년 8월 중순)"
 },
-"uncertain": false
+"uncertain": false,
+"p_bottom_q": 45,
+"p_bottom_big": null
 },
 {
 "ticker": "TQQQ",
@@ -43,11 +49,13 @@
 "price": 49.4,
 "chg_1d": -8.0,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 28%",
+"quarterly": "분기급 하락 중, 바닥 확률 20%",
 "big": "대단위급 계산 준비 중",
-"next_top": "다음 분기급 고점 중앙 115.0 (2028년 8월 중순)"
+"next_top": "다음 분기급 고점 중앙 98.3 (2028년 8월 상순)"
 },
-"uncertain": false
+"uncertain": false,
+"p_bottom_q": 20,
+"p_bottom_big": null
 },
 {
 "ticker": "QLD",
@@ -55,11 +63,13 @@
 "price": 72.4,
 "chg_1d": -5.3,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 32%",
+"quarterly": "분기급 하락 중, 바닥 확률 23%",
 "big": "대단위급 계산 준비 중",
-"next_top": "다음 분기급 고점 중앙 143.0 (2028년 8월 하순)"
+"next_top": "다음 분기급 고점 중앙 127.0 (2028년 8월 중순)"
 },
-"uncertain": false
+"uncertain": false,
+"p_bottom_q": 23,
+"p_bottom_big": null
 },
 {
 "ticker": "QQQM",
@@ -71,7 +81,9 @@
 "big": "대단위급 계산 준비 중",
 "next_top": "다음 분기급 고점 중앙 414.0 (2028년 9월 중순)"
 },
-"uncertain": false
+"uncertain": false,
+"p_bottom_q": 36,
+"p_bottom_big": null
 },
 {
 "ticker": "SPY",
@@ -79,11 +91,13 @@
 "price": 728.0,
 "chg_1d": -1.5,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 49%",
+"quarterly": "분기급 하락 중, 바닥 확률 57%",
 "big": "대단위급 계산 준비 중",
-"next_top": "다음 분기급 고점 중앙 1031.0 (2029년 8월 상순)"
+"next_top": "다음 분기급 고점 중앙 1061.0 (2029년 3월 하순)"
 },
-"uncertain": false
+"uncertain": false,
+"p_bottom_q": 57,
+"p_bottom_big": null
 },
 {
 "ticker": "SCHD",
@@ -95,7 +109,9 @@
 "big": "대단위급 계산 준비 중",
 "next_top": "다음 분기급 고점 중앙 42.5 (2028년 3월 상순)"
 },
-"uncertain": false
+"uncertain": false,
+"p_bottom_q": 77,
+"p_bottom_big": null
 },
 {
 "ticker": "GDE",
@@ -107,7 +123,9 @@
 "big": "대단위급 계산 준비 중",
 "next_top": "다음 분기급 고점 중앙 61.7 (2027년 7월 상순)"
 },
-"uncertain": false
+"uncertain": false,
+"p_bottom_q": 60,
+"p_bottom_big": null
 }
 ]
 }

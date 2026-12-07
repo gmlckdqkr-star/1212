@@ -23,6 +23,12 @@ def empirical_hold():
         res[(Uname, "L2")] = dict(n=res[(Uname, "L3")]["n"], real=0.5*(res[(Uname, "L3")]["real"] + res[(Uname, "L1")]["real"]), pred=0.5*(res[(Uname, "L3")]["pred"] + res[(Uname, "L1")]["pred"]))
     return res
 
+def _calib():
+    import os
+    if os.environ.get("GRIDLAB_CALIB", "1") == "0": return None
+    f = f"{S.OUT}/calibration.json"
+    return json.load(open(f)) if os.path.exists(f) else None
+
 def fmt_date(t): return po.date_of(t).strftime("%Y-%m-%d")
 
 def process(ticker, tag="", emp=None, seed=77, verbose=True):
@@ -40,6 +46,15 @@ def process(ticker, tag="", emp=None, seed=77, verbose=True):
         delta = emp[(fam, lev)]["real"] - x0                   # empirical excess over the random-walk benchmark at the tested bounce level
         p_emp = float(np.clip(x_now + delta, 0.02, 0.98))
     pF = pM1 if p_emp is None else 0.5*pM1 + 0.5*p_emp
+    pF_ref = pF; calib_note = None
+    CAL = _calib()
+    if CAL is not None:                                       # 8번 보정: 순차 백테스트에서 이긴 후보 공식만 사용
+        from ..calib.calibrate import apply_hold
+        famc = {"SEMI": "SEMI", "USDU": "SEMI", "NDX": "NDX"}.get(sp["Uname"], "SPX")
+        levs = ("L3", "L1") if lev == "L2" else (lev,)
+        vals = [apply_hold(CAL, famc, lv, pM1, x_now) for lv in levs]
+        if all(v[0] is not None for v in vals):
+            pF = float(np.mean([v[0] for v in vals])); calib_note = " / ".join(sorted(set(v[1] for v in vals)))
     w = np.where(hold, pF/pM1, (1-pF)/(1-pM1)); w = w/w.sum()
     Q = [0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95]
     res = dict(ticker=ticker, asof=str(gl.ASOF.date()), price=P0, underlying=sp["Uname"], theta=st["theta"], forced=bool(st["forced"]), a_daily=sp["a"], b=sp["b"], div_yield=sp["dy"],
@@ -51,7 +66,7 @@ def process(ticker, tag="", emp=None, seed=77, verbose=True):
                           confirm_U_pct=float(np.exp(min(st["Uext"] - np.log(1-st["theta"]), st["Upeak"]))-1)))
     # ---------- bottom
     nl = ~hold
-    B = dict(p_hold_M1=pM1, p_hold_emp=p_emp, p_hold=pF, p_hold_close_M1=float(holdc.mean()), p_hold_U_M1=float((piv["U_t"][0] <= 0).mean()),
+    B = dict(p_hold_M1=pM1, p_hold_emp=p_emp, p_hold=pF, p_hold_ref_method=pF_ref, calib_method=calib_note, p_hold_close_M1=float(holdc.mean()), p_hold_U_M1=float((piv["U_t"][0] <= 0).mean()),
              newlow_price_q=dict(zip(map(str, Q), po.wquant(bp[nl], w[nl], Q).tolist())), newlow_t_q=dict(zip(map(str, Q), [fmt_date(x) for x in po.wquant(bt[nl], w[nl], Q)])),
              all_price_q=dict(zip(map(str, Q), po.wquant(bp, w, Q).tolist())),
              close_newlow_price_q=dict(zip(map(str, Q), po.wquant(bpc[~holdc], w[~holdc], Q).tolist())),
@@ -74,6 +89,9 @@ def process(ticker, tag="", emp=None, seed=77, verbose=True):
     legs = po.legs_for(ticker)
     tp4, tt4, nleg = po.m4_sample(bp, bt, legs, rng)
     w4 = M4W.get(ticker, 0.5)
+    if CAL is not None:                                       # 7번 채택 원칙: 로그 점수로 정한 M1/M4 혼합 가중치(동일가중 쪽 절반 수축)
+        famc = {"SEMI": "SEMI", "USDU": "SEMI", "NDX": "NDX"}.get(sp["Uname"], "SPX")
+        w4 = float(CAL["top_weight"].get(famc, {}).get("w", w4))
     TP = np.concatenate([tp1[ok1], tp4]); TT = np.concatenate([tt1[ok1], tt4]); TW = np.concatenate([(1-w4)*w[ok1]/w[ok1].sum(), w4*w])
     keep = TW > 0; TP = TP[keep]; TT = TT[keep]; TW = TW[keep]
     ef = cf.etf_frame(ticker, c.get("tr_basis", False))

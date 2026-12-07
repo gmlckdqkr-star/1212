@@ -1,0 +1,176 @@
+"""발행 전 검사 (명세 15번).
+
+새 결과 폴더(new)를 검사해서 모두 통과하면 사이트 폴더(site)로 복사한다.
+하나라도 실패하면 새 결과를 올리지 않고, 이전 결과를 그대로 두되 meta.json에
+경고와 ok=false를 적는다.
+
+검사 항목
+  1. 확률 합계 100 (순위 1~3 + 나머지)
+  2. 구간 순서 (lo <= med <= hi, 80% 구간 하단 <= 상단)
+  3. 날짜가 미래인지 (asof, generated_at이 실행 시각보다 미래면 실패)
+  4. 빈 값·비정상 값 (NaN/inf, 음수 가격, 0~100 밖 확률)
+  5. 데이터 신선도 (asof가 실행일보다 5일 넘게 지나면 실패)
+  6. 원인 없이 전일 대비 20%p 넘게 바뀐 확률
+     (가격이 5% 넘게 움직였거나 파동 상태가 바뀌었으면 원인 있음으로 본다)
+
+사용: python -m gridlab.publish.checks [new_dir] [site_dir]
+"""
+import datetime as dt
+import json
+import math
+import os
+import shutil
+import sys
+
+STALE_DAYS = 5
+JUMP_PP = 20
+CAUSE_PRICE_PCT = 5.0
+
+
+def _load(d, name):
+    f = os.path.join(d, name)
+    if not os.path.exists(f):
+        return None
+    with open(f, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _walk_numbers(x, path=""):
+    if isinstance(x, dict):
+        for k, v in x.items():
+            yield from _walk_numbers(v, f"{path}.{k}")
+    elif isinstance(x, list):
+        for i, v in enumerate(x):
+            yield from _walk_numbers(v, f"{path}[{i}]")
+    elif isinstance(x, float):
+        yield path, x
+
+
+def _check_ranks(errs, where, block):
+    if not block or "rank" not in block:
+        return
+    ranks = block["rank"]
+    s = sum(r.get("prob") or 0 for r in ranks)
+    if s != 100:
+        errs.append(f"{where}: 확률 합계 {s} (100이어야 함)")
+    for r in ranks:
+        p = r.get("prob")
+        if p is None or not (0 <= p <= 100):
+            errs.append(f"{where}: 확률 값 이상 {p}")
+        lo, md, hi = r.get("price_lo"), r.get("price_med"), r.get("price_hi")
+        if None not in (lo, md, hi):
+            if lo < 0 or not (lo <= md * 1.0001 and md <= hi * 1.0001):
+                errs.append(f"{where} {r.get('rank')}순위: 가격 순서 이상 {lo}/{md}/{hi}")
+    for key in ("p80_price", "newlow_p80_price"):
+        v = block.get(key)
+        if v and len(v) == 2 and v[0] > v[1] * 1.0001:
+            errs.append(f"{where}.{key}: 구간 순서 이상 {v}")
+
+
+def check_ticker(doc, prev_doc, now):
+    errs = []
+    t = doc.get("ticker", "?")
+    for path, v in _walk_numbers(doc):
+        if math.isnan(v) or math.isinf(v):
+            errs.append(f"{t}{path}: 빈 값(NaN/inf)")
+    if not doc.get("price") or doc["price"] <= 0:
+        errs.append(f"{t}: 가격 이상 {doc.get('price')}")
+    q = doc.get("quarterly") or {}
+    p = (q.get("p_bottom_in") or {}).get("value")
+    if p is None or not (0 <= p <= 100):
+        errs.append(f"{t}: 분기급 바닥 확률 이상 {p}")
+    _check_ranks(errs, f"{t} 분기급 바닥", q.get("bottom"))
+    _check_ranks(errs, f"{t} 분기급 고점", q.get("top"))
+    f = q.get("fair") or {}
+    if f and not (f.get("lo", 0) <= f.get("mid", 0) <= f.get("hi", 0)):
+        errs.append(f"{t}: 적정가 순서 이상 {f.get('lo')}/{f.get('mid')}/{f.get('hi')}")
+    b = doc.get("big")
+    if b:
+        _check_ranks(errs, f"{t} 대단위급 바닥", b.get("bottom"))
+        _check_ranks(errs, f"{t} 대단위급 고점", b.get("top"))
+        for name, ps in (doc.get("presets") or {}).items():
+            _check_ranks(errs, f"{t} {name} 바닥", ps.get("bottom"))
+            _check_ranks(errs, f"{t} {name} 고점", ps.get("top"))
+    asof = doc.get("asof")
+    if asof:
+        d = dt.date.fromisoformat(asof)
+        if d > now.date():
+            errs.append(f"{t}: 기준일 {asof}이 미래")
+        elif (now.date() - d).days > STALE_DAYS:
+            errs.append(f"{t}: 기준일 {asof}이 {(now.date() - d).days}일 전 (신선도 실패)")
+    # 원인 없는 급변
+    if prev_doc and prev_doc.get("asof") != asof:
+        pq = prev_doc.get("quarterly") or {}
+        pp = (pq.get("p_bottom_in") or {}).get("value")
+        if pp is not None and p is not None and abs(p - pp) > JUMP_PP:
+            px0, px1 = prev_doc.get("price"), doc.get("price")
+            moved = px0 and px1 and abs(px1 / px0 - 1) * 100 > CAUSE_PRICE_PCT
+            st0 = (pq.get("state") or {}).get("direction")
+            st1 = (q.get("state") or {}).get("direction")
+            if not moved and st0 == st1:
+                errs.append(f"{t}: 분기급 바닥 확률 {pp}% → {p}% (가격·파동 변화 없이 {JUMP_PP}%p 초과)")
+    return errs
+
+
+def check_all(new_dir, site_dir, now=None):
+    now = now or dt.datetime.now(dt.timezone.utc)
+    errs = []
+    meta = _load(new_dir, "meta.json")
+    summ = _load(new_dir, "tickers.json")
+    if not meta or not summ:
+        return ["meta.json 또는 tickers.json 없음"]
+    gen = meta.get("generated_at")
+    if gen:
+        g = dt.datetime.fromisoformat(gen.replace("Z", "+00:00"))
+        if g > now + dt.timedelta(minutes=10):
+            errs.append(f"생성 시각 {gen}이 미래")
+    if not summ.get("tickers"):
+        errs.append("종목 목록이 비어 있음")
+    for x in summ.get("tickers", []):
+        t = x["ticker"]
+        doc = _load(new_dir, f"t_{t}.json")
+        if not doc:
+            errs.append(f"{t}: 종목 파일 없음")
+            continue
+        errs += check_ticker(doc, _load(site_dir, f"t_{t}.json"), now)
+    for nm in ("market.json", "econ.json"):
+        m = _load(new_dir, nm)
+        if m is None:
+            continue
+        for path, v in _walk_numbers(m):
+            if math.isnan(v) or math.isinf(v):
+                errs.append(f"{nm}{path}: 빈 값(NaN/inf)")
+    return errs
+
+
+def main(argv):
+    new_dir = argv[1] if len(argv) > 1 else os.path.join("work", "site_new")
+    site_dir = argv[2] if len(argv) > 2 else os.path.join("site", "data")
+    errs = check_all(new_dir, site_dir)
+    os.makedirs(site_dir, exist_ok=True)
+    if not errs:
+        for f in os.listdir(new_dir):
+            if f.endswith(".json"):
+                shutil.copy2(os.path.join(new_dir, f), os.path.join(site_dir, f))
+        print("checks passed; published", len(os.listdir(new_dir)), "files")
+        return 0
+    print("CHECKS FAILED — keeping previous results")
+    for e in errs:
+        print(" -", e)
+    meta = _load(site_dir, "meta.json") or {}
+    meta["ok"] = False
+    w = [x for x in meta.get("warnings", []) if not x.get("check")]
+    w.insert(0, dict(level="warn", check=True,
+                     text=f"오늘 새 계산이 발행 전 검사를 통과하지 못해 이전 결과를 보여 줍니다 ({len(errs)}건: {errs[0]})"))
+    meta["warnings"] = w
+    meta["check_failed_at"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    with open(os.path.join(site_dir, "meta.json"), "w", encoding="utf-8") as fh:
+        json.dump(meta, fh, ensure_ascii=False, indent=1)
+    os.makedirs(os.path.join("work", "logs"), exist_ok=True)
+    with open(os.path.join("work", "logs", "checks.txt"), "w", encoding="utf-8") as fh:
+        fh.write("\n".join(errs))
+    return 0  # 실패해도 작업은 이어가서 이전 결과+경고를 커밋·배포한다
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

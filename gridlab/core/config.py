@@ -4,22 +4,12 @@ import numpy as np, pandas as pd
 from . import gridlib as gl, cgarch as cg, engine as en
 
 RF_NOW = None
-ERP = 0.05
-W_BUST = 0.15
-W_BOOM = 0.15
-P_ARITH = 0.5
-CFG = {
- #  ticker: underlying, theta, leverage mode, bust log-drift (annual), price zone step (bottom, fraction), top zone ratio
- "SOXL": dict(U="SEMI",  theta=0.25,  lev="reg",  bust=-0.50, step=0.20, ratio=1.50),
- "USD":  dict(U="USDU",  theta=0.25,  lev="usd",  bust=-0.55, step=0.15, ratio=1.38),
- "SOXX": dict(U="SEMI",  theta=0.25,  lev="one",  bust=-0.50, step=0.075, ratio=1.14),
- "TQQQ": dict(U="NDX",   theta=0.20,  lev="reg",  bust=-0.35, step=0.15, ratio=1.34),
- "QLD":  dict(U="NDX",   theta=0.20,  lev="reg",  bust=-0.35, step=0.10, ratio=1.21),
- "QQQM": dict(U="NDX",   theta=0.20,  lev="one",  bust=-0.35, step=0.05, ratio=1.10),
- "SPY":  dict(U="SPX",   theta=0.15,  lev="one",  bust=-0.25, step=0.04, ratio=1.075),
- "SCHD": dict(U="SCHDU", theta=0.125, lev="one",  bust=-0.18, step=0.03, ratio=1.06),
- "GDE":  dict(U="GDEU",  theta=0.175, lev="one",  bust=-0.22, step=0.05, ratio=1.10, tr_basis=True),
-}
+import os as _os, yaml as _yaml
+from .. import settings as _S
+_A = _yaml.safe_load(open(_os.path.join(_S.ROOT, "config", "assumptions.yaml"), encoding="utf-8"))["model"]
+ERP = _A["ERP"]; W_BUST = _A["W_BUST"]; W_BOOM = _A["W_BOOM"]; P_ARITH = _A["P_ARITH"]
+CFG = {k: {kk: vv for kk, vv in v.items() if kk != "big_d"} for k, v in _yaml.safe_load(open(_os.path.join(_S.ROOT, "config", "tickers.yaml"), encoding="utf-8")).items()}
+BIG_D = {k: v["big_d"] for k, v in _yaml.safe_load(open(_os.path.join(_S.ROOT, "config", "tickers.yaml"), encoding="utf-8")).items()}
 _fit_cache = {}
 def vol_fit(Uname, asof=None):
     key = (Uname, asof)

@@ -53,9 +53,25 @@ def span_t(c):
 def _q(d, lo="0.1", hi="0.9"):
     return [sig(d[lo]), sig(d[hi])]
 
+def _qlev(d, lev):
+    """저장된 분위수(0.05~0.95) 사이를 로그가격으로 보간해 임의 수준의 분위수."""
+    ks = sorted(float(k) for k in d); vs = [max(float(d[str(k)] if str(k) in d else d[f"{k:g}"]), 1e-9) for k in ks]
+    return float(np.exp(np.interp(lev, ks, np.log(vs))))
+
+def _cal_interval(d, fam, kind):
+    """보정된 80% 구간(과거 순차 예측에서 실제 약 80%가 들어오도록 폭 조정). 보정 정보 없으면 10~90분위."""
+    cal = _j("calibration.json") or {}
+    it = (cal.get("intervals") or {}).get(fam, {}).get(kind)
+    if not it: return [sig(d["0.1"]), sig(d["0.9"])], None
+    lo, hi = it["levels"]
+    return [sig(_qlev(d, lo)), sig(_qlev(d, hi))], dict(levels=[lo, hi], coverage_raw80=it["coverage_raw80"], n=it["n"])
+
+FAM = {"SOXL": "SEMI", "USD": "SEMI", "SOXX": "SEMI", "TQQQ": "NDX", "QLD": "NDX", "QQQM": "NDX", "SPY": "SPX", "SCHD": "SPX", "GDE": "SPX"}
+
 def quarterly(t):
     r = _j(f"result_{t}.json")
     if r is None: return None
+    fam = FAM[t]
     B, T, st = r["bottom"], r["top"], r["state"]
     gf = (_j("grid_fair.json") or {}).get(t, {}).get("fair")
     price = r["price"]
@@ -68,12 +84,13 @@ def quarterly(t):
                    days_from_peak=int(np.busday_count(pd.Timestamp(peak_date).date(), S.ASOF.date())),
                    underlying_depth_pct=round(st["U_depth"] * 100), confirm_up_pct=round(st["confirm_U_pct"] * 100)),
         p_bottom_in=dict(value=p100(B["p_hold"]), path_model=p100(B["p_hold_M1"]), history=p100(B["p_hold_emp"]) if B["p_hold_emp"] is not None else None,
-                         close_basis=p100(B["p_hold_close_M1"])),
+                         close_basis=p100(B["p_hold_close_M1"]), before_calib=p100(B.get("p_hold_ref_method", B["p_hold"])), calib_method=B.get("calib_method")),
         bottom=dict(rank=_rank(B["cells"], "bottom"),
-                    p80_price=_q(B["all_price_q"]), newlow_p80_price=_q(B["newlow_price_q"]),
+                    p80_price=_cal_interval(B["all_price_q"], fam, "bottom_price")[0], p80_calib=_cal_interval(B["all_price_q"], fam, "bottom_price")[1], newlow_p80_price=_q(B["newlow_price_q"]),
                     newlow_p80_when=span(B["newlow_t_q"]["0.1"], B["newlow_t_q"]["0.9"]), newlow_median_when=xun(B["newlow_t_q"]["0.5"]),
                     confirm_p80_when=span(B["conf_t_q"]["0.1"], B["conf_t_q"]["0.9"])),
-        top=dict(rank=_rank(T["cells"], "top"), p80_price=_q(T["price_q"]), p80_when=span(T["t_q"]["0.1"], T["t_q"]["0.9"]),
+        top=dict(rank=_rank(T["cells"], "top"), p80_price=_cal_interval(T["price_q"], fam, "top_price_mix" if T["w_M4"] > 0 else "top_price_M1")[0],
+                 p80_calib=_cal_interval(T["price_q"], fam, "top_price_mix" if T["w_M4"] > 0 else "top_price_M1")[1], p80_when=span(T["t_q"]["0.1"], T["t_q"]["0.9"]),
                  median_price=sig(T["price_q"]["0.5"]), median_when=xun(T["t_q"]["0.5"]), p_above_prior_top=p100(T["p_above_prior_top"]),
                  prior_top=sig(peak), p_below_now=p100(T["p_below_now"])),
         fair=None if gf is None else dict(lo=sig(gf["fair_lo"]), mid=sig(gf["fair_mid"]), hi=sig(gf["fair_hi"]), gap_pct=round(gf["gap_pct"]),
@@ -106,17 +123,20 @@ def reasons_q(q):
     s = q["state"]; p = q["p_bottom_in"]; R = []
     R.append(f"고점({s['peak_date']}) 대비 {s['from_peak_pct']}%, 직전 저점({s['prior_low_date']}) 대비 +{s['rebound_pct']}%.")
     R.append(f"기초지수가 저점에서 {s['confirm_up_pct']}% 더 오르면 이번 저점이 분기급 바닥으로 확정됩니다.")
-    if p["history"] is not None:
+    m = p.get("calib_method")
+    if m:
+        R.append(f"바닥 확률 {p['value']}%: 순차 백테스트에서 가장 잘 맞은 방식({m})으로 계산(경로 시뮬레이션 {p['path_model']}%, 보정 전 {p['before_calib']}%).")
+    elif p["history"] is not None:
         R.append(f"바닥 확률 {p['value']}% = 경로 시뮬레이션 {p['path_model']}%와 과거 같은 반등 국면의 실제 빈도 {p['history']}%의 평균.")
     else:
-        R.append(f"바닥 확률 {p['value']}%는 경로 시뮬레이션 값입니다(이 계열은 과거 빈도 검증 표본이 없음).")
+        R.append(f"바닥 확률 {p['value']}%는 경로 시뮬레이션 값입니다.")
     if q.get("fair"):
         f = q["fair"]; R.append(f"적정가 중간값 {f['mid']} 대비 현재가 괴리 {f['gap_pct']:+d}% (방법별 범위 {f['spread_ratio']}배 차이{' → 불확실성 큼' if q['uncertain'] else ''}).")
     t = q["top"]; R.append(f"다음 분기급 고점 80% 구간 {t['p80_price'][0]}~{t['p80_price'][1]}, 시점 {t['p80_when']}.")
     return R
 
-def big(t):
-    g = _j(f"integrated_{t}.json")
+def big(t, tag=""):
+    g = _j(f"integrated_{t}{tag}.json")
     if g is None: return None
     hold = g["p_hold"] / 100.0
     sc = g["scenarios"]; ps = pct_int([x["prob"] for x in sc])
@@ -221,6 +241,12 @@ def main():
                      next_top=nb or f"다음 분기급 고점 중앙 {q['top']['median_price']} ({q['top']['median_when']})")
         doc = dict(ticker=t, name=NAMES[t], asof=asof, price=sig(price), chg_1d=round((price / prev - 1) * 100, 1), lines=lines,
                    quarterly=q, big=b, chart=chart(t, q, b), disclaimer=DISCLAIMER)
+        if b:
+            ps = {"neutral": b}
+            for k, tag in (("optimistic", "_opt"), ("pessimistic", "_pes"), ("rule", "_rule")):
+                x = big(t, tag)
+                if x: x["assumptions"]["preset"] = k; ps[k] = x
+            if len(ps) > 1: doc["presets"] = ps
         json.dump(doc, open(os.path.join(SITE_DATA, f"t_{t}.json"), "w"), ensure_ascii=False, separators=(",", ":"), default=float)
         summary.append(dict(ticker=t, name=NAMES[t], price=doc["price"], chg_1d=doc["chg_1d"], lines=lines, uncertain=q["uncertain"],
                             p_bottom_q=q["p_bottom_in"]["value"], p_bottom_big=b["p_bottom_in"]["value"] if b else None))
@@ -235,7 +261,8 @@ def main():
     meta = dict(asof=asof, generated_at=pd.Timestamp.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), data_time_note=f"{asof}({wd}) 미국 장 마감 기준",
                 warnings=warns, changes_today=changes, ok=True, preset="neutral", disclaimer=DISCLAIMER)
     json.dump(meta, open(os.path.join(SITE_DATA, "meta.json"), "w"), ensure_ascii=False, indent=1)
-    info = _j("info_extra.json") or {}
+    from . import info as _info
+    info = _info.build(econ=_j("macro_econ.json"), market=_j("macro_market.json"), tickers=summary)
     info["sources"] = src
     json.dump(info, open(os.path.join(SITE_DATA, "info.json"), "w"), ensure_ascii=False, indent=1, default=float)
     print("published", len(summary), "tickers to", SITE_DATA)

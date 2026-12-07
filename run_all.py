@@ -12,14 +12,20 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 TICKERS = ["SOXL", "USD", "SOXX", "TQQQ", "QLD", "QQQM", "SPY", "SCHD", "GDE"]
 # walk-forward backtests: family, theta, bounce level x0, bust drift, number of parts (as in the 2026-12 analysis)
 BACKTESTS = [("SEMI", 0.25, 0.38, -0.50, 2), ("NDX", 0.20, 0.32, -0.35, 2), ("SPX", 0.15, 0.33, -0.25, 3)]
-STEPS = ["fetch", "macro", "grid", "sims", "backtest", "analogs", "btsum", "finalize", "touch", "sensitivity", "report", "big", "publish"]
+STEPS = ["fetch", "macro", "grid", "sims", "backtest", "analogs", "btsum", "calib", "finalize", "touch", "sensitivity", "report", "big", "publish"]
+
+PROGRESS = None
+def note(msg):
+    print(msg, flush=True)
+    if PROGRESS:
+        with open(PROGRESS, "a") as f: f.write(time.strftime("%H:%M:%S ") + msg + "\n")
 
 def sh(mod, *args, log=None):
     cmd = [sys.executable, "-m", f"gridlab.core.{mod}", *map(str, args)]
-    t = time.time()
+    t = time.time(); note(f"  start {mod} {' '.join(map(str, args))}")
     with open(log, "w") if log else open(os.devnull, "w") as fh:
         r = subprocess.run(cmd, cwd=ROOT, stdout=fh, stderr=subprocess.STDOUT)
-    print(f"  {mod} {' '.join(map(str, args))} -> {'ok' if r.returncode == 0 else 'FAILED'} ({time.time()-t:.0f}s)", flush=True)
+    note(f"  {mod} {' '.join(map(str, args))} -> {'ok' if r.returncode == 0 else 'FAILED'} ({time.time()-t:.0f}s)")
     if r.returncode != 0:
         raise SystemExit(f"step failed: {mod} {args} (log: {log})")
 
@@ -32,6 +38,8 @@ def main():
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 2)
     ap.add_argument("--steps", default=",".join(STEPS))
     ap.add_argument("--no-fetch", action="store_true")
+    ap.add_argument("--no-calib", action="store_true", help="보정 없이 이전 분석 방식 그대로(기준선 회귀용)")
+    ap.add_argument("--skip-backtest", action="store_true", help="이번 주 백테스트·보정 결과를 재사용")
     a = ap.parse_args()
     steps = [s for s in a.steps.split(",") if s]
     if a.no_fetch and "fetch" in steps: steps.remove("fetch")
@@ -41,8 +49,13 @@ def main():
     if a.asof is None:
         import pandas as pd
         a.asof = str(pd.read_csv(os.path.join(a.data, "yf_SPY.csv"), index_col=0).index[-1])[:10]
+    if a.no_calib: os.environ["GRIDLAB_CALIB"] = "0"
     os.environ.update(GRIDLAB_ASOF=a.asof, GRIDLAB_DATA=os.path.abspath(a.data), GRIDLAB_OUT=os.path.abspath(a.out), GRIDLAB_PATHS=str(a.paths))
     os.makedirs(a.out, exist_ok=True); logs = os.path.join(a.out, "logs"); os.makedirs(logs, exist_ok=True)
+    global PROGRESS; PROGRESS = os.path.join(logs, "progress.txt")
+    if a.skip_backtest:
+        steps = [s for s in steps if s not in ("backtest", "analogs", "btsum", "calib")]
+        note("  backtest reused from cache (weekly refresh)")
     print(f"as-of {a.asof} | data {a.data} | out {a.out} | paths {a.paths} | jobs {a.jobs}", flush=True)
     pool = ThreadPoolExecutor(a.jobs)
     def par(calls):
@@ -63,6 +76,9 @@ def main():
     if "analogs" in steps: par([(("analog2", u), f"{logs}/analog_{u}.txt") for u in ("SEMI", "NDX")])
     if "btsum" in steps:
         sh("bt_analysis", "SEMI", "NDX", "SPX", log=f"{logs}/bt_analysis.txt"); sh("bt_summary_final", log=f"{logs}/bt_summary.txt")
+    if "calib" in steps and os.environ.get("GRIDLAB_CALIB", "1") != "0":
+        subprocess.run([sys.executable, "-m", "gridlab.calib.calibrate"], cwd=ROOT, stdout=open(f"{logs}/calib.txt", "w"), stderr=subprocess.STDOUT)
+        print("  calib -> done", flush=True)
     if "finalize" in steps: sh("finalize", *TICKERS, log=f"{logs}/finalize.txt")
     if "touch" in steps: sh("touch_tables", log=f"{logs}/touch.txt")
     if "sensitivity" in steps: sh("sensitivity", log=f"{logs}/sensitivity.txt")
@@ -70,6 +86,7 @@ def main():
     if "big" in steps:
         if "sims" not in steps and "backtest" not in steps: sh("run_big", log=f"{logs}/run_big.txt")
         for m in ("big2", "big3", "components", "sent_events", "integrate"): sh(m, log=f"{logs}/{m}.txt")
+        if os.environ.get("GRIDLAB_CALIB", "1") != "0": sh("presets", log=f"{logs}/presets.txt")
     if "publish" in steps:
         from gridlab.publish import build_json
         build_json.main()
