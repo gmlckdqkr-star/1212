@@ -60,8 +60,13 @@ def main():
         note("  backtest reused from cache (weekly refresh)")
     print(f"as-of {a.asof} | data {a.data} | out {a.out} | paths {a.paths} | jobs {a.jobs}", flush=True)
     pool = ThreadPoolExecutor(a.jobs)
+    def run1(c):
+        if c[0][0] != "big_generic": return sh(*c[0], log=c[1])
+        try: sh(*c[0], log=c[1])   # 대단위급 일반판 실패는 그 종목만 빼고 계속
+        except SystemExit as e:
+            with open(os.path.join(a.out, "big_failed.txt"), "a") as fh: fh.write(f"{c[0][1]}: {e}\n")
     def par(calls):
-        list(pool.map(lambda c: sh(*c[0], log=c[1]), calls))
+        list(pool.map(run1, calls))
     if "macro" in steps:
         r = subprocess.run([sys.executable, "-c", "from gridlab.macro import market, snapshot, intl\nfor m in (market, snapshot, intl):\n    try: m.build(); print('ok', m.__name__)\n    except Exception as e: print('FAILED', m.__name__, repr(e))"],
                            cwd=ROOT, capture_output=True, text=True)
@@ -73,7 +78,9 @@ def main():
         if "backtest" in steps:
             for fam, th, x0, bust, k in BACKTESTS:
                 calls += [(("backtest", fam, th, x0, bust, p, k, "_F", 0.15, 0.5, 0.15), f"{logs}/bt_{fam}_{p}.txt") for p in range(k)]
-        if "big" in steps: calls += [(("run_big",), f"{logs}/run_big.txt")]
+        if "big" in steps:
+            calls += [(("run_big",), f"{logs}/run_big.txt")]
+            calls += [(("big_generic", tk), f"{logs}/big_{tk}.txt") for tk in TICKERS if tk != "SOXL"]
         par(calls)
     if "analogs" in steps: par([(("analog2", u), f"{logs}/analog_{u}.txt") for u in ("SEMI", "NDX")])
     if "btsum" in steps:
@@ -86,13 +93,14 @@ def main():
     if "sensitivity" in steps: sh("sensitivity", log=f"{logs}/sensitivity.txt")
     if "report" in steps: sh("build_report", log=f"{logs}/report.txt")
     if "big" in steps:
-        if "sims" not in steps and "backtest" not in steps: sh("run_big", log=f"{logs}/run_big.txt")
+        if "sims" not in steps and "backtest" not in steps:
+            par([(("run_big",), f"{logs}/run_big.txt")] + [(("big_generic", tk), f"{logs}/big_{tk}.txt") for tk in TICKERS if tk != "SOXL"])
         try:  # 대단위급이 실패해도 분기급·지표는 발행한다 (화면에 경고 표시)
             for m in ("big2", "big3", "components", "sent_events", "integrate"): sh(m, log=f"{logs}/{m}.txt")
             if os.environ.get("GRIDLAB_CALIB", "1") != "0": sh("presets", log=f"{logs}/presets.txt")
         except SystemExit as e:
             note(f"  big frame failed, continuing without it: {e}")
-            with open(os.path.join(os.environ["GRIDLAB_OUT"], "big_failed.txt"), "w") as fh: fh.write(str(e))
+            with open(os.path.join(os.environ["GRIDLAB_OUT"], "big_failed.txt"), "a") as fh: fh.write(f"SOXL: {e}\n")
     if "publish" in steps:
         from gridlab.publish import build_json
         build_json.main()

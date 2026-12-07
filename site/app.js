@@ -454,14 +454,21 @@
     li += lineItem('새 저점 시점 중앙', has(b.newlow_median_when) ? esc(b.newlow_median_when) : null);
     li += lineItem('바닥 확정 시점 80% 구간', has(b.confirm_p80_when) ? brk(b.confirm_p80_when) : null);
     if (li) h += '<dl class="kv facts">' + li + '</dl>';
-    var bd = arr(b.by_date).filter(function (x) { return isObj(x) && has(x.date); });
-    if (bd.length) {
-      h += '<h4>날짜별: 그때까지 ' + (kind === 'big' ? '대바닥' : '바닥') + '이 형성됐을 확률</h4><ul class="bars">' + bd.map(function (x) {
-        var p = typeof x.p === 'number' ? Math.max(0, Math.min(100, x.p)) : 0;
-        return '<li><span class="bl">' + esc(x.date) + '</span><span class="bt"><span style="width:' + p + '%"></span></span><b>' + pct(x.p) + '</b></li>';
-      }).join('') + '</ul>';
+    h += byDate(b.by_date, kind === 'big' ? '대바닥' : '바닥');
+    if (kind === 'big') {
+      li = lineItem('대바닥 시점 80% 구간', has(b.p80_when) ? brk(b.p80_when) : null);
+      if (has(b.median_price)) li += lineItem('중앙값', fmt(b.median_price) + (has(b.median_when) ? ' (' + esc(b.median_when) + ')' : ''));
+      if (li && has(b.p80_when)) h += '<dl class="kv facts">' + li + '</dl>';
     }
     return h;
+  }
+  function byDate(rows, word) {
+    var bd = arr(rows).filter(function (x) { return isObj(x) && has(x.date); });
+    if (!bd.length) return '';
+    return '<h4>날짜별: 그때까지 ' + word + '이 형성됐을 확률</h4><ul class="bars">' + bd.map(function (x) {
+      var p = typeof x.p === 'number' ? Math.max(0, Math.min(100, x.p)) : 0;
+      return '<li><span class="bl">' + esc(x.date) + '</span><span class="bt"><span style="width:' + p + '%"></span></span><b>' + pct(x.p) + '</b></li>';
+    }).join('') + '</ul>';
   }
   function topBlock(tp) {
     if (!isObj(tp)) return na();
@@ -476,6 +483,7 @@
     if (has(tp.p_ge_prior)) li += lineItem('직전 대고점 이상일 확률', pct(tp.p_ge_prior));
     if (has(tp.p_below_now)) li += lineItem('다음 고점이 지금 가격보다 낮을 확률', pct(tp.p_below_now));
     if (li) h += '<dl class="kv facts">' + li + '</dl>';
+    h += byDate(tp.by_date, '대고점');
     return h;
   }
 
@@ -542,16 +550,17 @@
     var cf = arr(b.confirm).filter(isObj);
     if (cf.length) {
       seen['확인선'] = true;
-      h += '<h4>확인선</h4><p class="muted small">ⓘ <b>확인선</b>: 저점을 깨기 전에 이 가격을 회복하면 바닥 확정 확률이 이렇게 오릅니다.</p>' +
+      var upc = b.phase === 'up';
+      h += '<h4>확인선</h4><p class="muted small">ⓘ <b>확인선</b>: ' + (upc ? '고점을 넘기 전에 이 가격까지 내려오면 대고점 확정 확률이 이렇게 오릅니다.' : '저점을 깨기 전에 이 가격을 회복하면 바닥 확정 확률이 이렇게 오릅니다.') + '</p>' +
         table([
           { k: 'level', h: '확인선 가격' },
           { k: 'p_reach', h: '먼저 닿을 확률', cls: 'num', f: pct },
-          { k: 'p_hold_if_reached', h: '닿으면 바닥 확정 확률', cls: 'num', f: pct }
+          { k: 'p_hold_if_reached', h: upc ? '닿으면 고점 확정 확률' : '닿으면 바닥 확정 확률', cls: 'num', f: pct }
         ], cf);
     }
     var td = arr(b.touch_down).filter(isObj);
     if (td.length) {
-      h += '<h4>아래로 닿을 확률</h4><p class="muted small">이번 사이클 안에 이 가격까지 내려갈 확률입니다.</p>' +
+      h += '<h4>아래로 닿을 확률</h4><p class="muted small">' + (b.phase === 'up' ? '다음 대바닥이 이 가격 이하일 확률입니다.' : '이번 사이클 안에 이 가격까지 내려갈 확률입니다.') + '</p>' +
         table([{ k: 'level', h: '가격' }, { k: 'p', h: '닿을 확률', cls: 'num', f: pct }], td);
     }
     return h || null;
@@ -741,7 +750,15 @@
       }).join('') + '</ul>';
     }
     var sens = arr(b.sensitivity).filter(isObj);
-    if (sens.length) {
+    if (sens.length && b.generic) {
+      h += '<h4>민감도: 대사이클 기준 폭 d를 ±5%p 바꾸면</h4>' + table([
+        { k: 'variant', h: '기준 폭', f: function (v) { return esc(v); } },
+        { k: 'state', h: '그 기준의 지금 상태', f: function (v) { return esc(v); }, cls: 'wide' },
+        { k: 'p_hold', h: '이미 형성 확률', cls: 'num', f: pct },
+        { k: 'next_med', h: '다음 극점 중앙', cls: 'num' }
+      ], sens, { rowCls: function (r) { return /기준/.test(r.variant || '') ? 'sum' : ''; } });
+      if (has(b.n_cycles_since_1990)) h += '<p class="muted small">1990년 이후 대사이클 ' + fmt(b.n_cycles_since_1990) + '회 (상장 전은 기초지수로 합성). 표본이 적어 검증이 약합니다.</p>';
+    } else if (sens.length) {
       h += '<h4>민감도: 가정을 바꾸면</h4>' + table([
         { k: 'variant', h: '바꾼 가정', f: function (v) { return esc(v); }, cls: 'wide' },
         { k: 'p_hold', h: '저점 유지 확률', cls: 'num', f: pct },
@@ -774,13 +791,23 @@
   }
 
   function heroBlock(fd, kind) {
-    var p = get(fd, 'p_bottom_in.value');
+    var up = kind === 'big' && fd.phase === 'up';
+    var p = up ? get(fd, 'p_top_in.value') : get(fd, 'p_bottom_in.value');
     var badges = '';
     if (fd.small_sample) badges += badge('검증 표본 적음', 'warn');
     if (fd.uncertain) badges += badge('불확실성 큼', 'warn');
-    var h = '<div class="hero"><p class="hero-label">바닥이 이미 형성됐을 확률' + (kind === 'big' ? ' <span class="muted">(대바닥 기준)</span>' : '') + '</p>' +
+    var h = '<div class="hero"><p class="hero-label">' + (up ? '고점이 이미 형성됐을 확률' : '바닥이 이미 형성됐을 확률') +
+      (kind === 'big' ? ' <span class="muted">(' + (up ? '대고점' : '대바닥') + ' 기준)</span>' : '') + '</p>' +
       '<p class="hero-num">' + (has(p) ? pct(p) : '–') + '</p>' + (badges ? '<p class="badges">' + badges + '</p>' : '') + '</div>';
-    if (kind === 'big') h += gl('대바닥');
+    if (kind === 'big' && isObj(fd.extreme) && has(fd.extreme.price)) {
+      h += '<p class="state">' + (up
+        ? '대단위급 상승 중 · 지금까지 최고 ' + fmt(fd.extreme.price) + ' (' + esc(fd.extreme.date) + ')'
+        : '대단위급 하락 중 · 지금까지 최저 ' + fmt(fd.extreme.price) + ' (' + esc(fd.extreme.date) + ')') + '</p>';
+      if (has(fd.d)) h += '<p class="muted small">기준: ' + (up ? '고점에서 ' + Math.round(fd.d * 100) + '% 떨어지면 대고점 확정'
+        : '저점에서 ' + fmt(Math.round(100 / (1 - fd.d)) / 100) + '배 오르면 대바닥 확정') + '</p>';
+      if (isObj(fd.d_range) && has(fd.d_range.p_lo)) h += '<p class="muted small">기준 폭을 ±5%p 바꾸면 ' + pct(fd.d_range.p_lo) + '~' + pct(fd.d_range.p_hi) + '</p>';
+    }
+    if (kind === 'big') h += gl(up ? '대고점' : '대바닥');
     if (kind === 'q' && isObj(fd.state) && has(fd.state.direction)) h += '<p class="state">' + esc(fd.state.direction) + '</p>';
     return h;
   }
@@ -792,7 +819,7 @@
     if (kind === 'big') {
       var src = bigSource(t, info, meta);
       fd = isObj(src.d) ? src.d : null;
-      bigNote = src.note;
+      bigNote = fd && fd.generic ? '' : src.note;
     } else {
       fd = q;
     }
@@ -801,9 +828,15 @@
         (kind === 'big' && has(get(t, 'lines.big')) && t.lines.big !== '대단위급 계산 준비 중' ? '<p class="muted">' + esc(t.lines.big) + '</p>' : '') + '</div>';
     } else {
       h += '<div class="card">' + safe(function () { return heroBlock(fd, kind); }) +
-        (kind === 'big' && bigNote ? '<p class="muted small">' + bigNote + ' · <a href="#/info">정보 탭에서 변경</a></p>' : '') + '</div>';
-      h += section('바닥 후보', safe(function () { return bottomBlock(fd.bottom, kind); }));
-      h += section('고점 후보', safe(function () { return topBlock(fd.top); }));
+        (kind === 'big' && bigNote ? '<p class="muted small">' + bigNote + ' · <a href="#/info">정보 탭에서 변경</a></p>' : '') +
+        (kind === 'big' && fd.generic ? '<p class="muted small">경로모형과 과거 대사이클을 반반 섞은 값입니다 (판단값 가정 없음).</p>' : '') + '</div>';
+      if (kind === 'big' && fd.phase === 'up') {
+        h += section('대고점 후보 (이번 상승)', safe(function () { return topBlock(fd.top); }));
+        h += section('다음 대바닥 후보', safe(function () { return bottomBlock(fd.bottom, kind); }));
+      } else {
+        h += section(kind === 'big' ? '대바닥 후보' : '바닥 후보', safe(function () { return bottomBlock(fd.bottom, kind); }));
+        h += section(kind === 'big' ? '다음 대고점 후보' : '고점 후보', safe(function () { return topBlock(fd.top); }));
+      }
       h += gl('80% 구간');
       var rs = arr(fd.reasons).filter(has);
       if (rs.length) h += section('이유', '<ul class="plain reasons">' + rs.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>');
