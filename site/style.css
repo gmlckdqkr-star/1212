@@ -674,3 +674,6 @@ table.ptable { font-size: 12.5px; letter-spacing: -0.02em; }
 table.ptable th, table.ptable td { padding: 8px 2px; min-width: 0; }
 table.ptable thead th { min-width: 0; font-size: 12px; }
 table.ptable th small, table.ptable td small { font-size: 11px; }
+
+/* 자료가 짧은 종목 알림 */
+.warnline { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--warn-bg); font-size: 13px; line-height: 1.5; }

@@ -4,7 +4,7 @@
 
   var app = document.getElementById('app');
   var DISCLAIMER = '수리적 참고 자료이며 투자 조언이 아님';
-  var FALLBACK_TICKERS = ['SOXL', 'USD', 'SOXX', 'TQQQ', 'QLD', 'QQQM', 'SPY', 'SCHD', 'DIA', 'GDE', 'TLT', 'GLD', 'XLE', 'XLV'];
+  var FALLBACK_TICKERS = ['SOXL', 'USD', 'SOXX', 'TQQQ', 'QLD', 'QQQM', 'SPY', 'SCHD', 'DIA', 'GDE', 'TLT', 'GLD', 'XLE', 'XLV', 'IWM', 'EFA', 'DBMF'];
 
   /* ---------------- 자료 불러오기 ---------------- */
   var store = {};
@@ -1129,7 +1129,7 @@
   function tickerBtn(t) {
     if (!isObj(t) || !has(t.ticker)) return '';
     var l = isObj(t.lines) ? t.lines : {};
-    var badges = posPill(t.score, t.score_ok) + checkBadge(t.check) + (t.uncertain ? badge('불확실성 큼', 'warn') : '');
+    var badges = posPill(t.score, t.score_ok) + checkBadge(t.check) + (has(t.short_years) ? badge('자료 ' + fmt(t.short_years) + '년뿐', 'warn') : '') + (t.uncertain ? badge('불확실성 큼', 'warn') : '');
     return '<a class="tbtn" href="#/t/' + encodeURIComponent(t.ticker) + '">' +
       '<span class="trow"><span class="tid"><b>' + esc(t.ticker) + '</b><span class="tname">' + esc(t.name || '') + '</span></span>' +
       '<span class="tpx"><b>' + fmt(t.price) + '</b>' + chg(t.chg_1d, '%') + '</span></span>' +
@@ -1216,6 +1216,12 @@
       var g = grpName(t);
       if (!by[g]) { by[g] = []; order.push(g); }
       by[g].push(t);
+    });
+    list.forEach(function (t) {          // 종목 설정의 bundle: 원래 묶음과 별개로 한 번 더 묶어 보여 준다
+      if (!has(t.bundle)) return;
+      var g = String(t.bundle);
+      if (!by[g]) { by[g] = []; order.push(g); }
+      if (by[g].indexOf(t) < 0) by[g].push(t);
     });
     return { order: order, by: by };
   }
@@ -1619,7 +1625,7 @@
         ['이번 상승 최고', has(s.run_high) ? fmt(s.run_high) + (has(s.run_high_date) ? ' (' + esc(s.run_high_date) + ')' : '') : null],
         ['기초지수 상승' + (has(s.since) ? ' (' + esc(s.since) + ' 저점 이후)' : ''), has(s.rise_pct) ? sgn(s.rise_pct) + '%' : null],
         ['고점 확정에 필요한 기초지수 하락', has(s.confirm_down_pct) ? '−' + fmt(Math.abs(s.confirm_down_pct)) + '%' : null],
-        ['직전 고점', has(s.peak) ? fmt(s.peak) + (has(s.peak_date) ? ' (' + esc(s.peak_date) + ')' : '') : null],
+        [has(s.leg_peak_date) ? '최근 2년 고점' : '직전 고점', has(s.peak) ? fmt(s.peak) + (has(s.peak_date) ? ' (' + esc(s.peak_date) + ')' : '') : null],
         ['고점 대비', has(s.from_peak_pct) ? sgn(s.from_peak_pct) + '%' : null],
         ['직전 저점', has(s.prior_low) ? fmt(s.prior_low) + (has(s.prior_low_date) ? ' (' + esc(s.prior_low_date) + ')' : '') : null],
         ['저점 대비 반등', has(s.rebound_pct) ? sgn(s.rebound_pct) + '%' : null],
@@ -1627,7 +1633,9 @@
         ['고점 이후 경과', has(s.days_from_peak) ? fmt(s.days_from_peak) + '일' : null],
         ['기초지수 낙폭', has(s.underlying_depth_pct) ? sgn(s.underlying_depth_pct) + '%' : null],
         ['바닥 확정에 필요한 기초지수 반등', has(s.confirm_up_pct) ? '+' + fmt(s.confirm_up_pct) + '%' : null],
-        ['과거 분기급 하락과 비교', has(s.decline_n) && has(s.decline_deeper_than) ? '끝난 하락 ' + fmt(s.decline_n) + '번 중 ' + fmt(s.decline_deeper_than) + '번보다 깊음' : null]
+        ['과거 분기급 하락과 비교', has(s.decline_n) && has(s.decline_deeper_than) ?
+          (has(s.leg_peak_date) ? '이번 하락 파동(' + esc(s.leg_peak_date) + ' 고점 대비 ' + sgn(s.leg_from_peak_pct) + '%)은 ' : '') +
+          '끝난 하락 ' + fmt(s.decline_n) + '번 중 ' + fmt(s.decline_deeper_than) + '번보다 깊음' : null]
       ]) || '');
     }
     return h || null;
@@ -1811,6 +1819,7 @@
     h += '<header class="thead"><h1>' + esc(t.ticker || sym) + ' <span class="tname">' + esc(t.name || '') + '</span></h1>' +
       '<p class="tprice"><b>' + fmt(t.price) + '</b> ' + chg(t.chg_1d, '%') + '</p>' +
       ((unc || chk) ? '<p class="tbadges">' + chk + (unc ? badge('불확실성 큼', 'warn') : '') + '</p>' : '') +
+      (isObj(t.history) && t.history.short ? '<p class="warnline">' + badge('자료 짧음', 'warn') + ' ' + esc(t.history.since) + '년부터의 자료 ' + fmt(t.history.years) + '년치로만 계산했습니다. 겪어 본 사이클이 몇 번 안 되니 아래 숫자는 참고만 하세요.</p>' : '') +
       '<p class="muted small">' + (has(t.asof) ? esc(t.asof) + ' 종가' : '종가 기준일 자료 없음') + ' · 자료 기준 ' + dataTime(meta, tk) + '</p></header>';
     var l = isObj(t.lines) ? t.lines : (row && isObj(row.lines) ? row.lines : {});
     h += '<section class="card summary" aria-label="요약"><ol class="sum3">' +
@@ -1900,7 +1909,7 @@
   async function viewGroup(name) {
     var r = await Promise.all([load('tickers'), load('meta')]);
     var tk = r[0], meta = r[1];
-    var list = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker) && grpName(t) === name; });
+    var list = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker) && (grpName(t) === name || (has(t.bundle) && String(t.bundle) === name)); });
     var h = '<p class="back"><a href="#/" class="backlink">‹ 홈</a></p>';
     h += '<header class="thead"><h1>' + esc(name || '종목') + (list.length ? ' <span class="tname">' + list.length + '개</span>' : '') + '</h1>' +
       '<p class="muted small">자료 기준 ' + dataTime(meta, tk) + '</p></header>';
