@@ -1,4 +1,4 @@
-/* 격자 변곡점 — 정적 PWA. data/*.json 만 읽는다. 외부 API 호출 없음. */
+/* CH바닥탐지 — 정적 PWA. data/*.json 만 읽는다. 외부 API 호출 없음. */
 (function () {
   'use strict';
 
@@ -2638,7 +2638,7 @@
     var my = ++renderSeq;
     if (lock) {
       app.innerHTML = lockView();
-      document.title = '초대 코드 · 격자 변곡점';
+      document.title = '초대 코드 · CH바닥탐지';
       return false;
     }
     var hash = location.hash.replace(/^#\/?/, '');
@@ -2677,7 +2677,7 @@
     });
     document.getElementById('netnote').hidden = !offline;
     var titles = { home: '홈', econ: '경제', market: '지표', news: '뉴스', info: '정보' };
-    document.title = ((name === 't' || name === 'g') && parts[1] ? (name === 't' ? parts[1].toUpperCase() : parts[1]) : name === 'outlook' && parts[1] ? '시장 전망' : (titles[tab] || '홈')) + ' · 격자 변곡점';
+    document.title = ((name === 't' || name === 'g') && parts[1] ? (name === 't' ? parts[1].toUpperCase() : parts[1]) : name === 'outlook' && parts[1] ? '시장 전망' : (titles[tab] || '홈')) + ' · CH바닥탐지';
     return true;
   }
   /* 화면보다 넓은 표에는 '옆으로 밀기' 안내를 붙인다 */
