@@ -14,6 +14,8 @@
   --s1: #d9a066;
   --s2: #7fc8b4;
   --s3: #b7a6ee;
+  /* 여러 선 차트의 색 8가지(나라별 고정). 색각 이상에서도 이웃한 색이 구별되도록 검사한 순서 */
+  --k0: #338ced; --k1: #e76624; --k2: #00a888; --k3: #d28e05; --k4: #e24d8b; --k5: #0aac23; --k6: #9887ef; --k7: #eb6263;
   --warn: #e6b45c;
   --warn-bg: rgba(230, 180, 92, 0.12);
   --up: #f0857c;
@@ -41,6 +43,7 @@
     --s1: #b4691f;
     --s2: #1d8a72;
     --s3: #6a4ce2;
+    --k0: #257de0; --k1: #f47230; --k2: #00b894; --k3: #f2a600; --k4: #ee7fac; --k5: #008a17; --k6: #6a4ce2; --k7: #ec4647;
     --warn: #8a5a00;
     --warn-bg: rgba(242, 166, 0, 0.14);
     --up: #d0342c;
@@ -739,3 +742,31 @@ ul.plain { margin: 6px 0 0; padding-left: 18px; }
 .coval small { font-size: 12px; font-weight: 600; margin-left: 1px; color: var(--muted); }
 .cospk svg { display: block; }
 .cosub { font-size: 11px; color: var(--muted); }
+
+/* ---------- 여러 선 차트: 범례를 누르면 그 선만 크게 ---------- */
+.ln.mk { stroke-width: 2; }
+.ln.mk.on { stroke-width: 2.8; }
+.ln.k0, .mke.k0 { stroke: var(--k0); } .ln.k1, .mke.k1 { stroke: var(--k1); } .ln.k2, .mke.k2 { stroke: var(--k2); } .ln.k3, .mke.k3 { stroke: var(--k3); }
+.ln.k4, .mke.k4 { stroke: var(--k4); } .ln.k5, .mke.k5 { stroke: var(--k5); } .ln.k6, .mke.k6 { stroke: var(--k6); } .ln.k7, .mke.k7 { stroke: var(--k7); }
+.mke { fill: var(--card); stroke-width: 2; }
+.mkd { stroke: var(--card); stroke-width: 2; }
+.mkd.k0, .sw.k0 { fill: var(--k0); background: var(--k0); } .mkd.k1, .sw.k1 { fill: var(--k1); background: var(--k1); }
+.mkd.k2, .sw.k2 { fill: var(--k2); background: var(--k2); } .mkd.k3, .sw.k3 { fill: var(--k3); background: var(--k3); }
+.mkd.k4, .sw.k4 { fill: var(--k4); background: var(--k4); } .mkd.k5, .sw.k5 { fill: var(--k5); background: var(--k5); }
+.mkd.k6, .sw.k6 { fill: var(--k6); background: var(--k6); } .mkd.k7, .sw.k7 { fill: var(--k7); background: var(--k7); }
+.sw { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 3px; }
+.icleg { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
+.iclg { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line);
+  background: transparent; color: var(--text); font: inherit; font-size: 13.5px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.iclg[aria-pressed="true"] { background: var(--accent-weak); border-color: var(--accent); font-weight: 700; }
+.ictip .tvr { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.ictip .tvr b { margin-left: auto; padding-left: 10px; color: var(--text); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---------- 주요 기업: 칸을 누르면 큰 차트 ---------- */
+button.cocell { appearance: none; -webkit-appearance: none; background: transparent; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px;
+  color: inherit; font: inherit; text-align: left; align-items: flex-start; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button.cocell[aria-expanded="true"] { border-color: var(--accent); background: var(--accent-weak); }
+.cochart { margin: 4px 0 8px; }
+.cochart h4 { margin: 6px 0 6px; }
+.cochart[hidden] { display: none; }
+

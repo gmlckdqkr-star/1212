@@ -348,9 +348,6 @@
   }
 
   /* ---------------- 차트 공통 ---------------- */
-  var charts = {};
-  var cidSeq = 0;
-  function regChart(pts) { var id = 'c' + (++cidSeq); charts[id] = { pts: pts }; return id; }
 
   function logTicks(lo, hi) {
     var sets = [[1], [1, 3], [1, 2, 5], [1, 1.5, 2, 3, 5, 7]];
@@ -383,112 +380,6 @@
     if (Math.abs(v) >= 1000) return v.toLocaleString('en-US', { maximumFractionDigits: 0 });
     return String(+v.toPrecision(4));
   }
-  function timeTicks(t0, t1, maxN) {
-    maxN = maxN || 5;
-    var out = [];
-    var spanY = (t1 - t0) / (365.25 * 864e5);
-    if (spanY >= 2.5) {
-      var y0 = new Date(t0).getUTCFullYear() + 1, y1 = new Date(t1).getUTCFullYear();
-      var step = Math.max(1, Math.ceil((y1 - y0 + 1) / maxN));
-      for (var y = y0; y <= y1; y += step) out.push([Date.UTC(y, 0, 1), String(y)]);
-    } else {
-      var d = new Date(t0);
-      var mStart = d.getUTCFullYear() * 12 + d.getUTCMonth() + 1;
-      var e = new Date(t1);
-      var mEnd = e.getUTCFullYear() * 12 + e.getUTCMonth();
-      var stepM = Math.max(1, Math.ceil((mEnd - mStart + 1) / 4));
-      for (var mm = mStart; mm <= mEnd; mm += stepM) {
-        var yy = Math.floor(mm / 12), mo = mm % 12;
-        out.push([Date.UTC(yy, mo, 1), String(yy).slice(2) + '년 ' + (mo + 1) + '월']);
-      }
-    }
-    return out;
-  }
-  function crosshair(H, top, bottom) {
-    return '<line class="xh" x1="0" x2="0" y1="' + top + '" y2="' + bottom + '" visibility="hidden"/>' +
-      '<circle class="xhd" r="3.5" cx="0" cy="0" visibility="hidden"/>';
-  }
-  function readout(id) {
-    return '<p class="readout" id="ro-' + id + '">차트를 누르거나 옆으로 밀면 날짜별 값이 보입니다</p>';
-  }
-
-  /* 선 그래프 (선형 또는 로그). series: [{name, pts:[[date,val]]}] */
-  function lineChart(opt) {
-    var log = !!opt.log;
-    var multi = opt.series.length > 1;
-    var ser = opt.series.map(function (s) {
-      return {
-        name: s.name,
-        pts: arr(s.pts).filter(function (p) {
-          return Array.isArray(p) && typeof p[1] === 'number' && isFinite(p[1]) && (!log || p[1] > 0) && !isNaN(T(p[0]));
-        }).map(function (p) { return [T(p[0]), p[1], p[0]]; })
-      };
-    }).filter(function (s) { return s.pts.length >= 2; });
-    if (!ser.length) return null;
-    var W = 340, H = opt.H || 190, L = 40, R = multi ? 58 : 12, TP = 10, B = 22;
-    var t0 = Infinity, t1 = -Infinity, v0 = Infinity, v1 = -Infinity;
-    ser.forEach(function (s) {
-      s.pts.forEach(function (p) {
-        if (p[0] < t0) t0 = p[0]; if (p[0] > t1) t1 = p[0];
-        if (p[1] < v0) v0 = p[1]; if (p[1] > v1) v1 = p[1];
-      });
-    });
-    if (t1 === t0) t1 = t0 + 864e5;
-    var yLo, yHi, ticks;
-    if (log) {
-      yLo = v0 / 1.08; yHi = v1 * 1.08;
-      ticks = logTicks(yLo, yHi);
-    } else {
-      var pad = (v1 - v0) * 0.08 || Math.abs(v1) * 0.05 || 1;
-      yLo = v0 - pad; yHi = v1 + pad;
-      ticks = linTicks(yLo, yHi, 4);
-    }
-    var x = function (t) { return L + (t - t0) / (t1 - t0) * (W - L - R); };
-    var y = log
-      ? function (v) { return TP + (Math.log(yHi) - Math.log(v)) / (Math.log(yHi) - Math.log(yLo)) * (H - B - TP); }
-      : function (v) { return TP + (yHi - v) / (yHi - yLo) * (H - B - TP); };
-    var g = '';
-    ticks.forEach(function (v) {
-      var yy = y(v).toFixed(1);
-      g += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '"/>' +
-        '<text class="tick" x="' + (L - 5) + '" y="' + yy + '" dy="0.32em" text-anchor="end">' + tickLabel(v) + '</text>';
-    });
-    if (!log && yLo < 0 && yHi > 0) {
-      g += '<line class="zero" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0).toFixed(1) + '" y2="' + y(0).toFixed(1) + '"/>';
-    }
-    timeTicks(t0, t1).forEach(function (tk) {
-      if (tk[0] < t0 || tk[0] > t1) return;
-      g += '<text class="tick" x="' + x(tk[0]).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + tk[1] + '</text>';
-    });
-    var lines = '', labels = '';
-    var labelYs = [];
-    ser.forEach(function (s, i) {
-      var d = s.pts.map(function (p, j) { return (j ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1); }).join('');
-      lines += '<path class="ln s' + (i % 4) + '" d="' + d + '"/>';
-      if (multi) {
-        var last = s.pts[s.pts.length - 1];
-        var ly = y(last[1]);
-        labelYs.forEach(function (o) { if (Math.abs(o - ly) < 11) ly = o + (ly >= o ? 11 : -11); });
-        labelYs.push(ly);
-        labels += '<text class="elabel" x="' + (W - R + 4) + '" y="' + ly.toFixed(1) + '" dy="0.32em">' + esc(s.name) + '</text>';
-      }
-    });
-    var base = ser[0].pts;
-    var hpts = base.map(function (p) {
-      var parts = [esc(p[2])];
-      ser.forEach(function (s) {
-        var best = null, bd = Infinity;
-        s.pts.forEach(function (q) { var dd = Math.abs(q[0] - p[0]); if (dd < bd) { bd = dd; best = q; } });
-        if (best && bd < 40 * 864e5) parts.push((multi ? esc(s.name) + ' ' : '') + fmt(best[1]) + (opt.unit ? esc(opt.unit) : ''));
-      });
-      return { x: +x(p[0]).toFixed(1), y: +y(p[1]).toFixed(1), label: parts.join(' · ') };
-    });
-    var id = regChart(hpts);
-    var aria = esc(opt.title || '선 그래프');
-    return '<figure class="chartwrap"><svg class="chart" data-cid="' + id + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + aria + '">' +
-      g + lines + labels + crosshair(H, TP, H - B) + '</svg>' + readout(id) + '</figure>';
-  }
-
   function spark(pts) {
     var p = arr(pts).filter(function (q) { return Array.isArray(q) && typeof q[1] === 'number' && isFinite(q[1]); });
     if (p.length < 2) return '';
@@ -509,7 +400,7 @@
      두 손가락 벌리기/모으기: 기간 확대/축소, 확대한 뒤 옆으로 밀기: 이동, 두 번 누르기: 원래대로
      세로로 밀면 화면이 그대로 스크롤된다(touch-action: pan-y). */
   var DAY = 864e5, YEAR = 365.25 * DAY;
-  var LS_PER = { price: 'gv_per_price', ind: 'gv_per_ind', out: 'gv_per_out', pos: 'gv_per_pos' };
+  var LS_PER = { price: 'gv_per_price', ind: 'gv_per_ind', out: 'gv_per_out', pos: 'gv_per_pos', multi: 'gv_per_multi', co: 'gv_per_co' };
   var PRICE_PERS = [['1m', '1M', 30.5 * DAY], ['3m', '3M', 91.5 * DAY], ['6m', '6M', 183 * DAY], ['1y', '1Y', YEAR],
     ['3y', '3Y', 3 * YEAR], ['5y', '5Y', 5 * YEAR], ['all', '전체', 0]];
   var IND_PERS = [['1y', '1년', YEAR], ['5y', '5년', 5 * YEAR], ['all', '전체', 0]];
@@ -598,7 +489,7 @@
 
   /* o: {kind:'price'|'ind', srcs:[촘촘한 것부터], pers:[[코드,이름,길이]], def, unit, name, pivots, boxes} */
   function icCreate(o) {
-    var srcs = arr(o.srcs).filter(Boolean);
+    var srcs = o.multi ? o.multi.map(function (m) { return m.src; }) : arr(o.srcs).filter(Boolean);
     if (!srcs.length) return null;
     var e0 = Infinity, e1 = -Infinity;
     srcs.forEach(function (s) { if (s.t0 < e0) e0 = s.t0; if (s.t1 > e1) e1 = s.t1; });
@@ -616,7 +507,7 @@
     var saved = lsGet(LS_PER[o.kind]);
     var per = hasP(saved) ? saved : (fullP && o.pers.some(function (p) { return p[0] === saved; }) ? fullP[0] : (hasP(o.def) ? o.def : pers[0][0]));
     var id = 'ic' + (++icSeq);
-    var ic = { id: id, o: o, srcs: srcs, e0: e0, e1: e1, full: full, pers: pers, per: per, minSpan: minSpan, crossT: null, raf: 0 };
+    var ic = { id: id, o: o, srcs: srcs, e0: e0, e1: e1, full: full, pers: pers, per: per, minSpan: minSpan, crossT: null, raf: 0, sel: null };
     ic.dom = icPerDom(ic, per);
     ics[id] = ic;
     var btns = pers.map(function (p) {
@@ -627,8 +518,16 @@
       seen._ichint = true;
       hint = '<p class="ichint">누르면 그날 값 · 누른 채 옆으로 밀면 날짜 이동 · 두 손가락으로 벌리면 확대 · 두 번 누르면 원래대로</p>';
     }
-    return '<div class="ic' + (o.kind === 'price' ? ' icprice' : '') + '" id="' + id + '">' +
-      (pers.length > 1 ? '<div class="seg small per" role="group" aria-label="기간">' + btns + '</div>' : '') +
+    var leg = '';
+    if (o.multi && o.multi.length > 1) {
+      leg = '<div class="icleg" role="group" aria-label="크게 볼 선 고르기">' +
+        '<button type="button" class="iclg" data-act="icser" data-ic="' + id + '" data-v="-1" aria-pressed="true">전체</button>' +
+        o.multi.map(function (m, i) {
+          return '<button type="button" class="iclg" data-act="icser" data-ic="' + id + '" data-v="' + i + '" aria-pressed="false"><i class="sw k' + m.slot + '"></i>' + esc(m.name) + '</button>';
+        }).join('') + '</div>';
+    }
+    return '<div class="ic' + (o.kind === 'price' ? ' icprice' : '') + (o.multi ? ' icmulti' : '') + '" id="' + id + '">' +
+      (pers.length > 1 ? '<div class="seg small per" role="group" aria-label="기간">' + btns + '</div>' : '') + leg +
       '<div class="icplot"><svg class="chart icsvg" role="img" aria-label="' + esc((o.name || '') + ' 추이 차트') + '"></svg>' +
       '<div class="ictip" aria-hidden="true" hidden></div></div>' +
       '<div class="icbar"><p class="icsum" aria-live="polite"></p>' +
@@ -683,6 +582,7 @@
 
   function icDraw(ic) {
     if (!ic.root || !ic.root.isConnected) return;
+    if (ic.o.multi) { icDrawMulti(ic); return; }
     var o = ic.o, price = o.kind === 'price';
     var W = Math.round(ic.plot.clientWidth) || 340;
     var a = ic.dom[0], b = ic.dom[1];
@@ -846,6 +746,7 @@
 
   function icShowAt(ic, px) {
     var G = ic.g;
+    if (G && G.multi) { icShowAtMulti(ic, px); return; }
     if (!G || G.i1 <= G.i0) return;
     var t = G.a + (Math.max(G.L, Math.min(G.xEnd, px)) - G.L) / (G.xEnd - G.L) * (G.b - G.a);
     var P = G.src.pts;
@@ -861,6 +762,7 @@
   function icPlaceCross(ic) {
     var G = ic.g, svg = ic.svg;
     if (!G || !svg) return;
+    if (G.multi) { icPlaceCrossMulti(ic); return; }
     var xh = svg.querySelector('.xh'), dot = svg.querySelector('.xhd');
     var P = G.src.pts, p = null;
     if (ic.crossT != null && G.i1 > G.i0) {
@@ -1029,6 +931,178 @@
       icBind(ic);
       icDraw(ic);
     });
+  }
+
+  /* ---------------- 여러 선을 함께 그리는 차트 (나라별 비교 등) ----------------
+     색은 이름을 따라간다(순서가 바뀌어도 같은 나라는 같은 색). 8개를 넘으면 그리지 않는다(색을 돌려 쓰지 않음).
+     범례의 이름을 누르면 그 선만 남기고 세로축도 그 선에 맞춘다. 다시 누르면 전체. */
+  var SER_ORDER = ['미국', '유로존', '일본', '중국', '한국', '영국'];
+  var MULTI_PERS = [['3y', '3년', 3 * YEAR], ['5y', '5년', 5 * YEAR], ['10y', '10년', 10 * YEAR], ['all', '전체', 0]];
+  function serSlots(names) {
+    var used = {}, nx = 0;
+    var out = names.map(function (n) { var i = SER_ORDER.indexOf(n); if (i >= 0 && !used[i]) { used[i] = 1; return i; } return -1; });
+    return out.map(function (s) { if (s >= 0) return s; while (used[nx]) nx++; used[nx] = 1; return nx; });
+  }
+  function multiChart(opt) {
+    var list = arr(opt.series).map(function (s) {
+      var src = mkSrc(tsPts(s.pts), false);
+      return src ? { name: String(s.name), src: src } : null;
+    }).filter(Boolean);
+    if (!list.length) return null;
+    var extra = Math.max(0, list.length - 8);
+    list = list.slice(0, 8);
+    var slots = serSlots(list.map(function (m) { return m.name; }));
+    list.forEach(function (m, i) { m.slot = slots[i]; });
+    var h = icCreate({ kind: 'multi', multi: list, pers: MULTI_PERS, def: '5y', unit: opt.unit || '', name: opt.name || '' });
+    return h ? h + (extra ? '<p class="muted small">차트는 앞의 8개만 그립니다. 나머지는 위 표에서 볼 수 있습니다.</p>' : '') : null;
+  }
+  function nearIdx(P, t, i0, i1) {
+    var i = Math.max(i0, Math.min(i1 - 1, lb(P, t)));
+    if (i > i0 && Math.abs(P[i - 1][0] - t) < Math.abs(P[i][0] - t)) i--;
+    return i;
+  }
+  function icDrawMulti(ic) {
+    var o = ic.o, M = o.multi, sel = ic.sel;
+    var W = Math.round(ic.plot.clientWidth) || 340;
+    var a = ic.dom[0], b = ic.dom[1];
+    var segs = M.map(function (m) {
+      var P = m.src.pts, i0 = lb(P, a), i1 = lb(P, b + 1);
+      return { P: P, i0: i0, i1: i1, vis: P.slice(Math.max(0, i0 - 1), Math.min(P.length, i1 + 1)) };
+    });
+    var lo = Infinity, hi = -Infinity;
+    var span = function (only) {
+      segs.forEach(function (s, i) {
+        if (only != null && i !== only) return;
+        (s.i1 > s.i0 ? s.P.slice(s.i0, s.i1) : s.vis).forEach(function (p) { if (p[1] < lo) lo = p[1]; if (p[1] > hi) hi = p[1]; });
+      });
+    };
+    span(sel);
+    if (!(hi >= lo)) span(null);
+    if (!(hi >= lo)) { lo = 0; hi = 1; }
+    var pad = (hi - lo) * 0.1 || Math.abs(hi) * 0.05 || 1;
+    var yLo = lo - pad, yHi = hi + pad;
+    var ticks = linTicks(yLo, yHi, 4);
+    var TP = 12, PH = 190, B = 22, H = TP + PH + B;
+    var maxLab = 0;
+    ticks.forEach(function (v) { maxLab = Math.max(maxLab, tickLabel(v).length); });
+    var L = Math.max(30, Math.round(maxLab * 6.4 + 10)), xEnd = W - 10, pw = xEnd - L;
+    var x = function (t) { return L + (t - a) / (b - a) * pw; };
+    var y = function (v) { return TP + (yHi - v) / (yHi - yLo) * PH; };
+    ic.g = { L: L, xEnd: xEnd, TP: TP, PB: TP + PH, a: a, b: b, x: x, y: y, W: W, H: H, multi: true, segs: segs };
+
+    var g = '';
+    ticks.forEach(function (v) {
+      var yy = y(v);
+      if (yy < TP - 1 || yy > TP + PH + 1) return;
+      g += '<line class="grid" x1="' + L + '" x2="' + xEnd + '" y1="' + yy.toFixed(1) + '" y2="' + yy.toFixed(1) + '"/>' +
+        '<text class="tick" x="' + (L - 5) + '" y="' + yy.toFixed(1) + '" dy="0.32em" text-anchor="end">' + tickLabel(v) + '</text>';
+    });
+    if (yLo < 0 && yHi > 0) g += '<line class="zero" x1="' + L + '" x2="' + xEnd + '" y1="' + y(0).toFixed(1) + '" y2="' + y(0).toFixed(1) + '"/>';
+    tTicks(a, b, Math.floor(pw / 64)).forEach(function (tk) {
+      var tx = x(tk[0]);
+      if (tx < L + 12 || tx > xEnd - 12) return;
+      g += '<text class="tick" x="' + tx.toFixed(1) + '" y="' + (TP + PH + 15) + '" text-anchor="middle">' + tk[1] + '</text>';
+    });
+    var path = function (i) {
+      var d = '';
+      segs[i].vis.forEach(function (p, k) { d += (k ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1); });
+      return '<path class="ln mk k' + M[i].slot + (i === sel ? ' on' : '') + '" d="' + d + '"/>';
+    };
+    var lines = '', ends = '', dots = '';
+    M.forEach(function (m, i) { if (sel == null || i === sel) lines += path(i); });
+    M.forEach(function (m, i) {
+      var s = segs[i];
+      dots += '<circle class="mkd k' + m.slot + '" data-i="' + i + '" r="4" cx="0" cy="0" visibility="hidden"/>';
+      if (s.i1 <= s.i0 || (sel != null && i !== sel)) return;
+      var e = s.P[s.i1 - 1], ex = x(e[0]), ey = y(e[1]);
+      ends += '<circle class="mke k' + m.slot + '" cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="' + (i === sel ? 3.5 : 2.6) + '"/>';
+      if (i === sel) {
+        ends += '<text class="nowlabel" x="' + (ex - 6).toFixed(1) + '" y="' + (ey < TP + 22 ? ey + 16 : ey - 8).toFixed(1) + '" text-anchor="end">' +
+          esc(m.name) + ' ' + fmt(e[1]) + esc(o.unit || '') + '</text>';
+      }
+    });
+    var cid = ic.id + 'c';
+    ic.svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    ic.svg.setAttribute('width', W);
+    ic.svg.setAttribute('height', H);
+    ic.svg.innerHTML = '<defs><clipPath id="' + cid + '"><rect x="' + L + '" y="' + (TP - 6) + '" width="' + (pw + 6) + '" height="' + (PH + 12) + '"/></clipPath></defs>' +
+      g + '<g clip-path="url(#' + cid + ')">' + lines + ends + '</g>' +
+      '<line class="xh" x1="0" x2="0" y1="' + TP + '" y2="' + (TP + PH) + '" visibility="hidden"/>' + dots;
+
+    var s = '', t0 = Infinity, t1 = -Infinity, d0 = '', d1 = '';
+    segs.forEach(function (sg, i) {
+      if (sg.i1 <= sg.i0 || (sel != null && i !== sel)) return;
+      var f = sg.P[sg.i0], l = sg.P[sg.i1 - 1];
+      if (f[0] < t0) { t0 = f[0]; d0 = f[4]; }
+      if (l[0] > t1) { t1 = l[0]; d1 = l[4]; }
+    });
+    if (d0) s += '<span class="icrng">' + shortDate(d0) + ' ~ ' + shortDate(d1) + '</span> ';
+    if (sel != null && segs[sel].i1 - segs[sel].i0 >= 2) {
+      var sg2 = segs[sel], f0 = sg2.P[sg2.i0], f1 = sg2.P[sg2.i1 - 1], mx = -Infinity, mn = Infinity;
+      for (var k = sg2.i0; k < sg2.i1; k++) { mx = Math.max(mx, sg2.P[k][1]); mn = Math.min(mn, sg2.P[k][1]); }
+      var dd = +(f1[1] - f0[1]).toFixed(Math.max(decs(f0[1]), decs(f1[1])));
+      s += esc(M[sel].name) + ' · 처음보다 <b>' + (dd > 0 ? '▲ ' : dd < 0 ? '▼ ' : '') + fmt(Math.abs(dd)) + esc(chgUnit(o.unit)) + '</b> · 최고 ' + fmt(mx) + ' · 최저 ' + fmt(mn);
+    } else if (sel != null) {
+      s += '<span class="muted">이 구간에는 자료가 적습니다</span>';
+    } else if (M.length > 1) {
+      s += '<span class="muted">이름을 누르면 그 선만 보입니다</span>';
+    }
+    ic.sum.innerHTML = s;
+    if (ic.rst) ic.rst.hidden = icIsDefault(ic);
+    icPlaceCross(ic);
+  }
+  function icShowAtMulti(ic, px) {
+    var G = ic.g;
+    var t = G.a + (Math.max(G.L, Math.min(G.xEnd, px)) - G.L) / (G.xEnd - G.L) * (G.b - G.a);
+    var best = null, bd = Infinity;
+    G.segs.forEach(function (s, i) {
+      if (s.i1 <= s.i0 || (ic.sel != null && i !== ic.sel)) return;
+      var p = s.P[nearIdx(s.P, t, s.i0, s.i1)], d = Math.abs(p[0] - t);
+      if (d < bd) { bd = d; best = p[0]; }
+    });
+    ic.crossT = best;
+    icPlaceCross(ic);
+  }
+  function icPlaceCrossMulti(ic) {
+    var G = ic.g, svg = ic.svg, o = ic.o, M = o.multi;
+    var xh = svg.querySelector('.xh'), dots = svg.querySelectorAll('.mkd');
+    var rows = [], lab = '';
+    if (ic.crossT != null) {
+      var tol = Math.max(45 * DAY, (G.b - G.a) * 0.02);
+      G.segs.forEach(function (s, i) {
+        if (s.i1 <= s.i0 || (ic.sel != null && i !== ic.sel)) return;
+        var p = s.P[nearIdx(s.P, ic.crossT, s.i0, s.i1)];
+        if (Math.abs(p[0] - ic.crossT) > tol) return;
+        rows.push({ i: i, p: p });
+        if (!lab || p[0] === ic.crossT) lab = p[4];
+      });
+    }
+    dots.forEach(function (d) { d.setAttribute('visibility', 'hidden'); });
+    if (!rows.length) {
+      if (xh) xh.setAttribute('visibility', 'hidden');
+      ic.tip.hidden = true;
+      return;
+    }
+    var px = G.x(ic.crossT);
+    if (xh) { xh.setAttribute('x1', px.toFixed(1)); xh.setAttribute('x2', px.toFixed(1)); xh.setAttribute('visibility', 'visible'); }
+    var h = '<b>' + esc(dateLabel(lab, false)) + '</b>';
+    rows.forEach(function (r) {
+      var py = G.y(r.p[1]);
+      var d = dots[r.i];
+      if (d && py >= G.TP - 1 && py <= G.PB + 1) {
+        d.setAttribute('cx', G.x(r.p[0]).toFixed(1)); d.setAttribute('cy', py.toFixed(1)); d.setAttribute('visibility', 'visible');
+      }
+      h += '<span class="tvr"><i class="sw k' + M[r.i].slot + '"></i><span>' + esc(M[r.i].name) + '</span><b>' +
+        fmt(r.p[1]) + esc(o.unit || '') + '</b></span>';
+    });
+    var tip = ic.tip;
+    tip.innerHTML = h;
+    tip.hidden = false;
+    var scale = (svg.getBoundingClientRect().width || G.W) / G.W;
+    var tw = tip.offsetWidth, cw = ic.plot.clientWidth, cx = px * scale;
+    var left = cx > cw / 2 ? cx - tw - 12 : cx + 12;
+    tip.style.left = Math.max(0, Math.min(cw - tw, left)) + 'px';
+    tip.style.top = '0px';
   }
 
   /* 지표 하나(series = {1y, 5y, all}) → 차트 */
@@ -2183,7 +2257,7 @@
       }
       if (isObj(m.series)) {
         var ser = Object.keys(m.series).map(function (k) { return { name: k, pts: m.series[k] }; });
-        var c = lineChart({ series: ser, unit: '%', title: '지역별 통화량 전년비 추이', H: 170 });
+        var c = multiChart({ series: ser, unit: '%', name: '지역별 통화량 전년비' });
         if (c) out += '<h4>추이 (전년비, %)</h4>' + c;
       }
       return out;
@@ -2197,9 +2271,8 @@
         { k: 'ref', h: '기준월', cls: 'num' }
       ], p);
       var ser = p.filter(function (x) { return arr(x.series).length >= 2; }).map(function (x) { return { name: x.area, pts: x.series }; });
-      var c = ser.length ? lineChart({ series: ser.slice(0, 4), unit: '%', title: '기준금리 추이', H: 170 }) : null;
-      if (c) out += c;
-      if (ser.length > 4) out += '<p class="muted small">차트는 앞의 4개 지역만 그립니다.</p>';
+      var c = ser.length ? multiChart({ series: ser, unit: '%', name: '기준금리' }) : null;
+      if (c) out += '<h4>추이 (%)</h4>' + c;
       return out;
     }));
     h += section('물가 (CPI 전년비)', safe(function () {
@@ -2274,26 +2347,42 @@
   }
 
   /* ---------------- 주요 기업 재무 (표시 전용) ---------------- */
-  function coCell(label, val, sub, pts) {
-    return '<div class="cocell"><span class="colab">' + esc(label) + '</span><b class="coval">' + val + '</b>' +
-      (SIMPLE ? '' : '<span class="cospk">' + spark(pts) + '</span>') + (sub ? '<span class="cosub">' + esc(sub) + '</span>' : '') + '</div>';
+  var coCtx = null;      /* 종목 기호 → 기업 자료 (칸을 눌러 차트를 열 때 쓴다) */
+  var CO_MET = { rev_yoy: ['매출 성장률', '%'], op_margin: ['영업이익률', '%'], net_margin: ['순이익률', '%'], per: ['후행 PER', '배'] };
+  var CO_PERS = [['3y', '3년', 3 * YEAR], ['5y', '5년', 5 * YEAR], ['all', '전체', 0]];
+  function coCell(label, val, sub, pts, tk, key) {
+    var inner = '<span class="colab">' + esc(label) + '</span><b class="coval">' + val + '</b>' +
+      (SIMPLE ? '' : '<span class="cospk">' + spark(pts) + '</span>') + (sub ? '<span class="cosub">' + esc(sub) + '</span>' : '');
+    if (SIMPLE || !tk || tsPts(pts).length < 2) return '<div class="cocell">' + inner + '</div>';
+    return '<button type="button" class="cocell cobtn" data-act="cotrend" data-k="' + esc(tk) + '" data-v="' + key + '" aria-expanded="false">' + inner + '</button>';
+  }
+  function coChart(c, key) {
+    var m = CO_MET[key];
+    if (!m) return na();
+    var src = mkSrc(tsPts(isObj(c.series) ? c.series[key] : null), false);
+    var h = src ? icCreate({ kind: 'co', srcs: [src], pers: CO_PERS, def: 'all', unit: m[1], name: (c.name || c.ticker || '') + ' ' + m[0] }) : null;
+    return '<h4>' + esc(m[0]) + ' 추이' + (m[1] ? ' (' + esc(m[1]) + ')' : '') + '</h4>' + (h || na('추이 자료 없음'));
   }
   function companiesView(f) {
     var list = isObj(f) ? arr(f.companies).filter(isObj) : [];
     if (!list.length) return na('기업 재무 자료가 아직 없습니다. 다음 자동 실행 뒤에 채워집니다.');
     var capTxt = function (v) { return typeof v !== 'number' ? '' : (v >= 1000 ? '약 ' + fmt(Math.round(v / 100) / 10) + '조 달러' : '약 ' + fmt(Math.round(v / 10) * 100) + '억 달러'); };
-    var h = '<p class="muted small">' + (has(f.rule) ? esc(f.rule) + ' ' : '') + '공시된 실적으로 계산한 값이며 전망치는 없습니다.' + (SIMPLE ? '' : ' 작은 선은 지난 추이입니다.') + '</p>';
+    var h = '<p class="muted small">' + (has(f.rule) ? esc(f.rule) + ' ' : '') + '공시된 실적으로 계산한 값이며 전망치는 없습니다.' + (SIMPLE ? '' : ' 칸을 누르면 지난 추이를 큰 차트로 볼 수 있습니다.') + '</p>';
+    coCtx = {};
     var coCard = function (c) {
       var s = isObj(c.series) ? c.series : {};
+      var tk = String(c.ticker || '');
+      if (tk) coCtx[tk] = c;
       var per = has(c.per) ? fmt(c.per) + '<small>배</small>' : (typeof c.eps_ttm === 'number' && c.eps_ttm <= 0 ? '적자' : '–');
       var pr = isObj(c.per_range) ? c.per_range : null;
       return '<article class="card co"><header class="mhead"><h2>' + esc(c.name || c.ticker || '') + ' <span class="tname">' + esc(c.ticker || '') + '</span></h2>' +
         (has(c.price) ? '<span class="muted small">' + fmt(c.price) + '달러</span>' : '') + '</header>' +
         (typeof c.mcap_bn === 'number' ? '<p class="muted small corank">' + (typeof c.rank === 'number' ? '<b>' + c.rank + '위</b> · ' : '') + '시가총액 ' + capTxt(c.mcap_bn) + '</p>' : '') + '<div class="cogrid">' +
-        coCell('매출 성장률', has(c.rev_yoy_ttm) ? sgn(c.rev_yoy_ttm) + '<small>%</small>' : '–', '1년 전 대비', s.rev_yoy) +
-        (SIMPLE ? '' : coCell('영업이익률', has(c.op_margin) ? fmt(c.op_margin) + '<small>%</small>' : '–', '', s.op_margin)) +
-        (SIMPLE ? '' : coCell('순이익률', has(c.net_margin) ? fmt(c.net_margin) + '<small>%</small>' : '–', '', s.net_margin)) +
-        coCell('후행 PER', per, has(c.per_pctile) ? (pr && has(pr.since) ? esc(pr.since) + '년 이후 ' : '') + '백분위 ' + fmt(c.per_pctile) : '', s.per) + '</div>' +
+        coCell('매출 성장률', has(c.rev_yoy_ttm) ? sgn(c.rev_yoy_ttm) + '<small>%</small>' : '–', '1년 전 대비', s.rev_yoy, tk, 'rev_yoy') +
+        (SIMPLE ? '' : coCell('영업이익률', has(c.op_margin) ? fmt(c.op_margin) + '<small>%</small>' : '–', '', s.op_margin, tk, 'op_margin')) +
+        (SIMPLE ? '' : coCell('순이익률', has(c.net_margin) ? fmt(c.net_margin) + '<small>%</small>' : '–', '', s.net_margin, tk, 'net_margin')) +
+        coCell('후행 PER', per, has(c.per_pctile) ? (pr && has(pr.since) ? esc(pr.since) + '년 이후 ' : '') + '백분위 ' + fmt(c.per_pctile) : '', s.per, tk, 'per') + '</div>' +
+        (SIMPLE || !tk ? '' : '<div class="cochart" id="cc-' + esc(tk) + '" hidden></div>') +
         (typeof c.lag_days === 'number' && c.lag_days > 120 ? '<p class="warnline">다음 분기 보고서가 공시 자료에 아직 없습니다. 아래는 ' + esc(c.period || '') + ' 분기까지의 값입니다.</p>' : '') +
         '<p class="muted small">' + (has(c.period) ? esc(c.period) + ' 분기까지' : '') + (has(c.filed) ? ' · 공시 ' + esc(c.filed) : '') +
         (pr && !SIMPLE ? ' · PER ' + esc(pr.since || '') + '년부터 보통 ' + fmt(pr.low) + '~' + fmt(pr.high) + '배(가운데 ' + fmt(pr.mid) + ')' : '') + '</p></article>';
@@ -2555,7 +2644,6 @@
     var parts = hash.split('/').filter(Boolean).map(function (p) { try { return decodeURIComponent(p); } catch (e) { return p; } });
     var name = parts[0] || 'home';
     seen = {};
-    charts = {};
     ics = {};
     scrollTarget = null;
     tickerCtx = null;
@@ -2641,6 +2729,24 @@
       var ic = ics[b.dataset.ic];
       if (!ic) return;
       if (act === 'icper') icSetPer(ic, v); else icReset(ic);
+    } else if (act === 'icser') {
+      var icm = ics[b.dataset.ic];
+      if (!icm) return;
+      var nv = v === '-1' || icm.sel === +v ? null : +v;
+      icm.sel = nv;
+      icm.crossT = null;
+      b.parentNode.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(nv == null ? x.dataset.v === '-1' : +x.dataset.v === nv)); });
+      icSched(icm);
+    } else if (act === 'cotrend') {
+      var cbx = document.getElementById('cc-' + b.dataset.k);
+      var co = coCtx && coCtx[b.dataset.k];
+      if (!cbx || !co) return;
+      var same = !cbx.hidden && cbx.dataset.v === v;
+      b.parentNode.querySelectorAll('[data-act="cotrend"]').forEach(function (x) { x.setAttribute('aria-expanded', String(!same && x === b)); });
+      cbx.hidden = same;
+      cbx.dataset.v = same ? '' : v;
+      cbx.innerHTML = same ? '' : coChart(co, v);
+      mountIcs();
     } else if (act === 'eitem' || act === 'mtrend') {
       var k = b.dataset.k;
       var box = document.getElementById((act === 'eitem' ? 'ec-' : 'mc-') + k);
@@ -2696,28 +2802,6 @@
     }
   });
 
-  function onPtr(ev) {
-    var svg = ev.target.closest && ev.target.closest('svg[data-cid]');
-    if (!svg) return;
-    var c = charts[svg.dataset.cid];
-    if (!c || !c.pts.length) return;
-    var r = svg.getBoundingClientRect();
-    var vb = svg.viewBox.baseVal;
-    var x = (ev.clientX - r.left) / r.width * vb.width;
-    var best = 0, bd = Infinity;
-    for (var i = 0; i < c.pts.length; i++) {
-      var d = Math.abs(c.pts[i].x - x);
-      if (d < bd) { bd = d; best = i; }
-    }
-    var p = c.pts[best];
-    var xh = svg.querySelector('.xh'), dot = svg.querySelector('.xhd');
-    if (xh) { xh.setAttribute('x1', p.x); xh.setAttribute('x2', p.x); xh.setAttribute('visibility', 'visible'); }
-    if (dot) { dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y); dot.setAttribute('visibility', 'visible'); }
-    var ro = document.getElementById('ro-' + svg.dataset.cid);
-    if (ro) ro.innerHTML = p.label;
-  }
-  app.addEventListener('pointermove', onPtr);
-  app.addEventListener('pointerdown', onPtr);
 
   document.getElementById('refresh').addEventListener('click', function () {
     store = {};
