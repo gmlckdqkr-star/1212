@@ -10,13 +10,13 @@
    dwell[1y] median 85.47 mode 86.11 value-area70 80.80~87.96 | touch-mode 86.22
    fair comps: {'추세회귀(전체기간)': 120.15, '추세회귀(최근15년)': 96.73, '체류중앙값(1년)': 83.38, '체류중앙값(3년)': 83.39, '200일 로그평균': 82.37, '52주 기하중간': 82.07}
    FAIR low/mid/high = 82.62 / 83.39 / 93.39 | gap vs mid -3.5% | vol band(200d±1sd) 80.14~84.67 | trend z full -2.14 (growth 4.1%/yr, sd 0.19), z 15y -1.19 (growth 0.6%/yr) | own: SMA200 83.77 SMA50 80.06 52w 76.43~90.86
-=== GLD: grid levels 1190 (0.25% log step) | price 346.91
-   dwell[all] median 126.49 mode 119.73 value-area70 80.60~183.73 | touch-mode 118.69
-   dwell[5y] median 216.92 mode 181.68 value-area70 170.05~382.82 | touch-mode 181.45
-   dwell[3y] median 306.92 mode 373.85 value-area70 215.57~408.50 | touch-mode 376.19
-   dwell[1y] median 400.92 mode 405.96 value-area70 371.52~445.80 | touch-mode 406.46
-   fair comps: {'추세회귀(전체기간)': 309.77, '추세회귀(최근15년)': 261.74, '체류중앙값(1년)': 401.06, '체류중앙값(3년)': 306.66, '200일 로그평균': 398.67, '52주 기하중간': 400.14}
-   FAIR low/mid/high = 307.44 / 354.22 / 399.77 | gap vs mid -2.1% | vol band(200d±1sd) 365.27~435.13 | trend z full 0.42 (growth 8.3%/yr, sd 0.27), z 15y 1.19 (growth 6.4%/yr) | own: SMA200 400.21 SMA50 363.84 52w 313.96~509.70
+=== GLDM: grid levels 798 (0.25% log step) | price 74.87
+   dwell[all] median 37.68 mode 36.21 value-area70 29.61~68.53 | touch-mode 36.16
+   dwell[5y] median 46.48 mode 38.64 value-area70 36.16~82.43 | touch-mode 38.78
+   dwell[3y] median 65.92 mode 81.31 value-area70 46.19~88.18 | touch-mode 81.21
+   dwell[1y] median 86.55 mode 81.31 value-area70 80.00~96.00 | touch-mode 87.52
+   fair comps: {'추세회귀(전체기간)': 66.15, '추세회귀(최근15년)': 56.21, '체류중앙값(1년)': 86.52, '체류중앙값(3년)': 65.91, '200일 로그평균': 85.97, '52주 기하중간': 86.27}
+   FAIR low/mid/high = 65.97 / 76.06 / 86.20 | gap vs mid -1.6% | vol band(200d±1sd) 78.81~93.78 | trend z full 0.46 (growth 8.4%/yr, sd 0.27), z 15y 1.20 (growth 6.5%/yr) | own: SMA200 86.29 SMA50 78.53 52w 67.78~109.74
 === GDE: grid levels 821 (0.25% log step) | price 48.15
    dwell[all] median 26.83 mode 18.40 value-area70 16.84~53.79 | touch-mode 52.72
    dwell[5y] median 26.83 mode 18.40 value-area70 16.84~53.79 | touch-mode 52.72

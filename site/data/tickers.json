@@ -59,7 +59,7 @@
 "lines": {
 "quarterly": "분기급 하락 중, 바닥 확률 44%",
 "big": "대단위급 바닥 확률 38% (검증 표본 적음)",
-"next_top": "다음 대고점 중앙 228.0 (2027년 12월 상순), 80% 구간 126.0~650.0"
+"next_top": "다음 대고점 중앙 228.0 (2027년 12월 상순), 80% 구간 126.0~649.0"
 },
 "uncertain": false,
 "group": "반도체",
@@ -152,14 +152,14 @@
 "p_top_big": 48
 },
 {
-"ticker": "SPY",
+"ticker": "VOO",
 "name": "S&P500",
-"price": 728.0,
+"price": 669.0,
 "chg_1d": -1.5,
 "lines": {
 "quarterly": "고점 대비 -7% 조정 중, 바닥 확률 57%",
 "big": "대단위급 상승 중, 고점 형성 확률 27% (검증 표본 적음)",
-"next_top": "다음 대바닥 중앙 620.0 (2028년 8월 하순), 80% 구간 453.0~1304.0"
+"next_top": "다음 대바닥 중앙 571.0 (2028년 8월 하순), 80% 구간 418.0~1197.0"
 },
 "uncertain": false,
 "group": "대형주",
@@ -202,31 +202,6 @@
 "p_top_big": 13
 },
 {
-"ticker": "DIA",
-"name": "다우30",
-"price": 508.0,
-"chg_1d": -0.8,
-"lines": {
-"quarterly": "고점 대비 -7% 조정 중, 바닥 확률 60%",
-"big": "대단위급 상승 중, 고점 형성 확률 30% (검증 표본 적음)",
-"next_top": "다음 대바닥 중앙 424.0 (2028년 11월 상순), 80% 구간 311.0~881.0"
-},
-"uncertain": false,
-"group": "대형주",
-"bundle": null,
-"short_years": null,
-"synth": false,
-"score": 2,
-"score_ok": false,
-"check": "좋음",
-"q_phase": "down",
-"big_phase": "up",
-"p_bottom_q": 60,
-"p_top_q": null,
-"p_bottom_big": null,
-"p_top_big": 30
-},
-{
 "ticker": "IWM",
 "name": "미국 소형주",
 "price": 276.0,
@@ -252,14 +227,14 @@
 "p_top_big": 29
 },
 {
-"ticker": "EFA",
+"ticker": "VEA",
 "name": "선진국(미국 제외)",
-"price": 102.0,
-"chg_1d": -0.4,
+"price": 67.9,
+"chg_1d": -0.8,
 "lines": {
-"quarterly": "고점 대비 -7% 조정 중, 바닥 확률 57%",
-"big": "대단위급 상승 중, 고점 형성 확률 33% (검증 표본 적음)",
-"next_top": "다음 대바닥 중앙 84.7 (2028년 12월 하순), 80% 구간 59.3~146.0"
+"quarterly": "고점 대비 -8% 조정 중, 바닥 확률 58%",
+"big": "대단위급 상승 중, 고점 형성 확률 37% (검증 표본 적음)",
+"next_top": "다음 대바닥 중앙 57.1 (2028년 10월 상순), 80% 구간 40.5~100.0"
 },
 "uncertain": false,
 "group": "소형주·해외",
@@ -271,10 +246,10 @@
 "check": "좋음",
 "q_phase": "down",
 "big_phase": "up",
-"p_bottom_q": 57,
+"p_bottom_q": 58,
 "p_top_q": null,
 "p_bottom_big": null,
-"p_top_big": 33
+"p_top_big": 37
 },
 {
 "ticker": "XLE",
@@ -384,7 +359,7 @@
 "lines": {
 "quarterly": "분기급 하락 중, 바닥 확률 39%",
 "big": "대단위급 바닥 확률 23% (검증 표본 적음)",
-"next_top": "다음 대고점 중앙 99.9 (2030년 12월 하순), 80% 구간 65.2~123.0"
+"next_top": "다음 대고점 중앙 99.7 (2030년 10월 하순), 80% 구간 64.3~123.0"
 },
 "uncertain": false,
 "group": "채권·금",
@@ -402,14 +377,14 @@
 "p_top_big": null
 },
 {
-"ticker": "GLD",
+"ticker": "GLDM",
 "name": "금",
-"price": 347.0,
+"price": 74.9,
 "chg_1d": 1.2,
 "lines": {
 "quarterly": "분기급 하락 중, 바닥 확률 62%",
 "big": "대단위급 바닥 확률 49% (검증 표본 적음)",
-"next_top": "다음 대고점 중앙 540.0 (2029년 6월 상순), 80% 구간 353.0~985.0"
+"next_top": "다음 대고점 중앙 117.0 (2029년 6월 상순), 80% 구간 76.1~213.0"
 },
 "uncertain": false,
 "group": "채권·금",
