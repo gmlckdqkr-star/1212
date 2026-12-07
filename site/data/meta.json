@@ -1,14 +1,13 @@
 {
  "asof": "2026-12-04",
- "generated_at": "2026-12-07T04:04:46Z",
+ "generated_at": "2026-12-07T04:25:45Z",
  "data_time_note": "2026-12-04(금) 미국 장 마감 기준",
- "warnings": [
-  {
-   "level": "info",
-   "text": "시장 지표·경제 화면은 첫 자동 실행이 끝나면 표시됩니다."
-  }
+ "warnings": [],
+ "changes_today": [
+  "GDE 분기급 바닥 확률 60% → 71% (가격 48.2 → 48.2)",
+  "SCHD 분기급 바닥 확률 77% → 87% (가격 35.7 → 35.7)",
+  "QQQM 분기급 바닥 확률 36% → 28% (가격 270.0 → 270.0)"
  ],
- "changes_today": [],
  "ok": true,
  "preset": "neutral",
  "disclaimer": "수리적 참고 자료이며 투자 조언이 아님"

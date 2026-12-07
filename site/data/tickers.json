@@ -21,12 +21,12 @@
 "price": 40.5,
 "chg_1d": -14.2,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 33%",
+"quarterly": "분기급 하락 중, 바닥 확률 28%",
 "big": "대단위급 계산 준비 중",
-"next_top": "다음 분기급 고점 중앙 77.5 (2027년 8월 하순)"
+"next_top": "다음 분기급 고점 중앙 72.6 (2027년 6월 하순)"
 },
 "uncertain": true,
-"p_bottom_q": 33,
+"p_bottom_q": 28,
 "p_bottom_big": null
 },
 {
@@ -35,12 +35,12 @@
 "price": 138.0,
 "chg_1d": -6.6,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 45%",
+"quarterly": "분기급 하락 중, 바닥 확률 44%",
 "big": "대단위급 계산 준비 중",
-"next_top": "다음 분기급 고점 중앙 201.0 (2027년 8월 중순)"
+"next_top": "다음 분기급 고점 중앙 195.0 (2027년 6월 상순)"
 },
 "uncertain": false,
-"p_bottom_q": 45,
+"p_bottom_q": 44,
 "p_bottom_big": null
 },
 {
@@ -77,12 +77,12 @@
 "price": 270.0,
 "chg_1d": -2.6,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 36%",
+"quarterly": "분기급 하락 중, 바닥 확률 28%",
 "big": "대단위급 계산 준비 중",
-"next_top": "다음 분기급 고점 중앙 414.0 (2028년 9월 중순)"
+"next_top": "다음 분기급 고점 중앙 388.0 (2028년 9월 상순)"
 },
 "uncertain": false,
-"p_bottom_q": 36,
+"p_bottom_q": 28,
 "p_bottom_big": null
 },
 {
@@ -105,12 +105,12 @@
 "price": 35.7,
 "chg_1d": 0.3,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 77%",
+"quarterly": "분기급 하락 중, 바닥 확률 87%",
 "big": "대단위급 계산 준비 중",
-"next_top": "다음 분기급 고점 중앙 42.5 (2028년 3월 상순)"
+"next_top": "다음 분기급 고점 중앙 44.0 (2028년 1월 하순)"
 },
 "uncertain": false,
-"p_bottom_q": 77,
+"p_bottom_q": 87,
 "p_bottom_big": null
 },
 {
@@ -119,12 +119,12 @@
 "price": 48.2,
 "chg_1d": 0.3,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 60%",
+"quarterly": "분기급 하락 중, 바닥 확률 71%",
 "big": "대단위급 계산 준비 중",
-"next_top": "다음 분기급 고점 중앙 61.7 (2027년 7월 상순)"
+"next_top": "다음 분기급 고점 중앙 64.2 (2027년 9월 중순)"
 },
 "uncertain": false,
-"p_bottom_q": 60,
+"p_bottom_q": 71,
 "p_bottom_big": null
 }
 ]
