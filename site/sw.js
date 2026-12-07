@@ -1,11 +1,11 @@
 /* CH바닥탐지 service worker
    - 앱 껍데기(html/css/js/아이콘): 캐시에서 바로 보여 주고 뒤에서 갱신
    - data/*.json, access.json: 네트워크 우선, 실패하면 마지막 캐시 (X-SW-Fallback 헤더로 표시) */
-const SHELL_CACHE = 'shell-v16';
+const SHELL_CACHE = 'shell-v17';
 const DATA_CACHE = 'data-v1';
 const SHELL = [
   './', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
-  'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'
+  'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (e) => {

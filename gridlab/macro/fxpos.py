@@ -12,7 +12,8 @@
   통과  표본 120개월 이상, 낮은 점수(1~3) 뒤 36개월 평균 변화가 높은 점수(8~10) 뒤보다 크고,
         36개월 블록 부트스트랩 한쪽 p < 0.10, 순위상관 < 0. (ETF 가격 위치 점수 core/score.py와 같은 방식)
   통과하지 못한 통화는 화면에 '참고만'으로 표시한다.
-한계: 다섯 통화 모두 원화가 공통이라 서로 독립된 검증이 아니다. 실질실효환율이 평균으로 돌아가는 데는 몇 년이 걸리고, 돌아가지 않을 수도 있다."""
+한계: 검증 기간(1998년~)에 큰 사건은 외환위기 뒤와 2008년 금융위기 정도라, 통과했더라도 믿을 수 있는 정도는 낮게 본다.
+BIS는 과거 값을 고쳐 내므로 지금 받은 과거 값이 그때 알려진 값과 조금 다를 수 있다. 다섯 통화 모두 원화가 공통이라 서로 독립된 검증이 아니다. 실질실효환율이 평균으로 돌아가는 데는 몇 년이 걸리고, 돌아가지 않을 수도 있다."""
 import os
 import numpy as np, pandas as pd
 from .. import settings as S
@@ -132,6 +133,11 @@ def build(warn=None):
             last = h.iloc[-1]; u = UNIT.get(a, 1)
             row = dict(area=nm, cur=cur, score=int(last["score"]), pct=round(float(last["pct"]) * 100), ref=h.index[-1].strftime("%Y-%m"),
                        rel_vs_avg=round(float(np.expm1(last["q"] - df["q"].mean())) * 100, 1), since=int(df.index[0].year), validation=validate(df))
+            # 지금 점수가 속한 점수대가 과거에 어땠는지(화면에서 점수 옆에 그대로 보여 준다)
+            for ga, gb in GROUPS:
+                if ga <= row["score"] <= gb:
+                    hit = [x for x in row["validation"].get("groups", []) if x["label"] == f"{ga}~{gb}"]
+                    if hit: row["cur_group"] = hit[0]
             if fx is not None and len(fx):
                 row.update(krw=round(float(fx.iloc[-1]) * u, 2 if float(fx.iloc[-1]) * u < 100 else 1), krw_unit=u, krw_ref=fx.index[-1].strftime("%Y-%m-%d"))
             pos.append(row)
