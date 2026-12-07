@@ -4,7 +4,7 @@
   yf_<티커>.csv          야후 일봉 (분할 조정 가격 + Adj Close, 배당)
   nasdaq_<티커>.csv      Nasdaq.com 종가 (교차검증용, 최근 1년)
   fred_<계열>.csv         FRED 계열
-  oecd_money.csv, oecd_cpi.csv, ecb_<이름>.csv, bis_cbpol.csv
+  oecd_money.csv, oecd_cpi.csv, ecb_<이름>.csv, bis_cbpol.csv, bis_reer.csv
   cnn_fg.json, wsts_hist.xlsx, cal_fomc.html, cal_bea.html
   _status.json           출처별 성공 여부, 마지막 성공 시각, 최신 관측일
 """
@@ -160,6 +160,17 @@ def fetch_bis(d, st):
         except Exception as e:
             st.fail("bis:" + c, e)
     if frames: pd.concat(frames).to_csv(os.path.join(d, "bis_cbpol.csv"), index=False)
+    # 실질실효환율(광의, 2020=100). 한 곳이라도 실패하면 이전 파일을 그대로 둔다(나라가 빠진 파일로 덮어쓰지 않게).
+    frames = []
+    for c in BIS_AREAS:
+        try:
+            r = _get(f"https://stats.bis.org/api/v2/data/dataflow/BIS/WS_EER/1.0/M.R.B.{c}?format=csv&startPeriod=1994-01")
+            x = pd.read_csv(io.StringIO(r.text))[["TIME_PERIOD", "OBS_VALUE"]]; x["area"] = BIS_AREAS[c]
+            frames.append(x); st.ok("reer:" + c, x["TIME_PERIOD"].max())
+        except Exception as e:
+            st.fail("reer:" + c, e)
+    f = os.path.join(d, "bis_reer.csv")
+    if frames and (len(frames) == len(BIS_AREAS) or not os.path.exists(f)): pd.concat(frames).to_csv(f, index=False)
 
 def fetch_cnn(d, st):
     # 정상 응답일 때만 쓴다. 막히면 우회하지 않고 자체 계산판을 쓴다.
