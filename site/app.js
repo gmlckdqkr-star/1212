@@ -4,7 +4,7 @@
 
   var app = document.getElementById('app');
   var DISCLAIMER = '수리적 참고 자료이며 투자 조언이 아님';
-  var FALLBACK_TICKERS = ['SOXL', 'USD', 'SOXX', 'TQQQ', 'QLD', 'QQQM', 'SPY', 'SCHD', 'DIA', 'GDE', 'TLT', 'GLD', 'XLE', 'XLV', 'IWM', 'EFA', 'DBMF'];
+  var FALLBACK_TICKERS = ['SOXL', 'USD', 'SOXX', 'TQQQ', 'QLD', 'QQQM', 'SPY', 'SCHD', 'DIA', 'IWM', 'EFA', 'XLE', 'XLV', 'XLF', 'SHLD', 'TLT', 'GLD', 'GDE', 'RSST', 'DBMF'];
 
   /* ---------------- 자료 불러오기 ---------------- */
   var store = {};
@@ -1101,7 +1101,7 @@
       '<span class="mrv">' + fmt(c.value) + '<small>' + esc(c.unit || '') + '</small></span>' +
       '<span class="mrb">' + (isObj(c.reading) ? '<b class="favword ' + (typeof c.reading.fav === 'number' ? (TONE[c.reading.tone] || 'mid') : 'none') + '">' + (typeof c.reading.fav === 'number' ? esc(c.reading.tone) : '방향 없음') + '</b>' : (has(c.band) ? esc(c.band) : '')) + '</span></a>';
   }
-  var CHECK = { '좋음': ['확률 검증 좋음', 'good'], '보통': ['확률 검증 보통', 'mid'], '주의': ['확률 검증 주의', 'warn'], 'none': ['확률 검증 없음', 'muted'] };
+  var CHECK = { '좋음': ['확률 검증 좋음', 'good'], '보통': ['확률 검증 보통', 'mid'], '주의': ['확률 검증 주의', 'warn'], 'none': ['확률 검증 없음', 'muted'], 'pending': ['확률 검증 준비 중', 'muted'] };
   function checkBadge(v) {
     if (!has(v)) return '';
     var c = CHECK[v] || ['검증 ' + v, 'muted'];
@@ -1129,7 +1129,7 @@
   function tickerBtn(t) {
     if (!isObj(t) || !has(t.ticker)) return '';
     var l = isObj(t.lines) ? t.lines : {};
-    var badges = posPill(t.score, t.score_ok) + checkBadge(t.check) + (has(t.short_years) ? badge('자료 ' + fmt(t.short_years) + '년뿐', 'warn') : '') + (t.uncertain ? badge('불확실성 큼', 'warn') : '');
+    var badges = posPill(t.score, t.score_ok) + checkBadge(t.check) + (t.synth ? badge('합성 이력', 'warn') : '') + (has(t.short_years) ? badge('자료 ' + fmt(t.short_years) + '년뿐', 'warn') : '') + (t.uncertain ? badge('불확실성 큼', 'warn') : '');
     return '<a class="tbtn" href="#/t/' + encodeURIComponent(t.ticker) + '">' +
       '<span class="trow"><span class="tid"><b>' + esc(t.ticker) + '</b><span class="tname">' + esc(t.name || '') + '</span></span>' +
       '<span class="tpx"><b>' + fmt(t.price) + '</b>' + chg(t.chg_1d, '%') + '</span></span>' +
@@ -1241,8 +1241,8 @@
   }
 
   async function viewHome() {
-    var r = await Promise.all([load('meta'), load('tickers'), load('market'), load('econ'), load('outlook')]);
-    var meta = r[0], tk = r[1], market = r[2], econ = r[3], outlook = r[4];
+    var r = await Promise.all([load('meta'), load('tickers'), load('market'), load('econ'), load('outlook'), load('news')]);
+    var meta = r[0], tk = r[1], market = r[2], econ = r[3], outlook = r[4], news = r[5];
     var h = '<h1 class="sr">홈</h1>';
     /* 1. 자료 시각과 경고 — 경고가 없으면 한 줄로만 */
     var staleH = staleHours(meta);
@@ -1259,6 +1259,15 @@
       if (warns.length > 2) h += details('warns', '알림 ' + (warns.length - 2) + '건 더', '<ul class="notes">' + warns.slice(2).map(wli).join('') + '</ul>');
     }
     h += '</section>';
+
+    /* 1-0. 가장 최근 거래일에 시장이 크게 움직였으면 뉴스로 가는 한 줄 */
+    try {
+      var nd = isObj(news) ? arr(news.days).filter(isObj)[0] : null;
+      if (nd && nd.big) {
+        var bigM = arr(nd.moves).filter(function (m) { return isObj(m) && m.x >= 2; }).map(function (m) { return esc(m.name || '') + ' ' + sgn(m.chg) + esc(m.unit || ''); });
+        h += '<a class="newsline" href="#/news"><span>' + esc(nd.date || '') + ' 시장이 평소보다 크게 움직였습니다' + (bigM.length ? ' (' + bigM.join(', ') + ')' : '') + '</span><b>뉴스 보기 ›</b></a>';
+      }
+    } catch (e) { if (window.console && console.warn) console.warn('newsline', e); }
 
     /* 1-1. 시장 전망 (자료가 없으면 그리지 않음) */
     try { h += outlookBlock(outlook); } catch (e) { if (window.console && console.warn) console.warn('outlook', e); }
@@ -1819,7 +1828,8 @@
     h += '<header class="thead"><h1>' + esc(t.ticker || sym) + ' <span class="tname">' + esc(t.name || '') + '</span></h1>' +
       '<p class="tprice"><b>' + fmt(t.price) + '</b> ' + chg(t.chg_1d, '%') + '</p>' +
       ((unc || chk) ? '<p class="tbadges">' + chk + (unc ? badge('불확실성 큼', 'warn') : '') + '</p>' : '') +
-      (isObj(t.history) && t.history.short ? '<p class="warnline">' + badge('자료 짧음', 'warn') + ' ' + esc(t.history.since) + '년부터의 자료 ' + fmt(t.history.years) + '년치로만 계산했습니다. 겪어 본 사이클이 몇 번 안 되니 아래 숫자는 참고만 하세요.</p>' : '') +
+      (isObj(t.history) && t.history.synthetic ? '<div class="warnline">' + badge('합성 이력', 'warn') + ' ' + synthText(t.history) + '</div>' : '') +
+      (isObj(t.history) && t.history.short && !t.history.synthetic ? '<p class="warnline">' + badge('자료 짧음', 'warn') + ' ' + esc(t.history.since) + '년부터의 자료 ' + fmt(t.history.years) + '년치로만 계산했습니다. 겪어 본 사이클이 몇 번 안 되니 아래 숫자는 참고만 하세요.</p>' : '') +
       '<p class="muted small">' + (has(t.asof) ? esc(t.asof) + ' 종가' : '종가 기준일 자료 없음') + ' · 자료 기준 ' + dataTime(meta, tk) + '</p></header>';
     var l = isObj(t.lines) ? t.lines : (row && isObj(row.lines) ? row.lines : {});
     h += '<section class="card summary" aria-label="요약"><ol class="sum3">' +
@@ -1906,6 +1916,19 @@
   }
 
   /* ---------------- 종목 묶음 화면 ---------------- */
+  function synthText(hh) {
+    var o = isObj(hh.overlap) ? hh.overlap : null;
+    var weak = !!o && ((typeof o.corr_w === 'number' && o.corr_w < 0.85) || (typeof o.cum_actual === 'number' && typeof o.cum_synth === 'number' && Math.abs(o.cum_actual - o.cum_synth) > 30));
+    var yrs = o && typeof o.n_days === 'number' ? Math.round(o.n_days / 252 * 10) / 10 : null;
+    return '상장' + (has(hh.listed) ? '(' + esc(String(hh.listed).slice(0, 7)) + ')' : '') + ' 전 기간은 ' + esc(hh.parts || '다른 자료') + '의 실제 수익률로 이어 붙였습니다(' + esc(hh.since) + '년부터). ' +
+      (weak ? '겹치는 기간에 실제와 차이가 컸습니다. 상장 전 기간은 대략적인 참고로만 보세요.' : '실제와 똑같지 않으니 숫자보다 범위를 보세요.') +
+      (o ? '<details class="synthd"><summary>실제와 얼마나 비슷했나</summary><ul class="plain">' +
+        '<li>견준 기간: 상장 뒤 ' + (yrs !== null ? '약 ' + fmt(yrs) + '년' : '') + ' (' + esc(o.start || '') + '부터)</li>' +
+        '<li>주간 수익률 상관 ' + fmt(o.corr_w) + ' (1에 가까울수록 같이 움직임)</li>' +
+        '<li>연 오차 약 ' + fmt(o.te_ann) + '%p</li>' +
+        '<li>같은 기간 수익: 실제 ' + sgn(o.cum_actual) + '%, 합성 ' + sgn(o.cum_synth) + '%</li>' +
+        '<li>연 변동성: 실제 ' + fmt(o.vol_actual) + '%, 합성 ' + fmt(o.vol_synth) + '%</li></ul></details>' : '');
+  }
   async function viewGroup(name) {
     var r = await Promise.all([load('tickers'), load('meta')]);
     var tk = r[0], meta = r[1];
@@ -2084,13 +2107,101 @@
     return h;
   }
 
+  /* ---------------- 뉴스 (제목만, 점수 없음) ---------------- */
+  function kstTime(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return '';
+    var k = new Date(d.getTime() + 9 * 3600e3), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    return (k.getUTCMonth() + 1) + '/' + k.getUTCDate() + ' ' + p2(k.getUTCHours()) + ':' + p2(k.getUTCMinutes());
+  }
+  function newsItem(x, feeds) {
+    if (!isObj(x) || !/^https:\/\//.test(String(x.u || '')) || !has(x.t)) return '';
+    var src = has(x.s) ? x.s : (isObj(feeds) && has(feeds[x.f]) ? feeds[x.f] : '');
+    return '<li><a class="nitem" href="' + esc(x.u) + '" target="_blank" rel="noopener noreferrer">' +
+      '<span class="ntitle">' + esc(x.t) + '</span>' +
+      '<span class="nmeta">' + esc(src) + (has(x.ts) ? (src ? ' · ' : '') + kstTime(x.ts) : '') + '</span></a></li>';
+  }
+  function moveChips(mv) {
+    return arr(mv).filter(isObj).map(function (m) {
+      var big = m.x >= 2;
+      return '<span class="mvchip' + (big ? ' big' : '') + '">' + esc(m.name || '') + ' ' + sgn(m.chg) + esc(m.unit || '') +
+        (big ? ' <b>평소의 ' + fmt(m.x) + '배</b>' : '') + '</span>';
+    }).join('');
+  }
+  async function viewNews() {
+    var r = await Promise.all([load('news'), load('meta')]);
+    var n = r[0], meta = r[1];
+    var h = '<h1>뉴스</h1>';
+    var days = isObj(n) ? arr(n.days).filter(isObj) : [];
+    if (!days.length) return h + na('뉴스 자료가 아직 없습니다. 다음 자동 실행 뒤에 채워집니다.') + footer(meta);
+    h += '<p class="muted small">시장이 평소보다 크게 움직인 날에 나온 뉴스 제목만 모았습니다. 점수는 매기지 않고, 그날 나온 뉴스일 뿐 원인이라고 단정하지 않습니다.</p>';
+    var d0 = days[0];
+    var mx = arr(d0.moves).filter(isObj).reduce(function (a, m) { return typeof m.x === 'number' && m.x > a ? m.x : a; }, 0);
+    if (!(d0.big && arr(d0.items).length)) {
+      h += '<section class="card"><h2>가장 최근 거래일 <span class="tname">' + esc(d0.date || '') + '</span></h2>' +
+        '<p class="mvrow">' + moveChips(d0.moves) + '</p>' +
+        '<p class="muted small">' + (d0.big ? '평소보다 크게 움직인 날인데, 그날 받은 뉴스 제목이 없습니다.'
+          : '최근 60거래일 움직임에 견주면 평소 범위 안입니다' + (mx > 0 ? '(가장 큰 것이 평소의 ' + fmt(mx) + '배)' : '') + '. 핵심으로 고른 뉴스가 없습니다.') + '</p></section>';
+    }
+    var big = days.filter(function (d, i) { return d.big && (arr(d.items).length || i > 0); }).slice(0, SIMPLE ? 3 : 6);
+    if (big.length) {
+      h += big.map(function (d) {
+        var it = arr(d.items).slice(0, SIMPLE ? 5 : 8);
+        return '<section class="card"><h2>' + esc(d.date || '') + ' ' + badge('크게 움직인 날', 'warn') + '</h2><p class="mvrow">' + moveChips(d.moves) + '</p>' +
+          (it.length ? '<ul class="nlist">' + it.map(function (x) { return newsItem(x, n.feeds); }).join('') + '</ul>'
+            : '<p class="muted small">이날 모아 둔 뉴스 제목이 없습니다.</p>') + '</section>';
+      }).join('');
+    } else if (!d0.big) {
+      h += '<section class="card"><p class="muted">최근 ' + days.length + '거래일 동안 크게 움직인 날의 뉴스가 없습니다.</p></section>';
+    }
+    if (arr(n.latest).length) {
+      h += '<details class="fold"><summary>그 밖의 최근 뉴스 (참고)</summary><ul class="nlist">' +
+        arr(n.latest).slice(0, SIMPLE ? 5 : 10).map(function (x) { return newsItem(x, n.feeds); }).join('') + '</ul></details>';
+    }
+    if (isObj(n.rule)) {
+      h += '<section class="card quiet x-detail"><h2>고르는 규칙과 한계</h2><p class="small">' + esc(n.rule.text || '') + '</p><ul class="small muted plain">' +
+        arr(n.rule.limits).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>';
+    }
+    return h + simpleNote() + footer(meta);
+  }
+
+  /* ---------------- 주요 기업 재무 (표시 전용) ---------------- */
+  function coCell(label, val, sub, pts) {
+    return '<div class="cocell"><span class="colab">' + esc(label) + '</span><b class="coval">' + val + '</b>' +
+      (SIMPLE ? '' : '<span class="cospk">' + spark(pts) + '</span>') + (sub ? '<span class="cosub">' + esc(sub) + '</span>' : '') + '</div>';
+  }
+  function companiesView(f) {
+    var list = isObj(f) ? arr(f.companies).filter(isObj) : [];
+    if (!list.length) return na('기업 재무 자료가 아직 없습니다. 다음 자동 실행 뒤에 채워집니다.');
+    var h = '<p class="muted small">공시된 실적으로 계산한 값입니다. 전망치는 없습니다. 작은 선은 지난 추이입니다.</p>';
+    h += list.map(function (c) {
+      var s = isObj(c.series) ? c.series : {};
+      var per = has(c.per) ? fmt(c.per) + '<small>배</small>' : (typeof c.eps_ttm === 'number' && c.eps_ttm <= 0 ? '적자' : '–');
+      var pr = isObj(c.per_range) ? c.per_range : null;
+      return '<article class="card co"><header class="mhead"><h2>' + esc(c.name || c.ticker || '') + ' <span class="tname">' + esc(c.ticker || '') + '</span></h2>' +
+        (has(c.price) ? '<span class="muted small">' + fmt(c.price) + '달러</span>' : '') + '</header><div class="cogrid">' +
+        coCell('매출 성장률', has(c.rev_yoy_ttm) ? sgn(c.rev_yoy_ttm) + '<small>%</small>' : '–', '1년 전 대비', s.rev_yoy) +
+        (SIMPLE ? '' : coCell('영업이익률', has(c.op_margin) ? fmt(c.op_margin) + '<small>%</small>' : '–', '', s.op_margin)) +
+        (SIMPLE ? '' : coCell('순이익률', has(c.net_margin) ? fmt(c.net_margin) + '<small>%</small>' : '–', '', s.net_margin)) +
+        coCell('후행 PER', per, has(c.per_pctile) ? (pr && has(pr.since) ? esc(pr.since) + '년 이후 ' : '') + '백분위 ' + fmt(c.per_pctile) : '', s.per) + '</div>' +
+        (typeof c.lag_days === 'number' && c.lag_days > 120 ? '<p class="warnline">다음 분기 보고서가 공시 자료에 아직 없습니다. 아래는 ' + esc(c.period || '') + ' 분기까지의 값입니다.</p>' : '') +
+        '<p class="muted small">' + (has(c.period) ? esc(c.period) + ' 분기까지' : '') + (has(c.filed) ? ' · 공시 ' + esc(c.filed) : '') +
+        (pr && !SIMPLE ? ' · PER ' + esc(pr.since || '') + '년부터 보통 ' + fmt(pr.low) + '~' + fmt(pr.high) + '배(가운데 ' + fmt(pr.mid) + ')' : '') + '</p></article>';
+    }).join('');
+    if (has(f.note)) h += '<p class="muted small">ⓘ ' + esc(f.note) + '</p>';
+    if (arr(f.missing).length) h += '<p class="muted small">자료를 받지 못한 기업: ' + esc(arr(f.missing).join(', ')) + '</p>';
+    return h + simpleNote();
+  }
+
   async function viewEcon(sub) {
     var r = await Promise.all([load('econ'), load('meta')]);
     var e = r[0], meta = r[1];
-    sub = sub === 'intl' ? 'intl' : 'us';
+    sub = sub === 'intl' ? 'intl' : sub === 'co' ? 'co' : 'us';
     var h = '<h1>경제</h1><div class="seg" role="tablist" aria-label="경제 화면">' +
-      '<a role="tab" href="#/econ" aria-selected="' + (sub === 'us') + '">미국 스냅샷</a>' +
-      '<a role="tab" href="#/econ/intl" aria-selected="' + (sub === 'intl') + '">주요국 비교</a></div>';
+      '<a role="tab" href="#/econ" aria-selected="' + (sub === 'us') + '">미국</a>' +
+      '<a role="tab" href="#/econ/intl" aria-selected="' + (sub === 'intl') + '">주요국</a>' +
+      '<a role="tab" href="#/econ/co" aria-selected="' + (sub === 'co') + '">주요 기업</a></div>';
+    if (sub === 'co') return h + companiesView(await load('fundamentals')) + footer(meta);
     if (!isObj(e)) {
       h += section(sub === 'us' ? '미국 스냅샷' : '주요국 비교', na());
     } else {
@@ -2345,6 +2456,7 @@
       else if (name === 'g' && parts[1]) { html = await viewGroup(parts[1]); tab = 'home'; }
       else if (name === 'econ') html = await viewEcon(parts[1]);
       else if (name === 'market') html = await viewMarket(parts[1]);
+      else if (name === 'news') html = await viewNews();
       else if (name === 'info') html = await viewInfo();
       else { html = await viewHome(); tab = 'home'; }
     } catch (e) {
@@ -2359,7 +2471,7 @@
       if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     document.getElementById('netnote').hidden = !offline;
-    var titles = { home: '홈', econ: '경제', market: '지표', info: '정보' };
+    var titles = { home: '홈', econ: '경제', market: '지표', news: '뉴스', info: '정보' };
     document.title = ((name === 't' || name === 'g') && parts[1] ? (name === 't' ? parts[1].toUpperCase() : parts[1]) : name === 'outlook' && parts[1] ? '시장 전망' : (titles[tab] || '홈')) + ' · 격자 변곡점';
     return true;
   }

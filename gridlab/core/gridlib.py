@@ -40,7 +40,7 @@ def build_underlyings(verbose=False):
     _cfgT = _yaml.safe_load(open(_os.path.join(S.ROOT, "config", "tickers.yaml"), encoding="utf-8"))
     _tk = list(_cfgT.keys())
     _tk = [t for t in _tk if _os.path.exists(f"{DATA}/yf_{t}.csv")]          # 자료가 없는 종목은 건너뛴다(그 종목만 계산 제외)
-    T = {t: load(t) for t in _tk + [x for x in ["^SOX","^NDX","^GSPC","QQQ","GLD","GC=F","^IRX","VYM","DVY"] + [v["pre"][0] for v in _cfgT.values() if v.get("pre")]
+    T = {t: load(t) for t in _tk + [x for x in ["^SOX","^NDX","^GSPC","QQQ","GLD","GC=F","^IRX","VYM","DVY","AQMIX","ASFYX"] + [v["pre"][0] for v in _cfgT.values() if v.get("pre")]
                                            if x not in _tk and _os.path.exists(f"{DATA}/yf_{x.replace('^','_').replace('=','_')}.csv")]}
     rf = (T["^IRX"]["Close"]/100.0)
     U = {}
@@ -101,6 +101,45 @@ def build_underlyings(verbose=False):
     a = _frame(gde, ig)
     b = _frame(syn, _intraday(T["SPY"]).assign(valid=False))
     U["GDEU"] = _splice(a, b)
+    # --- RSST (S&P500 1배 + 추세추종 선물 1배, 2023-09 상장). 상장 전은 실제 수익률을 합쳐 만든 합성 이력:
+    #     SPY 총수익 + lam × (추세추종 펀드 AQMIX·ASFYX 평균 총수익 − 단기금리).  2010-08부터.
+    #     · 주식 1배 + 추세추종 1배는 펀드 설계값 그대로 둔다(회귀로 맞추지 않음).
+    #     · lam: 상장 뒤 실제 RSST의 변동성과 같아지도록 추세추종 쪽 크기만 맞춘 값(0.8~1.8). 위험을 작게 잡지 않기 위함.
+    #     · 비용: 얹은 1배의 조달 비용은 단기금리를 빼서 반영. 펀드 수익률에는 그 펀드 보수(연 1.3~1.5%)가 이미 빠져 있고
+    #       RSST 총보수(연 0.99%)보다 커서 더 빼지 않는다(조금 보수적).
+    #     · DBMF는 쓰지 않는다: 2026-12 점검에서 실제 RSST와의 주간 상관이 두 펀드 평균(0.95)보다 낮았고(0.94) 누적 수익 차이가 컸다.
+    synth = {}
+    if "RSST" in T:
+        rs = T["RSST"]["Adj Close"].pct_change()
+        a = _frame(rs, _intraday(T["RSST"]))
+        U["RSSTU"] = a
+        if "AQMIX" in T and "ASFYX" in T:
+            spy = T["SPY"]["Adj Close"].pct_change()
+            cash = (rf / 252).reindex(spy.index).ffill()
+            mfx = pd.concat([T["AQMIX"]["Adj Close"].pct_change(), T["ASFYX"]["Adj Close"].pct_change()], axis=1).mean(axis=1, skipna=False) - cash
+            ov = pd.DataFrame({"y": rs, "s": spy, "m": mfx}).dropna()
+            lam = 1.0
+            if len(ov) > 250:
+                vs, vm, vy, c = ov["s"].var(), ov["m"].var(), ov["y"].var(), ov["s"].cov(ov["m"])
+                disc = c * c - vm * (vs - vy)
+                if vm > 0 and disc > 0: lam = float(np.clip((-c + np.sqrt(disc)) / vm, 0.8, 1.8))
+            syn = (spy + lam * mfx).dropna()
+            syn = syn[np.isfinite(syn) & (syn.abs() < 0.5)]
+            if len(syn) > 1000:
+                U["RSSTU"] = _splice(a, _frame(syn, _intraday(T["SPY"]).assign(valid=False)))
+                synth.update(listed=str(T["RSST"].index[0].date()), since=str(syn.index[0].date()), parts=["SPY", "AQMIX", "ASFYX"], lam=round(lam, 2))
+                o2 = pd.DataFrame({"a": rs, "b": syn}).dropna()
+                if len(o2) > 120:
+                    wk = (1 + o2).resample("W-FRI").prod() - 1
+                    synth["overlap"] = dict(start=str(o2.index[0].date()), n_days=int(len(o2)), corr_w=round(float(wk["a"].corr(wk["b"])), 3),
+                                            te_ann=round(float((o2["a"] - o2["b"]).std() * np.sqrt(252) * 100), 1),
+                                            cum_actual=round(float(((1 + o2["a"]).prod() - 1) * 100), 1), cum_synth=round(float(((1 + o2["b"]).prod() - 1) * 100), 1),
+                                            vol_actual=round(float(o2["a"].std() * np.sqrt(252) * 100), 1), vol_synth=round(float(o2["b"].std() * np.sqrt(252) * 100), 1))
+        try:
+            fp = _os.path.join(S.OUT, "synth_RSST.json"); tmp = fp + f".{_os.getpid()}.tmp"
+            _os.makedirs(S.OUT, exist_ok=True); json.dump(synth, open(tmp, "w"), ensure_ascii=False); _os.replace(tmp, fp)
+        except Exception:
+            pass
     # --- 자기 자신을 기초지수로 쓰는 종목(self: true): ETF 총수익 계열, 상장 전은 pre 지수 가격수익률 + 연 가산율
     for tk, v in _cfgT.items():
         if not v.get("self") or tk not in T: continue
