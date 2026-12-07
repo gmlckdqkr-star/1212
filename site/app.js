@@ -139,6 +139,8 @@
   var IN_APK = /GridApp\//.test(UA_S);          /* 갤럭시용 앱 파일로 열었을 때(앱이 주소 끝에 붙이는 표시) */
   var STANDALONE = IN_APK || !!((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true);
   var INAPP = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps|BAND\/|everytimeApp|Twitter|Threads|Slack|Claude|GSA\/|; wv\)/i.test(UA_S) && !IN_APK || (IS_IOS && !/Safari\//i.test(UA_S));
+  /* 갤럭시(안드로이드)용 앱 파일. 저장소의 android-app 작업이 만들어 올린다. 아이폰용은 없다. */
+  var APK_URL = 'https://github.com/gmlckdqkr-star/1212/releases/download/apk/etf-app.apk';
   var LS_HINT = 'gv_install_hint';
   var installEvt = null;      /* 안드로이드 Chrome이 주는 설치 창 */
   window.addEventListener('beforeinstallprompt', function (e) {
@@ -151,9 +153,9 @@
     if (INAPP) {
       var open = IS_KAKAO ? '<a class="hintbtn main" href="kakaotalk://web/openExternal?url=' + encodeURIComponent(appLink()) + '">다른 브라우저로 열기</a>'
         : IS_ANDROID ? '<a class="hintbtn main" href="intent://' + esc(location.host + location.pathname) + '#Intent;scheme=https;package=com.android.chrome;end">Chrome으로 열기</a>' : '';
-      return '<p>지금은 다른 앱 안에서 열려 있어 홈 화면에 추가할 수 없습니다. ' + (IS_IOS ? 'Safari' : 'Chrome') + '에서 열면 앱처럼 쓸 수 있습니다.</p><ol class="hintol">' +
+      return '<p>지금은 다른 앱 안에서 열려 있습니다. ' + (IS_IOS ? 'Safari에서 열면 홈 화면에 추가해 앱처럼 쓸 수 있습니다.' : 'Chrome에서 열면 앱 파일을 받아 설치할 수 있습니다.') + '</p><ol class="hintol">' +
         (IS_IOS ? '<li>화면 구석의 나침반 모양이나 ⋯ 메뉴에서 "Safari로 열기"를 누릅니다. 없으면 주소를 복사해 Safari에 붙여 넣습니다.</li><li>Safari 아래쪽 공유 버튼(네모에서 화살표가 나오는 모양)을 누르고 "홈 화면에 추가"를 고릅니다.</li>'
-          : '<li>아래 버튼으로 Chrome에서 엽니다. 안 되면 주소를 복사해 Chrome에 붙여 넣습니다.</li><li>Chrome 오른쪽 위 ⋮ 메뉴에서 "홈 화면에 추가" 또는 "앱 설치"를 고릅니다.</li>') +
+          : '<li>아래 버튼으로 Chrome에서 엽니다. 안 되면 주소를 복사해 Chrome에 붙여 넣습니다.</li><li>Chrome에서 이 안내의 "앱 파일 받기"를 누릅니다.</li>') +
         '</ol><p class="hintrow">' + open + copy + '</p>';
     }
     if (IS_IOS) {
@@ -161,15 +163,17 @@
         '<p class="muted small">Safari에서 하는 것이 가장 확실합니다. 홈 화면 앱은 초대 코드를 처음 한 번 다시 묻습니다.</p>';
     }
     if (IS_ANDROID) {
-      return '<p>홈 화면에 추가하면 앱처럼 쓸 수 있습니다.</p><p class="hintrow"><button type="button" class="hintbtn main" data-act="install"' + (installEvt ? '' : ' hidden') + '>앱으로 설치</button></p>' +
-        '<ol class="hintol"><li>Chrome 오른쪽 위 ⋮ 메뉴를 누릅니다.</li><li>"홈 화면에 추가" 또는 "앱 설치"를 고릅니다.</li></ol>';
+      return '<p>갤럭시는 앱 파일을 받아 설치하면 됩니다.</p>' +
+        '<p class="hintrow"><a class="hintbtn main" href="' + APK_URL + '">앱 파일 받기</a>' + (lsGet('gv_code') ? '<button type="button" class="hintbtn" data-act="copycode">초대 코드 복사</button>' : '') + '</p>' +
+        '<ol class="hintol"><li>받은 파일(etf-app.apk)을 엽니다.</li><li>"출처를 알 수 없는 앱" 안내가 나오면 "설정"을 눌러 허용한 뒤 "설치"를 누릅니다.</li><li>앱을 처음 열 때 초대 코드를 한 번 넣습니다.</li></ol>' +
+        '<p class="muted small">설치가 막히면 휴대폰 설정에서 "보안 위험 자동 차단"을 잠시 끄고 설치한 뒤 다시 켜 주세요. 파일 설치가 어려우면 Chrome 오른쪽 위 ⋮ 메뉴의 "홈 화면에 추가"로도 쓸 수 있습니다.</p>';
     }
     return '<p>휴대폰의 Safari(아이폰)나 Chrome(안드로이드)에서 이 주소를 열고 홈 화면에 추가하면 앱처럼 쓸 수 있습니다.</p><p class="hintrow">' + copy + '</p>';
   }
   /* 홈 화면 맨 위 안내: 이미 앱으로 열었거나, 닫았거나, 컴퓨터면 보이지 않는다 */
   function installHint() {
     if (STANDALONE || !(IS_IOS || IS_ANDROID) || lsGet(LS_HINT) === '1') return '';
-    return '<section class="card hintcard" aria-label="앱처럼 쓰기"><h2>' + (INAPP ? '앱처럼 쓰려면 ' + (IS_IOS ? 'Safari' : 'Chrome') + '에서 여세요' : '홈 화면에 추가하기') + '</h2>' + installSteps() +
+    return '<section class="card hintcard" aria-label="앱처럼 쓰기"><h2>' + (INAPP ? '앱처럼 쓰려면 ' + (IS_IOS ? 'Safari' : 'Chrome') + '에서 여세요' : IS_ANDROID ? '갤럭시 앱으로 설치하기' : '홈 화면에 추가하기') + '</h2>' + installSteps() +
       '<p class="hintrow end"><button type="button" class="linkbtn" data-act="hintclose">다시 보지 않기</button></p></section>';
   }
   var SIMPLE_IND = ['buffett', 'feargreed', 'netliq', 'hy', 'vix'];   /* 가치·심리·유동성·신용·변동성에서 하나씩 */
@@ -317,7 +321,7 @@
       '<button type="button" data-act="mode" data-v="detail" aria-pressed="' + !SIMPLE + '">자세히</button></div>' +
       '<p class="muted small">심플은 한 화면에 오늘의 한 줄 결론과 핵심 다섯 가지만 보여 줍니다. 줄을 누르면 자세히 보기로 넘어갑니다. 위쪽 단추로도 바꿀 수 있고, 선택은 이 기기에 저장됩니다.</p>' +
       kv([['초대 코드', code]])) +
-      section('앱처럼 쓰기', STANDALONE ? '<p class="muted">지금 홈 화면 앱으로 열려 있습니다.</p>' : '<div class="hintbody">' + installSteps() + '</div>');
+      section('앱처럼 쓰기', STANDALONE ? '<p class="muted">' + (IN_APK ? '지금 설치한 앱으로 열려 있습니다.' : '지금 홈 화면 앱으로 열려 있습니다.') + '</p>' : '<div class="hintbody">' + installSteps() + '</div>');
   }
 
   function presetList(info) {
@@ -2669,8 +2673,8 @@
       var hc = b.closest('.hintcard'); if (hc) hc.remove();
     } else if (act === 'install') {
       if (installEvt) { try { installEvt.prompt(); } catch (e) { /* 무시 */ } installEvt = null; b.hidden = true; }
-    } else if (act === 'copylink') {
-      var url = appLink(), okc = false;
+    } else if (act === 'copylink' || act === 'copycode') {
+      var url = act === 'copycode' ? (lsGet('gv_code') || '') : appLink(), okc = false;
       try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(url); okc = true; } } catch (e) { okc = false; }
       if (!okc) {
         try {
@@ -2678,7 +2682,7 @@
           document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, url.length); okc = document.execCommand('copy'); ta.remove();
         } catch (e) { okc = false; }
       }
-      if (okc) toast('주소를 복사했습니다');
+      if (okc) toast(act === 'copycode' ? '초대 코드를 복사했습니다' : '주소를 복사했습니다');
       else if (!b.parentNode.querySelector('.hinturl')) b.parentNode.insertAdjacentHTML('afterend', '<p class="hinturl small">' + esc(url) + '</p>');
     } else if (act === 'preset') {
       lsSet(LS_PRESET, v);
