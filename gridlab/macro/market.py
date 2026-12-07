@@ -2,7 +2,7 @@
 import json, os
 import numpy as np, pandas as pd
 from .. import settings as S
-from .load import fred, yf, pctile, band, chg, spark, stale_days, cfg
+from .load import fred, yf, pctile, band, chg, spark, stale_days, cfg, series_pack, yoy, wsts_monthly
 
 def _card(id, name, s, unit, hist, rules, period, digits=2, extra=None, value=None):
     v = float(s.iloc[-1]) if value is None else value
@@ -10,7 +10,7 @@ def _card(id, name, s, unit, hist, rules, period, digits=2, extra=None, value=No
     d = dict(id=id, name=name, value=round(v, digits), unit=unit, chg_1w=None if chg(s, 7) is None else round(chg(s, 7), digits),
              chg_1m=None if chg(s, 30) is None else round(chg(s, 30), digits), pctile=None if p is None else int(round(p)), pctile_period=period,
              band=rules["band_words"].get(bd), band_key=bd, text=rules["cards"][id].get(bd, ""), asof=s.index[-1].strftime("%Y-%m-%d"),
-             stale_days=stale_days(s.index[-1]), spark=spark(s))
+             stale_days=stale_days(s.index[-1]), spark=spark(s), series=series_pack(s, 4 if digits >= 2 else 2))
     if extra: d.update(extra)
     return d
 
@@ -129,6 +129,56 @@ def build():
         d["text"] += f" {n}종목 중 200일선 위: {above}개."; cards.append(d)
     except Exception as e:
         warn.append(f"추세 실패: {type(e).__name__}")
+    # 7~12 최우선 추가 지표
+    def add(fn, label):
+        try:
+            d = fn()
+            if d: cards.append(d)
+        except Exception as e:
+            warn.append(f"{label} 실패: {type(e).__name__}")
+    def m2():
+        s = fred("M2SL")
+        y = yoy(s)
+        return _card("m2", "미국 M2 통화량 증가율", y, "%", y, R, f"{y.index[0].year}~ 전년비", digits=1,
+                     extra=dict(level_trillion=round(float(s.iloc[-1]) / 1000, 2), ref_period=f"{s.index[-1].year}년 {s.index[-1].month}월",
+                                level_series=series_pack(s / 1000, 3), note="M2 잔액(조 달러)의 1년 전 대비 증가율. 월 1회 발표(약 4주 늦음)."))
+    def netliq():
+        w = fred("WALCL"); t = fred("WTREGEN"); r = fred("RRPONTSYD")
+        df = pd.DataFrame({"w": w / 1e6, "t": t / 1e6}).dropna()
+        rr = (r / 1000).reindex(df.index, method="ffill").fillna(0)
+        s = (df["w"] - df["t"] - rr).dropna()
+        d = _card("netliq", "순유동성", s, "조$", s, R, f"{s.index[0].year}~", digits=2,
+                  extra=dict(chg_3m=None if chg(s, 91) is None else round(chg(s, 91), 2), note="연준 총자산 − 재무부 현금(TGA) − 역레포. 늘면 시장에 풀린 돈이 많아지는 쪽."))
+        return d
+    def real10y():
+        s = fred("DFII10")
+        return _card("real10y", "10년 실질금리", s, "%", s, R, f"{s.index[0].year}~", digits=2,
+                     extra=dict(note="물가를 뺀 금리. 오르면 성장주·금에 부담인 경우가 많습니다."))
+    def dollar():
+        s = fred("DTWEXBGS")
+        return _card("dollar", "달러 가치(광의)", s, "", s, R, f"{s.index[0].year}~", digits=1,
+                     extra=dict(chg_1y=None if chg(s, 365) is None else round(chg(s, 365), 1), note="주요 교역국 통화 대비 달러지수(연준). 오르면 해외 매출 비중 큰 기업에 부담."))
+    def semis():
+        m = wsts_monthly()
+        if m is None or len(m) < 30: return None
+        s3 = m.rolling(3).mean(); y = yoy(s3)
+        d = _card("semis", "반도체 매출 증가율(3개월 평균)", y, "%", y, R, f"{y.index[0].year}~ 전년비", digits=1,
+                  extra=dict(ref_period=f"{m.index[-1].year}년 {m.index[-1].month}월", sales_bn=round(float(m.iloc[-1]), 1),
+                             note="세계반도체무역통계(WSTS) 월 매출. 약 5~6주 늦게 발표. 증가율 정점 뒤 반도체주가 약해진 경우가 많았습니다."))
+        return d
+    def copper_gold():
+        hg = yf("HG=F"); gc = yf("GC=F")
+        if hg is None or gc is None: return None
+        s = (hg["Close"] / gc["Close"].reindex(hg.index).ffill() * 1000).dropna()
+        s = s[s.index >= "2000-01-01"]
+        return _card("copper_gold", "구리/금 비율", s, "", s, R, f"{s.index[0].year}~", digits=2,
+                     extra=dict(note="경기에 민감한 구리를 안전자산 금으로 나눈 값(×1000). 오르면 경기 낙관, 내리면 경기 걱정 쪽."))
+    for fn, lb in ((m2, "M2"), (netliq, "순유동성"), (real10y, "실질금리"), (dollar, "달러"), (semis, "반도체 매출"), (copper_gold, "구리/금")):
+        add(fn, lb)
+    RANK = ["buffett", "feargreed", "m2", "netliq", "vix", "hy", "semis", "rates", "real10y", "trend", "dollar", "copper_gold"]
+    CORE = {"buffett", "feargreed", "m2", "netliq", "vix", "hy"}
+    for c in cards: c["rank"] = RANK.index(c["id"]) if c["id"] in RANK else 99; c["core"] = c["id"] in CORE
+    cards.sort(key=lambda c: c["rank"])
     out = dict(asof=S.ASOF.strftime("%Y-%m-%d"), cards=cards, warnings=warn)
     json.dump(out, open(os.path.join(S.OUT, "macro_market.json"), "w"), ensure_ascii=False, indent=1, default=float)
     return out

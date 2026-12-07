@@ -51,6 +51,32 @@ def diff_cal(s, max_gap_days=40):
     s = s.dropna(); d = s.diff(); gap = s.index.to_series().diff().dt.days
     return d[gap <= max_gap_days].dropna()
 
+def series_pack(s, digits=3):
+    """화면 추이 차트용: 1년(촘촘), 5년, 전체(성기게)."""
+    s = s.dropna()
+    def ds(x, n):
+        if len(x) > n: x = x.iloc[np.linspace(0, len(x) - 1, n).astype(int)]
+        return [[d.strftime("%Y-%m-%d"), round(float(v), digits)] for d, v in x.items()]
+    if len(s) == 0: return {}
+    end = s.index[-1]
+    return {"1y": ds(s.loc[end - pd.DateOffset(years=1):], 260), "5y": ds(s.loc[end - pd.DateOffset(years=5):], 260), "all": ds(s, 400)}
+
+def wsts_monthly():
+    """WSTS 역사 청구액 엑셀(Monthly Data 시트)의 Worldwide 행 → 월별 매출(10억 달러)."""
+    f = os.path.join(S.DATA, "wsts_hist.xlsx")
+    if not os.path.exists(f): return None
+    x = pd.read_excel(f, sheet_name="Monthly Data", header=None)
+    year = None; vals = {}
+    for _, r in x.iterrows():
+        c0 = r.iloc[0]
+        if isinstance(c0, (int, float)) and not pd.isna(c0) and 1980 < float(c0) < 2100: year = int(c0); continue
+        if year and isinstance(c0, str) and c0.strip().lower() == "worldwide":
+            for m in range(12):
+                v = r.iloc[1 + m]
+                if isinstance(v, (int, float)) and not pd.isna(v) and v > 0: vals[pd.Timestamp(year=year, month=m + 1, day=1) + pd.offsets.MonthEnd(0)] = float(v) / 1e6
+    if not vals: return None
+    return pd.Series(vals).sort_index()
+
 def chg(s, days):
     """달력 기준 days일 전 값 대비 변화."""
     if s is None or len(s) < 2: return None

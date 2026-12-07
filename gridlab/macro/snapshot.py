@@ -29,12 +29,7 @@ def _ref(d, freq):
     if freq == "M": return f"{d.year}년 {d.month}월"
     return d.strftime("%Y-%m-%d")
 
-def _series_pack(s):
-    def ds(x, n):
-        if len(x) > n: x = x.iloc[np.linspace(0, len(x) - 1, n).astype(int)]
-        return [[d.strftime("%Y-%m-%d"), round(float(v), 3)] for d, v in x.items()]
-    end = s.index[-1]
-    return {"1y": ds(s.loc[end - pd.DateOffset(years=1):], 80), "5y": ds(s.loc[end - pd.DateOffset(years=5):], 120), "all": ds(s, 200)}
+def _series_pack(s): return L.series_pack(s)
 
 def items():
     C = cfg("indicators.yaml"); groups = []; flat = {}

@@ -115,6 +115,38 @@ def quarterly_up(t, r):
                       "이 상태(상승 중)의 확률은 과거 순차 검증을 거치지 않아 불확실성이 큽니다."]
     return out
 
+_FAMK = {"SEMI": "반도체", "NDX": "나스닥100", "SPX": "S&P500"}
+def scorecard(t):
+    """과거 검증 성적표: 같은 계산을 과거 시점마다 돌려 실제 결과와 비교한 값(backtest_summary.csv)을 옮긴다."""
+    kind = CALIB_KIND.get(t, "none")
+    if kind == "none":
+        return dict(kind="none", title="자체 과거 검증 없음",
+                    text="비슷하게 움직이는 지수의 긴 과거 기록이 없어, 확률은 경로모형 값 그대로입니다. 다른 종목보다 덜 검증된 숫자로 보세요.")
+    fam = kind.replace("borrow_", ""); bs = _csv("backtest_summary.csv")
+    if bs is None: return dict(kind="pending", title="검증 결과 준비 중", text="주간 과거 검증이 아직 끝나지 않았습니다.")
+    from ..core import config as cf
+    lev = int(cf.LEVN.get(t, 1)); x = bs[bs["underlying"] == fam]
+    rows = x[x["leverage"] == ("L3" if lev >= 3 else "L1")] if lev != 2 else x[x["leverage"].isin(["L3", "L1"])]
+    if rows.empty: return dict(kind="pending", title="검증 결과 준비 중", text="이 계열의 과거 검증 표본이 없습니다.")
+    m = rows.select_dtypes("number").mean()
+    def g(k): return None if k not in m or pd.isna(m[k]) else int(round(float(m[k])))
+    hp, hr, cv = g("hold_pred"), g("hold_real"), g("cov80_bottom_price")
+    gap = None if hp is None or hr is None else abs(hp - hr)
+    grade = "좋음" if gap is not None and gap <= 5 else ("보통" if gap is not None and gap <= 10 else "주의")
+    widened = bool(((_j("calibration.json") or {}).get("intervals") or {}).get(fam, {}).get("bottom_price"))
+    own = not kind.startswith("borrow")
+    out = dict(kind="own" if own else "borrow", family=_FAMK.get(fam, fam), grade=grade, n=int(rows["n_instances"].max()),
+               period=[str(rows["first"].min())[:4], str(rows["last"].max())[:4]],
+               hold_pred=hp, hold_real=hr, bottom_rank1=[g("bottom_rank1_hit"), g("bottom_rank1_pred")], bottom_top3=[g("bottom_top3_hit"), g("bottom_top3_pred")],
+               top_top3=[g("top_top3_hit"), g("top_top3_pred")], cov80_bottom=cv, cov80_top=g("cov80_top_price_mix"), cov80_1y=g("cov80_price_1y"), widened=widened,
+               note=None if lev != 2 else "2배 종목은 1배·3배 검증값의 평균입니다.")
+    out["title"] = (f"과거 {out['n']}번의 하락 파동으로 검증" if own else f"{out['family']} 과거 검증값을 빌려 씀 ({out['n']}번)")
+    out["text"] = (f"과거 같은 상황에서 '바닥 확률'을 평균 {hp}%로 냈고, 실제로 바닥이었던 비율은 {hr}%였습니다. "
+                   + (f"보정 전 '80% 가격 구간' 안에 실제 바닥이 들어온 비율은 {cv}%였고, 화면의 구간은 실제로 약 80%가 들어오도록 폭을 조정한 것입니다."
+                      if widened else f"'80% 가격 구간' 안에 실제 바닥이 들어온 비율은 {cv}%입니다(80%에 가까울수록 정직한 구간).")
+                   + ("" if own else " 이 종목 자체 기록이 짧아 비슷한 지수의 성적을 빌려 쓴 값입니다."))
+    return out
+
 def quarterly(t):
     r = _j(f"result_{t}.json")
     if r is None: return None
@@ -244,8 +276,10 @@ def big(t, tag=""):
 
 def chart(t, q, b):
     e = _raw(t)
-    w = e["Close"].resample("W-FRI").last().dropna().iloc[-52 * 12:]
-    out = dict(weekly=[[d.strftime("%Y-%m-%d"), sig(v)] for d, v in w.items()])
+    w = e["Close"].resample("W-FRI").last().dropna()                       # 상장 이후 전체(주간)
+    dly = e.loc[e.index[-1] - pd.DateOffset(years=3):]                      # 최근 3년(일간, 고가·저가 포함)
+    out = dict(weekly=[[d.strftime("%Y-%m-%d"), sig(v)] for d, v in w.items()],
+               daily=[[d.strftime("%Y-%m-%d"), sig(c), sig(l), sig(h)] for d, c, l, h in zip(dly.index, dly["Close"], dly["Low"], dly["High"])])
     cy = _csv(f"cycles_{t}.csv"); piv = []
     if cy is not None:
         for _, r in cy.iterrows():
@@ -330,7 +364,7 @@ def main():
                      next_top=nb or f"다음 분기급 고점 중앙 {q['top']['median_price']} ({q['top']['median_when']})")
         qp = q.get("p_bottom_in") or {}
         doc = dict(ticker=t, name=NAMES[t], asof=asof, price=sig(price), chg_1d=round((price / prev - 1) * 100, 1), lines=lines,
-                   quarterly=q, big=b, chart=chart(t, q, b), disclaimer=DISCLAIMER)
+                   quarterly=q, big=b, chart=chart(t, q, b), scorecard=scorecard(t), disclaimer=DISCLAIMER)
         if b:
             ps = {"neutral": b}
             for k, tag in (("optimistic", "_opt"), ("pessimistic", "_pes"), ("rule", "_rule")):
@@ -339,7 +373,7 @@ def main():
             if len(ps) > 1: doc["presets"] = ps
         json.dump(doc, open(os.path.join(SITE_DATA, f"t_{t}.json"), "w"), ensure_ascii=False, separators=(",", ":"), default=float)
         summary.append(dict(ticker=t, name=NAMES[t], price=doc["price"], chg_1d=doc["chg_1d"], lines=lines, uncertain=q["uncertain"],
-                            group=GROUPS.get(t, ""), q_phase=q.get("phase", "down"), big_phase=(b or {}).get("phase", "down") if b else None,
+                            group=GROUPS.get(t, ""), check=doc["scorecard"].get("grade", doc["scorecard"]["kind"]), q_phase=q.get("phase", "down"), big_phase=(b or {}).get("phase", "down") if b else None,
                             p_bottom_q=qp.get("value"), p_top_q=(q.get("p_top_in") or {}).get("value"), p_bottom_big=b["p_bottom_in"]["value"] if b and b.get("p_bottom_in") else None,
                             p_top_big=b["p_top_in"]["value"] if b and b.get("p_top_in") else None))
     changes = changes_vs_previous(summary)
