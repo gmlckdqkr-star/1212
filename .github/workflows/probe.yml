@@ -1,6 +1,5 @@
 name: probe-sources
 on:
-  workflow_dispatch:
   push:
     branches: [claude/project-thread-bu8wdq]
     paths: ['probe/p_*.py', '.github/workflows/probe.yml']
@@ -15,33 +14,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
-      - run: pip install -q -r requirements.txt
-      - name: fetch
-        run: python -m gridlab.data.fetch data_raw
-        timeout-minutes: 20
-        continue-on-error: true
-      - name: reduced run (5000 paths, no backtest)
-        env: { GRIDLAB_SITE_DATA: work/site_new }
-        timeout-minutes: 30
-        continue-on-error: true
-        run: |
-          mkdir -p work/site_new && cp -f site/data/*.json work/site_new/ 2>/dev/null || true
-          python run_all.py --no-fetch --paths 5000 --skip-backtest --jobs 4 --steps macro,grid,sims,finalize,touch,big,score,publish
-          python -m gridlab.publish.checks work/site_new /tmp/site_out
-      - name: collect
-        if: always()
-        run: |
-          mkdir -p probe/res_full
-          for f in tickers t_RSST t_SHLD t_XLF t_DBMF t_IWM t_EFA t_GLD news fundamentals market meta; do cp -f work/site_new/$f.json probe/res_full/ 2>/dev/null || true; done
-          cp -f work/synth_RSST.json probe/res_full/ 2>/dev/null || true
-          cp -f data_raw/_status.json probe/res_full/sources_status.json 2>/dev/null || true
-          cp -f work/logs/progress.txt probe/res_full/ 2>/dev/null || true
-          cat work/ticker_failed.txt work/big_failed.txt > probe/res_full/failed.txt 2>/dev/null || true
-          for f in work/logs/finalize.txt work/logs/sim_RSST.txt work/logs/sim_SHLD.txt work/logs/checks.txt; do [ -f "$f" ] && tail -n 25 "$f" > "probe/res_full/$(basename $f)"; done || true
+      - run: pip install -q numpy pandas requests yfinance
+      - { name: fred3, run: python probe/p_fred3.py, timeout-minutes: 15, continue-on-error: true }
       - name: commit result
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add probe/res_full || true
+          git add probe/res_*.json || true
           git commit -m "probe result [skip ci]" && git pull --rebase -q && git push

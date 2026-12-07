@@ -81,6 +81,7 @@ def one(t, name):
     rt, ot, nt, et = _ttm(rev), _ttm(op), _ttm(ni), _ttm(eps)
     last = rev.index[-1]
     d = dict(ticker=t, name=name, period=last.strftime("%Y-%m-%d"), filed=str(rev["filed"].iloc[-1]))
+    d["lag_days"] = int((S.ASOF - last).days)      # 마지막 분기 말에서 며칠 지났나(120일 넘으면 새 분기 보고서가 아직 안 들어온 것)
     yq, yt = _yoy(rev["v"]), _yoy(rt)
     om = (ot / rt * 100).dropna(); nm = (nt / rt * 100).dropna()
     g = lambda s: None if not len(s) or s.index[-1] != last else round(float(s.iloc[-1]), 1)
@@ -117,6 +118,6 @@ def build(site_dir):
         (rows if r else miss).append(r or t)
     if not rows: raise RuntimeError("no company data")
     out = dict(asof=S.ASOF.strftime("%Y-%m-%d"), companies=rows, missing=miss,
-               note="미국 증권거래위원회(SEC) 공시 원자료와 야후 종가로 계산합니다. 매출·이익률은 최근 4개 분기 합 기준, 후행 PER은 종가 ÷ 최근 4개 분기 희석 주당순이익. 애널리스트 전망은 넣지 않습니다. 화면 표시용이며 다른 계산에는 쓰지 않습니다.")
+               note="미국 증권거래위원회(SEC) 공시 원자료와 야후 종가로 계산합니다. 매출·이익률은 최근 4개 분기 합 기준, 후행 PER은 종가 ÷ 최근 4개 분기 희석 주당순이익. 애널리스트 전망은 넣지 않습니다. 화면 표시용이며 다른 계산에는 쓰지 않습니다. 실적 발표 뒤 정식 보고서가 공시 자료에 들어올 때까지 며칠에서 몇 주 늦을 수 있습니다.")
     json.dump(out, open(os.path.join(site_dir, "fundamentals.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     return out

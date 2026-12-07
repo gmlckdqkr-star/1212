@@ -21,7 +21,12 @@ RULE = dict(
     text="S&P500·나스닥100·VIX·10년 금리 가운데 하나라도 평소 하루 움직임(최근 60거래일)의 2배 넘게 움직인 날의 뉴스 제목만 남깁니다.",
     limits=["그날 나온 뉴스일 뿐, 시장이 움직인 원인이라고 단정할 수 없습니다.",
             "점수를 매기지 않고 어떤 계산에도 쓰지 않습니다. 제목과 링크만 보여 줍니다.",
-            "무료 공개 피드(구글 뉴스 검색, 연준, MarketWatch)에 올라온 것만 보입니다. 빠진 뉴스가 있을 수 있습니다."])
+            "무료 공개 피드(구글 뉴스 검색, 연준, MarketWatch)에 올라온 것만 보입니다. 빠진 뉴스가 있을 수 있습니다.",
+            "연준 발표는 통화정책 관련 제목(FOMC, 금리, 대차대조표)만 싣습니다.",
+            "뉴스를 모으기 시작하기 전의 날짜는 크게 움직였어도 제목이 없을 수 있습니다."])
+# 연준 보도자료 가운데 통화정책 관련만(은행 규제·행사 안내 등은 뺀다). 점수가 아니라 고정 규칙.
+FED_RE = re.compile(r"FOMC|Open Market|monetary policy|discount rate|federal funds|balance sheet|interest rate", re.I)
+_fed_ok = lambda x: x.get("f") != "fed" or bool(FED_RE.search(str(x.get("t", ""))))
 
 def moves():
     """거래일별: 지표가 평소의 몇 배 움직였나."""
@@ -62,7 +67,7 @@ def build(site_dir, raw_path=None):
     if not tdays: raise RuntimeError("no market data")
     raw_path = raw_path or os.path.join(S.DATA, "news_raw.json")
     raw = json.load(open(raw_path, encoding="utf-8")) if os.path.exists(raw_path) else []
-    raw = [x for x in raw if isinstance(x, dict) and str(x.get("u", "")).startswith("https://") and x.get("t") and x.get("ts")]
+    raw = [x for x in raw if isinstance(x, dict) and str(x.get("u", "")).startswith("https://") and x.get("t") and x.get("ts") and _fed_ok(x)]
     prev = {}
     try: prev = json.load(open(os.path.join(site_dir, "news.json"), encoding="utf-8"))
     except Exception: pass
@@ -79,7 +84,7 @@ def build(site_dir, raw_path=None):
         m = sorted(mv[d], key=lambda r: -r["x"]); big = bool(m and m[0]["x"] >= Z_BIG)
         items = []
         if big:
-            old = [dict(x, r=i) for i, x in enumerate(prev_days.get(d, {}).get("items", []) or [])]      # 앞서 실은 것은 그대로 두고 빈자리만 채운다
+            old = [dict(x, r=i) for i, x in enumerate(y for y in (prev_days.get(d, {}).get("items", []) or []) if isinstance(y, dict) and _fed_ok(y))]      # 앞서 실은 것은 그대로 두고 빈자리만 채운다
             items = (old + _pick([x for x in assign.get(d, []) if _key(x["t"]) not in {_key(o["t"]) for o in old}], MAX_PER_DAY))[:MAX_PER_DAY]
             items = [{a: x[a] for a in ("f", "t", "u", "s", "ts") if x.get(a)} for x in items]
         days.append(dict(date=d, big=big, moves=m, items=items))

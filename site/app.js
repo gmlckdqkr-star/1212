@@ -1101,7 +1101,7 @@
       '<span class="mrv">' + fmt(c.value) + '<small>' + esc(c.unit || '') + '</small></span>' +
       '<span class="mrb">' + (isObj(c.reading) ? '<b class="favword ' + (typeof c.reading.fav === 'number' ? (TONE[c.reading.tone] || 'mid') : 'none') + '">' + (typeof c.reading.fav === 'number' ? esc(c.reading.tone) : '방향 없음') + '</b>' : (has(c.band) ? esc(c.band) : '')) + '</span></a>';
   }
-  var CHECK = { '좋음': ['확률 검증 좋음', 'good'], '보통': ['확률 검증 보통', 'mid'], '주의': ['확률 검증 주의', 'warn'], 'none': ['확률 검증 없음', 'muted'] };
+  var CHECK = { '좋음': ['확률 검증 좋음', 'good'], '보통': ['확률 검증 보통', 'mid'], '주의': ['확률 검증 주의', 'warn'], 'none': ['확률 검증 없음', 'muted'], 'pending': ['확률 검증 준비 중', 'muted'] };
   function checkBadge(v) {
     if (!has(v)) return '';
     var c = CHECK[v] || ['검증 ' + v, 'muted'];
@@ -1918,8 +1918,10 @@
   /* ---------------- 종목 묶음 화면 ---------------- */
   function synthText(hh) {
     var o = isObj(hh.overlap) ? hh.overlap : null;
+    var weak = !!o && ((typeof o.corr_w === 'number' && o.corr_w < 0.85) || (typeof o.cum_actual === 'number' && typeof o.cum_synth === 'number' && Math.abs(o.cum_actual - o.cum_synth) > 30));
     var yrs = o && typeof o.n_days === 'number' ? Math.round(o.n_days / 252 * 10) / 10 : null;
-    return '상장' + (has(hh.listed) ? '(' + esc(String(hh.listed).slice(0, 7)) + ')' : '') + ' 전 기간은 ' + esc(hh.parts || '다른 자료') + '의 실제 수익률로 이어 붙였습니다(' + esc(hh.since) + '년부터). 실제와 똑같지 않으니 숫자보다 범위를 보세요.' +
+    return '상장' + (has(hh.listed) ? '(' + esc(String(hh.listed).slice(0, 7)) + ')' : '') + ' 전 기간은 ' + esc(hh.parts || '다른 자료') + '의 실제 수익률로 이어 붙였습니다(' + esc(hh.since) + '년부터). ' +
+      (weak ? '겹치는 기간에 실제와 차이가 컸습니다. 상장 전 기간은 대략적인 참고로만 보세요.' : '실제와 똑같지 않으니 숫자보다 범위를 보세요.') +
       (o ? '<details class="synthd"><summary>실제와 얼마나 비슷했나</summary><ul class="plain">' +
         '<li>견준 기간: 상장 뒤 ' + (yrs !== null ? '약 ' + fmt(yrs) + '년' : '') + ' (' + esc(o.start || '') + '부터)</li>' +
         '<li>주간 수익률 상관 ' + fmt(o.corr_w) + ' (1에 가까울수록 같이 움직임)</li>' +
@@ -2134,17 +2136,20 @@
     if (!days.length) return h + na('뉴스 자료가 아직 없습니다. 다음 자동 실행 뒤에 채워집니다.') + footer(meta);
     h += '<p class="muted small">시장이 평소보다 크게 움직인 날에 나온 뉴스 제목만 모았습니다. 점수는 매기지 않고, 그날 나온 뉴스일 뿐 원인이라고 단정하지 않습니다.</p>';
     var d0 = days[0];
+    var mx = arr(d0.moves).filter(isObj).reduce(function (a, m) { return typeof m.x === 'number' && m.x > a ? m.x : a; }, 0);
     if (!(d0.big && arr(d0.items).length)) {
       h += '<section class="card"><h2>가장 최근 거래일 <span class="tname">' + esc(d0.date || '') + '</span></h2>' +
         '<p class="mvrow">' + moveChips(d0.moves) + '</p>' +
         '<p class="muted small">' + (d0.big ? '평소보다 크게 움직인 날인데, 그날 받은 뉴스 제목이 없습니다.'
-          : '평소 범위 안에서 움직였습니다. 핵심으로 고른 뉴스가 없습니다.') + '</p></section>';
+          : '최근 60거래일 움직임에 견주면 평소 범위 안입니다' + (mx > 0 ? '(가장 큰 것이 평소의 ' + fmt(mx) + '배)' : '') + '. 핵심으로 고른 뉴스가 없습니다.') + '</p></section>';
     }
-    var big = days.filter(function (d) { return d.big && arr(d.items).length; }).slice(0, SIMPLE ? 2 : 6);
+    var big = days.filter(function (d, i) { return d.big && (arr(d.items).length || i > 0); }).slice(0, SIMPLE ? 3 : 6);
     if (big.length) {
       h += big.map(function (d) {
+        var it = arr(d.items).slice(0, SIMPLE ? 5 : 8);
         return '<section class="card"><h2>' + esc(d.date || '') + ' ' + badge('크게 움직인 날', 'warn') + '</h2><p class="mvrow">' + moveChips(d.moves) + '</p>' +
-          '<ul class="nlist">' + arr(d.items).slice(0, SIMPLE ? 5 : 8).map(function (x) { return newsItem(x, n.feeds); }).join('') + '</ul></section>';
+          (it.length ? '<ul class="nlist">' + it.map(function (x) { return newsItem(x, n.feeds); }).join('') + '</ul>'
+            : '<p class="muted small">이날 모아 둔 뉴스 제목이 없습니다.</p>') + '</section>';
       }).join('');
     } else if (!d0.big) {
       h += '<section class="card"><p class="muted">최근 ' + days.length + '거래일 동안 크게 움직인 날의 뉴스가 없습니다.</p></section>';
@@ -2178,7 +2183,8 @@
         coCell('매출 성장률', has(c.rev_yoy_ttm) ? sgn(c.rev_yoy_ttm) + '<small>%</small>' : '–', '1년 전 대비', s.rev_yoy) +
         (SIMPLE ? '' : coCell('영업이익률', has(c.op_margin) ? fmt(c.op_margin) + '<small>%</small>' : '–', '', s.op_margin)) +
         (SIMPLE ? '' : coCell('순이익률', has(c.net_margin) ? fmt(c.net_margin) + '<small>%</small>' : '–', '', s.net_margin)) +
-        coCell('후행 PER', per, has(c.per_pctile) ? '10년 중 백분위 ' + fmt(c.per_pctile) : '', s.per) + '</div>' +
+        coCell('후행 PER', per, has(c.per_pctile) ? (pr && has(pr.since) ? esc(pr.since) + '년 이후 ' : '') + '백분위 ' + fmt(c.per_pctile) : '', s.per) + '</div>' +
+        (typeof c.lag_days === 'number' && c.lag_days > 120 ? '<p class="warnline">다음 분기 보고서가 공시 자료에 아직 없습니다. 아래는 ' + esc(c.period || '') + ' 분기까지의 값입니다.</p>' : '') +
         '<p class="muted small">' + (has(c.period) ? esc(c.period) + ' 분기까지' : '') + (has(c.filed) ? ' · 공시 ' + esc(c.filed) : '') +
         (pr && !SIMPLE ? ' · PER ' + esc(pr.since || '') + '년부터 보통 ' + fmt(pr.low) + '~' + fmt(pr.high) + '배(가운데 ' + fmt(pr.mid) + ')' : '') + '</p></article>';
     }).join('');
