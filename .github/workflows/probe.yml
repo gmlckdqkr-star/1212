@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
       - run: pip install -q numpy pandas requests yfinance
-      - { name: fred2, run: python probe/p_fred2.py, timeout-minutes: 8, continue-on-error: true }
+      - { name: fred3, run: python probe/p_fred3.py, timeout-minutes: 15, continue-on-error: true }
       - name: commit result
         if: always()
         run: |
