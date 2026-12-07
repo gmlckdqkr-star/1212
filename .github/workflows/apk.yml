@@ -7,7 +7,7 @@ name: android-app
 on:
   workflow_dispatch:
   push:
-    branches: [claude/project-thread-bu8wdq, 'claude/apk-*']
+    branches: [claude/project-thread-bu8wdq]
     paths: ['android/**', '.github/workflows/apk.yml']
 permissions:
   contents: read
@@ -44,7 +44,7 @@ jobs:
           "$BT/apksigner" sign --key "$K/key.pk8" --cert "$K/cert.pem" --out etf-app.apk android/build/aligned.apk
           rm -rf "$K"
           "$BT/apksigner" verify --verbose --print-certs etf-app.apk | grep -E "^Verif|certificate SHA-256"
-          "$BT/aapt2" dump badging etf-app.apk | grep -E "^package|^sdkVersion|^targetSdkVersion|^application-label:|^uses-permission|^launchable"
+          "$BT/aapt2" dump badging etf-app.apk | grep -E "^package|^sdkVersion|^minSdkVersion|^targetSdkVersion|^application-label:|^uses-permission|^launchable"
           ls -l etf-app.apk; sha256sum etf-app.apk
       - uses: actions/upload-artifact@v4
         with: { name: etf-app, path: etf-app.apk, retention-days: 14 }
@@ -53,7 +53,6 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -75,13 +74,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: smoke, path: smoke_out, retention-days: 7 }
-      - name: 시험 결과를 시험용 브랜치에 남기기
-        if: always() && github.ref != 'refs/heads/claude/project-thread-bu8wdq'
-        run: |
-          mkdir -p probe/apk && cp -r smoke_out/. probe/apk/ 2>/dev/null || true
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f probe/apk && git commit -q -m "apk smoke result" && git pull -q --no-rebase && git push -q || true
 
   release:   # 시험을 통과한 파일만 내려받는 곳에 올린다
     needs: [build, smoke]

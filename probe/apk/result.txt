@@ -1,3 +1,0 @@
-pid=3046
-  mCurrentFocus=Window{811811a u0 app.gridlab.viewer/app.gridlab.viewer.MainActivity}
-fail=0
