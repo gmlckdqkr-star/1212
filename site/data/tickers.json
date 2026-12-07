@@ -1,15 +1,15 @@
 {
-"asof": "2026-12-04",
+"asof": "2026-12-07",
 "tickers": [
 {
 "ticker": "SOXL",
 "name": "반도체 3배",
-"price": 38.2,
-"chg_1d": -19.8,
+"price": 32.9,
+"chg_1d": -13.9,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 39%",
-"big": "대단위급 바닥 확률 17% (검증 표본 적음)",
-"next_top": "다음 대고점 중앙 122.0 (2028년 9월 하순), 80% 구간 3.3~925.0"
+"quarterly": "분기급 하락 중, 바닥 확률 25%",
+"big": "대단위급 바닥 확률 18% (검증 표본 적음)",
+"next_top": "다음 대고점 중앙 109.0 (2028년 9월 하순), 80% 구간 2.8~874.0"
 },
 "uncertain": true,
 "group": "반도체",
@@ -21,20 +21,20 @@
 "check": "좋음",
 "q_phase": "down",
 "big_phase": "down",
-"p_bottom_q": 39,
+"p_bottom_q": 25,
 "p_top_q": null,
-"p_bottom_big": 17,
+"p_bottom_big": 18,
 "p_top_big": null
 },
 {
 "ticker": "USD",
 "name": "반도체 2배",
-"price": 40.5,
-"chg_1d": -14.2,
+"price": 35.9,
+"chg_1d": -11.3,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 28%",
-"big": "대단위급 바닥 확률 15% (검증 표본 적음)",
-"next_top": "다음 대고점 중앙 133.0 (2028년 12월 상순), 80% 구간 13.6~788.0"
+"quarterly": "분기급 하락 중, 바닥 확률 11%",
+"big": "대단위급 바닥 확률 5% (검증 표본 적음)",
+"next_top": "다음 대고점 중앙 113.0 (2028년 12월 하순), 80% 구간 11.0~672.0"
 },
 "uncertain": true,
 "group": "반도체",
@@ -46,20 +46,20 @@
 "check": "좋음",
 "q_phase": "down",
 "big_phase": "down",
-"p_bottom_q": 28,
+"p_bottom_q": 11,
 "p_top_q": null,
-"p_bottom_big": 15,
+"p_bottom_big": 5,
 "p_top_big": null
 },
 {
 "ticker": "SOXX",
 "name": "반도체",
-"price": 138.0,
-"chg_1d": -6.6,
+"price": 131.0,
+"chg_1d": -4.5,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 44%",
-"big": "대단위급 바닥 확률 38% (검증 표본 적음)",
-"next_top": "다음 대고점 중앙 228.0 (2027년 12월 상순), 80% 구간 126.0~649.0"
+"quarterly": "분기급 하락 중, 바닥 확률 31%",
+"big": "대단위급 바닥 확률 27% (검증 표본 적음)",
+"next_top": "다음 대고점 중앙 220.0 (2027년 12월 하순), 80% 구간 117.0~625.0"
 },
 "uncertain": false,
 "group": "반도체",
@@ -71,20 +71,20 @@
 "check": "좋음",
 "q_phase": "down",
 "big_phase": "down",
-"p_bottom_q": 44,
+"p_bottom_q": 31,
 "p_top_q": null,
-"p_bottom_big": 38,
+"p_bottom_big": 27,
 "p_top_big": null
 },
 {
 "ticker": "TQQQ",
 "name": "나스닥100 3배",
-"price": 49.4,
-"chg_1d": -8.0,
+"price": 47.4,
+"chg_1d": -4.1,
 "lines": {
-"quarterly": "고점 대비 -44% 조정 중, 바닥 확률 20%",
-"big": "대단위급 상승 중, 고점 형성 확률 52% (검증 표본 적음)",
-"next_top": "다음 대바닥 중앙 14.5 (2028년 8월 하순), 80% 구간 1.1~288.0"
+"quarterly": "고점 대비 -46% 조정 중, 바닥 확률 14%",
+"big": "대단위급 상승 중, 고점 형성 확률 55% (검증 표본 적음)",
+"next_top": "다음 대바닥 중앙 14.2 (2028년 8월 상순), 80% 구간 1.05~247.0"
 },
 "uncertain": false,
 "group": "나스닥100",
@@ -96,20 +96,20 @@
 "check": "주의",
 "q_phase": "down",
 "big_phase": "up",
-"p_bottom_q": 20,
+"p_bottom_q": 14,
 "p_top_q": null,
 "p_bottom_big": null,
-"p_top_big": 52
+"p_top_big": 55
 },
 {
 "ticker": "QLD",
 "name": "나스닥100 2배",
-"price": 72.4,
-"chg_1d": -5.3,
+"price": 70.4,
+"chg_1d": -2.8,
 "lines": {
-"quarterly": "고점 대비 -29% 조정 중, 바닥 확률 23%",
-"big": "대단위급 상승 중, 고점 형성 확률 49% (검증 표본 적음)",
-"next_top": "다음 대바닥 중앙 39.2 (2028년 5월 중순), 80% 구간 11.3~230.0"
+"quarterly": "고점 대비 -31% 조정 중, 바닥 확률 17%",
+"big": "대단위급 상승 중, 고점 형성 확률 52% (검증 표본 적음)",
+"next_top": "다음 대바닥 중앙 38.5 (2028년 4월 중순), 80% 구간 11.1~215.0"
 },
 "uncertain": false,
 "group": "나스닥100",
@@ -121,20 +121,20 @@
 "check": "주의",
 "q_phase": "down",
 "big_phase": "up",
-"p_bottom_q": 23,
+"p_bottom_q": 17,
 "p_top_q": null,
 "p_bottom_big": null,
-"p_top_big": 49
+"p_top_big": 52
 },
 {
 "ticker": "QQQM",
 "name": "나스닥100",
-"price": 270.0,
-"chg_1d": -2.6,
+"price": 266.0,
+"chg_1d": -1.4,
 "lines": {
-"quarterly": "고점 대비 -14% 조정 중, 바닥 확률 28%",
-"big": "대단위급 상승 중, 고점 형성 확률 48% (검증 표본 적음)",
-"next_top": "다음 대바닥 중앙 214.0 (2027년 10월 상순), 80% 구간 134.0~438.0"
+"quarterly": "고점 대비 -15% 조정 중, 바닥 확률 22%",
+"big": "대단위급 상승 중, 고점 형성 확률 52% (검증 표본 적음)",
+"next_top": "다음 대바닥 중앙 212.0 (2027년 9월 중순), 80% 구간 133.0~413.0"
 },
 "uncertain": false,
 "group": "나스닥100",
@@ -146,70 +146,70 @@
 "check": "주의",
 "q_phase": "down",
 "big_phase": "up",
-"p_bottom_q": 28,
+"p_bottom_q": 22,
 "p_top_q": null,
 "p_bottom_big": null,
-"p_top_big": 48
+"p_top_big": 52
 },
 {
 "ticker": "VOO",
 "name": "S&P500",
-"price": 669.0,
-"chg_1d": -1.5,
+"price": 665.0,
+"chg_1d": -0.6,
 "lines": {
-"quarterly": "고점 대비 -7% 조정 중, 바닥 확률 57%",
-"big": "대단위급 상승 중, 고점 형성 확률 27% (검증 표본 적음)",
-"next_top": "다음 대바닥 중앙 571.0 (2028년 8월 하순), 80% 구간 418.0~1197.0"
+"quarterly": "고점 대비 -7% 조정 중, 바닥 확률 52%",
+"big": "대단위급 상승 중, 고점 형성 확률 29% (검증 표본 적음)",
+"next_top": "다음 대바닥 중앙 568.0 (2028년 8월 상순), 80% 구간 416.0~1175.0"
 },
 "uncertain": false,
 "group": "대형주",
 "bundle": null,
 "short_years": null,
 "synth": false,
-"score": 4,
+"score": 3,
 "score_ok": false,
 "check": "좋음",
 "q_phase": "down",
 "big_phase": "up",
-"p_bottom_q": 57,
+"p_bottom_q": 52,
 "p_top_q": null,
 "p_bottom_big": null,
-"p_top_big": 27
+"p_top_big": 29
 },
 {
 "ticker": "SCHD",
 "name": "미국 배당",
-"price": 35.7,
-"chg_1d": 0.3,
+"price": 35.9,
+"chg_1d": 0.4,
 "lines": {
-"quarterly": "고점 대비 -2% 조정 중, 바닥 확률 87%",
-"big": "대단위급 상승 중, 고점 형성 확률 13% (검증 표본 적음)",
-"next_top": "다음 대바닥 중앙 32.4 (2028년 11월 상순), 80% 구간 23.4~53.0"
+"quarterly": "고점 대비 -1% 조정 중, 바닥 확률 90%",
+"big": "대단위급 상승 중, 고점 형성 확률 10% (검증 표본 적음)",
+"next_top": "다음 대바닥 중앙 32.8 (2028년 11월 하순), 80% 구간 23.6~53.5"
 },
 "uncertain": false,
 "group": "대형주",
 "bundle": null,
 "short_years": null,
 "synth": false,
-"score": 7,
+"score": 8,
 "score_ok": true,
 "check": "좋음",
 "q_phase": "down",
 "big_phase": "up",
-"p_bottom_q": 87,
+"p_bottom_q": 90,
 "p_top_q": null,
 "p_bottom_big": null,
-"p_top_big": 13
+"p_top_big": 10
 },
 {
 "ticker": "IWM",
 "name": "미국 소형주",
-"price": 276.0,
-"chg_1d": -0.3,
+"price": 275.0,
+"chg_1d": -0.4,
 "lines": {
-"quarterly": "고점 대비 -10% 조정 중, 바닥 확률 57%",
-"big": "대단위급 상승 중, 고점 형성 확률 29% (검증 표본 적음)",
-"next_top": "다음 대바닥 중앙 222.0 (2028년 11월 중순), 80% 구간 150.0~454.0"
+"quarterly": "고점 대비 -10% 조정 중, 바닥 확률 55%",
+"big": "대단위급 상승 중, 고점 형성 확률 30% (검증 표본 적음)",
+"next_top": "다음 대바닥 중앙 221.0 (2028년 11월 중순), 80% 구간 150.0~451.0"
 },
 "uncertain": false,
 "group": "소형주·해외",
@@ -221,20 +221,20 @@
 "check": "좋음",
 "q_phase": "down",
 "big_phase": "up",
-"p_bottom_q": 57,
+"p_bottom_q": 55,
 "p_top_q": null,
 "p_bottom_big": null,
-"p_top_big": 29
+"p_top_big": 30
 },
 {
 "ticker": "VEA",
 "name": "선진국(미국 제외)",
-"price": 67.9,
-"chg_1d": -0.8,
+"price": 67.7,
+"chg_1d": -0.3,
 "lines": {
-"quarterly": "고점 대비 -8% 조정 중, 바닥 확률 58%",
-"big": "대단위급 상승 중, 고점 형성 확률 37% (검증 표본 적음)",
-"next_top": "다음 대바닥 중앙 57.1 (2028년 10월 상순), 80% 구간 40.5~100.0"
+"quarterly": "고점 대비 -9% 조정 중, 바닥 확률 56%",
+"big": "대단위급 상승 중, 고점 형성 확률 38% (검증 표본 적음)",
+"next_top": "다음 대바닥 중앙 57.0 (2028년 10월 중순), 80% 구간 40.4~100.0"
 },
 "uncertain": false,
 "group": "소형주·해외",
@@ -246,45 +246,45 @@
 "check": "좋음",
 "q_phase": "down",
 "big_phase": "up",
-"p_bottom_q": 58,
+"p_bottom_q": 56,
 "p_top_q": null,
 "p_bottom_big": null,
-"p_top_big": 37
+"p_top_big": 38
 },
 {
 "ticker": "XLE",
 "name": "에너지",
-"price": 62.9,
-"chg_1d": 0.1,
+"price": 63.2,
+"chg_1d": 0.5,
 "lines": {
-"quarterly": "고점 대비 -10% 조정 중, 바닥 확률 45%",
-"big": "대단위급 상승 중, 고점 형성 확률 26% (검증 표본 적음)",
-"next_top": "다음 대바닥 중앙 43.1 (2029년 12월 중순), 80% 구간 23.4~102.0"
+"quarterly": "고점 대비 -10% 조정 중, 바닥 확률 48%",
+"big": "대단위급 상승 중, 고점 형성 확률 25% (검증 표본 적음)",
+"next_top": "다음 대바닥 중앙 43.4 (2030년 1월 상순), 80% 구간 23.6~103.0"
 },
 "uncertain": false,
 "group": "업종",
 "bundle": null,
 "short_years": null,
 "synth": false,
-"score": 8,
+"score": 9,
 "score_ok": false,
 "check": "좋음",
 "q_phase": "down",
 "big_phase": "up",
-"p_bottom_q": 45,
+"p_bottom_q": 48,
 "p_top_q": null,
 "p_bottom_big": null,
-"p_top_big": 26
+"p_top_big": 25
 },
 {
 "ticker": "XLV",
 "name": "헬스케어",
-"price": 185.0,
-"chg_1d": 1.6,
+"price": 186.0,
+"chg_1d": 0.1,
 "lines": {
-"quarterly": "고점 대비 -4% 조정 중, 바닥 확률 76%",
+"quarterly": "고점 대비 -4% 조정 중, 바닥 확률 77%",
 "big": "대단위급 상승 중, 고점 형성 확률 16% (검증 표본 적음)",
-"next_top": "다음 대바닥 중앙 161.0 (2029년 4월 중순), 80% 구간 118.0~307.0"
+"next_top": "다음 대바닥 중앙 161.0 (2029년 5월 상순), 80% 구간 118.0~308.0"
 },
 "uncertain": false,
 "group": "업종",
@@ -296,7 +296,7 @@
 "check": "좋음",
 "q_phase": "down",
 "big_phase": "up",
-"p_bottom_q": 76,
+"p_bottom_q": 77,
 "p_top_q": null,
 "p_bottom_big": null,
 "p_top_big": 16
@@ -304,12 +304,12 @@
 {
 "ticker": "XLF",
 "name": "금융",
-"price": 56.5,
-"chg_1d": -0.3,
+"price": 56.7,
+"chg_1d": 0.5,
 "lines": {
-"quarterly": "고점 대비 -6% 조정 중, 바닥 확률 54%",
-"big": "대단위급 상승 중, 고점 형성 확률 21% (검증 표본 적음)",
-"next_top": "다음 대바닥 중앙 40.7 (2029년 11월 중순), 80% 구간 24.3~88.5"
+"quarterly": "고점 대비 -6% 조정 중, 바닥 확률 59%",
+"big": "대단위급 상승 중, 고점 형성 확률 20% (검증 표본 적음)",
+"next_top": "다음 대바닥 중앙 41.0 (2029년 12월 상순), 80% 구간 24.4~89.4"
 },
 "uncertain": false,
 "group": "업종",
@@ -321,20 +321,20 @@
 "check": "좋음",
 "q_phase": "down",
 "big_phase": "up",
-"p_bottom_q": 54,
+"p_bottom_q": 59,
 "p_top_q": null,
 "p_bottom_big": null,
-"p_top_big": 21
+"p_top_big": 20
 },
 {
 "ticker": "SHLD",
 "name": "방산",
-"price": 63.4,
-"chg_1d": 0.0,
+"price": 63.1,
+"chg_1d": -0.4,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 82%",
-"big": "대단위급 상승 중, 고점 형성 확률 47% (검증 표본 적음)",
-"next_top": "다음 대바닥 중앙 49.8 (2028년 8월 하순), 80% 구간 30.7~109.0"
+"quarterly": "분기급 하락 중, 바닥 확률 80%",
+"big": "대단위급 상승 중, 고점 형성 확률 48% (검증 표본 적음)",
+"next_top": "다음 대바닥 중앙 49.6 (2028년 8월 중순), 80% 구간 30.7~108.0"
 },
 "uncertain": false,
 "group": "업종",
@@ -346,20 +346,20 @@
 "check": "좋음",
 "q_phase": "down",
 "big_phase": "up",
-"p_bottom_q": 82,
+"p_bottom_q": 80,
 "p_top_q": null,
 "p_bottom_big": null,
-"p_top_big": 47
+"p_top_big": 48
 },
 {
 "ticker": "TLT",
 "name": "미국 장기국채",
-"price": 80.5,
-"chg_1d": 0.8,
+"price": 80.3,
+"chg_1d": -0.2,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 39%",
-"big": "대단위급 바닥 확률 23% (검증 표본 적음)",
-"next_top": "다음 대고점 중앙 99.7 (2030년 10월 하순), 80% 구간 64.3~123.0"
+"quarterly": "분기급 하락 중, 바닥 확률 37%",
+"big": "대단위급 바닥 확률 22% (검증 표본 적음)",
+"next_top": "다음 대고점 중앙 99.4 (2030년 11월 상순), 80% 구간 64.1~123.0"
 },
 "uncertain": false,
 "group": "채권·금",
@@ -371,20 +371,20 @@
 "check": "none",
 "q_phase": "down",
 "big_phase": "down",
-"p_bottom_q": 39,
+"p_bottom_q": 37,
 "p_top_q": null,
-"p_bottom_big": 23,
+"p_bottom_big": 22,
 "p_top_big": null
 },
 {
 "ticker": "GLDM",
 "name": "금",
-"price": 74.9,
-"chg_1d": 1.2,
+"price": 74.5,
+"chg_1d": -0.5,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 62%",
-"big": "대단위급 바닥 확률 49% (검증 표본 적음)",
-"next_top": "다음 대고점 중앙 117.0 (2029년 6월 상순), 80% 구간 76.1~213.0"
+"quarterly": "분기급 하락 중, 바닥 확률 59%",
+"big": "대단위급 바닥 확률 47% (검증 표본 적음)",
+"next_top": "다음 대고점 중앙 117.0 (2029년 7월 상순), 80% 구간 75.6~213.0"
 },
 "uncertain": false,
 "group": "채권·금",
@@ -396,45 +396,45 @@
 "check": "none",
 "q_phase": "down",
 "big_phase": "down",
-"p_bottom_q": 62,
+"p_bottom_q": 59,
 "p_top_q": null,
-"p_bottom_big": 49,
+"p_bottom_big": 47,
 "p_top_big": null
 },
 {
 "ticker": "GDE",
 "name": "S&P500+금",
-"price": 48.2,
-"chg_1d": 0.3,
+"price": 47.6,
+"chg_1d": -1.1,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 71%",
-"big": "대단위급 바닥 확률 62% (검증 표본 적음)",
-"next_top": "다음 대고점 중앙 65.7 (2028년 2월 상순), 80% 구간 48.6~128.0"
+"quarterly": "분기급 하락 중, 바닥 확률 66%",
+"big": "대단위급 바닥 확률 57% (검증 표본 적음)",
+"next_top": "다음 대고점 중앙 65.4 (2028년 2월 하순), 80% 구간 47.7~127.0"
 },
 "uncertain": false,
 "group": "혼합·대체",
 "bundle": "균형 조합",
 "short_years": null,
 "synth": false,
-"score": 3,
+"score": 2,
 "score_ok": false,
 "check": "좋음",
 "q_phase": "down",
 "big_phase": "down",
-"p_bottom_q": 71,
+"p_bottom_q": 66,
 "p_top_q": null,
-"p_bottom_big": 62,
+"p_bottom_big": 57,
 "p_top_big": null
 },
 {
 "ticker": "RSST",
 "name": "S&P500+추세추종",
-"price": 32.4,
-"chg_1d": -2.0,
+"price": 32.1,
+"chg_1d": -1.0,
 "lines": {
-"quarterly": "고점 대비 -12% 조정 중, 바닥 확률 51%",
-"big": "대단위급 상승 중, 고점 형성 확률 47% (검증 표본 적음)",
-"next_top": "다음 대바닥 중앙 27.8 (2027년 12월 중순), 80% 구간 21.6~49.7"
+"quarterly": "고점 대비 -13% 조정 중, 바닥 확률 45%",
+"big": "대단위급 상승 중, 고점 형성 확률 52% (검증 표본 적음)",
+"next_top": "다음 대바닥 중앙 27.6 (2027년 11월 하순), 80% 구간 21.5~48.4"
 },
 "uncertain": false,
 "group": "혼합·대체",
@@ -446,20 +446,20 @@
 "check": "좋음",
 "q_phase": "down",
 "big_phase": "up",
-"p_bottom_q": 51,
+"p_bottom_q": 45,
 "p_top_q": null,
 "p_bottom_big": null,
-"p_top_big": 47
+"p_top_big": 52
 },
 {
 "ticker": "DBMF",
 "name": "추세추종 선물",
 "price": 31.8,
-"chg_1d": -0.8,
+"chg_1d": -0.1,
 "lines": {
 "quarterly": "고점 대비 -5% 조정 중, 바닥 확률 38%",
-"big": "대단위급 상승 중, 고점 형성 확률 33% (검증 표본 적음)",
-"next_top": "다음 대바닥 중앙 28.3 (2028년 6월 하순), 80% 구간 22.7~39.4"
+"big": "대단위급 상승 중, 고점 형성 확률 34% (검증 표본 적음)",
+"next_top": "다음 대바닥 중앙 28.2 (2028년 7월 상순), 80% 구간 22.6~39.4"
 },
 "uncertain": false,
 "group": "혼합·대체",
@@ -474,7 +474,7 @@
 "p_bottom_q": 38,
 "p_top_q": null,
 "p_bottom_big": null,
-"p_top_big": 33
+"p_top_big": 34
 }
 ]
 }
