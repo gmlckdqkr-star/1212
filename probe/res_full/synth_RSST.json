@@ -1,0 +1,1 @@
+{"listed": "2023-09-06", "since": "2010-08-04", "parts": ["SPY", "AQMIX", "ASFYX"], "lam": 1.53, "overlap": {"start": "2023-09-07", "n_days": 815, "corr_w": 0.916, "te_ann": 10.6, "cum_actual": 64.9, "cum_synth": 61.6, "vol_actual": 24.0, "vol_synth": 24.0}}

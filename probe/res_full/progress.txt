@@ -1,0 +1,101 @@
+12:30:47   backtest reused from cache (weekly refresh)
+12:30:50   start grid_fair 
+12:30:51   grid_fair  -> ok (1s)
+12:30:51   start run_sim SOXL 5000
+12:30:51   start run_sim USD 5000
+12:30:51   start run_sim SOXX 5000
+12:30:51   start run_sim TQQQ 5000
+12:30:58   run_sim TQQQ 5000 -> ok (7s)
+12:30:58   start run_sim QLD 5000
+12:30:58   run_sim USD 5000 -> ok (7s)
+12:30:58   start run_sim QQQM 5000
+12:30:59   run_sim SOXX 5000 -> ok (8s)
+12:30:59   start run_sim SPY 5000
+12:31:00   run_sim SOXL 5000 -> ok (9s)
+12:31:00   start run_sim SCHD 5000
+12:31:05   run_sim QLD 5000 -> ok (7s)
+12:31:05   start run_sim DIA 5000
+12:31:06   run_sim QQQM 5000 -> ok (7s)
+12:31:06   start run_sim IWM 5000
+12:31:06   run_sim SCHD 5000 -> ok (6s)
+12:31:06   start run_sim EFA 5000
+12:31:09   run_sim SPY 5000 -> ok (10s)
+12:31:09   start run_sim XLE 5000
+12:31:12   run_sim EFA 5000 -> ok (6s)
+12:31:12   start run_sim XLV 5000
+12:31:13   run_sim IWM 5000 -> ok (7s)
+12:31:13   start run_sim XLF 5000
+12:31:13   run_sim DIA 5000 -> ok (8s)
+12:31:13   start run_sim SHLD 5000
+12:31:15   run_sim XLE 5000 -> ok (6s)
+12:31:15   start run_sim TLT 5000
+12:31:17   run_sim XLV 5000 -> ok (6s)
+12:31:17   start run_sim GLD 5000
+12:31:19   run_sim SHLD 5000 -> ok (5s)
+12:31:19   start run_sim GDE 5000
+12:31:20   run_sim XLF 5000 -> ok (6s)
+12:31:20   start run_sim RSST 5000
+12:31:22   run_sim TLT 5000 -> ok (7s)
+12:31:22   start run_sim DBMF 5000
+12:31:24   run_sim GDE 5000 -> ok (5s)
+12:31:24   start run_big 
+12:31:25   run_sim RSST 5000 -> ok (5s)
+12:31:25   start big_generic USD
+12:31:25   run_sim DBMF 5000 -> ok (4s)
+12:31:25   start big_generic SOXX
+12:31:26   run_sim GLD 5000 -> ok (9s)
+12:31:26   start big_generic TQQQ
+12:31:32   big_generic USD -> ok (7s)
+12:31:32   start big_generic QLD
+12:31:32   run_big  -> ok (9s)
+12:31:32   start big_generic QQQM
+12:31:33   big_generic TQQQ -> ok (7s)
+12:31:33   start big_generic SPY
+12:31:34   big_generic SOXX -> ok (8s)
+12:31:34   start big_generic SCHD
+12:31:39   big_generic QLD -> ok (7s)
+12:31:39   start big_generic DIA
+12:31:40   big_generic QQQM -> ok (7s)
+12:31:40   start big_generic IWM
+12:31:40   big_generic SCHD -> ok (6s)
+12:31:40   start big_generic EFA
+12:31:43   big_generic SPY -> ok (9s)
+12:31:43   start big_generic XLE
+12:31:45   big_generic EFA -> ok (5s)
+12:31:45   start big_generic XLV
+12:31:46   big_generic DIA -> ok (7s)
+12:31:46   start big_generic XLF
+12:31:47   big_generic IWM -> ok (7s)
+12:31:47   start big_generic SHLD
+12:31:48   big_generic XLE -> ok (5s)
+12:31:48   start big_generic TLT
+12:31:50   big_generic XLV -> ok (5s)
+12:31:50   start big_generic GLD
+12:31:52   big_generic SHLD -> ok (5s)
+12:31:52   start big_generic GDE
+12:31:52   big_generic XLF -> ok (6s)
+12:31:52   start big_generic RSST
+12:31:56   big_generic TLT -> ok (8s)
+12:31:56   start big_generic DBMF
+12:31:57   big_generic GDE -> ok (5s)
+12:31:57   big_generic RSST -> ok (5s)
+12:31:58   big_generic DBMF -> ok (3s)
+12:31:59   big_generic GLD -> ok (9s)
+12:31:59   start finalize SOXL USD SOXX TQQQ QLD QQQM SPY SCHD DIA IWM EFA XLE XLV XLF SHLD TLT GLD GDE RSST DBMF
+12:32:01   finalize SOXL USD SOXX TQQQ QLD QQQM SPY SCHD DIA IWM EFA XLE XLV XLF SHLD TLT GLD GDE RSST DBMF -> ok (2s)
+12:32:01   start touch_tables 
+12:32:02   touch_tables  -> ok (1s)
+12:32:02   start big2 
+12:32:03   big2  -> ok (1s)
+12:32:03   start big3 
+12:32:03   big3  -> ok (1s)
+12:32:03   start components 
+12:32:04   components  -> ok (1s)
+12:32:04   start sent_events 
+12:32:04   sent_events  -> ok (1s)
+12:32:04   start integrate 
+12:32:06   integrate  -> ok (1s)
+12:32:06   start presets 
+12:32:07   presets  -> ok (2s)
+12:32:07   start score 
+12:32:12   score  -> ok (4s)
