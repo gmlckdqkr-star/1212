@@ -159,8 +159,9 @@
         '</ol><p class="hintrow">' + open + copy + '</p>';
     }
     if (IS_IOS) {
-      return '<p>홈 화면에 추가하면 앱처럼 쓸 수 있습니다.</p><ol class="hintol"><li>공유 버튼(네모에서 화살표가 나오는 모양)을 누릅니다.</li><li>"홈 화면에 추가"를 고릅니다.</li></ol>' +
-        '<p class="muted small">Safari에서 하는 것이 가장 확실합니다. 홈 화면 앱은 초대 코드를 처음 한 번 다시 묻습니다.</p>';
+      return '<p>홈 화면에 추가하면 앱처럼 쓸 수 있습니다.</p><ol class="hintol"><li>공유 버튼(네모에서 화살표가 나오는 모양)을 누릅니다.</li><li>아래로 내려 "홈 화면에 추가"를 고르고 "추가"를 누릅니다.</li><li>홈 화면에 생긴 아이콘으로 엽니다.</li></ol>' +
+        '<p class="muted small">Safari에서 하는 것이 가장 확실합니다. 홈 화면에 생긴 아이콘으로 처음 열 때 초대 코드를 한 번 다시 묻습니다.</p>' +
+        (lsGet('gv_code') ? '<p class="hintrow"><button type="button" class="hintbtn" data-act="copycode">초대 코드 복사</button></p>' : '');
     }
     if (IS_ANDROID) {
       return '<p>갤럭시는 앱 파일을 받아 설치하면 됩니다.</p>' +
@@ -947,14 +948,15 @@
   function multiChart(opt) {
     var list = arr(opt.series).map(function (s) {
       var src = mkSrc(tsPts(s.pts), false);
-      return src ? { name: String(s.name), src: src } : null;
+      return src ? { name: String(s.name), src: src, avg: typeof s.avg === 'number' && isFinite(s.avg) ? s.avg : null } : null;
     }).filter(Boolean);
     if (!list.length) return null;
     var extra = Math.max(0, list.length - 8);
     list = list.slice(0, 8);
     var slots = serSlots(list.map(function (m) { return m.name; }));
     list.forEach(function (m, i) { m.slot = slots[i]; });
-    var h = icCreate({ kind: 'multi', multi: list, pers: MULTI_PERS, def: '10y', unit: opt.unit || '', name: opt.name || '' });
+    var ref = isObj(opt.ref) && typeof opt.ref.v === 'number' && isFinite(opt.ref.v) ? { v: opt.ref.v, label: String(opt.ref.label || fmt(opt.ref.v)) } : null;
+    var h = icCreate({ kind: 'multi', multi: list, pers: MULTI_PERS, def: '10y', unit: opt.unit || '', name: opt.name || '', ref: ref });
     return h ? h + (extra ? '<p class="muted small">차트는 앞의 8개만 그립니다. 나머지는 위 표에서 볼 수 있습니다.</p>' : '') : null;
   }
   function nearIdx(P, t, i0, i1) {
@@ -978,6 +980,8 @@
       });
     };
     span(null);
+    if (o.ref) { lo = Math.min(lo, o.ref.v); hi = Math.max(hi, o.ref.v); }
+    if (sel != null && M[sel].avg != null) { lo = Math.min(lo, M[sel].avg); hi = Math.max(hi, M[sel].avg); }
     if (!(hi >= lo)) { lo = 0; hi = 1; }
     var pad = (hi - lo) * 0.1 || Math.abs(hi) * 0.05 || 1;
     var yLo = lo - pad, yHi = hi + pad;
@@ -1003,6 +1007,16 @@
       if (tx < L + 12 || tx > xEnd - 12) return;
       g += '<text class="tick" x="' + tx.toFixed(1) + '" y="' + (TP + PH + 15) + '" text-anchor="middle">' + tk[1] + '</text>';
     });
+    /* 기준선(예: 100)은 늘, 고른 선의 장기 평균은 그 선을 골랐을 때만 */
+    var refs = '';
+    var hline = function (v, cls, label, left) {
+      var yy = y(v);
+      if (yy < TP - 1 || yy > TP + PH + 1) return '';
+      return '<line class="' + cls + '" x1="' + L + '" x2="' + xEnd + '" y1="' + yy.toFixed(1) + '" y2="' + yy.toFixed(1) + '"/>' +
+        '<text class="reflab" x="' + (left ? L + 4 : xEnd - 3) + '" y="' + (yy < TP + 14 ? yy + 12 : yy - 4).toFixed(1) + '" text-anchor="' + (left ? 'start' : 'end') + '">' + esc(label) + '</text>';
+    };
+    if (o.ref) refs += hline(o.ref.v, 'refl', o.ref.label, false);
+    if (sel != null && M[sel].avg != null) refs += hline(M[sel].avg, 'avgl k' + M[sel].slot, M[sel].name + ' 평균 ' + fmt(M[sel].avg), true);
     var path = function (i) {
       var d = '';
       segs[i].vis.forEach(function (p, k) { d += (k ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1); });
@@ -1027,7 +1041,7 @@
     ic.svg.setAttribute('width', W);
     ic.svg.setAttribute('height', H);
     ic.svg.innerHTML = '<defs><clipPath id="' + cid + '"><rect x="' + L + '" y="' + (TP - 6) + '" width="' + (pw + 6) + '" height="' + (PH + 12) + '"/></clipPath></defs>' +
-      g + '<g clip-path="url(#' + cid + ')">' + lines + ends + '</g>' +
+      g + refs + '<g clip-path="url(#' + cid + ')">' + lines + ends + '</g>' +
       '<line class="xh" x1="0" x2="0" y1="' + TP + '" y2="' + (TP + PH) + '" visibility="hidden"/>' + dots;
 
     var s = '', t0 = Infinity, t1 = -Infinity, d0 = '', d1 = '';
@@ -2261,6 +2275,57 @@
         var c = multiChart({ series: ser, unit: '%', name: '지역별 통화량 전년비' });
         if (c) out += '<h4>추이 (전년비, %)</h4>' + c;
       }
+      return out;
+    }));
+    h += section('통화가 싼지 비싼지', safe(function () {
+      var r = isObj(it.reer) ? it.reer : null;
+      if (!r) return null;
+      var rows = arr(r.areas).filter(function (x) { return isObj(x) && has(x.v); });
+      if (!rows.length) return null;
+      var out = '<p class="muted small">실질실효환율입니다. 물가까지 반영해 그 나라 돈의 값이 다른 나라들에 견줘 어떤지 보는 숫자이고, <b>100보다 높으면 비싼 편, 낮으면 싼 편</b>입니다.</p>';
+      out += table([
+        { k: 'area', h: '통화', f: function (v, x) { return esc(v) + (has(x.cur) ? ' <small class="muted">' + esc(x.cur) + '</small>' : ''); } },
+        { k: 'v', h: '지금', cls: 'num', f: function (v) { return '<b>' + fmt(v) + '</b>'; } },
+        { k: 'label', h: '100 기준', f: function (v, x) { return badge(v, 'mid') + (has(x.vs100) ? ' <small class="muted">' + sgn(x.vs100) + '</small>' : ''); } },
+        { k: 'vs_avg', h: '평균 대비', cls: 'num', f: function (v, x) { return has(v) ? sgn(v) + '%' + (has(x.avg) ? '<br><small class="muted">평균 ' + fmt(x.avg) + '</small>' : '') : '–'; } }
+      ], rows) || '';
+      var since = rows[0].since, ref = rows[0].ref;
+      out += '<p class="muted small">100은 2020년 평균을 100으로 둔 기준일 뿐, 알맞은 값이라는 뜻은 아닙니다. 그래서 ' + (has(since) ? esc(since) + '년부터의 ' : '') + '평균과도 견줘 보여 줍니다. 100에서 ' + fmt(has(r.near) ? r.near : 2) + ' 안쪽이면 "100 근처"로 적습니다.' + (has(ref) ? ' 기준월 ' + esc(ref) + '.' : '') + '</p>';
+      var ser = rows.filter(function (x) { return arr(x.series).length >= 2; }).map(function (x) { return { name: x.area, pts: x.series, avg: x.avg }; });
+      var c = ser.length ? multiChart({ series: ser, unit: '', name: '실질실효환율', ref: { v: 100, label: '기준 100' } }) : null;
+      if (c) out += '<h4>추이 (2020년 평균 = 100)</h4>' + c + '<p class="muted small">나라 이름을 누르면 그 나라의 평균선이 점선으로 함께 나옵니다.</p>';
+      var pos = arr(r.pos).filter(isObj);
+      if (pos.length) {
+        out += '<h4>원화로 본 통화 가격 위치 <small class="muted">1 쌈 ~ 10 비쌈</small></h4><ul class="fxpos">';
+        pos.forEach(function (x) {
+          var va = isObj(x.validation) ? x.validation : {}, ok = va.passed === true && has(x.score);
+          var u = x.krw_unit > 1 ? fmt(x.krw_unit) : '1';
+          out += '<li><div class="fxh"><b>' + esc(x.cur || '') + '</b> <small class="muted">' + esc(x.area || '') + '</small><span class="fxs">' +
+            (ok ? '위치 <b>' + fmt(x.score) + '</b>/10 ' + badge('검증됨', 'good') : badge('참고만', 'mid')) + '</span></div>' +
+            '<p class="muted small">' + (has(x.rel_vs_avg) ? '원화에 견준 실질 가치가 ' + (has(x.since) ? esc(x.since) + '년부터의 ' : '') + '평균보다 <b>' + fmt(Math.abs(x.rel_vs_avg)) + '% ' + (x.rel_vs_avg >= 0 ? '높음' : '낮음') + '</b>' : esc(x.reason || '계산할 수 없음')) +
+            (has(x.krw) ? ' · ' + u + esc(x.cur || '') + ' = ' + fmt(x.krw) + '원' + (has(x.krw_ref) ? ' (' + shortDate(x.krw_ref) + ')' : '') : '') + '</p>' +
+            (ok && isObj(x.cur_group) && has(x.cur_group.mean3) ? '<p class="muted small">과거에 ' + esc(x.cur_group.label) + '이던 달 뒤 3년: 원화 기준 평균 <b>' + sgn(x.cur_group.mean3) + '%</b>' + (has(x.cur_group.up3) ? ', 오른 경우 ' + fmt(x.cur_group.up3) + '%' : '') + '</p>' : '') +
+            (!ok && has(x.score) ? '<p class="muted small">과거 검증을 통과하지 못해 점수는 싣지 않습니다' + (has(va.reason) ? ' (' + esc(va.reason) + ')' : '') + '.</p>' : '') + '</li>';
+        });
+        out += '</ul>';
+        out += '<p class="muted small">점수는 그 통화가 <b>원화에 견줘 자기 과거보다 싼지 비싼지</b>만 나타냅니다. 실질실효환율이 평균 쪽으로 돌아가는 데는 보통 몇 년이 걸리고, 돌아가지 않을 수도 있습니다. 가까운 날의 환율 방향은 알려 주지 않습니다.</p>';
+        var vt = '';
+        pos.forEach(function (x) {
+          var va = isObj(x.validation) ? x.validation : null;
+          if (!va || !arr(va.groups).length) return;
+          vt += '<h5>' + esc(x.cur || '') + ' <small class="muted">' + esc(va.first || '') + ' ~ ' + esc(va.last || '') + ', ' + fmt(va.n) + '개월 · ' + (va.passed ? '통과' : '미통과') + '</small></h5>' +
+            (table([
+              { k: 'label', h: '점수대' },
+              { k: 'n', h: '개월 수', cls: 'num' },
+              { k: 'mean3', h: '3년 뒤 평균', cls: 'num', f: function (v) { return has(v) ? sgn(v) + '%' : '–'; } },
+              { k: 'up3', h: '오른 비율', cls: 'num', f: function (v) { return has(v) ? fmt(v) + '%' : '–'; } }
+            ], va.groups) || '') +
+            '<p class="muted small">낮은 점수(1~3)와 높은 점수(8~10)의 3년 뒤 차이 ' + (has(va.diff_low_high) ? sgn(va.diff_low_high) + '%p' : '–') + ', 우연일 가능성 ' + (has(va.p) ? (va.p < 0.01 ? '1% 미만' : fmt(Math.round(va.p * 100)) + '%') : '–') + '</p>';
+        });
+        if (vt) out += '<details class="synthd"><summary>과거 검증 결과 보기</summary>' +
+          '<p class="muted small">매달의 점수와, 그 뒤 그 통화의 원화 값이 얼마나 변했는지를 짝지었습니다. 통과 기준은 결과를 보기 전에 정했습니다: 낮은 점수 뒤 3년 변화가 높은 점수 뒤보다 크고, 우연일 가능성이 10% 미만. 검증 기간에 큰 사건은 1998년 외환위기 뒤와 2008년 금융위기 정도뿐이라, 통과했더라도 믿을 수 있는 정도는 낮게 보아야 합니다. 다섯 통화 모두 원화가 공통이라 서로 독립된 검증도 아닙니다.</p>' + vt + '</details>';
+      }
+      if (has(r.source)) out += '<p class="muted small">자료: ' + esc(r.source) + ', 환율은 FRED.</p>';
       return out;
     }));
     h += section('기준금리', safe(function () {

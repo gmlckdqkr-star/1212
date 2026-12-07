@@ -1,4 +1,4 @@
-"""주요국 비교: 통화량(OECD 광의통화, 유로존은 ECB로 교차 확인), 정책금리(BIS), 물가(OECD, 유로존 ECB HICP).
+"""주요국 비교: 통화량(OECD 광의통화, 유로존은 ECB로 교차 확인), 정책금리(BIS), 물가(OECD, 유로존 ECB HICP), 실질실효환율(BIS, fxpos.py).
 FRED의 해외 통화량 계열은 갱신이 끊겨 쓰지 않는다."""
 import json, os
 import numpy as np, pandas as pd
@@ -125,8 +125,15 @@ def build():
             cpi.append(dict(area=nm, yoy=round(float(s.iloc[-1]), 1), ref=s.index[-1].strftime("%Y-%m"), source=src))
         except Exception:
             cpi.append(dict(area=nm, missing=True))
+    # 통화가 싼지 비싼지(실질실효환율)와 원화 기준 통화 가격 위치
+    reer = None
+    try:
+        from . import fxpos
+        reer = fxpos.build(warn)
+    except Exception as e:
+        warn.append(f"실질실효환율 실패: {type(e).__name__}")
     out = dict(asof=S.ASOF.strftime("%Y-%m-%d"), money=dict(areas=money, usd_total=usd_total, series=ser, checks=checks,
                def_note="OECD '광의통화'는 나라마다 정의가 다릅니다(미국·중국·한국은 M2, 유로존·일본은 M3 등)."),
-               policy=policy, cpi=cpi, relation_note="통화량과 주가의 관계는 시기에 따라 불안정합니다(참고용).", warnings=warn)
+               policy=policy, cpi=cpi, reer=reer, relation_note="통화량과 주가의 관계는 시기에 따라 불안정합니다(참고용).", warnings=warn)
     json.dump(out, open(os.path.join(S.OUT, "macro_intl.json"), "w"), ensure_ascii=False, indent=1, default=float)
     return out
