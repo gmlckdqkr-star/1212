@@ -59,7 +59,9 @@ def _yoy(s):
         if len(p) and p.iloc[-1] > 0: out[t] = (v / p.iloc[-1] - 1) * 100
     return pd.Series(out, dtype=float)
 
-def _pts(s, digits=1, n=40):
+N_Q = 100          # 차트에 싣는 분기 수의 위쪽 한계(25년). 공시 자료(대개 2009년 이후)가 있는 만큼 다 싣는다.
+
+def _pts(s, digits=1, n=N_Q):
     s = s.dropna().tail(n)
     return [[d.strftime("%Y-%m-%d"), round(float(v), digits)] for d, v in s.items()]
 
@@ -98,15 +100,16 @@ def one(t, name):
         if len(sh) and float(sh["v"].iloc[-1]) > 0:          # 시가총액(근사) = 최근 분기 희석 주식 수(분할 반영) × 종가
             d["mcap_bn"] = round(float(c.iloc[-1]) * float(sh["v"].iloc[-1]) / 1e9, 0)
         d["per"] = round(float(c.iloc[-1]) / e_now, 1) if e_now and e_now > 0 else None
-        m = c.resample("ME").last().loc[c.index[-1] - pd.DateOffset(years=10):]
+        m = c.resample("ME").last()
         m.index = [min(x, c.index[-1]) for x in m.index]          # 끝나지 않은 달은 마지막 거래일 날짜로
         ek = known.reindex(known.index.union(m.index)).ffill().reindex(m.index)
-        per = (m / ek).where(ek > 0).dropna()
-        per = per[(per > 0) & (per < 500)]
+        per_all = (m / ek).where(ek > 0).dropna()
+        per_all = per_all[(per_all > 0) & (per_all < 500)]         # 차트에는 실적 공시가 있는 기간 전체
+        per = per_all.loc[c.index[-1] - pd.DateOffset(years=10):]  # 백분위와 "보통 범위"는 전과 같이 최근 10년 기준
         if d["per"] is not None and len(per) >= 24:
             d["per_pctile"] = int(round(float((per < d["per"]).mean() * 100)))
             d["per_range"] = dict(low=round(float(per.quantile(0.1)), 1), mid=round(float(per.median()), 1), high=round(float(per.quantile(0.9)), 1), since=str(per.index[0].year))
-        d["series"]["per"] = _pts(per, 1, 130)
+        d["series"]["per"] = _pts(per_all, 1, 330)
     return d
 
 N_SHOW = 10          # 화면에 보일 기업 수: 후보 가운데 시가총액 상위

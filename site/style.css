@@ -746,6 +746,7 @@ ul.plain { margin: 6px 0 0; padding-left: 18px; }
 /* ---------- 여러 선 차트: 범례를 누르면 그 선만 크게 ---------- */
 .ln.mk { stroke-width: 2; }
 .ln.mk.on { stroke-width: 2.8; }
+.ln.mk.dim { stroke-width: 1.4; opacity: 0.28; }
 .ln.k0, .mke.k0 { stroke: var(--k0); } .ln.k1, .mke.k1 { stroke: var(--k1); } .ln.k2, .mke.k2 { stroke: var(--k2); } .ln.k3, .mke.k3 { stroke: var(--k3); }
 .ln.k4, .mke.k4 { stroke: var(--k4); } .ln.k5, .mke.k5 { stroke: var(--k5); } .ln.k6, .mke.k6 { stroke: var(--k6); } .ln.k7, .mke.k7 { stroke: var(--k7); }
 .mke { fill: var(--card); stroke-width: 2; }
@@ -760,6 +761,8 @@ ul.plain { margin: 6px 0 0; padding-left: 18px; }
   background: transparent; color: var(--text); font: inherit; font-size: 13.5px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .iclg[aria-pressed="true"] { background: var(--accent-weak); border-color: var(--accent); font-weight: 700; }
 .ictip .tvr { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.ictip .tvr.off { opacity: 0.6; }
+.ictip .tvr.on span { font-weight: 700; }
 .ictip .tvr b { margin-left: auto; padding-left: 10px; color: var(--text); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* ---------- 주요 기업: 칸을 누르면 큰 차트 ---------- */

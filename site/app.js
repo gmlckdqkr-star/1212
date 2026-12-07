@@ -400,7 +400,8 @@
      두 손가락 벌리기/모으기: 기간 확대/축소, 확대한 뒤 옆으로 밀기: 이동, 두 번 누르기: 원래대로
      세로로 밀면 화면이 그대로 스크롤된다(touch-action: pan-y). */
   var DAY = 864e5, YEAR = 365.25 * DAY;
-  var LS_PER = { price: 'gv_per_price', ind: 'gv_per_ind', out: 'gv_per_out', pos: 'gv_per_pos', multi: 'gv_per_multi', co: 'gv_per_co' };
+  var PINCH_POW = 1.5;      /* 두 손가락 확대·축소 빠르기: 1이면 손가락과 똑같이, 클수록 빨리(긴 기간을 한 번에 오갈 수 있게) */
+  var LS_PER = { price: 'gv_per_price', ind: 'gv_per_ind', out: 'gv_per_out', pos: 'gv_per_pos', multi: 'gv_per_multi2', co: 'gv_per_co2' };
   var PRICE_PERS = [['1m', '1M', 30.5 * DAY], ['3m', '3M', 91.5 * DAY], ['6m', '6M', 183 * DAY], ['1y', '1Y', YEAR],
     ['3y', '3Y', 3 * YEAR], ['5y', '5Y', 5 * YEAR], ['all', '전체', 0]];
   var IND_PERS = [['1y', '1년', YEAR], ['5y', '5년', 5 * YEAR], ['all', '전체', 0]];
@@ -521,7 +522,7 @@
     var leg = '';
     if (o.multi && o.multi.length > 1) {
       leg = '<div class="icleg" role="group" aria-label="크게 볼 선 고르기">' +
-        '<button type="button" class="iclg" data-act="icser" data-ic="' + id + '" data-v="-1" aria-pressed="true">전체</button>' +
+        '<button type="button" class="iclg" data-act="icser" data-ic="' + id + '" data-v="-1" aria-pressed="true">모두</button>' +
         o.multi.map(function (m, i) {
           return '<button type="button" class="iclg" data-act="icser" data-ic="' + id + '" data-v="' + i + '" aria-pressed="false"><i class="sw k' + m.slot + '"></i>' + esc(m.name) + '</button>';
         }).join('') + '</div>';
@@ -844,7 +845,7 @@
         var k = keys();
         if (k.length < 2) return;
         var p1 = ptrs[k[0]], p2 = ptrs[k[1]];
-        var span = g.span0 * g.d0 / Math.max(30, dist(p1, p2));
+        var span = g.span0 * Math.pow(g.d0 / Math.max(30, dist(p1, p2)), PINCH_POW);
         span = Math.max(ic.minSpan, Math.min(ic.full, span));
         var G = ic.g, c = (p1.x + p2.x) / 2;
         var a = g.tA - (c - G.L) / (G.xEnd - G.L) * span;
@@ -935,9 +936,9 @@
 
   /* ---------------- 여러 선을 함께 그리는 차트 (나라별 비교 등) ----------------
      색은 이름을 따라간다(순서가 바뀌어도 같은 나라는 같은 색). 8개를 넘으면 그리지 않는다(색을 돌려 쓰지 않음).
-     범례의 이름을 누르면 그 선만 남기고 세로축도 그 선에 맞춘다. 다시 누르면 전체. */
+     범례의 이름을 누르면 그 선만 진하게, 나머지는 흐리게 남긴다(세로축은 그대로라 선이 움직이지 않는다). 다시 누르면 모두. */
   var SER_ORDER = ['미국', '유로존', '일본', '중국', '한국', '영국'];
-  var MULTI_PERS = [['3y', '3년', 3 * YEAR], ['5y', '5년', 5 * YEAR], ['10y', '10년', 10 * YEAR], ['all', '전체', 0]];
+  var MULTI_PERS = [['1y', '1년', YEAR], ['5y', '5년', 5 * YEAR], ['10y', '10년', 10 * YEAR], ['all', '전체', 0]];
   function serSlots(names) {
     var used = {}, nx = 0;
     var out = names.map(function (n) { var i = SER_ORDER.indexOf(n); if (i >= 0 && !used[i]) { used[i] = 1; return i; } return -1; });
@@ -953,7 +954,7 @@
     list = list.slice(0, 8);
     var slots = serSlots(list.map(function (m) { return m.name; }));
     list.forEach(function (m, i) { m.slot = slots[i]; });
-    var h = icCreate({ kind: 'multi', multi: list, pers: MULTI_PERS, def: '5y', unit: opt.unit || '', name: opt.name || '' });
+    var h = icCreate({ kind: 'multi', multi: list, pers: MULTI_PERS, def: '10y', unit: opt.unit || '', name: opt.name || '' });
     return h ? h + (extra ? '<p class="muted small">차트는 앞의 8개만 그립니다. 나머지는 위 표에서 볼 수 있습니다.</p>' : '') : null;
   }
   function nearIdx(P, t, i0, i1) {
@@ -976,8 +977,7 @@
         (s.i1 > s.i0 ? s.P.slice(s.i0, s.i1) : s.vis).forEach(function (p) { if (p[1] < lo) lo = p[1]; if (p[1] > hi) hi = p[1]; });
       });
     };
-    span(sel);
-    if (!(hi >= lo)) span(null);
+    span(null);
     if (!(hi >= lo)) { lo = 0; hi = 1; }
     var pad = (hi - lo) * 0.1 || Math.abs(hi) * 0.05 || 1;
     var yLo = lo - pad, yHi = hi + pad;
@@ -1006,10 +1006,11 @@
     var path = function (i) {
       var d = '';
       segs[i].vis.forEach(function (p, k) { d += (k ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1); });
-      return '<path class="ln mk k' + M[i].slot + (i === sel ? ' on' : '') + '" d="' + d + '"/>';
+      return '<path class="ln mk k' + M[i].slot + (sel == null ? '' : i === sel ? ' on' : ' dim') + '" d="' + d + '"/>';
     };
     var lines = '', ends = '', dots = '';
-    M.forEach(function (m, i) { if (sel == null || i === sel) lines += path(i); });
+    M.forEach(function (m, i) { if (i !== sel) lines += path(i); });
+    if (sel != null) lines += path(sel);          /* 고른 선은 맨 위에 */
     M.forEach(function (m, i) {
       var s = segs[i];
       dots += '<circle class="mkd k' + m.slot + '" data-i="' + i + '" r="4" cx="0" cy="0" visibility="hidden"/>';
@@ -1045,7 +1046,7 @@
     } else if (sel != null) {
       s += '<span class="muted">이 구간에는 자료가 적습니다</span>';
     } else if (M.length > 1) {
-      s += '<span class="muted">이름을 누르면 그 선만 보입니다</span>';
+      s += '<span class="muted">이름을 누르면 그 선만 진하게 보입니다</span>';
     }
     ic.sum.innerHTML = s;
     if (ic.rst) ic.rst.hidden = icIsDefault(ic);
@@ -1070,7 +1071,7 @@
     if (ic.crossT != null) {
       var tol = Math.max(45 * DAY, (G.b - G.a) * 0.02);
       G.segs.forEach(function (s, i) {
-        if (s.i1 <= s.i0 || (ic.sel != null && i !== ic.sel)) return;
+        if (s.i1 <= s.i0) return;
         var p = s.P[nearIdx(s.P, ic.crossT, s.i0, s.i1)];
         if (Math.abs(p[0] - ic.crossT) > tol) return;
         rows.push({ i: i, p: p });
@@ -1087,12 +1088,12 @@
     if (xh) { xh.setAttribute('x1', px.toFixed(1)); xh.setAttribute('x2', px.toFixed(1)); xh.setAttribute('visibility', 'visible'); }
     var h = '<b>' + esc(dateLabel(lab, false)) + '</b>';
     rows.forEach(function (r) {
-      var py = G.y(r.p[1]);
+      var on = ic.sel === r.i, py = G.y(r.p[1]);
       var d = dots[r.i];
-      if (d && py >= G.TP - 1 && py <= G.PB + 1) {
+      if (d && (ic.sel == null || on) && py >= G.TP - 1 && py <= G.PB + 1) {
         d.setAttribute('cx', G.x(r.p[0]).toFixed(1)); d.setAttribute('cy', py.toFixed(1)); d.setAttribute('visibility', 'visible');
       }
-      h += '<span class="tvr"><i class="sw k' + M[r.i].slot + '"></i><span>' + esc(M[r.i].name) + '</span><b>' +
+      h += '<span class="tvr' + (on ? ' on' : ic.sel != null ? ' off' : '') + '"><i class="sw k' + M[r.i].slot + '"></i><span>' + esc(M[r.i].name) + '</span><b>' +
         fmt(r.p[1]) + esc(o.unit || '') + '</b></span>';
     });
     var tip = ic.tip;
@@ -2349,7 +2350,7 @@
   /* ---------------- 주요 기업 재무 (표시 전용) ---------------- */
   var coCtx = null;      /* 종목 기호 → 기업 자료 (칸을 눌러 차트를 열 때 쓴다) */
   var CO_MET = { rev_yoy: ['매출 성장률', '%'], op_margin: ['영업이익률', '%'], net_margin: ['순이익률', '%'], per: ['후행 PER', '배'] };
-  var CO_PERS = [['3y', '3년', 3 * YEAR], ['5y', '5년', 5 * YEAR], ['all', '전체', 0]];
+  var CO_PERS = [['5y', '5년', 5 * YEAR], ['10y', '10년', 10 * YEAR], ['all', '전체', 0]];
   function coCell(label, val, sub, pts, tk, key) {
     var inner = '<span class="colab">' + esc(label) + '</span><b class="coval">' + val + '</b>' +
       (SIMPLE ? '' : '<span class="cospk">' + spark(pts) + '</span>') + (sub ? '<span class="cosub">' + esc(sub) + '</span>' : '');
