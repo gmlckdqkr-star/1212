@@ -12,7 +12,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 TICKERS = ["SOXL", "USD", "SOXX", "TQQQ", "QLD", "QQQM", "SPY", "SCHD", "GDE"]
 # walk-forward backtests: family, theta, bounce level x0, bust drift, number of parts (as in the 2026-12 analysis)
 BACKTESTS = [("SEMI", 0.25, 0.38, -0.50, 2), ("NDX", 0.20, 0.32, -0.35, 2), ("SPX", 0.15, 0.33, -0.25, 3)]
-STEPS = ["fetch", "grid", "sims", "backtest", "analogs", "btsum", "finalize", "touch", "sensitivity", "report", "big", "publish"]
+STEPS = ["fetch", "macro", "grid", "sims", "backtest", "analogs", "btsum", "finalize", "touch", "sensitivity", "report", "big", "publish"]
 
 def sh(mod, *args, log=None):
     cmd = [sys.executable, "-m", f"gridlab.core.{mod}", *map(str, args)]
@@ -47,6 +47,10 @@ def main():
     pool = ThreadPoolExecutor(a.jobs)
     def par(calls):
         list(pool.map(lambda c: sh(*c[0], log=c[1]), calls))
+    if "macro" in steps:
+        r = subprocess.run([sys.executable, "-c", "from gridlab.macro import market, snapshot, intl\nfor m in (market, snapshot, intl):\n    try: m.build(); print('ok', m.__name__)\n    except Exception as e: print('FAILED', m.__name__, repr(e))"],
+                           cwd=ROOT, capture_output=True, text=True)
+        print("  macro:", r.stdout.strip().replace("\n", " | "), r.stderr.strip()[-300:], flush=True)
     if "grid" in steps: sh("grid_fair", log=f"{logs}/grid.txt")
     if "sims" in steps or "backtest" in steps:
         calls = []

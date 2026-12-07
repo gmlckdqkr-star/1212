@@ -1,0 +1,83 @@
+name: daily-update
+# 매일 미국 장 마감 뒤 전체 계산 → site/data/*.json 커밋 → GitHub Pages 배포.
+# 한국시간 06:47(1차)과 08:47(예비). 예비 실행은 이미 그날 결과가 있으면 건너뛴다.
+on:
+  schedule:
+    - cron: '47 21 * * 1-5'
+    - cron: '47 23 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      paths:
+        description: '경로 수 (기본 200000)'
+        required: false
+        default: '200000'
+  push:
+    branches: [claude/project-thread-bu8wdq]
+    paths: ['gridlab/**', 'run_all.py', 'config/**', '.github/workflows/daily.yml']
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency: { group: daily, cancel-in-progress: false }
+jobs:
+  compute:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11', cache: 'pip' }
+      - run: pip install -q -r requirements.txt
+      - name: skip if today's result already exists (backup run)
+        id: skip
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, datetime as dt
+          ev = os.environ.get("GITHUB_EVENT_NAME"); sch = os.environ.get("SCHED", "")
+          skip = "false"
+          try:
+              m = json.load(open("site/data/meta.json"))
+              gen = dt.datetime.fromisoformat(m["generated_at"].replace("Z", "+00:00"))
+              if ev == "schedule" and sch == "47 23 * * 1-5" and (dt.datetime.now(dt.timezone.utc) - gen).total_seconds() < 6 * 3600 and m.get("ok", True):
+                  skip = "true"
+          except Exception:
+              pass
+          print(f"skip={skip}")
+          PY
+        env: { SCHED: '${{ github.event.schedule }}' }
+      - name: restore last raw data (fallback when a source fails)
+        if: steps.skip.outputs.skip != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: data_raw
+          key: raw-${{ github.run_id }}
+          restore-keys: raw-
+      - name: run
+        if: steps.skip.outputs.skip != 'true'
+        run: python run_all.py --paths "${{ github.event.inputs.paths || '200000' }}" --jobs 4
+      - name: save raw data
+        if: always() && steps.skip.outputs.skip != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: data_raw
+          key: raw-${{ github.run_id }}
+      - name: commit results
+        if: steps.skip.outputs.skip != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add site/data
+          git commit -m "data: update $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]" || exit 0
+          git pull --rebase -q && git push
+      - uses: actions/upload-pages-artifact@v3
+        if: always()
+        with: { path: site }
+  deploy:
+    needs: compute
+    if: always()
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

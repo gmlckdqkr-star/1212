@@ -1,0 +1,244 @@
+"""계산 결과(work/)를 휴대폰 화면용 JSON(site/data/)으로 정리한다.
+화면은 이 파일들만 읽는다. 숫자를 새로 만들지 않고, 계산값을 표시 규칙에 맞게 옮기기만 한다."""
+import json, os, glob
+import numpy as np, pandas as pd
+from .. import settings as S
+from .fmt import sig, pct_int, p100, xun, month, span
+
+SITE_DATA = os.environ.get("GRIDLAB_SITE_DATA", os.path.join(S.ROOT, "site", "data"))
+NAMES = {"SOXL": "반도체 3배", "USD": "반도체 2배", "SOXX": "반도체", "TQQQ": "나스닥100 3배", "QLD": "나스닥100 2배", "QQQM": "나스닥100",
+         "SPY": "S&P500", "SCHD": "미국 배당", "GDE": "S&P500+금"}
+ORDER = ["SOXL", "USD", "SOXX", "TQQQ", "QLD", "QQQM", "SPY", "SCHD", "GDE"]
+DISCLAIMER = "수리적 참고 자료이며 투자 조언이 아님"
+
+def _j(p):
+    p = os.path.join(S.OUT, p)
+    return json.load(open(p)) if os.path.exists(p) else None
+
+def _csv(p):
+    p = os.path.join(S.OUT, p)
+    return pd.read_csv(p) if os.path.exists(p) else None
+
+def _raw(t):
+    f = os.path.join(S.DATA, f"yf_{t.replace('^', '_').replace('=', '_')}.csv")
+    df = pd.read_csv(f, index_col=0)
+    df.index = pd.to_datetime(df.index, utc=True).tz_convert("America/New_York").tz_localize(None).normalize()
+    return df[~df.index.duplicated(keep="last")].sort_index().loc[:S.ASOF]
+
+def _rank(cells, kind, n=3):
+    """셀(가격대×시점창) 확률표 → 1·2·3순위 + 나머지. 합계 100."""
+    cells = sorted(cells, key=lambda c: -c["prob"])
+    top = cells[:n]; rest = max(0.0, 1.0 - sum(c["prob"] for c in top)) if sum(c["prob"] for c in cells) <= 1.0001 else sum(c["prob"] for c in cells[n:])
+    ps = pct_int([c["prob"] for c in top] + [rest])
+    rows = []
+    for i, c in enumerate(top):
+        held = c.get("t_med", 1) <= 0
+        rows.append(dict(rank=i + 1, price=c["zone_label"], price_med=sig(c["p_med"]), price_lo=sig(c["p_lo"]), price_hi=sig(c["p_hi"]),
+                         when=c["win_label"], when_detail=None if held else span_t(c), held=bool(held), prob=ps[i]))
+    rows.append(dict(rank=None, price="나머지", when="", prob=ps[-1]))
+    return rows
+
+_FD = None
+def _date_of(t):
+    """거래일 오프셋(기준일=0) → 날짜."""
+    global _FD
+    from ..core import gridlib as gl
+    if _FD is None: _FD = gl.future_trading_days(S.ASOF, 9000)
+    t = int(round(t))
+    return S.ASOF if t <= 0 else _FD[t - 1]
+
+def span_t(c):
+    return span(_date_of(c["t_lo"]), _date_of(c["t_hi"]))
+
+def _q(d, lo="0.1", hi="0.9"):
+    return [sig(d[lo]), sig(d[hi])]
+
+def quarterly(t):
+    r = _j(f"result_{t}.json")
+    if r is None: return None
+    B, T, st = r["bottom"], r["top"], r["state"]
+    gf = (_j("grid_fair.json") or {}).get(t, {}).get("fair")
+    price = r["price"]
+    peak_date = T["prior_top_date"]; peak = T["prior_top"]
+    out = dict(
+        theta=r["theta"],
+        state=dict(direction="하락 파동 진행 중 (바닥 미확정)", peak=sig(peak), peak_date=peak_date, from_peak_pct=round((price / peak - 1) * 100),
+                   prior_low=sig(st["prior_low"]), prior_low_date=st["prior_low_date"], rebound_pct=round((price / st["prior_low"] - 1) * 100),
+                   rebound_high=sig(st["rebound_high"]), rebound_high_date=st["rebound_high_date"],
+                   days_from_peak=int(np.busday_count(pd.Timestamp(peak_date).date(), S.ASOF.date())),
+                   underlying_depth_pct=round(st["U_depth"] * 100), confirm_up_pct=round(st["confirm_U_pct"] * 100)),
+        p_bottom_in=dict(value=p100(B["p_hold"]), path_model=p100(B["p_hold_M1"]), history=p100(B["p_hold_emp"]) if B["p_hold_emp"] is not None else None,
+                         close_basis=p100(B["p_hold_close_M1"])),
+        bottom=dict(rank=_rank(B["cells"], "bottom"),
+                    p80_price=_q(B["all_price_q"]), newlow_p80_price=_q(B["newlow_price_q"]),
+                    newlow_p80_when=span(B["newlow_t_q"]["0.1"], B["newlow_t_q"]["0.9"]), newlow_median_when=xun(B["newlow_t_q"]["0.5"]),
+                    confirm_p80_when=span(B["conf_t_q"]["0.1"], B["conf_t_q"]["0.9"])),
+        top=dict(rank=_rank(T["cells"], "top"), p80_price=_q(T["price_q"]), p80_when=span(T["t_q"]["0.1"], T["t_q"]["0.9"]),
+                 median_price=sig(T["price_q"]["0.5"]), median_when=xun(T["t_q"]["0.5"]), p_above_prior_top=p100(T["p_above_prior_top"]),
+                 prior_top=sig(peak), p_below_now=p100(T["p_below_now"])),
+        fair=None if gf is None else dict(lo=sig(gf["fair_lo"]), mid=sig(gf["fair_mid"]), hi=sig(gf["fair_hi"]), gap_pct=round(gf["gap_pct"]),
+                                          methods={k: sig(v) for k, v in gf["comp"].items()}, vol_band=[sig(x) for x in gf["vol_band"]],
+                                          spread_ratio=round(gf["max_method"] / max(gf["min_method"], 1e-9), 1)),
+        methods=dict(path_model=dict(top_median=sig(T["M1_price_q"]["0.5"]), top_when=xun(T["M1_t_q"]["0.5"])),
+                     cycle_history=dict(top_median=sig(T["M4_price_q"]["0.5"]), top_when=xun(T["M4_t_q"]["0.5"]), n_legs=T["n_legs"]),
+                     weight_cycle_history=T["w_M4"]),
+    )
+    out["uncertain"] = bool(gf and gf["max_method"] / max(gf["min_method"], 1e-9) > 4)
+    tt = _csv("touch_tables.csv")
+    if tt is not None:
+        x = tt[tt["ticker"] == t]
+        out["ladder"] = [dict(side="down" if "하락" in s else "up", level=sig(l), vs_now=round(v), p21=int(round(a)), p63=int(round(b)), p252=int(round(c)))
+                         for s, l, v, a, b, c in zip(x["side"], x["level"], x["vs_now_pct"], x["21d"], x["63d"], x["252d"])]
+    cy = _csv(f"cycles_{t}.csv")
+    if cy is not None:
+        cy = cy.tail(8)
+        out["cycles"] = [dict(peak_date=a, bottom_date=b, decline=round(c), bear_days=int(d), top_date=e if isinstance(e, str) else None,
+                              mult=None if pd.isna(f) else sig(f), bull_days=None if pd.isna(g) else int(g), synthetic=bool(h))
+                         for a, b, c, d, e, f, g, h in zip(cy["etf_prev_top_date"], cy["etf_bottom_date"], cy["etf_decline"], cy["etf_bear_days"],
+                                                           cy["etf_top_date"], cy["etf_mult"], cy["etf_bull_days"], cy["synthetic"])]
+        done = cy.dropna(subset=["etf_decline"])
+        if len(done) >= 3:
+            out["state"]["decline_pctile"] = int(round((done["etf_decline"] >= out["state"]["from_peak_pct"]).mean() * 100))
+    out["reasons"] = reasons_q(out)
+    return out
+
+def reasons_q(q):
+    s = q["state"]; p = q["p_bottom_in"]; R = []
+    R.append(f"고점({s['peak_date']}) 대비 {s['from_peak_pct']}%, 직전 저점({s['prior_low_date']}) 대비 +{s['rebound_pct']}%.")
+    R.append(f"기초지수가 저점에서 {s['confirm_up_pct']}% 더 오르면 이번 저점이 분기급 바닥으로 확정됩니다.")
+    if p["history"] is not None:
+        R.append(f"바닥 확률 {p['value']}% = 경로 시뮬레이션 {p['path_model']}%와 과거 같은 반등 국면의 실제 빈도 {p['history']}%의 평균.")
+    else:
+        R.append(f"바닥 확률 {p['value']}%는 경로 시뮬레이션 값입니다(이 계열은 과거 빈도 검증 표본이 없음).")
+    if q.get("fair"):
+        f = q["fair"]; R.append(f"적정가 중간값 {f['mid']} 대비 현재가 괴리 {f['gap_pct']:+d}% (방법별 범위 {f['spread_ratio']}배 차이{' → 불확실성 큼' if q['uncertain'] else ''}).")
+    t = q["top"]; R.append(f"다음 분기급 고점 80% 구간 {t['p80_price'][0]}~{t['p80_price'][1]}, 시점 {t['p80_when']}.")
+    return R
+
+def big(t):
+    g = _j(f"integrated_{t}.json")
+    if g is None: return None
+    hold = g["p_hold"] / 100.0
+    sc = g["scenarios"]; ps = pct_int([x["prob"] for x in sc])
+    out = dict(
+        small_sample=True,
+        p_bottom_in=dict(value=int(round(g["p_hold"]))),
+        bottom=dict(rank=_rank(g["bottom_cells_coarse"], "bottom"), p80_price=[sig(g["bottom_all_q"]["10"]), sig(g["bottom_all_q"]["90"])],
+                    by_date=[dict(date=x["date"], p=int(round(x["p"]))) for x in g["bottom_by_date"]]),
+        top=dict(rank=_rank(g["top_cells_coarse"], "top"), p80_price=[sig(g["top_all_q"]["10"]), sig(g["top_all_q"]["90"])],
+                 p80_when=span(g["top_date_q"]["10"], g["top_date_q"]["90"]), median_price=sig(g["top_all_q"]["50"]), median_when=xun(g["top_date_q"]["50"]),
+                 p_ge_prior=int(round(g["p_top_ge302"])), p_below_now=int(round(g["p_top_lt_now"]))),
+        scenarios=[dict(name=x["scenario"], prob=ps[i], bottom_med=sig(x["bot_q50"]), bottom_when=xun(x["bot_date_q50"]),
+                        top_med=sig(x["top_q50"]), top_when=xun(x["top_date_q50"])) for i, x in enumerate(sc)],
+        methods=g["method_votes"],
+        confirm=[dict(level=sig(x["level"]), p_reach=int(round(x["p_reach"])), p_hold_if_reached=int(round(x["p_hold_given"]))) for x in g["trigger_up"]],
+        touch_down=[dict(level=sig(x["level"]), p=int(round(x["p_le"]))) for x in g["touch_bottom"]],
+        assumptions=dict(F=g["F"], p_rec=g["p_rec"], hold_share_of_top_bin=g["hold_share_of_top_bin"], preset="2026-12 판단값"),
+    )
+    sens = _csv(f"sensitivity_bigframe_{t}.csv")
+    if sens is not None:
+        out["sensitivity"] = [dict(variant=v, p_hold=int(round(h)), top_med=sig(m)) for v, h, m in zip(sens["variant"], sens["p_hold"], sens["top_med"])]
+    return out
+
+def chart(t, q, b):
+    e = _raw(t)
+    w = e["Close"].resample("W-FRI").last().dropna().iloc[-52 * 12:]
+    out = dict(weekly=[[d.strftime("%Y-%m-%d"), sig(v)] for d, v in w.items()])
+    cy = _csv(f"cycles_{t}.csv"); piv = []
+    if cy is not None:
+        for _, r in cy.iterrows():
+            if isinstance(r["etf_bottom_date"], str) and r["etf_bottom_date"] >= str(w.index[0].date()):
+                piv.append(dict(frame="q", type="bottom", date=r["etf_bottom_date"], price=sig(r["etf_bottom"]), confirmed=bool(r["trough_confirmed"])))
+            if isinstance(r["etf_top_date"], str) and r["etf_top_date"] >= str(w.index[0].date()):
+                piv.append(dict(frame="q", type="top", date=r["etf_top_date"], price=sig(r["etf_top"]), confirmed=bool(r["peak_confirmed"])))
+    legs = _csv(f"big_legs_{t}.csv")
+    if legs is not None:
+        for _, r in legs.iterrows():
+            for k, ty in (("bottom", "bottom"), ("top", "top")):
+                if r[k + "_date"] >= str(w.index[0].date()):
+                    piv.append(dict(frame="big", type=ty, date=r[k + "_date"], price=sig(r[k]), confirmed=bool(r["confirmed"]) or ty == "bottom"))
+    out["pivots"] = piv
+    if q:
+        out["boxes"] = [dict(frame="q", type="bottom", p=q["bottom"]["newlow_p80_price"], when=q["bottom"]["newlow_p80_when"]),
+                        dict(frame="q", type="top", p=q["top"]["p80_price"], when=q["top"]["p80_when"])]
+    return out
+
+def publish_macro(asof):
+    m = _j("macro_market.json")
+    if m: json.dump(m, open(os.path.join(SITE_DATA, "market.json"), "w"), ensure_ascii=False, separators=(",", ":"), default=float)
+    e = _j("macro_econ.json"); i = _j("macro_intl.json")
+    if e:
+        if i: e["intl"] = i
+        json.dump(e, open(os.path.join(SITE_DATA, "econ.json"), "w"), ensure_ascii=False, separators=(",", ":"), default=float)
+
+SRC_NAMES = {"yahoo": "야후 파이낸스(가격·VIX·윌셔5000)", "nasdaq": "Nasdaq.com(종가 교차검증)", "fred": "FRED(미국 경제지표)", "oecd_money": "OECD 통화량",
+             "oecd_cpi": "OECD 물가", "ecb": "ECB(유로존 통화량·물가)", "bis": "BIS 정책금리", "cnn_fg": "CNN 공포탐욕", "wsts": "WSTS 반도체 매출", "cal": "연준·BEA 일정"}
+
+def sources_status():
+    st = {}
+    f = os.path.join(S.DATA, "_status.json")
+    if os.path.exists(f): st = json.load(open(f))
+    agg = {}
+    for k, v in st.items():
+        g = k.split(":")[0]; a = agg.setdefault(g, dict(n=0, ok=0, last_obs=None, failed=[]))
+        a["n"] += 1
+        if v.get("ok"): a["ok"] += 1
+        else: a["failed"].append(k.split(":")[-1])
+        if v.get("last_obs") and (a["last_obs"] is None or str(v["last_obs"]) > a["last_obs"]): a["last_obs"] = str(v["last_obs"])[:10]
+    return [dict(name=SRC_NAMES.get(g, g), ok=a["ok"] == a["n"], ok_count=a["ok"], total=a["n"], last=a["last_obs"],
+                 note=None if not a["failed"] else "실패: " + ", ".join(a["failed"][:6]) + (" 외" if len(a["failed"]) > 6 else "") + " → 마지막 정상값 사용")
+            for g, a in agg.items()]
+
+def changes_vs_previous(summary):
+    f = os.path.join(SITE_DATA, "tickers.json")
+    if not os.path.exists(f): return []
+    try:
+        prev = {x["ticker"]: x for x in json.load(open(f))["tickers"]}
+    except Exception:
+        return []
+    out = []
+    for x in summary:
+        p = prev.get(x["ticker"])
+        if not p: continue
+        a, b = p.get("p_bottom_q"), x.get("p_bottom_q")
+        if a is not None and b is not None and abs(a - b) >= 5:
+            out.append(dict(ticker=x["ticker"], text=f"{x['ticker']} 분기급 바닥 확률 {a}% → {b}% (가격 {p['price']} → {x['price']})", delta=b - a))
+    out.sort(key=lambda d: -abs(d["delta"]))
+    return [d["text"] for d in out[:3]]
+
+def main():
+    os.makedirs(SITE_DATA, exist_ok=True)
+    asof = S.ASOF.strftime("%Y-%m-%d"); summary = []
+    for t in ORDER:
+        q = quarterly(t); b = big(t)
+        if q is None: continue
+        e = _raw(t); price = float(e["Close"].iloc[-1]); prev = float(e["Close"].iloc[-2])
+        nb = None
+        if b:
+            nb = f"다음 대고점 중앙 {b['top']['median_price']} ({b['top']['median_when']}), 80% 구간 {b['top']['p80_price'][0]}~{b['top']['p80_price'][1]}"
+        lines = dict(quarterly=f"분기급 하락 중, 바닥 확률 {q['p_bottom_in']['value']}%",
+                     big=(f"대단위급 바닥 확률 {b['p_bottom_in']['value']}% (검증 표본 적음)" if b else "대단위급 계산 준비 중"),
+                     next_top=nb or f"다음 분기급 고점 중앙 {q['top']['median_price']} ({q['top']['median_when']})")
+        doc = dict(ticker=t, name=NAMES[t], asof=asof, price=sig(price), chg_1d=round((price / prev - 1) * 100, 1), lines=lines,
+                   quarterly=q, big=b, chart=chart(t, q, b), disclaimer=DISCLAIMER)
+        json.dump(doc, open(os.path.join(SITE_DATA, f"t_{t}.json"), "w"), ensure_ascii=False, separators=(",", ":"), default=float)
+        summary.append(dict(ticker=t, name=NAMES[t], price=doc["price"], chg_1d=doc["chg_1d"], lines=lines, uncertain=q["uncertain"],
+                            p_bottom_q=q["p_bottom_in"]["value"], p_bottom_big=b["p_bottom_in"]["value"] if b else None))
+    changes = changes_vs_previous(summary)
+    json.dump(dict(asof=asof, tickers=summary), open(os.path.join(SITE_DATA, "tickers.json"), "w"), ensure_ascii=False, indent=0)
+    publish_macro(asof)
+    src = sources_status()
+    warns = [dict(level="warn", text=f"{x['name']}: {x['note']}") for x in src if not x["ok"]]
+    for nm in ("macro_market.json", "macro_intl.json"):
+        for w in (_j(nm) or {}).get("warnings", []): warns.append(dict(level="warn", text=w))
+    wd = "월화수목금토일"[S.ASOF.weekday()]
+    meta = dict(asof=asof, generated_at=pd.Timestamp.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), data_time_note=f"{asof}({wd}) 미국 장 마감 기준",
+                warnings=warns, changes_today=changes, ok=True, preset="neutral", disclaimer=DISCLAIMER)
+    json.dump(meta, open(os.path.join(SITE_DATA, "meta.json"), "w"), ensure_ascii=False, indent=1)
+    info = _j("info_extra.json") or {}
+    info["sources"] = src
+    json.dump(info, open(os.path.join(SITE_DATA, "info.json"), "w"), ensure_ascii=False, indent=1, default=float)
+    print("published", len(summary), "tickers to", SITE_DATA)
+
+if __name__ == "__main__":
+    main()

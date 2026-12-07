@@ -1,0 +1,113 @@
+{
+"asof": "2026-12-04",
+"tickers": [
+{
+"ticker": "SOXL",
+"name": "반도체 3배",
+"price": 38.2,
+"chg_1d": -19.8,
+"lines": {
+"quarterly": "분기급 하락 중, 바닥 확률 40%",
+"big": "대단위급 바닥 확률 17% (검증 표본 적음)",
+"next_top": "다음 대고점 중앙 121.0 (2028년 9월 하순), 80% 구간 3.2~916.0"
+},
+"uncertain": true
+},
+{
+"ticker": "USD",
+"name": "반도체 2배",
+"price": 40.5,
+"chg_1d": -14.2,
+"lines": {
+"quarterly": "분기급 하락 중, 바닥 확률 33%",
+"big": "대단위급 계산 준비 중",
+"next_top": "다음 분기급 고점 중앙 77.5 (2027년 8월 하순)"
+},
+"uncertain": true
+},
+{
+"ticker": "SOXX",
+"name": "반도체",
+"price": 138.0,
+"chg_1d": -6.6,
+"lines": {
+"quarterly": "분기급 하락 중, 바닥 확률 45%",
+"big": "대단위급 계산 준비 중",
+"next_top": "다음 분기급 고점 중앙 201.0 (2027년 8월 중순)"
+},
+"uncertain": false
+},
+{
+"ticker": "TQQQ",
+"name": "나스닥100 3배",
+"price": 49.4,
+"chg_1d": -8.0,
+"lines": {
+"quarterly": "분기급 하락 중, 바닥 확률 28%",
+"big": "대단위급 계산 준비 중",
+"next_top": "다음 분기급 고점 중앙 115.0 (2028년 8월 중순)"
+},
+"uncertain": false
+},
+{
+"ticker": "QLD",
+"name": "나스닥100 2배",
+"price": 72.4,
+"chg_1d": -5.3,
+"lines": {
+"quarterly": "분기급 하락 중, 바닥 확률 32%",
+"big": "대단위급 계산 준비 중",
+"next_top": "다음 분기급 고점 중앙 143.0 (2028년 8월 하순)"
+},
+"uncertain": false
+},
+{
+"ticker": "QQQM",
+"name": "나스닥100",
+"price": 270.0,
+"chg_1d": -2.6,
+"lines": {
+"quarterly": "분기급 하락 중, 바닥 확률 36%",
+"big": "대단위급 계산 준비 중",
+"next_top": "다음 분기급 고점 중앙 414.0 (2028년 9월 중순)"
+},
+"uncertain": false
+},
+{
+"ticker": "SPY",
+"name": "S&P500",
+"price": 728.0,
+"chg_1d": -1.5,
+"lines": {
+"quarterly": "분기급 하락 중, 바닥 확률 49%",
+"big": "대단위급 계산 준비 중",
+"next_top": "다음 분기급 고점 중앙 1031.0 (2029년 8월 상순)"
+},
+"uncertain": false
+},
+{
+"ticker": "SCHD",
+"name": "미국 배당",
+"price": 35.7,
+"chg_1d": 0.3,
+"lines": {
+"quarterly": "분기급 하락 중, 바닥 확률 77%",
+"big": "대단위급 계산 준비 중",
+"next_top": "다음 분기급 고점 중앙 42.5 (2028년 3월 상순)"
+},
+"uncertain": false
+},
+{
+"ticker": "GDE",
+"name": "S&P500+금",
+"price": 48.2,
+"chg_1d": 0.3,
+"lines": {
+"quarterly": "분기급 하락 중, 바닥 확률 60%",
+"big": "대단위급 계산 준비 중",
+"next_top": "다음 분기급 고점 중앙 61.7 (2027년 7월 상순)"
+},
+"uncertain": false
+}
+]
+}

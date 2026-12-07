@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121314" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f6f7" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="격자 변곡점: ETF 바닥·고점 확률 참고 자료">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="변곡점">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>격자 변곡점</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/">격자 변곡점</a>
+  <button type="button" class="iconbtn" id="refresh" aria-label="새로 고침" title="새로 고침">↻</button>
+</header>
+<div id="netnote" class="banner off" role="status" hidden>오프라인: 마지막 결과를 보여 줍니다</div>
+<main id="app" tabindex="-1" aria-live="polite">
+  <p class="loading">불러오는 중…</p>
+  <noscript><p class="na">이 화면은 자바스크립트가 필요합니다.</p></noscript>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<nav class="tabs" aria-label="주요 화면">
+  <a href="#/" data-tab="home">홈</a>
+  <a href="#/econ" data-tab="econ">경제</a>
+  <a href="#/market" data-tab="market">지표</a>
+  <a href="#/info" data-tab="info">정보</a>
+</nav>
+<script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+# 자동으로 받지 못하는 일정(BLS: 웹에서 403). 출처: bls.gov/schedule (2026-12-07 확인).
+# updated 이후 60일이 지나거나 남은 일정이 3개 미만이면 화면에 "일정 갱신 필요"가 뜬다.
+updated: 2026-12-07
+events:
+  - {date: "2026-12-10", event: "CPI (2026-11)", source: BLS}
+  - {date: "2027-01-13", event: "CPI (2026-12)", source: BLS}
+  - {date: "2027-02-11", event: "CPI (2027-01)", source: BLS}
+  - {date: "2027-03-10", event: "CPI (2027-02)", source: BLS}
+  - {date: "2027-04-13", event: "CPI (2027-03)", source: BLS}
+  - {date: "2027-05-12", event: "CPI (2027-04)", source: BLS}
+  - {date: "2027-06-10", event: "CPI (2027-05)", source: BLS}
+  - {date: "2027-07-14", event: "CPI (2027-06)", source: BLS}
+  - {date: "2027-08-11", event: "CPI (2027-07)", source: BLS}
+  - {date: "2027-09-14", event: "CPI (2027-08)", source: BLS}
+  - {date: "2027-10-14", event: "CPI (2027-09)", source: BLS}
+  - {date: "2027-11-10", event: "CPI (2027-10)", source: BLS}
+  - {date: "2027-12-10", event: "CPI (2027-11)", source: BLS}
+  - {date: "2027-01-08", event: "고용보고서 (2026-12)", source: BLS}
+  - {date: "2027-02-05", event: "고용보고서 (2027-01)", source: BLS}
+  - {date: "2027-03-05", event: "고용보고서 (2027-02)", source: BLS}
+  - {date: "2027-04-02", event: "고용보고서 (2027-03)", source: BLS}
+  - {date: "2027-05-07", event: "고용보고서 (2027-04)", source: BLS}
+  - {date: "2027-06-04", event: "고용보고서 (2027-05)", source: BLS}
+  - {date: "2027-07-02", event: "고용보고서 (2027-06)", source: BLS}
+  - {date: "2027-08-06", event: "고용보고서 (2027-07)", source: BLS}
+  - {date: "2027-09-03", event: "고용보고서 (2027-08)", source: BLS}
+  - {date: "2027-10-08", event: "고용보고서 (2027-09)", source: BLS}
+  - {date: "2027-11-05", event: "고용보고서 (2027-10)", source: BLS}
+  - {date: "2027-12-03", event: "고용보고서 (2027-11)", source: BLS}
+  - {date: "2027-01-05", event: "JOLTS 구인 (2026-11)", source: BLS}
+  - {date: "2027-02-02", event: "JOLTS 구인 (2026-12)", source: BLS}
+  - {date: "2027-03-09", event: "JOLTS 구인 (2027-01)", source: BLS}
+  - {date: "2027-03-30", event: "JOLTS 구인 (2027-02)", source: BLS}
+  - {date: "2027-05-04", event: "JOLTS 구인 (2027-03)", source: BLS}
+  - {date: "2027-06-02", event: "JOLTS 구인 (2027-04)", source: BLS}
+  - {date: "2027-06-29", event: "JOLTS 구인 (2027-05)", source: BLS}
+  - {date: "2027-08-03", event: "JOLTS 구인 (2027-06)", source: BLS}
+  - {date: "2027-08-31", event: "JOLTS 구인 (2027-07)", source: BLS}
+  - {date: "2027-10-05", event: "JOLTS 구인 (2027-08)", source: BLS}
+  - {date: "2027-11-02", event: "JOLTS 구인 (2027-09)", source: BLS}
+  - {date: "2027-12-01", event: "JOLTS 구인 (2027-10)", source: BLS}

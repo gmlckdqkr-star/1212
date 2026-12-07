@@ -1,0 +1,20 @@
+{
+ "sample": true,
+ "asof": "2026-12-04",
+ "generated_at": "2026-12-04T21:58:00Z",
+ "data_time_note": "2026-12-04(금) 미국 장 마감 기준",
+ "warnings": [
+  {
+   "level": "info",
+   "text": "BLS 일정은 수동 목록입니다."
+  }
+ ],
+ "changes_today": [
+  "SOXL 분기급 바닥 확률 46% → 40%: 종가가 확인선에서 멀어짐"
+ ],
+ "stale": {
+  "is_stale": false,
+  "hours": 10
+ },
+ "preset": "neutral"
+}

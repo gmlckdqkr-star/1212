@@ -1,0 +1,93 @@
+{
+ "sample": true,
+ "backtest": {
+  "note": "순차 백테스트: 과거 시점에서 그때까지 자료로만 예측하고 실제와 비교",
+  "rows": [
+   {
+    "family": "반도체",
+    "lev": "3배",
+    "frame": "분기급",
+    "n": 32,
+    "hold_pred": 43,
+    "hold_real": 41,
+    "rank1_pred": 43,
+    "rank1_hit": 41,
+    "cov80": 75
+   }
+  ]
+ },
+ "calibration": {
+  "rows": [
+   {
+    "family": "나스닥100",
+    "lev": "3배",
+    "before": 43,
+    "after": 24,
+    "real": 22,
+    "method": "실측 빈도와 50% 혼합"
+   }
+  ]
+ },
+ "adoption": {
+  "rows": [
+   {
+    "family": "반도체",
+    "method": "경로 시뮬레이션",
+    "logscore": -0.62,
+    "weight": 0.4,
+    "adopted": true
+   }
+  ]
+ },
+ "rules": [
+  {
+   "name": "침체확률 프로빗",
+   "status": "채택",
+   "oos": "표본외 Brier 0.08 vs 기준 0.10",
+   "effect": "P_REC 0.28 → 0.18"
+  }
+ ],
+ "sources": [
+  {
+   "name": "야후 파이낸스",
+   "ok": true,
+   "last": "2026-12-04"
+  },
+  {
+   "name": "BLS 일정",
+   "ok": false,
+   "last": null,
+   "note": "403 차단, 수동 목록 사용"
+  }
+ ],
+ "methods": [
+  {
+   "name": "경로 시뮬레이션",
+   "text": "..."
+  }
+ ],
+ "limits": [
+  "대단위급은 과거 사이클이 5~10개뿐이라 검증 표본이 적습니다."
+ ],
+ "presets": [
+  {
+   "id": "neutral",
+   "name": "중립 (2026-12 판단값)",
+   "default": true
+  },
+  {
+   "id": "optimistic",
+   "name": "낙관"
+  },
+  {
+   "id": "pessimistic",
+   "name": "비관"
+  }
+ ],
+ "assumption_check": {
+  "last": "2026-12-04",
+  "days": 3,
+  "due": false,
+  "summary_text": "(가정 점검용 요약문)"
+ }
+}
