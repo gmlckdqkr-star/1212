@@ -2191,13 +2191,15 @@
   function companiesView(f) {
     var list = isObj(f) ? arr(f.companies).filter(isObj) : [];
     if (!list.length) return na('기업 재무 자료가 아직 없습니다. 다음 자동 실행 뒤에 채워집니다.');
-    var h = '<p class="muted small">공시된 실적으로 계산한 값입니다. 전망치는 없습니다. 작은 선은 지난 추이입니다.</p>';
+    var capTxt = function (v) { return typeof v !== 'number' ? '' : (v >= 1000 ? '약 ' + fmt(Math.round(v / 100) / 10) + '조 달러' : '약 ' + fmt(Math.round(v / 10) * 100) + '억 달러'); };
+    var h = '<p class="muted small">' + (has(f.rule) ? esc(f.rule) + ' ' : '') + '공시된 실적으로 계산한 값이며 전망치는 없습니다.' + (SIMPLE ? '' : ' 작은 선은 지난 추이입니다.') + '</p>';
     h += list.map(function (c) {
       var s = isObj(c.series) ? c.series : {};
       var per = has(c.per) ? fmt(c.per) + '<small>배</small>' : (typeof c.eps_ttm === 'number' && c.eps_ttm <= 0 ? '적자' : '–');
       var pr = isObj(c.per_range) ? c.per_range : null;
       return '<article class="card co"><header class="mhead"><h2>' + esc(c.name || c.ticker || '') + ' <span class="tname">' + esc(c.ticker || '') + '</span></h2>' +
-        (has(c.price) ? '<span class="muted small">' + fmt(c.price) + '달러</span>' : '') + '</header><div class="cogrid">' +
+        (has(c.price) ? '<span class="muted small">' + fmt(c.price) + '달러</span>' : '') + '</header>' +
+        (typeof c.mcap_bn === 'number' ? '<p class="muted small corank">' + (typeof c.rank === 'number' ? '<b>' + c.rank + '위</b> · ' : '') + '시가총액 ' + capTxt(c.mcap_bn) + '</p>' : '') + '<div class="cogrid">' +
         coCell('매출 성장률', has(c.rev_yoy_ttm) ? sgn(c.rev_yoy_ttm) + '<small>%</small>' : '–', '1년 전 대비', s.rev_yoy) +
         (SIMPLE ? '' : coCell('영업이익률', has(c.op_margin) ? fmt(c.op_margin) + '<small>%</small>' : '–', '', s.op_margin)) +
         (SIMPLE ? '' : coCell('순이익률', has(c.net_margin) ? fmt(c.net_margin) + '<small>%</small>' : '–', '', s.net_margin)) +
@@ -2206,8 +2208,10 @@
         '<p class="muted small">' + (has(c.period) ? esc(c.period) + ' 분기까지' : '') + (has(c.filed) ? ' · 공시 ' + esc(c.filed) : '') +
         (pr && !SIMPLE ? ' · PER ' + esc(pr.since || '') + '년부터 보통 ' + fmt(pr.low) + '~' + fmt(pr.high) + '배(가운데 ' + fmt(pr.mid) + ')' : '') + '</p></article>';
     }).join('');
-    if (has(f.note)) h += '<p class="muted small">ⓘ ' + esc(f.note) + '</p>';
-    if (arr(f.missing).length) h += '<p class="muted small">자료를 받지 못한 기업: ' + esc(arr(f.missing).join(', ')) + '</p>';
+    var oth = arr(f.others).filter(isObj);
+    if (!SIMPLE && oth.length) h += '<p class="muted small">그다음 순위: ' + oth.map(function (o) { return (typeof o.rank === 'number' ? o.rank + '위 ' : '') + esc(o.name || o.ticker || ''); }).join(', ') + '</p>';
+    if (has(f.note)) h += '<p class="muted small x-detail">ⓘ ' + esc(f.note) + '</p>';
+    if (arr(f.missing).length) h += '<p class="muted small">자료를 받지 못한 후보: ' + esc(arr(f.missing).join(', ')) + '</p>';
     return h + simpleNote();
   }
 

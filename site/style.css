@@ -677,6 +677,7 @@ table.ptable th small, table.ptable td small { font-size: 11px; }
 
 /* 자료가 짧은 종목 알림 */
 .warnline { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--warn-bg); font-size: 13px; line-height: 1.5; }
+.corank { margin: 2px 0 6px; }
 .linkline { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--accent-weak); font-size: 13px; line-height: 1.5; color: var(--muted); }
 .synthd { margin-top: 6px; }
 .synthd summary { cursor: pointer; font-weight: 600; padding: 6px 0; }

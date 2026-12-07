@@ -1,5 +1,6 @@
 name: probe-sources
 on:
+  workflow_dispatch:
   push:
     branches: [claude/project-thread-bu8wdq]
     paths: ['probe/p_*.py', '.github/workflows/probe.yml']
@@ -9,17 +10,36 @@ concurrency: { group: probe, cancel-in-progress: true }
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
-      - run: pip install -q numpy pandas requests yfinance
-      - { name: fred3, run: python probe/p_fred3.py, timeout-minutes: 15, continue-on-error: true }
+      - run: pip install -q -r requirements.txt
+      - name: fetch (yahoo, edgar)
+        run: python -m gridlab.data.fetch data_raw yahoo,edgar
+        timeout-minutes: 15
+        continue-on-error: true
+      - name: fundamentals
+        continue-on-error: true
+        run: |
+          mkdir -p work/site_new probe/res_co
+          python - <<'PY'
+          import json, glob, os
+          from gridlab.macro import fundamentals as F
+          F.build('work/site_new')
+          f = json.load(open('work/site_new/fundamentals.json'))
+          for c in f['companies']: c.pop('series', None)
+          names = {os.path.basename(p)[6:-5]: json.load(open(p)).get('name') for p in glob.glob('data_raw/edgar_*.json')}
+          sizes = {os.path.basename(p)[6:-5]: os.path.getsize(p) for p in glob.glob('data_raw/edgar_*.json')}
+          st = json.load(open('data_raw/_status.json'))
+          json.dump(dict(fund=f, entity_names=names, sizes=sizes, edgar_status={k: v for k, v in st.items() if k.startswith('edgar')},
+                         size_out=os.path.getsize('work/site_new/fundamentals.json')), open('probe/res_co/res.json', 'w'), ensure_ascii=False, indent=1)
+          PY
       - name: commit result
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add probe/res_*.json || true
+          git add probe/res_co || true
           git commit -m "probe result [skip ci]" && git pull --rebase -q && git push
