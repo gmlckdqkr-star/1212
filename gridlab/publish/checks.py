@@ -153,6 +153,9 @@ def main(argv):
         for f in os.listdir(new_dir):
             if f.endswith(".json"):
                 shutil.copy2(os.path.join(new_dir, f), os.path.join(site_dir, f))
+        for f in os.listdir(site_dir):            # 새 결과에 없는 종목 파일(목록에서 뺀 종목)은 지운다
+            if f.startswith("t_") and f.endswith(".json") and not os.path.exists(os.path.join(new_dir, f)):
+                os.remove(os.path.join(site_dir, f))
         print("checks passed; published", len(os.listdir(new_dir)), "files")
         return 0
     print("CHECKS FAILED — keeping previous results")
