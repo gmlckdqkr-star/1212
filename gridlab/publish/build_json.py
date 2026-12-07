@@ -77,16 +77,35 @@ def _ladder_cycles(t, out, from_peak_pct=None):
         x = tt[tt["ticker"] == t]
         out["ladder"] = [dict(side="down" if "하락" in s else "up", level=sig(l), vs_now=round(v), p21=int(round(a)), p63=int(round(b)), p252=int(round(c)))
                          for s, l, v, a, b, c in zip(x["side"], x["level"], x["vs_now_pct"], x["21d"], x["63d"], x["252d"])]
-    cy = _csv(f"cycles_{t}.csv")
-    if cy is not None:
-        cy = cy.tail(8)
-        out["cycles"] = [dict(peak_date=a, bottom_date=b, decline=round(c), bear_days=int(d), top_date=e if isinstance(e, str) else None,
-                              mult=None if pd.isna(f) else sig(f), bull_days=None if pd.isna(g) else int(g), synthetic=bool(h))
-                         for a, b, c, d, e, f, g, h in zip(cy["etf_prev_top_date"], cy["etf_bottom_date"], cy["etf_decline"], cy["etf_bear_days"],
-                                                           cy["etf_top_date"], cy["etf_mult"], cy["etf_bull_days"], cy["synthetic"])]
-        done = cy.dropna(subset=["etf_decline"])
-        if len(done) >= 3 and from_peak_pct is not None:
-            out["state"]["decline_pctile"] = int(round((done["etf_decline"] >= from_peak_pct).mean() * 100))
+    _cycle_rows(_cycles(t), out, from_peak_pct)
+
+_CYC = {}
+def _cycles(t):
+    """분기급 과거 사이클 표(기초지수 지그재그 + ETF 고가·저가). 계산 단계는 이 표를 파일로 남기지 않으므로
+    발행할 때 계산과 같은 함수(post.legs_for)로 만든다. 실패하면 None(화면은 '자료 없음')."""
+    if t not in _CYC:
+        try:
+            from ..core import post as po
+            f = os.path.join(S.OUT, f"cycles_{t}.csv")
+            po.legs_for(t).to_csv(f, index=False)
+            _CYC[t] = pd.read_csv(f)
+        except Exception as e:
+            print(f"  cycles {t}: {e!r}", flush=True); _CYC[t] = None
+    return _CYC[t]
+
+def _cycle_rows(cy, out, from_peak_pct=None):
+    """화면용 과거 사이클 표(최근 8개)와, 지금 낙폭이 과거에 확정된 분기급 하락 몇 번보다 깊은지."""
+    if cy is None or not len(cy): return
+    c8 = cy.tail(8)
+    out["cycles"] = [dict(peak_date=a, bottom_date=b, decline=round(c), bear_days=int(d), top_date=e if isinstance(e, str) else None,
+                          mult=None if pd.isna(f) else sig(f), bull_days=None if pd.isna(g) else int(g), synthetic=bool(h), bottom_confirmed=bool(k),
+                          top_confirmed=bool(m) if isinstance(e, str) else None)
+                     for a, b, c, d, e, f, g, h, k, m in zip(c8["etf_prev_top_date"], c8["etf_bottom_date"], c8["etf_decline"], c8["etf_bear_days"],
+                                                             c8["etf_top_date"], c8["etf_mult"], c8["etf_bull_days"], c8["synthetic"], c8["trough_confirmed"], c8["peak_confirmed"])]
+    done = cy[cy["trough_confirmed"].astype(bool)].dropna(subset=["etf_decline"])     # 끝난(확정된) 하락만. 진행 중인 이번 하락은 비교 대상에서 뺀다
+    if len(done) >= 3 and from_peak_pct is not None:
+        k = int((done["etf_decline"] >= from_peak_pct).sum())
+        out["state"].update(decline_pctile=int(round(k / len(done) * 100)), decline_n=int(len(done)), decline_deeper_than=k)
 
 def _fair(t):
     gf = (_j("grid_fair.json") or {}).get(t, {}).get("fair")
@@ -187,16 +206,7 @@ def quarterly(t):
         x = tt[tt["ticker"] == t]
         out["ladder"] = [dict(side="down" if "하락" in s else "up", level=sig(l), vs_now=round(v), p21=int(round(a)), p63=int(round(b)), p252=int(round(c)))
                          for s, l, v, a, b, c in zip(x["side"], x["level"], x["vs_now_pct"], x["21d"], x["63d"], x["252d"])]
-    cy = _csv(f"cycles_{t}.csv")
-    if cy is not None:
-        cy = cy.tail(8)
-        out["cycles"] = [dict(peak_date=a, bottom_date=b, decline=round(c), bear_days=int(d), top_date=e if isinstance(e, str) else None,
-                              mult=None if pd.isna(f) else sig(f), bull_days=None if pd.isna(g) else int(g), synthetic=bool(h))
-                         for a, b, c, d, e, f, g, h in zip(cy["etf_prev_top_date"], cy["etf_bottom_date"], cy["etf_decline"], cy["etf_bear_days"],
-                                                           cy["etf_top_date"], cy["etf_mult"], cy["etf_bull_days"], cy["synthetic"])]
-        done = cy.dropna(subset=["etf_decline"])
-        if len(done) >= 3:
-            out["state"]["decline_pctile"] = int(round((done["etf_decline"] >= out["state"]["from_peak_pct"]).mean() * 100))
+    _cycle_rows(_cycles(t), out, out["state"]["from_peak_pct"])
     out["reasons"] = reasons_q(out)
     return out
 
@@ -248,6 +258,36 @@ def big_generic(g):
     )
     return out
 
+_BIGCYC = {}
+def _big_cycles(t):
+    """8방법 통합판 종목(SOXL)의 대단위급 과거 사이클 표. 대단위급 다리 표(big_legs)를 일반판(big_generic)과 같은 모양으로 옮긴다."""
+    if t not in _BIGCYC: _BIGCYC[t] = _big_cycles_calc(t)
+    return _BIGCYC[t]
+
+def _big_cycles_calc(t):
+    legs = _csv(f"big_legs_{t}.csv")
+    if legs is None or len(legs) < 2: return None
+    try:
+        from ..core import cycles as cyc, config as cf
+        e = cyc.extended_etf(t, cf.CFG[t]["U"], cf.LEVN.get(t, 1), tr_basis=cf.CFG[t].get("tr_basis", False))
+        pos = lambda d: int(e.index.searchsorted(pd.Timestamp(d)))
+        L = legs.to_dict("records"); rows = []
+        for a, b in zip(L[:-1], L[1:]):
+            ok = bool(b["confirmed"])
+            rows.append(dict(peak_date=a["top_date"], bottom_date=b["bottom_date"], decline=round((b["bottom"] / a["top"] - 1) * 100, 1), bear_days=pos(b["bottom_date"]) - pos(a["top_date"]),
+                             top_date=b["top_date"] if ok else None, mult=round(float(b["mult"]), 2) if ok else None, bull_days=int(b["days"]) if ok else None,
+                             bottom_confirmed=True, synthetic=bool(e["synthetic"].iloc[min(pos(b["bottom_date"]), len(e) - 1)])))
+        last = L[-1]
+        if bool(last["confirmed"]):          # 마지막 대고점이 확정됐다 = 지금은 하락 중. 그 뒤 최저가까지를 '미확정' 줄로 붙인다
+            seg = e.loc[pd.Timestamp(last["top_date"]):].iloc[1:]
+            if len(seg):
+                i = int(seg["Low"].values.argmin())
+                rows.append(dict(peak_date=last["top_date"], bottom_date=str(seg.index[i].date()), decline=round((float(seg["Low"].iloc[i]) / last["top"] - 1) * 100, 1), bear_days=i + 1,
+                                 top_date=None, mult=None, bull_days=None, bottom_confirmed=False, synthetic=False))
+        return rows[-10:]
+    except Exception as ex:
+        print(f"  big cycles {t}: {ex!r}", flush=True); return None
+
 def big(t, tag=""):
     g = _j(f"integrated_{t}{tag}.json")
     if g is None: return None
@@ -272,6 +312,8 @@ def big(t, tag=""):
     sens = _csv(f"sensitivity_bigframe_{t}.csv")
     if sens is not None:
         out["sensitivity"] = [dict(variant=v, p_hold=int(round(h)), top_med=sig(m)) for v, h, m in zip(sens["variant"], sens["p_hold"], sens["top_med"])]
+    cyc = _big_cycles(t)          # 과거 기록이라 가정 프리셋과 상관없이 같다
+    if cyc: out["cycles"] = cyc
     return out
 
 def chart(t, q, b):
@@ -280,7 +322,7 @@ def chart(t, q, b):
     dly = e.loc[e.index[-1] - pd.DateOffset(years=3):]                      # 최근 3년(일간, 고가·저가 포함)
     out = dict(weekly=[[d.strftime("%Y-%m-%d"), sig(v)] for d, v in w.items()],
                daily=[[d.strftime("%Y-%m-%d"), sig(c), sig(l), sig(h)] for d, c, l, h in zip(dly.index, dly["Close"], dly["Low"], dly["High"])])
-    cy = _csv(f"cycles_{t}.csv"); piv = []
+    cy = _cycles(t); piv = []
     if cy is not None:
         for _, r in cy.iterrows():
             if isinstance(r["etf_bottom_date"], str) and r["etf_bottom_date"] >= str(w.index[0].date()):

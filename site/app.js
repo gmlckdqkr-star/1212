@@ -4,7 +4,7 @@
 
   var app = document.getElementById('app');
   var DISCLAIMER = '수리적 참고 자료이며 투자 조언이 아님';
-  var FALLBACK_TICKERS = ['SOXL', 'USD', 'SOXX', 'TQQQ', 'QLD', 'QQQM', 'SPY', 'SCHD', 'GDE'];
+  var FALLBACK_TICKERS = ['SOXL', 'USD', 'SOXX', 'TQQQ', 'QLD', 'QQQM', 'SPY', 'SCHD', 'DIA', 'GDE', 'TLT', 'GLD', 'XLE', 'XLV'];
 
   /* ---------------- 자료 불러오기 ---------------- */
   var store = {};
@@ -123,6 +123,158 @@
   var LS_PRESET = 'gv_preset';
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* 사생활 모드 등 */ } }
+
+  /* ---------------- 화면 보기: 심플 / 자세히 ----------------
+     심플은 화면마다 가장 중요한 다섯 가지만 그린다. 선택은 이 기기에 저장한다. */
+  var LS_MODE = 'gv_mode';
+  var SIMPLE = lsGet(LS_MODE) === 'simple';
+  var SIMPLE_HIDE = { '어제와 달라진 점': 1, '그 밖의 지표': 1, '과거 같은 국면에서는': 1 };
+  var SIMPLE_IND = ['buffett', 'feargreed', 'netliq', 'hy', 'vix'];   /* 가치·심리·유동성·신용·변동성에서 하나씩 */
+  function simpleCards(list) {
+    var pick = SIMPLE_IND.map(function (id) { return list.filter(function (c) { return String(c.id) === id; })[0]; }).filter(Boolean);
+    return pick.length >= 3 ? pick : list.slice(0, 5);
+  }
+  function simpleNote() {
+    return SIMPLE ? '<p class="simplenote">심플 보기: 가장 중요한 다섯 가지만 보여 줍니다. <button type="button" class="linkbtn" data-act="mode" data-v="detail">자세히 보기로 바꾸기</button></p>' : '';
+  }
+  function syncMode() {
+    document.body.classList.toggle('simple', SIMPLE);
+    document.querySelectorAll('[data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', String((b.dataset.mode === 'simple') === SIMPLE)); });
+  }
+  function setMode(v) {
+    var s = v === 'simple';
+    if (s === SIMPLE) return;
+    SIMPLE = s;
+    lsSet(LS_MODE, s ? 'simple' : 'detail');
+    syncMode();
+    if (!lock) route().then(function (done) { if (done) window.scrollTo(0, 0); });
+  }
+
+  /* ---------------- 초대 코드 (서버 없는 가벼운 잠금) ----------------
+     access.json 에는 코드 원문이 아니라 섞은 값(PBKDF2)만 있다. 맞는 코드를 한 번 넣으면 이 기기에 저장해 다음부터 묻지 않는다.
+     코드를 끄거나 기간이 지나면 다음에 열 때 잠긴다. 저장소가 공개라 결과 파일 자체는 막지 못한다(링크가 다시 퍼지는 것을 막는 용도). */
+  var LS_CODE = 'gv_code', LS_PASS = 'gv_pass';
+  var lock = null;        /* null = 열림. 잠겼으면 { why, n, exp, val } */
+  var passInfo = null;    /* 확인된 코드 { code, n, exp } — 정보 탭 표시용 */
+  var booted = false;
+  function normCode(s) { return String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function readPass() {
+    try { var p = JSON.parse(lsGet(LS_PASS) || 'null'); return isObj(p) && has(p.code) ? p : null; } catch (e) { return null; }
+  }
+  function passValid(p, code) { return !!p && !!code && p.code === code && !(has(p.exp) && todayStr() > String(p.exp)); }
+  function fetchAccess() {
+    return fetch('access.json', { cache: 'no-cache' }).then(function (r) {
+      if (r.status === 404) return { st: 'none' };
+      if (!r.ok) return { st: 'offline' };
+      return r.json().then(function (a) {
+        if (!isObj(a)) return { st: 'offline' };
+        if (a.enabled === false || !Array.isArray(a.codes)) return { st: 'none' };
+        return { st: 'ok', acc: a };
+      }, function () { return { st: 'offline' }; });
+    }, function () { return { st: 'offline' }; });
+  }
+  async function codeHash(code, acc) {
+    var k = isObj(acc.kdf) ? acc.kdf : {};
+    var hex = String(k.salt || '');
+    var salt = new Uint8Array(hex.length >> 1);
+    for (var i = 0; i < salt.length; i++) salt[i] = parseInt(hex.substr(i * 2, 2), 16);
+    var key = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveBits']);
+    var bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: salt, iterations: +k.iter || 100000 }, key, 256);
+    return Array.prototype.map.call(new Uint8Array(bits), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+  }
+  async function verify(code) {
+    var a = await fetchAccess();
+    if (a.st === 'none') return { ok: true, open: true };
+    if (a.st === 'offline') {
+      var p = readPass();
+      if (passValid(p, code)) return { ok: true, cached: true, n: p.n, exp: has(p.exp) ? p.exp : null };
+      return { ok: false, why: code ? 'offline' : 'need' };
+    }
+    if (!code) return { ok: false, why: 'need' };
+    if (!(window.crypto && crypto.subtle && window.TextEncoder)) return { ok: false, why: 'nocrypto' };
+    var h;
+    try { h = await codeHash(code, a.acc); } catch (e) { return { ok: false, why: 'nocrypto' }; }
+    var hit = a.acc.codes.filter(function (c) { return isObj(c) && c.h === h; })[0];
+    if (!hit) return { ok: false, why: 'bad' };
+    if (hit.on === false) return { ok: false, why: 'off', n: hit.n };
+    if (has(hit.exp) && todayStr() > String(hit.exp)) return { ok: false, why: 'expired', n: hit.n, exp: String(hit.exp) };
+    return { ok: true, n: hit.n, exp: has(hit.exp) ? String(hit.exp) : null };
+  }
+  function startApp() {
+    booted = true;
+    document.body.classList.remove('locked');
+    return route().then(function (done) { if (done && scrollTarget) afterRoute(done); });
+  }
+  function applyVerify(res, code, val) {
+    if (res.ok) {
+      if (res.open) passInfo = null;
+      else {
+        passInfo = { code: code, n: res.n, exp: res.exp || null };
+        if (!res.cached) { lsSet(LS_CODE, code); lsSet(LS_PASS, JSON.stringify(passInfo)); }
+      }
+      if (lock || !booted) { lock = null; startApp(); }
+      return;
+    }
+    if (res.why === 'bad' || res.why === 'off' || res.why === 'expired') lsSet(LS_PASS, '');
+    passInfo = null;
+    lock = { why: res.why, n: res.n, exp: res.exp, val: val || '' };
+    booted = true;
+    document.body.classList.add('locked');
+    route();
+  }
+  function recheck() {
+    var code = normCode(lsGet(LS_CODE));
+    return verify(code).then(function (res) { applyVerify(res, code, ''); });
+  }
+  function boot() {
+    syncMode();
+    var m = /^#c=([^&]*)/i.exec(location.hash), link = '';
+    if (m) {
+      try { link = normCode(decodeURIComponent(m[1])); } catch (e) { link = normCode(m[1]); }
+      try { history.replaceState(null, '', location.pathname + location.search + '#/'); } catch (e) { location.hash = '#/'; }
+    }
+    var code = link || normCode(lsGet(LS_CODE));
+    var p = readPass();
+    if (!link && passValid(p, code)) { passInfo = p; startApp(); }   /* 이미 확인된 기기: 바로 열고 뒤에서 다시 확인 */
+    return verify(code).then(function (res) { applyVerify(res, code, ''); });
+  }
+  function lockView() {
+    var L = lock || {};
+    var num = has(L.n) ? fmt(L.n) + '번 ' : '';
+    var msg = {
+      bad: '코드가 맞지 않습니다. 글자와 숫자를 다시 확인해 주세요.',
+      off: num + '코드는 사용이 중지됐습니다. 코드를 준 사람에게 물어봐 주세요.',
+      expired: num + '코드는 ' + (has(L.exp) ? esc(L.exp) + '까지였습니다.' : '기간이 끝났습니다.') + ' 코드를 준 사람에게 물어봐 주세요.',
+      offline: '인터넷에 연결된 상태에서 한 번 확인해야 합니다. 연결한 뒤 다시 눌러 주세요.',
+      nocrypto: '이 브라우저에서는 코드를 확인할 수 없습니다. 크롬이나 사파리 최신 버전으로 열어 주세요.',
+      empty: '코드를 넣어 주세요.',
+      wait: '확인하는 중…'
+    }[L.why] || '';
+    return '<section class="card lockcard"><p class="lockmark" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></p>' +
+      '<h1>초대 코드를 넣어 주세요</h1>' +
+      '<p class="muted">초대받은 사람만 보는 화면입니다. 코드를 한 번 넣으면 이 기기에서는 다시 묻지 않습니다.</p>' +
+      '<form id="lockform" autocomplete="off" novalidate><label class="sr" for="lockcode">초대 코드</label>' +
+      '<input id="lockcode" name="code" type="text" inputmode="text" enterkeyhint="done" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="예: 3-ABCD-EFGH" value="' + esc(L.val || '') + '">' +
+      '<button type="submit" class="lockbtn"' + (L.why === 'wait' ? ' disabled' : '') + '>확인</button></form>' +
+      '<p class="lockmsg' + (L.why === 'wait' ? ' wait' : '') + '" role="alert">' + msg + '</p>' +
+      '<p class="muted small">대문자·소문자와 줄표(-)는 상관없습니다. 아이폰은 홈 화면에 추가한 앱에서 처음 한 번 코드를 다시 묻습니다.</p></section>' +
+      '<footer class="foot"><p>' + DISCLAIMER + '</p></footer>';
+  }
+  function settingsBlock() {
+    var code = passInfo
+      ? (has(passInfo.n) ? fmt(passInfo.n) + '번 코드' : '확인됨') + ' · ' + (has(passInfo.exp) ? esc(passInfo.exp) + '까지' : '기간 없음')
+      : '잠금 없음';
+    return section('설정', '<p class="setlab">화면 보기</p>' +
+      '<div class="seg" role="group" aria-label="화면 보기">' +
+      '<button type="button" data-act="mode" data-v="simple" aria-pressed="' + SIMPLE + '">심플</button>' +
+      '<button type="button" data-act="mode" data-v="detail" aria-pressed="' + !SIMPLE + '">자세히</button></div>' +
+      '<p class="muted small">심플은 화면마다 가장 중요한 다섯 가지만 보여 줍니다. 위쪽 단추로도 바꿀 수 있고, 선택은 이 기기에 저장됩니다.</p>' +
+      kv([['초대 코드', code]]));
+  }
 
   function presetList(info) {
     var p = arr(info && info.presets).filter(function (x) { return isObj(x) && has(x.id); });
@@ -853,7 +1005,7 @@
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
   function section(title, body, extraCls) {
-    return '<section class="card ' + (extraCls || '') + '"><h2>' + title + '</h2>' + body + '</section>';
+    return '<section class="card ' + (extraCls || '') + (SIMPLE_HIDE[title] ? ' x-detail' : '') + '"><h2>' + title + '</h2>' + body + '</section>';
   }
   function details(key, title, body, open) {
     return '<details class="fold" data-k="' + esc(key) + '"' + (open ? ' open' : '') + '><summary><span>' + title + '</span></summary><div class="fold-body">' + body + '</div></details>';
@@ -1113,7 +1265,7 @@
     var sp = splitCore(market && market.cards);
     h += '<section class="card lead-sec"><h2>핵심 지표</h2>' + safe(function () {
       if (!sp.core.length) return null;
-      return '<div class="mgrid">' + sp.core.map(marketMini).join('') + '</div><p class="muted small tapnote">막대는 모두 같은 방향입니다. 오른쪽일수록 시장에 우호적, 왼쪽일수록 부담입니다. 과거에 그 구간일 때 1년 뒤 수익률이 근거이고, 근거가 약하면 ‘통념’이나 ‘자료 짧음’이라고 표시합니다. 카드를 누르면 추이 차트가 열립니다.</p>';
+      return '<div class="mgrid">' + (SIMPLE ? simpleCards(sp.core.concat(sp.rest)).slice(0, 4) : sp.core).map(marketMini).join('') + '</div><p class="muted small tapnote">막대는 모두 같은 방향입니다. 오른쪽일수록 시장에 우호적, 왼쪽일수록 부담입니다. 과거에 그 구간일 때 1년 뒤 수익률이 근거이고, 근거가 약하면 ‘통념’이나 ‘자료 짧음’이라고 표시합니다. 카드를 누르면 추이 차트가 열립니다.</p>';
     }) + '</section>';
 
     /* 3. 종목 (분야별 목차) */
@@ -1141,6 +1293,7 @@
     if (sp.rest.length) {
       h += section('그 밖의 지표', '<div class="mrows">' + sp.rest.map(marketRow).join('') + '</div><a class="more" href="#/market">지표 모두 보기 ›</a>', 'quiet');
     }
+    h += simpleNote();
     h += footer(meta);
     return h;
   }
@@ -1296,10 +1449,10 @@
     var anySyn = rows.some(function (r) { return r.synthetic; });
     var h = '<ol class="cycles">' + rows.map(function (r) {
       return '<li><div class="cy1">' + (r.synthetic ? badge('합성', 'muted') + ' ' : '') +
-        '<span>고점 ' + fmt(r.peak_date) + ' → 바닥 ' + fmt(r.bottom_date) + '</span></div>' +
+        '<span>고점 ' + fmt(r.peak_date) + ' → 바닥 ' + fmt(r.bottom_date) + (r.bottom_confirmed === false ? ' <span class="muted">(미확정)</span>' : '') + '</span></div>' +
         '<div class="cy2">하락 <b>' + (has(r.decline) ? fmt(r.decline) + '%' : '–') + '</b> · ' + (has(r.bear_days) ? fmt(r.bear_days) + '일' : '–') + '</div>' +
         '<div class="cy2">' + (has(r.top_date)
-          ? '다음 고점 ' + fmt(r.top_date) + ' · 상승 <b>' + (has(r.mult) ? fmt(r.mult) + '배' : '–') + '</b> · ' + (has(r.bull_days) ? fmt(r.bull_days) + '일' : '–')
+          ? '다음 고점 ' + fmt(r.top_date) + (r.top_confirmed === false ? ' <span class="muted">(미확정)</span>' : '') + ' · 상승 <b>' + (has(r.mult) ? fmt(r.mult) + '배' : '–') + '</b> · ' + (has(r.bull_days) ? fmt(r.bull_days) + '일' : '–')
           : '<span class="muted">다음 고점 아직 없음(진행 중)</span>') + '</div></li>';
     }).join('') + '</ol>';
     if (anySyn) h += '<p class="muted small">합성: ETF 상장 전 구간을 기초지수로 재구성한 값입니다.</p>';
@@ -1363,12 +1516,14 @@
     var pt = isObj(sc.parts) ? sc.parts : {};
     h += '<ul class="facts pparts">' +
       '<li>적정가 대비 <b>' + (typeof pt.gap_pct === 'number' ? sgnM(pt.gap_pct) + '%' : '–') + '</b>' + rankWord(pt.gap_rank) + '</li>' +
-      '<li>3년 고점 대비 <b>' + (typeof pt.dd_pct === 'number' ? sgnM(pt.dd_pct) + '%' : '–') + '</b>' + rankWord(pt.dd_rank) + '</li></ul>';
+      '<li>3년 고점 대비 <b>' + (typeof pt.dd_pct === 'number' ? sgnM(pt.dd_pct) + '%' : '–') + '</b>' + rankWord(pt.dd_rank) + '</li>' +
+      (typeof sc.pct === 'number' ? '<li>두 가지를 합쳐 다시 비교한 위치 <b>' + (sc.pct <= 50 ? '하위 ' + fmt(sc.pct) : '상위 ' + fmt(100 - sc.pct)) + '%</b> <span class="muted">→ ' + fmt(sc.score) + '점</span></li>' : '') + '</ul>';
     if (has(sc.text)) h += '<p class="sctext">' + esc(sc.text) + '</p>';
+    if (SIMPLE) return h;
     var v = isObj(sc.validation) ? sc.validation : null;
     var groups = v ? arr(v.groups).filter(isObj) : [];
     if (groups.length) {
-      var pc = function (x) { return typeof x === 'number' ? sgnM(x) + '%' : '–'; };
+      var pc = function (x) { return typeof x === 'number' ? sgnM(Math.abs(x) >= 100 ? Math.round(x) : x) + '%' : '–'; };
       h += '<h4>점수대별로 실제 그 뒤에는</h4>' + table([
         { k: 'label', h: '점수대', f: function (x) { return has(x) ? esc(x) : '–'; } },
         { k: 'n', h: '횟수<small>(월)</small>', cls: 'num' },
@@ -1472,7 +1627,7 @@
         ['고점 이후 경과', has(s.days_from_peak) ? fmt(s.days_from_peak) + '일' : null],
         ['기초지수 낙폭', has(s.underlying_depth_pct) ? sgn(s.underlying_depth_pct) + '%' : null],
         ['바닥 확정에 필요한 기초지수 반등', has(s.confirm_up_pct) ? '+' + fmt(s.confirm_up_pct) + '%' : null],
-        ['이번 하락 깊이 백분위', has(s.decline_pctile) ? fmt(s.decline_pctile) : null]
+        ['과거 분기급 하락과 비교', has(s.decline_n) && has(s.decline_deeper_than) ? '끝난 하락 ' + fmt(s.decline_n) + '번 중 ' + fmt(s.decline_deeper_than) + '번보다 깊음' : null]
       ]) || '');
     }
     return h || null;
@@ -1576,7 +1731,7 @@
       }
       if (parts.length) h += '<p class="state">' + parts.join(' · ') + '</p>';
       if (has(st.direction)) h += '<p class="muted small center">' + esc(st.direction) + '</p>';
-      var pill = scorePill(sc);
+      var pill = SIMPLE ? '' : scorePill(sc);
       if (pill) h += '<p class="center pillrow">' + pill + '</p>';
     }
     return h;
@@ -1600,18 +1755,20 @@
       top += '<div class="card herocard">' + safe(function () { return heroBlock(fd, kind, t.scorecard); }) +
         (kind === 'big' && bigNote ? '<p class="muted small">' + bigNote + ' · <a href="#/info">정보 탭에서 변경</a></p>' : '') +
         (kind === 'big' && fd.generic ? '<p class="muted small">경로모형과 과거 대사이클을 반반 섞은 값입니다 (판단값 가정 없음).</p>' : '') + '</div>';
-      if (fd.phase === 'up') {
+      if (SIMPLE) {
+        /* 심플: 후보 표는 그리지 않는다(예상 범위는 가격 차트 아래에 있다) */
+      } else if (fd.phase === 'up') {
         h += section(kind === 'big' ? '대고점 후보 (이번 상승)' : '고점 후보 (이번 상승)', safe(function () { return topBlock(fd.top); }));
         h += section(kind === 'big' ? '다음 대바닥 후보' : '다음 바닥 후보', safe(function () { return bottomBlock(fd.bottom, kind); }));
       } else {
         h += section(kind === 'big' ? '대바닥 후보' : '바닥 후보', safe(function () { return bottomBlock(fd.bottom, kind); }));
         h += section(kind === 'big' ? '다음 대고점 후보' : '고점 후보', safe(function () { return topBlock(fd.top); }));
       }
-      h += gl('80% 구간');
+      if (!SIMPLE) h += gl('80% 구간');
       var rs = arr(fd.reasons).filter(has);
       if (rs.length) h += section('이유', '<ul class="plain reasons">' + rs.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>');
     }
-    if (kind === 'q') {
+    if (kind === 'q' && !SIMPLE) {
       h += '<section class="card scorecard" id="sc"><h2>이 숫자, 과거에 얼마나 맞았나</h2>' +
         safe(function () { return scoreBlock(t.scorecard, q); }, '과거 검증 자료 없음') + '</section>';
     }
@@ -1628,8 +1785,8 @@
     folds += details('ladder', '격자 사다리', kind === 'big'
       ? (fd ? safe(function () { return ladderBig(fd); }) : na('대단위급 계산 준비 중'))
       : safe(function () { return ladderQ(q, price); }));
-    var cyc = kind === 'big' && fd && arr(fd.cycles).length ? fd.cycles : (q && q.cycles);
-    folds += details('cycles', '과거 사이클 표', safe(function () { return cyclesBlock(cyc); }));
+    var cyc = kind === 'big' ? (fd && fd.cycles) : (q && q.cycles);
+    folds += details('cycles', kind === 'big' ? '과거 대사이클 표' : '과거 사이클 표 (분기급)', safe(function () { return cyclesBlock(cyc); }));
     folds += details('methods', '방법별 결과', kind === 'big'
       ? (fd ? safe(function () { return methodsBig(fd); }) : na('대단위급 계산 준비 중'))
       : safe(function () { return methodsQ(q); }));
@@ -1671,7 +1828,7 @@
     h += '<section class="card" id="pricesec"><h2>가격 차트</h2>' + safe(function () { return priceChart(t); }, '가격 차트 자료 없음') + '</section>';
     if (psc) h += '<section class="card possec" id="pos"><h2>가격 위치 점수</h2>' + safe(function () { return posBlock(psc); }) + '</section>';
     h += '<div id="frame">' + fb.rest + '</div>';
-    h += '<div id="folds">' + foldsBlock(t, info, meta) + '</div>';
+    h += '<div id="folds">' + (SIMPLE ? '' : foldsBlock(t, info, meta)) + '</div>' + simpleNote();
     h += footer(meta);
     return h;
   }
@@ -1686,10 +1843,11 @@
     var topEl = document.getElementById('frametop');
     if (topEl) topEl.innerHTML = fbk.top;
     box.innerHTML = fbk.rest;
-    if (fb) {
+    if (fb && !SIMPLE) {
       fb.innerHTML = foldsBlock(tickerCtx.t, tickerCtx.info, tickerCtx.meta);
       fb.querySelectorAll('details').forEach(function (d) { if (open[d.dataset.k]) d.open = true; });
     }
+    markTw();
   }
 
   /* ---------------- 시장 전망 자세히 ---------------- */
@@ -1817,7 +1975,7 @@
     }));
     var groups = arr(e.groups).filter(isObj);
     econCtx = { items: {} };
-    h += '<section class="card"><h2>지표 묶음</h2>' + (groups.length ? gl('백분위') + groups.map(function (g, gi) {
+    h += '<section class="card x-detail"><h2>지표 묶음</h2>' + (groups.length ? gl('백분위') + groups.map(function (g, gi) {
       var items = arr(g.items).filter(isObj);
       var body = items.length ? items.map(function (it, ii) {
         var key = gi + '-' + ii;
@@ -1928,7 +2086,7 @@
       h += section(sub === 'us' ? '미국 스냅샷' : '주요국 비교', na());
     } else {
       if (has(e.asof)) h += '<p class="muted small">경제 자료 기준 ' + esc(e.asof) + '</p>';
-      h += sub === 'us' ? econSnapshot(e, meta) : econIntl(e);
+      h += sub === 'us' ? econSnapshot(e, meta) + simpleNote() : econIntl(e);
     }
     h += footer(meta);
     return h;
@@ -2027,8 +2185,14 @@
         if (open) scrollTarget = 'm-' + c.id;
         return safe(function () { return marketCard(c, i, open); });
       };
-      if (sp.core.length) h += '<h2 class="secttl">핵심 지표</h2>' + sp.core.map(function (c, i) { return card(c, i); }).join('');
-      if (sp.rest.length) h += '<h2 class="secttl">그 밖의 지표</h2>' + sp.rest.map(function (c, i) { return card(c, sp.core.length + i); }).join('');
+      if (SIMPLE) {
+        var pick = simpleCards(all);
+        var foc = all.filter(function (c) { return has(focus) && String(c.id) === focus && pick.indexOf(c) < 0; });
+        h += '<h2 class="secttl">가장 중요한 지표 ' + pick.length + '가지</h2>' + pick.concat(foc).map(function (c) { return card(c, all.indexOf(c)); }).join('') + simpleNote();
+      } else {
+        if (sp.core.length) h += '<h2 class="secttl">핵심 지표</h2>' + sp.core.map(function (c, i) { return card(c, i); }).join('');
+        if (sp.rest.length) h += '<h2 class="secttl">그 밖의 지표</h2>' + sp.rest.map(function (c, i) { return card(c, sp.core.length + i); }).join('');
+      }
     }
     h += footer(meta);
     return h;
@@ -2038,7 +2202,7 @@
   async function viewInfo() {
     var r = await Promise.all([load('info'), load('meta')]);
     var info = r[0], meta = r[1];
-    var h = '<h1>정보</h1>';
+    var h = '<h1>정보</h1>' + settingsBlock();
     var ip = info || {};
     var sel = currentPreset(info, meta);
     h += section('가정 프리셋', safe(function () {
@@ -2142,6 +2306,11 @@
   var renderSeq = 0;
   async function route() {
     var my = ++renderSeq;
+    if (lock) {
+      app.innerHTML = lockView();
+      document.title = '초대 코드 · 격자 변곡점';
+      return false;
+    }
     var hash = location.hash.replace(/^#\/?/, '');
     var parts = hash.split('/').filter(Boolean).map(function (p) { try { return decodeURIComponent(p); } catch (e) { return p; } });
     var name = parts[0] || 'home';
@@ -2171,6 +2340,7 @@
     if (my !== renderSeq) return false;
     app.innerHTML = html;
     mountIcs();
+    markTw();
     tabs.forEach(function (a) {
       if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
@@ -2178,6 +2348,10 @@
     var titles = { home: '홈', econ: '경제', market: '지표', info: '정보' };
     document.title = ((name === 't' || name === 'g') && parts[1] ? (name === 't' ? parts[1].toUpperCase() : parts[1]) : name === 'outlook' && parts[1] ? '시장 전망' : (titles[tab] || '홈')) + ' · 격자 변곡점';
     return true;
+  }
+  /* 화면보다 넓은 표에는 '옆으로 밀기' 안내를 붙인다 */
+  function markTw() {
+    app.querySelectorAll('.tw').forEach(function (e) { e.classList.toggle('ovf', e.scrollWidth > e.clientWidth + 2); });
   }
   var scrollTarget = null;
   function afterRoute(done) {
@@ -2247,6 +2421,8 @@
     } else if (act === 'toscore') {
       var sc = document.getElementById('sc');
       if (sc) window.scrollTo({ top: sc.getBoundingClientRect().top + window.pageYOffset - 64, behavior: 'smooth' });
+    } else if (act === 'mode') {
+      setMode(v);
     } else if (act === 'preset') {
       lsSet(LS_PRESET, v);
       b.parentNode.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.v === v)); });
@@ -2286,8 +2462,31 @@
     store = {};
     offline = false;
     route().then(function () { toast('새로 고쳤습니다'); });
+    recheck();
   });
-  window.addEventListener('hashchange', function () { route().then(afterRoute); });
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-mode]');
+    if (b) setMode(b.dataset.mode);
+  });
+  app.addEventListener('toggle', function () { markTw(); }, true);
+  app.addEventListener('submit', function (ev) {
+    if (!ev.target || ev.target.id !== 'lockform') return;
+    ev.preventDefault();
+    var inp = document.getElementById('lockcode');
+    var raw = inp ? inp.value : '';
+    var code = normCode(raw);
+    lock = { why: code ? 'wait' : 'empty', val: raw };
+    route();
+    if (!code) return;
+    verify(code).then(function (res) { applyVerify(res, code, raw); });
+  });
+  window.addEventListener('hashchange', function () {
+    if (/^#c=/i.test(location.hash)) {          /* 열려 있는 화면에서 초대 링크를 다시 누른 경우 */
+      boot().then(function () { if (!lock) route().then(afterRoute); });
+      return;
+    }
+    route().then(afterRoute);
+  });
   window.addEventListener('resize', function () {
     Object.keys(ics).forEach(function (id) { if (ics[id].root) icSched(ics[id]); });
   });
@@ -2302,7 +2501,7 @@
   window.addEventListener('online', function () { document.getElementById('netnote').hidden = true; });
   window.addEventListener('offline', function () { document.getElementById('netnote').hidden = false; });
 
-  route().then(function (done) { if (done && scrollTarget) afterRoute(done); });
+  boot();
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     window.addEventListener('load', function () {

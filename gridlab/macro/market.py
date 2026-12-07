@@ -138,7 +138,7 @@ def build():
         if cnn is not None:
             s = cnn[1] if len(cnn[1]) > 30 else pd.Series([cnn[0]], index=[cnn[2]])
             hist = tot if own is not None else s
-            d = _card("feargreed", "공포탐욕지수", s, "점", hist, R, "자체 계산 기준 분포", digits=0, value=cnn[0])
+            d = _card("feargreed", "공포탐욕지수", s, "점", hist, R, "자체 계산 분포", digits=0, value=cnn[0])
             d.update(source="CNN", own_calc=None if own is None else int(round(tot.iloc[-1])), components=None if own is None else comps)
             d["pctile"] = None if own is None else d["pctile"]
             d["band"] = "극단" if cnn[0] <= 25 or cnn[0] >= 75 else ("낮음" if cnn[0] < 45 else ("높음" if cnn[0] > 55 else "보통"))

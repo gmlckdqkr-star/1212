@@ -20,7 +20,13 @@
 <body>
 <header class="top">
   <a class="brand" href="#/">격자 변곡점</a>
-  <button type="button" class="iconbtn" id="refresh" aria-label="새로 고침" title="새로 고침">↻</button>
+  <div class="topact">
+    <div class="modeseg" role="group" aria-label="화면 보기">
+      <button type="button" data-mode="simple" aria-pressed="false">심플</button>
+      <button type="button" data-mode="detail" aria-pressed="true">자세히</button>
+    </div>
+    <button type="button" class="iconbtn" id="refresh" aria-label="새로 고침" title="새로 고침">↻</button>
+  </div>
 </header>
 <div id="netnote" class="banner off" role="status" hidden>오프라인: 마지막 결과를 보여 줍니다</div>
 <main id="app" tabindex="-1" aria-live="polite">
