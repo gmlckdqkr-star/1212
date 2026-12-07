@@ -2,22 +2,31 @@ name: probe-sources
 on:
   push:
     branches: [claude/project-thread-bu8wdq]
-    paths: ['probe/probe.py', '.github/workflows/probe.yml']
+    paths: ['probe/p_*.py', '.github/workflows/probe.yml']
 permissions:
   contents: write
+concurrency: { group: probe, cancel-in-progress: true }
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
       - run: pip install -q numpy pandas requests yfinance
-      - run: python probe/probe.py
+      - { name: bench, run: python probe/p_bench.py, timeout-minutes: 5, continue-on-error: true }
+      - { name: yahoo, run: python probe/p_yahoo.py, timeout-minutes: 5, continue-on-error: true }
+      - { name: oecd_money, run: python probe/p_oecd_money.py, timeout-minutes: 4, continue-on-error: true }
+      - { name: oecd_cpi, run: python probe/p_oecd_cpi.py, timeout-minutes: 4, continue-on-error: true }
+      - { name: ecb, run: python probe/p_ecb.py, timeout-minutes: 3, continue-on-error: true }
+      - { name: bis, run: python probe/p_bis.py, timeout-minutes: 3, continue-on-error: true }
+      - { name: pages, run: python probe/p_pages.py, timeout-minutes: 4, continue-on-error: true }
+      - { name: fred, run: python probe/p_fred.py, timeout-minutes: 12, continue-on-error: true }
       - name: commit result
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add probe/result.json
-          git commit -m "probe result [skip ci]" && git push
+          git add probe/res_*.json || true
+          git commit -m "probe result [skip ci]" && git pull --rebase -q && git push
