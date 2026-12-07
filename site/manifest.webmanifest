@@ -1,6 +1,6 @@
 {
-  "name": "격자 변곡점",
-  "short_name": "변곡점",
+  "name": "CH바닥탐지",
+  "short_name": "CH바닥탐지",
   "description": "ETF 바닥·고점 확률 참고 자료 (투자 조언 아님)",
   "lang": "ko",
   "start_url": "./",
