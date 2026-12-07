@@ -1,8 +1,13 @@
 {
  "asof": "2026-12-04",
- "generated_at": "2026-12-07T11:54:26Z",
+ "generated_at": "2026-12-07T12:31:01Z",
  "data_time_note": "2026-12-04(금) 미국 장 마감 기준",
- "warnings": [],
+ "warnings": [
+  {
+   "level": "warn",
+   "text": "ECB(유로존 통화량·물가): 실패: M3 → 마지막 정상값 사용"
+  }
+ ],
  "changes_today": [],
  "ok": true,
  "preset": "neutral",
