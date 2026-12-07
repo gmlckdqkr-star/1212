@@ -539,3 +539,73 @@ svg.icsvg { touch-action: pan-y; cursor: crosshair; }
 .timeline { display: block; margin: 0 0 4px; padding: 0 2px; }
 .timeline .dtime { margin: 0; font-size: 13.5px; color: var(--muted); }
 .timeline .dtime b { font-weight: 600; color: var(--text); }
+
+/* 홈: 시장 전망 네 칸 */
+.ogrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ocard {
+  display: flex; flex-direction: column; gap: 2px; min-width: 0; min-height: 44px;
+  background: var(--card2); border-radius: 12px; padding: 12px; text-decoration: none; color: var(--text); border: 1px solid transparent;
+}
+.ocard:active { border-color: var(--accent); }
+.oname { font-size: 14px; color: var(--muted); font-weight: 600; }
+.oval { font-size: 30px; font-weight: 700; line-height: 1.15; }
+.oval small { font-size: 15px; font-weight: 500; margin-left: 1px; color: var(--muted); }
+.oshort { font-size: 13.5px; }
+.orow { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 2px; }
+.obase { font-size: 13.5px; color: var(--muted); white-space: nowrap; }
+.orow .spark { width: 60px; height: 22px; }
+.ochip { margin-top: 4px; min-height: 22px; }
+.ochip .badge { font-size: 12px; padding: 1px 7px; white-space: normal; }
+.badge.muted { color: var(--muted); }
+
+/* 전망 자세히 */
+.odef { font-size: 16px; }
+.ovs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.ovs > div { background: var(--card2); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; }
+.ovs span { font-size: 13.5px; }
+.ovs b { font-size: 34px; line-height: 1.15; }
+.ovs b small { font-size: 16px; font-weight: 500; color: var(--muted); margin-left: 1px; }
+.ovs b.obase2 { color: var(--muted); }
+.overd { margin: 4px 0 6px; }
+
+/* 홈: 분야별 목차 */
+.slist { display: flex; flex-direction: column; gap: 8px; }
+.srow {
+  display: block; text-decoration: none; color: var(--text); background: var(--card2);
+  border-radius: 12px; padding: 10px 12px; min-height: 48px; border: 1px solid transparent;
+}
+.srow:active { border-color: var(--accent); }
+.shead { display: flex; align-items: baseline; gap: 8px; }
+.shead b { font-size: 17px; }
+.shead .muted { font-size: 13.5px; }
+.schev { margin-left: auto; color: var(--muted); font-size: 20px; line-height: 1; }
+.schips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pchip { font-size: 13px; line-height: 1.4; padding: 2px 8px; border-radius: 8px; white-space: nowrap; font-weight: 600; }
+.pchip b { font-weight: 800; }
+.pchip.ok { background: var(--accent-fill); color: var(--text); border: 1px solid transparent; }
+.pchip.ref { border: 1px dashed var(--muted); color: var(--muted); }
+.pchip.none { border: 1px solid var(--line); color: var(--muted); }
+
+/* 위치 점수 알약 */
+.ppill { display: inline-flex; align-items: baseline; gap: 3px; font-size: 13px; line-height: 1.4; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.ppill b { font-size: 14px; }
+.ppill small { font-size: 11.5px; margin-left: 2px; opacity: 0.85; }
+.ppill.ok { background: var(--accent-fill); color: var(--text); border: 1px solid transparent; }
+.ppill.ref { border: 1px dashed var(--muted); color: var(--muted); background: transparent; }
+button.ppill { min-height: 44px; align-items: center; padding: 0 14px; cursor: pointer; }
+
+/* 종목: 가격 위치 점수 */
+.phead { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.pnum { font-size: 34px; line-height: 1.1; }
+.pnum small { font-size: 16px; color: var(--muted); font-weight: 500; }
+.plab { font-size: 17px; font-weight: 700; }
+.pscale { margin: 0 0 6px; }
+.pcells { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.pcells i { display: flex; align-items: center; justify-content: center; height: 26px; border-radius: 5px; background: var(--card2);
+  font-style: normal; font-size: 14px; font-weight: 800; }
+.pcells i.on { background: var(--accent); color: var(--bg); }
+.pends { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-top: 3px; }
+.pparts { margin-top: 6px; }
+table.ptable td { white-space: nowrap; }
+.lead-sec table.ptable thead th, table.ptable thead th { white-space: normal; min-width: 3em; }
+.thead .tbadges { align-items: center; }

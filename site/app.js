@@ -103,7 +103,8 @@
     '확인선': '저점을 깨기 전에 이 가격을 회복하면 바닥 확정 확률이 이렇게 오릅니다',
     '80% 구간': '과거 검증에서 실제 값이 약 80% 들어온 범위',
     '백분위': '과거 기록 중 지금 값보다 낮았던 비율(높을수록 역사적으로 높은 편)',
-    '괴리율': '현재가가 적정가 중간값에서 떨어진 정도'
+    '괴리율': '현재가가 적정가 중간값에서 떨어진 정도',
+    '위치': '가격 위치 점수. 자기 과거 가격과 견줘 1이면 싼 편, 10이면 비싼 편. 검증됨: 과거에 낮은 점수 뒤 1년 수익이 더 좋았음 · 참고만: 그렇지 않았음'
   };
   var seen = {};
   function gl() {
@@ -308,10 +309,11 @@
      두 손가락 벌리기/모으기: 기간 확대/축소, 확대한 뒤 옆으로 밀기: 이동, 두 번 누르기: 원래대로
      세로로 밀면 화면이 그대로 스크롤된다(touch-action: pan-y). */
   var DAY = 864e5, YEAR = 365.25 * DAY;
-  var LS_PER = { price: 'gv_per_price', ind: 'gv_per_ind' };
+  var LS_PER = { price: 'gv_per_price', ind: 'gv_per_ind', out: 'gv_per_out', pos: 'gv_per_pos' };
   var PRICE_PERS = [['1m', '1M', 30.5 * DAY], ['3m', '3M', 91.5 * DAY], ['6m', '6M', 183 * DAY], ['1y', '1Y', YEAR],
     ['3y', '3Y', 3 * YEAR], ['5y', '5Y', 5 * YEAR], ['all', '전체', 0]];
   var IND_PERS = [['1y', '1년', YEAR], ['5y', '5년', 5 * YEAR], ['all', '전체', 0]];
+  var OUT_PERS = [['1y', '1년', YEAR], ['5y', '5년', 5 * YEAR], ['10y', '10년', 10 * YEAR], ['all', '전체', 0]];
   var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
   var ics = {};
   var icSeq = 0;
@@ -503,10 +505,14 @@
       yLo = lo / 1.06; yHi = hi * 1.06;
       ticks = logTicks(yLo, yHi);
       if (ticks.length < 2) ticks = linTicks(yLo, yHi, 4);
+    } else if (Array.isArray(o.yFix)) {
+      /* 고정 세로축 (예: 위치 점수 1~10) */
+      yLo = o.yFix[0]; yHi = o.yFix[1];
+      ticks = arr(o.yTicks).length ? o.yTicks : linTicks(yLo, yHi, 4);
     } else {
       var pad = (hi - lo) * 0.1 || Math.abs(hi) * 0.05 || 1;
       yLo = lo - pad; yHi = hi + pad;
-      if (price && yLo < 0 && lo >= 0) yLo = 0;
+      if ((price || o.pos) && yLo < 0 && lo >= 0) yLo = 0;
       ticks = linTicks(yLo, yHi, 4);
     }
     var nTop = boxes.filter(function (x) { return x.type === 'top'; }).length, nBot = boxes.length - nTop;
@@ -554,7 +560,10 @@
       flush();
     }
     var d = '';
-    for (var k = 0; k < pts.length; k++) d += (k ? 'L' : 'M') + x(pts[k][0]).toFixed(1) + ' ' + y(pts[k][1]).toFixed(1);
+    for (var k = 0; k < pts.length; k++) {
+      if (o.step && k) d += 'L' + x(pts[k][0]).toFixed(1) + ' ' + y(pts[k - 1][1]).toFixed(1);
+      d += (k ? 'L' : 'M') + x(pts[k][0]).toFixed(1) + ' ' + y(pts[k][1]).toFixed(1);
+    }
 
     var mk = '';
     arr(o.pivots).forEach(function (p) {
@@ -921,7 +930,7 @@
       '<span class="mrv">' + fmt(c.value) + '<small>' + esc(c.unit || '') + '</small></span>' +
       '<span class="mrb">' + (has(c.band) ? esc(c.band) : '') + '</span></a>';
   }
-  var CHECK = { '좋음': ['검증 좋음', 'good'], '보통': ['검증 보통', 'mid'], '주의': ['검증 주의', 'warn'], 'none': ['검증 없음', 'muted'] };
+  var CHECK = { '좋음': ['확률 검증 좋음', 'good'], '보통': ['확률 검증 보통', 'mid'], '주의': ['확률 검증 주의', 'warn'], 'none': ['확률 검증 없음', 'muted'] };
   function checkBadge(v) {
     if (!has(v)) return '';
     var c = CHECK[v] || ['검증 ' + v, 'muted'];
@@ -949,7 +958,7 @@
   function tickerBtn(t) {
     if (!isObj(t) || !has(t.ticker)) return '';
     var l = isObj(t.lines) ? t.lines : {};
-    var badges = checkBadge(t.check) + (t.uncertain ? badge('불확실성 큼', 'warn') : '');
+    var badges = posPill(t.score, t.score_ok) + checkBadge(t.check) + (t.uncertain ? badge('불확실성 큼', 'warn') : '');
     return '<a class="tbtn" href="#/t/' + encodeURIComponent(t.ticker) + '">' +
       '<span class="trow"><span class="tid"><b>' + esc(t.ticker) + '</b><span class="tname">' + esc(t.name || '') + '</span></span>' +
       '<span class="tpx"><b>' + fmt(t.price) + '</b>' + chg(t.chg_1d, '%') + '</span></span>' +
@@ -959,19 +968,6 @@
       (badges ? '<span class="tbadges">' + badges + '</span>' : '') +
       '</a>';
   }
-  function tickerGroups(list) {
-    var order = [], by = {};
-    list.forEach(function (t) {
-      var g = has(t.group) ? String(t.group) : '';
-      if (!by[g]) { by[g] = []; order.push(g); }
-      by[g].push(t);
-    });
-    if (order.length === 1 && order[0] === '') return '<div class="tlist">' + list.map(tickerBtn).join('') + '</div>';
-    return order.map(function (g) {
-      return '<h3 class="grp">' + esc(g || '그 밖의 종목') + ' <span class="muted">' + by[g].length + '</span></h3><div class="tlist">' + by[g].map(tickerBtn).join('') + '</div>';
-    }).join('');
-  }
-
   /* 마지막 계산 뒤 지난 시간. 평일마다 계산하므로 주말을 넘겨도 약 3일. 100시간을 넘으면 멈춘 것으로 본다.
      계산이 멈추면 자료 파일도 그대로라서, 멈췄는지는 화면에서 지금 시각과 비교해 판단한다. */
   function staleHours(meta) {
@@ -1010,9 +1006,66 @@
     return h || null;
   }
 
+  /* ---------------- 시장 전망 (outlook.json) ---------------- */
+  var VERD = { good: 'good', same: 'mid', worse: 'warn', none: 'muted' };
+  function verdLabel(v) { return has(v && v.label) ? String(v.label).replace(/^검증:\s*/, '') : null; }
+  function vChip(v) {
+    if (!isObj(v) || !has(v.key)) return '';
+    var txt = v.key === 'worse' ? '평소 빈도 우선 참고' : v.key === 'none' ? '검증 없음' : (verdLabel(v) || (v.key === 'good' ? '평소보다 나음' : '평소와 비슷'));
+    return badge(txt, VERD[v.key] || 'muted');
+  }
+  function outItems(o) { return arr(o && o.items).filter(function (it) { return isObj(it) && has(it.id); }); }
+  function outSpark(it) {
+    var s = isObj(it.series) ? it.series : {};
+    var k = ['10y', '5y', '1y', 'all'].filter(function (k) { return arr(s[k]).length >= 2; })[0];
+    return k ? spark(s[k]) : '';
+  }
+  function outCard(it) {
+    var base = has(it.base) ? it.base + '%' : '–';
+    return '<a class="ocard" href="#/outlook/' + encodeURIComponent(it.id) + '" aria-label="' +
+      esc((it.name || '') + ' ' + (has(it.p) ? it.p + '%' : '자료 없음') + ', 평소 ' + base + ', 자세히 보기') + '">' +
+      '<span class="oname">' + esc(it.name || '–') + '</span>' +
+      '<span class="oval">' + (has(it.p) ? fmt(it.p) + '<small>%</small>' : '–') + '</span>' +
+      '<span class="oshort">' + esc(it.short || '') + '</span>' +
+      '<span class="orow"><span class="obase">평소 ' + esc(base) + '</span>' + outSpark(it) + '</span>' +
+      '<span class="ochip">' + vChip(it.verdict) + '</span></a>';
+  }
+  function outlookBlock(o) {
+    var items = outItems(o);
+    if (!items.length) return '';
+    return '<section class="card lead-sec outlook"><h2>시장 전망</h2><div class="ogrid">' + items.map(outCard).join('') + '</div>' +
+      '<p class="muted small tapnote">큰 숫자는 모형 확률, ‘평소’는 과거 아무 날이나 골랐을 때의 빈도입니다.</p></section>';
+  }
+
+  /* ---------------- 종목 묶음 (분야별 목차) ---------------- */
+  function grpName(t) { return has(t.group) ? String(t.group) : '그 밖의 종목'; }
+  function groupsOf(list) {
+    var order = [], by = {};
+    list.forEach(function (t) {
+      var g = grpName(t);
+      if (!by[g]) { by[g] = []; order.push(g); }
+      by[g].push(t);
+    });
+    return { order: order, by: by };
+  }
+  function posChip(t) {
+    var sc = typeof t.score === 'number' ? t.score : null;
+    return '<span class="pchip ' + (sc == null ? 'none' : t.score_ok ? 'ok' : 'ref') + '">' + esc(t.ticker) + (sc == null ? '' : ' <b>' + fmt(sc) + '</b>') + '</span>';
+  }
+  function sectorRows(list) {
+    var g = groupsOf(list);
+    return '<div class="slist">' + g.order.map(function (name) {
+      var ts = g.by[name];
+      return '<a class="srow" href="#/g/' + encodeURIComponent(name) + '">' +
+        '<span class="shead"><b>' + esc(name) + '</b><span class="muted">' + ts.length + '개</span><span class="schev" aria-hidden="true">›</span></span>' +
+        '<span class="schips">' + ts.map(posChip).join('') + '</span></a>';
+    }).join('') + '</div>' +
+      '<p class="muted small tapnote">숫자는 가격 위치 1(쌈)~10(비쌈). 색이 찬 칸은 과거 검증을 통과한 점수, 빈 칸은 참고만.</p>';
+  }
+
   async function viewHome() {
-    var r = await Promise.all([load('meta'), load('tickers'), load('market'), load('econ')]);
-    var meta = r[0], tk = r[1], market = r[2], econ = r[3];
+    var r = await Promise.all([load('meta'), load('tickers'), load('market'), load('econ'), load('outlook')]);
+    var meta = r[0], tk = r[1], market = r[2], econ = r[3], outlook = r[4];
     var h = '<h1 class="sr">홈</h1>';
     /* 1. 자료 시각과 경고 — 경고가 없으면 한 줄로만 */
     var staleH = staleHours(meta);
@@ -1030,6 +1083,9 @@
     }
     h += '</section>';
 
+    /* 1-1. 시장 전망 (자료가 없으면 그리지 않음) */
+    try { h += outlookBlock(outlook); } catch (e) { if (window.console && console.warn) console.warn('outlook', e); }
+
     /* 2. 지금 눈여겨볼 것 */
     var fb = focusBlock(tk, market);
     if (fb) h += '<section class="card lead-sec focus"><h2>지금 눈여겨볼 것</h2>' + fb + '</section>';
@@ -1041,7 +1097,7 @@
       return '<div class="mgrid">' + sp.core.map(marketMini).join('') + '</div><p class="muted small tapnote">카드를 누르면 기간별 추이 차트가 열립니다.</p>';
     }) + '</section>';
 
-    /* 3. 종목 (묶음별) */
+    /* 3. 종목 (분야별 목차) */
     h += '<section class="card lead-sec"><h2>종목</h2>' + safe(function () {
       var list = arr(tk && tk.tickers).filter(isObj);
       if (!list.length) {
@@ -1049,7 +1105,7 @@
           return '<a href="#/t/' + s + '">' + s + '</a>';
         }).join('') + '</div>';
       }
-      return gl('분기급', '대단위급') + tickerGroups(list);
+      return sectorRows(list);
     }) + '</section>';
 
     /* 4. 그 밖의 것 */
@@ -1253,6 +1309,71 @@
         fmt(b.p[0]) + ' ~ ' + fmt(b.p[1]) + (has(b.when) ? ' · ' + esc(b.when) : '') + '</li>';
     }).join('') + '</ul>' : '';
     return c + legend + boxList;
+  }
+
+  /* 가격 위치 점수: 1 = 자기 과거 중 싼 편, 10 = 비싼 편 (사고팔 신호 아님) */
+  function posPill(score, ok, btn) {
+    if (typeof score !== 'number') return '';
+    var inner = '위치 <b>' + fmt(score) + '</b>/10 <small>' + (ok ? '검증됨' : '참고만') + '</small>';
+    var cls = 'ppill ' + (ok ? 'ok' : 'ref');
+    return btn ? '<button type="button" class="' + cls + '" data-act="topos" aria-label="가격 위치 ' + esc(score) + '/10, ' + (ok ? '검증됨' : '참고만') + ', 설명으로 이동">' + inner + '</button>'
+      : '<span class="' + cls + '">' + inner + '</span>';
+  }
+  function sgnM(v) { return typeof v !== 'number' ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v)); }
+  function rankWord(r) {
+    if (typeof r !== 'number') return '';
+    return ' <span class="muted">(자기 과거 중 ' + (r <= 50 ? '하위 ' + fmt(r) : '상위 ' + fmt(Math.round((100 - r) * 10) / 10)) + '%)</span>';
+  }
+  function posScale(n) {
+    var cells = '';
+    for (var i = 1; i <= 10; i++) cells += '<i class="' + (i === n ? 'on' : '') + '">' + (i === n ? fmt(n) : '') + '</i>';
+    return '<div class="pscale" role="img" aria-label="1(쌈)부터 10(비쌈) 가운데 ' + esc(n) + '"><div class="pcells">' + cells + '</div>' +
+      '<div class="pends"><span>1 쌈</span><span>10 비쌈</span></div></div>';
+  }
+  function bandHas(label, n) {
+    var m = /^(\d+)\s*~\s*(\d+)$/.exec(String(label || ''));
+    return !!m && typeof n === 'number' && n >= +m[1] && n <= +m[2];
+  }
+  function posBlock(sc) {
+    if (!isObj(sc)) return null;
+    if (typeof sc.score !== 'number') return '<p class="muted">' + esc(has(sc.reason) ? sc.reason : '자료 없음') + '</p>';
+    var ok = !!sc.validated;
+    var h = '<p class="phead"><b class="pnum">' + fmt(sc.score) + '<small>/10</small></b>' +
+      (has(sc.label) ? ' <span class="plab">' + esc(sc.label) + '</span>' : '') + ' ' + (ok ? badge('검증됨', 'good') : badge('참고만', 'mid')) + '</p>';
+    h += posScale(sc.score);
+    var pt = isObj(sc.parts) ? sc.parts : {};
+    h += '<ul class="facts pparts">' +
+      '<li>적정가 대비 <b>' + (typeof pt.gap_pct === 'number' ? sgnM(pt.gap_pct) + '%' : '–') + '</b>' + rankWord(pt.gap_rank) + '</li>' +
+      '<li>3년 고점 대비 <b>' + (typeof pt.dd_pct === 'number' ? sgnM(pt.dd_pct) + '%' : '–') + '</b>' + rankWord(pt.dd_rank) + '</li></ul>';
+    if (has(sc.text)) h += '<p class="sctext">' + esc(sc.text) + '</p>';
+    var v = isObj(sc.validation) ? sc.validation : null;
+    var groups = v ? arr(v.groups).filter(isObj) : [];
+    if (groups.length) {
+      var pc = function (x) { return typeof x === 'number' ? sgnM(x) + '%' : '–'; };
+      h += '<h4>점수대별로 실제 그 뒤에는</h4>' + table([
+        { k: 'label', h: '점수대', f: function (x) { return has(x) ? esc(x) : '–'; } },
+        { k: 'n', h: '횟수<small>(월)</small>', cls: 'num' },
+        { k: 'mean1', h: '1년 뒤 평균', cls: 'num', f: pc },
+        { k: 'median1', h: '중앙', cls: 'num', f: pc },
+        { k: 'up1', h: '오른 비율', cls: 'num', f: function (x) { return pct(x); } },
+        { k: 'worst1', h: '나쁜 경우<small>(하위 10%)</small>', cls: 'num', f: pc },
+        { k: 'mean3', h: '3년 뒤 평균', cls: 'num', f: pc }
+      ], groups, { cls: 'small ptable', rowCls: function (r) { return bandHas(r.label, sc.score) ? 'nowrow' : ''; } });
+      var cap = [];
+      if (has(v.first)) cap.push('검증 기간 ' + esc(v.first) + '~' + esc(v.last || ''));
+      if (has(v.n)) cap.push(fmt(v.n) + '개월');
+      cap.push('색칠한 줄이 지금 점수대');
+      h += '<p class="muted small">' + cap.join(' · ') + '</p>';
+      if (sc.synthetic) h += '<p class="muted small">ⓘ 레버리지 ETF는 기초지수로 만든 비슷한 가격 흐름으로 검증했습니다.</p>';
+      if (!ok && has(v.reason) && String(sc.text || '').indexOf(v.reason) < 0) h += '<p class="muted small">' + esc(v.reason) + '</p>';
+    }
+    var hp = tsPts(sc.history);
+    if (hp.length >= 2) {
+      var ic = icCreate({ kind: 'pos', srcs: [mkSrc(hp, false)], pers: [['5y', '5년', 5 * YEAR], ['10y', '10년', 10 * YEAR], ['all', '전체', 0]],
+        def: '10y', unit: '점', name: '가격 위치 점수', yFix: [0.5, 10.5], yTicks: [1, 5, 10], step: true });
+      if (ic) h += '<h4>점수 흐름 (월말)</h4>' + ic;
+    }
+    return h;
   }
 
   /* 과거 검증 성적표 */
@@ -1509,6 +1630,8 @@
     }
     var unc = (row && row.uncertain) || get(t, 'quarterly.uncertain');
     var chk = row ? checkBadge(row.check) : '';
+    var psc = isObj(t.score) ? t.score : null;
+    chk = (psc ? posPill(psc.score, !!psc.validated, true) : row ? posPill(row.score, row.score_ok, true) : '') + chk;
     h += '<header class="thead"><h1>' + esc(t.ticker || sym) + ' <span class="tname">' + esc(t.name || '') + '</span></h1>' +
       '<p class="tprice"><b>' + fmt(t.price) + '</b> ' + chg(t.chg_1d, '%') + '</p>' +
       ((unc || chk) ? '<p class="tbadges">' + chk + (unc ? badge('불확실성 큼', 'warn') : '') + '</p>' : '') +
@@ -1527,6 +1650,7 @@
     var fb = frameBlock(t, info, meta);
     h += '<div id="frametop">' + fb.top + '</div>';
     h += '<section class="card" id="pricesec"><h2>가격 차트</h2>' + safe(function () { return priceChart(t); }, '가격 차트 자료 없음') + '</section>';
+    if (psc) h += '<section class="card possec" id="pos"><h2>가격 위치 점수</h2>' + safe(function () { return posBlock(psc); }) + '</section>';
     h += '<div id="frame">' + fb.rest + '</div>';
     h += '<div id="folds">' + foldsBlock(t, info, meta) + '</div>';
     h += footer(meta);
@@ -1547,6 +1671,66 @@
       fb.innerHTML = foldsBlock(tickerCtx.t, tickerCtx.info, tickerCtx.meta);
       fb.querySelectorAll('details').forEach(function (d) { if (open[d.dataset.k]) d.open = true; });
     }
+  }
+
+  /* ---------------- 시장 전망 자세히 ---------------- */
+  async function viewOutlook(id) {
+    var r = await Promise.all([load('outlook'), load('meta')]);
+    var o = r[0], meta = r[1];
+    var it = outItems(o).filter(function (x) { return String(x.id) === id; })[0];
+    var h = '<p class="back"><a href="#/" class="backlink">‹ 홈</a></p>';
+    if (!it) return h + '<h1>시장 전망</h1>' + na('이 전망 자료 없음') + footer(meta);
+    h += '<header class="thead"><h1>' + esc(it.name || id) + (has(it.short) ? ' <span class="tname">' + esc(it.short) + '</span>' : '') + '</h1>' +
+      '<p class="muted small">' + (has(it.asof) ? esc(it.asof) + ' 기준' : '기준일 자료 없음') + ' · 자료 기준 ' + dataTime(meta, o) + '</p></header>';
+    var v = isObj(it.verdict) ? it.verdict : {};
+    h += '<section class="card ohero">' + (has(it.definition) ? '<p class="odef">' + esc(it.definition) + '</p>' : '') +
+      '<div class="ovs"><div><span class="muted">모형 확률</span><b>' + (has(it.p) ? fmt(it.p) + '<small>%</small>' : '–') + '</b></div>' +
+      '<div><span class="muted">평소 빈도</span><b class="obase2">' + (has(it.base) ? fmt(it.base) + '<small>%</small>' : '–') + '</b></div></div>' +
+      (has(v.key) ? '<p class="overd">' + badge(verdLabel(v) || '검증', VERD[v.key] || 'muted') + '</p>' : '') +
+      (has(v.text) ? '<p class="sctext">' + esc(v.text) + '</p>' : '') + '</section>';
+    h += section('과거에 이렇게 예측했을 때 실제로는', safe(function () {
+      var my = isObj(it.my_bin) ? it.my_bin.bin : it.my_bin;
+      var isMy = function (row) { return has(my) && row.bin === my; };
+      var tb = table([
+        { k: 'bin', h: '예측 구간', f: function (x, row) { return brk(x) + (isMy(row) ? ' ' + badge('지금', 'good') : ''); } },
+        { k: 'n', h: '횟수', cls: 'num' },
+        { k: 'pred', h: '평균 예측', cls: 'num', f: function (x) { return pct(x); } },
+        { k: 'real', h: '실제 빈도', cls: 'num', f: function (x) { return '<b>' + pct(x) + '</b>'; } }
+      ], it.calibration, { cls: 'score', rowCls: function (row) { return isMy(row) ? 'nowrow' : ''; } });
+      if (!tb) return null;
+      var cap = [];
+      var pr = arr(it.period);
+      if (has(pr[0])) cap.push('검증 기간 ' + esc(pr[0]) + '~' + esc(pr[1] || '') + '년');
+      if (has(it.n)) cap.push(fmt(it.n) + '번 검증');
+      cap.push('평균 예측과 실제 빈도가 가까울수록 잘 맞은 것');
+      return tb + '<p class="muted small">' + cap.join(' · ') + '</p>';
+    }, '검증 표 자료 없음'));
+    h += section('지난 흐름', safe(function () {
+      var ser = isObj(it.series) ? it.series : {};
+      var keys = OUT_PERS.map(function (p) { return p[0]; }).filter(function (k) { return tsPts(ser[k]).length >= 2; });
+      if (!keys.length) return null;
+      var srcs = keys.map(function (k) { return mkSrc(tsPts(ser[k]), false); });
+      var pers = OUT_PERS.filter(function (p) { return keys.indexOf(p[0]) >= 0; });
+      return icCreate({ kind: 'out', srcs: srcs, pers: pers, def: keys[0], unit: '%', name: it.name || '', pos: true });
+    }, '추이 자료 없음'));
+    var foot = (has(it.basis) ? '<p class="small">' + esc(it.basis) + '</p>' : '') + (has(o.note) ? '<p class="muted small">' + esc(o.note) + '</p>' : '');
+    if (foot) h += section('계산 방법', foot, 'quiet');
+    h += footer(meta);
+    return h;
+  }
+
+  /* ---------------- 종목 묶음 화면 ---------------- */
+  async function viewGroup(name) {
+    var r = await Promise.all([load('tickers'), load('meta')]);
+    var tk = r[0], meta = r[1];
+    var list = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker) && grpName(t) === name; });
+    var h = '<p class="back"><a href="#/" class="backlink">‹ 홈</a></p>';
+    h += '<header class="thead"><h1>' + esc(name || '종목') + (list.length ? ' <span class="tname">' + list.length + '개</span>' : '') + '</h1>' +
+      '<p class="muted small">자료 기준 ' + dataTime(meta, tk) + '</p></header>';
+    if (!list.length) return h + na('이 묶음 자료 없음') + footer(meta);
+    h += '<section class="card lead-sec">' + gl('분기급', '대단위급', '위치') + '<div class="tlist">' + list.map(tickerBtn).join('') + '</div></section>';
+    h += footer(meta);
+    return h;
   }
 
   /* ---------------- 경제 ---------------- */
@@ -1954,7 +2138,9 @@
         if (state.sym !== parts[1]) { state.sym = parts[1]; state.frame = 'q'; }
         html = await viewTicker(parts[1].toUpperCase().replace(/[^A-Z0-9.\-]/g, ''));
         tab = 'home';
-      } else if (name === 'econ') html = await viewEcon(parts[1]);
+      } else if (name === 'outlook' && parts[1]) { html = await viewOutlook(parts[1]); tab = 'home'; }
+      else if (name === 'g' && parts[1]) { html = await viewGroup(parts[1]); tab = 'home'; }
+      else if (name === 'econ') html = await viewEcon(parts[1]);
       else if (name === 'market') html = await viewMarket(parts[1]);
       else if (name === 'info') html = await viewInfo();
       else { html = await viewHome(); tab = 'home'; }
@@ -1970,7 +2156,7 @@
     });
     document.getElementById('netnote').hidden = !offline;
     var titles = { home: '홈', econ: '경제', market: '지표', info: '정보' };
-    document.title = (name === 't' && parts[1] ? parts[1].toUpperCase() : (titles[tab] || '홈')) + ' · 격자 변곡점';
+    document.title = ((name === 't' || name === 'g') && parts[1] ? (name === 't' ? parts[1].toUpperCase() : parts[1]) : name === 'outlook' && parts[1] ? '시장 전망' : (titles[tab] || '홈')) + ' · 격자 변곡점';
     return true;
   }
   var scrollTarget = null;
@@ -2035,6 +2221,9 @@
       marketCtx.alt[b.dataset.k] = v;
       var mb = document.getElementById('mc-' + b.dataset.k);
       if (mb) { mb.innerHTML = marketChart(b.dataset.k); mountIcs(); }
+    } else if (act === 'topos') {
+      var ps = document.getElementById('pos');
+      if (ps) window.scrollTo({ top: ps.getBoundingClientRect().top + window.pageYOffset - 64, behavior: 'smooth' });
     } else if (act === 'toscore') {
       var sc = document.getElementById('sc');
       if (sc) window.scrollTo({ top: sc.getBoundingClientRect().top + window.pageYOffset - 64, behavior: 'smooth' });
