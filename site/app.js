@@ -1893,7 +1893,7 @@
     return { d: t.big, note: note };
   }
 
-  function heroBlock(fd, kind, sc) {
+  function heroBlock(fd, kind, sc, pos) {
     var up = fd.phase === 'up';
     var p = up ? get(fd, 'p_top_in.value') : get(fd, 'p_bottom_in.value');
     var st = isObj(fd.state) ? fd.state : {};
@@ -1926,6 +1926,16 @@
       }
       if (parts.length) h += '<p class="state">' + parts.join(' · ') + '</p>';
       if (has(st.direction)) h += '<p class="muted small center">' + esc(st.direction) + '</p>';
+      /* 이 확률(몇 주~몇 달 파동)과 가격 위치(긴 과거와 견준 수준)는 보는 기간이 다르다는 점을 밝힌다 */
+      var scn = isObj(pos) && typeof pos.score === 'number' ? pos.score : null;
+      h += '<p class="muted small center">' + (up ? '이번 상승의 최고가가 고점으로 굳었을 가능성입니다.'
+        : '직전 저점' + (has(st.prior_low) ? '(' + fmt(st.prior_low) + ')' : '') + '이 이번 하락의 바닥으로 굳었을 가능성입니다.') +
+        ' 몇 주에서 몇 달짜리 파동을 보는 숫자입니다. 가격이 싼지 비싼지는 가격 위치가 따로 보여 줍니다.</p>';
+      if (has(p) && scn != null && p >= 60 && (up ? scn <= 4 : scn >= 7)) {
+        h += '<p class="small center">' + (up
+          ? '가격 위치는 낮은 편(' + fmt(scn) + '/10)인데 고점 확률이 높게 나옵니다. 낮은 수준에서 생긴 반등이 끝났을 가능성이 높다는 뜻이라 서로 어긋나지 않습니다.'
+          : '가격 위치는 높은 편(' + fmt(scn) + '/10)인데 바닥 확률도 높게 나옵니다. 비싼 수준에서 생긴 작은 조정이 끝났을 가능성이 높다는 뜻이라 서로 어긋나지 않습니다.') + '</p>';
+      }
       var pill = SIMPLE ? '' : scorePill(sc);
       if (pill) h += '<p class="center pillrow">' + pill + '</p>';
     }
@@ -1947,7 +1957,7 @@
       top += '<div class="card"><p class="na big">' + (kind === 'big' ? '대단위급 계산 준비 중' : '분기급 자료 없음') + '</p>' +
         (kind === 'big' && has(get(t, 'lines.big')) && t.lines.big !== '대단위급 계산 준비 중' ? '<p class="muted">' + esc(t.lines.big) + '</p>' : '') + '</div>';
     } else {
-      top += '<div class="card herocard">' + safe(function () { return heroBlock(fd, kind, t.scorecard); }) +
+      top += '<div class="card herocard">' + safe(function () { return heroBlock(fd, kind, t.scorecard, t.score); }) +
         (kind === 'big' && bigNote ? '<p class="muted small">' + bigNote + ' · <a href="#/info">정보 탭에서 변경</a></p>' : '') +
         (kind === 'big' && fd.generic ? '<p class="muted small">경로모형과 과거 대사이클을 반반 섞은 값입니다 (판단값 가정 없음).</p>' : '') + '</div>';
       if (SIMPLE) {
