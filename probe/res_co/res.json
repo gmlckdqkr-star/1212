@@ -1,0 +1,524 @@
+{
+ "fund": {
+  "asof": "2026-12-07",
+  "companies": [
+   {
+    "ticker": "AAPL",
+    "name": "애플",
+    "period": "2026-09-26",
+    "filed": "2026-11-03",
+    "lag_days": 72,
+    "rev_ttm_bn": 478.8,
+    "rev_yoy_q": 11.7,
+    "rev_yoy_ttm": 15.1,
+    "op_margin": 33.0,
+    "net_margin": 27.6,
+    "eps_ttm": 8.98,
+    "price": 345.87,
+    "price_asof": "2026-12-04",
+    "mcap_bn": 5091.0,
+    "per": 38.5,
+    "per_pctile": 93,
+    "per_range": {
+     "low": 17.0,
+     "mid": 28.1,
+     "high": 37.4,
+     "since": "2016"
+    },
+    "rank": 1
+   },
+   {
+    "ticker": "GOOGL",
+    "name": "알파벳(구글)",
+    "period": "2026-09-30",
+    "filed": "2026-10-29",
+    "lag_days": 68,
+    "rev_ttm_bn": 471.1,
+    "rev_yoy_q": 24.7,
+    "rev_yoy_ttm": 22.2,
+    "op_margin": 33.3,
+    "net_margin": 50.0,
+    "eps_ttm": 19.16,
+    "price": 285.39,
+    "price_asof": "2026-12-04",
+    "mcap_bn": 3530.0,
+    "per": 14.9,
+    "per_pctile": 2,
+    "per_range": {
+     "low": 19.4,
+     "mid": 27.3,
+     "high": 36.4,
+     "since": "2017"
+    },
+    "rank": 2
+   },
+   {
+    "ticker": "NVDA",
+    "name": "엔비디아",
+    "period": "2026-07-26",
+    "filed": "2026-08-26",
+    "lag_days": 134,
+    "rev_ttm_bn": 303.0,
+    "rev_yoy_q": 105.9,
+    "rev_yoy_ttm": 83.4,
+    "op_margin": 65.2,
+    "net_margin": 63.7,
+    "eps_ttm": 7.91,
+    "price": 138.81,
+    "price_asof": "2026-12-04",
+    "mcap_bn": 3371.0,
+    "per": 17.5,
+    "per_pctile": 0,
+    "per_range": {
+     "low": 30.6,
+     "mid": 53.8,
+     "high": 94.2,
+     "since": "2016"
+    },
+    "rank": 3
+   },
+   {
+    "ticker": "MSFT",
+    "name": "마이크로소프트",
+    "period": "2026-09-30",
+    "filed": "2026-10-28",
+    "lag_days": 68,
+    "rev_ttm_bn": 346.4,
+    "rev_yoy_q": 18.8,
+    "rev_yoy_ttm": 17.9,
+    "op_margin": 47.1,
+    "net_margin": 41.2,
+    "eps_ttm": 19.15,
+    "price": 450.0,
+    "price_asof": "2026-12-04",
+    "mcap_bn": 3351.0,
+    "per": 23.5,
+    "per_pctile": 4,
+    "per_range": {
+     "low": 25.4,
+     "mid": 32.8,
+     "high": 39.2,
+     "since": "2016"
+    },
+    "rank": 4
+   },
+   {
+    "ticker": "AMZN",
+    "name": "아마존",
+    "period": "2026-09-30",
+    "filed": "2026-10-30",
+    "lag_days": 68,
+    "rev_ttm_bn": 797.5,
+    "rev_yoy_q": 12.1,
+    "rev_yoy_ttm": 15.4,
+    "op_margin": 13.1,
+    "net_margin": 16.9,
+    "eps_ttm": 12.37,
+    "price": 254.52,
+    "price_asof": "2026-12-04",
+    "mcap_bn": 2782.0,
+    "per": 20.6,
+    "per_pctile": 3,
+    "per_range": {
+     "low": 32.9,
+     "mid": 78.7,
+     "high": 237.1,
+     "since": "2016"
+    },
+    "rank": 5
+   },
+   {
+    "ticker": "META",
+    "name": "메타",
+    "period": "2026-09-30",
+    "filed": "2026-10-22",
+    "lag_days": 68,
+    "rev_ttm_bn": 241.6,
+    "rev_yoy_q": 26.1,
+    "rev_yoy_ttm": 27.5,
+    "op_margin": 32.9,
+    "net_margin": 31.1,
+    "eps_ttm": 29.32,
+    "price": 625.7,
+    "price_asof": "2026-12-04",
+    "mcap_bn": 1610.0,
+    "per": 21.3,
+    "per_pctile": 15,
+    "per_range": {
+     "low": 19.8,
+     "mid": 28.1,
+     "high": 36.2,
+     "since": "2016"
+    },
+    "rank": 6
+   },
+   {
+    "ticker": "AVGO",
+    "name": "브로드컴",
+    "period": "2026-08-02",
+    "filed": "2026-09-10",
+    "lag_days": 127,
+    "rev_ttm_bn": 89.1,
+    "rev_yoy_q": 85.5,
+    "rev_yoy_ttm": 48.7,
+    "op_margin": 48.0,
+    "net_margin": 42.9,
+    "eps_ttm": 7.84,
+    "price": 317.18,
+    "price_asof": "2026-12-04",
+    "mcap_bn": 1550.0,
+    "per": 40.5,
+    "per_pctile": 45,
+    "per_range": {
+     "low": 19.4,
+     "mid": 44.4,
+     "high": 100.8,
+     "since": "2018"
+    },
+    "rank": 7
+   },
+   {
+    "ticker": "TSLA",
+    "name": "테슬라",
+    "period": "2026-09-30",
+    "filed": "2026-10-22",
+    "lag_days": 68,
+    "rev_ttm_bn": 103.6,
+    "rev_yoy_q": -0.2,
+    "rev_yoy_ttm": 8.3,
+    "op_margin": 3.3,
+    "net_margin": 3.2,
+    "eps_ttm": 0.91,
+    "price": 410.65,
+    "price_asof": "2026-12-04",
+    "mcap_bn": 1454.0,
+    "per": 451.3,
+    "per_pctile": 98,
+    "per_range": {
+     "low": 48.1,
+     "mid": 122.8,
+     "high": 384.5,
+     "since": "2021"
+    },
+    "rank": 8
+   },
+   {
+    "ticker": "LLY",
+    "name": "일라이 릴리",
+    "period": "2026-09-30",
+    "filed": "2026-10-29",
+    "lag_days": 68,
+    "rev_ttm_bn": 86.5,
+    "rev_yoy_q": 38.6,
+    "rev_yoy_ttm": 45.5,
+    "op_margin": null,
+    "net_margin": 31.9,
+    "eps_ttm": 30.81,
+    "price": 1424.07,
+    "price_asof": "2026-12-04",
+    "mcap_bn": 1272.0,
+    "per": 46.2,
+    "per_pctile": 56,
+    "per_range": {
+     "low": 19.6,
+     "mid": 42.2,
+     "high": 108.3,
+     "since": "2016"
+    },
+    "rank": 9
+   },
+   {
+    "ticker": "WMT",
+    "name": "월마트",
+    "period": "2026-10-31",
+    "filed": "2026-11-30",
+    "lag_days": 37,
+    "rev_ttm_bn": 745.2,
+    "rev_yoy_q": 5.2,
+    "rev_yoy_ttm": 6.0,
+    "op_margin": 4.5,
+    "net_margin": 2.8,
+    "eps_ttm": 2.61,
+    "price": 126.76,
+    "price_asof": "2026-12-04",
+    "mcap_bn": 1008.0,
+    "per": 48.6,
+    "per_pctile": 93,
+    "per_range": {
+     "low": 20.8,
+     "mid": 32.1,
+     "high": 46.9,
+     "since": "2016"
+    },
+    "rank": 10
+   }
+  ],
+  "missing": [],
+  "pool_n": 32,
+  "others": [
+   {
+    "ticker": "JPM",
+    "name": "JP모건",
+    "rank": 11,
+    "mcap_bn": 853.0
+   },
+   {
+    "ticker": "MU",
+    "name": "마이크론",
+    "rank": 12,
+    "mcap_bn": 831.0
+   },
+   {
+    "ticker": "AMD",
+    "name": "AMD",
+    "rank": 13,
+    "mcap_bn": 749.0
+   },
+   {
+    "ticker": "XOM",
+    "name": "엑슨모빌",
+    "rank": 14,
+    "mcap_bn": 717.0
+   },
+   {
+    "ticker": "JNJ",
+    "name": "존슨앤드존슨",
+    "rank": 15,
+    "mcap_bn": 657.0
+   }
+  ],
+  "rule": "후보 32곳 가운데 시가총액 상위 10곳을 매일 자동으로 고릅니다. 시가총액은 최근 분기 희석 주식 수 × 종가로 구한 근삿값입니다.",
+  "note": "미국 증권거래위원회(SEC) 공시 원자료와 야후 종가로 계산합니다. 매출·이익률은 최근 4개 분기 합 기준, 후행 PER은 종가 ÷ 최근 4개 분기 희석 주당순이익. 애널리스트 전망은 넣지 않습니다. 화면 표시용이며 다른 계산에는 쓰지 않습니다. 실적 발표 뒤 정식 보고서가 공시 자료에 들어올 때까지 며칠에서 몇 주 늦을 수 있습니다. 미국에 분기 보고서를 내는 기업만 후보에 넣을 수 있어 TSMC·ASML 같은 해외 기업은 빠져 있고, 버크셔 해서웨이는 주식 구조가 달라 넣지 않았습니다. 후보 밖의 회사가 상위에 오르면 후보 목록(config/companies.yaml)에 추가해야 합니다."
+ },
+ "entity_names": {
+  "JNJ": "Johnson & Johnson",
+  "XOM": "Exxon Mobil Corporation",
+  "COST": "COSTCO WHOLESALE CORP /NEW",
+  "MU": "Micron Technology, Inc.",
+  "NFLX": "Netflix, Inc.",
+  "AMZN": "AMAZON.COM, INC.",
+  "MSFT": "MICROSOFT CORP",
+  "AMAT": "APPLIED MATERIALS INC /DE",
+  "JPM": "JPMORGAN CHASE & CO",
+  "WMT": "Walmart Inc.",
+  "TSLA": "Tesla, Inc.",
+  "NVDA": "NVIDIA CORP",
+  "CSCO": "CISCO SYSTEMS, INC.",
+  "MA": "Mastercard Incorporated",
+  "LLY": "ELI LILLY AND COMPANY",
+  "AAPL": "Apple Inc.",
+  "LRCX": "LAM RESEARCH CORPORATION",
+  "GOOGL": "Alphabet Inc.",
+  "INTC": "Intel Corporation",
+  "V": "VISA INC.",
+  "ABBV": "AbbVie Inc.",
+  "META": "Meta Platforms, Inc.",
+  "CVX": "Chevron Corp",
+  "AMD": "ADVANCED MICRO DEVICES INC",
+  "QCOM": "QUALCOMM INC/DE",
+  "PG": "PROCTER & GAMBLE Co",
+  "AVGO": "Broadcom Inc.",
+  "HD": "HOME DEPOT, INC.",
+  "IBM": "INTERNATIONAL BUSINESS MACHINES CORP",
+  "PLTR": "Palantir Technologies Inc.",
+  "UNH": "UnitedHealth Group Incorporated",
+  "ORCL": "ORACLE CORP"
+ },
+ "sizes": {
+  "JNJ": 111522,
+  "XOM": 90954,
+  "COST": 226052,
+  "MU": 180000,
+  "NFLX": 151101,
+  "AMZN": 172308,
+  "MSFT": 159355,
+  "AMAT": 141963,
+  "JPM": 115172,
+  "WMT": 213791,
+  "TSLA": 137696,
+  "NVDA": 142198,
+  "CSCO": 144762,
+  "MA": 176590,
+  "LLY": 107254,
+  "AAPL": 154784,
+  "LRCX": 108286,
+  "GOOGL": 72569,
+  "INTC": 125529,
+  "V": 95833,
+  "ABBV": 137831,
+  "META": 112680,
+  "CVX": 133067,
+  "AMD": 145066,
+  "QCOM": 178094,
+  "PG": 216355,
+  "AVGO": 90331,
+  "HD": 144089,
+  "IBM": 115895,
+  "PLTR": 50211,
+  "UNH": 155338,
+  "ORCL": 126413
+ },
+ "edgar_status": {
+  "edgar:NVDA": {
+   "ok": true,
+   "last_success": "2026-12-07T13:28+00:00",
+   "last_obs": "2026-07-26"
+  },
+  "edgar:MSFT": {
+   "ok": true,
+   "last_success": "2026-12-07T13:28+00:00",
+   "last_obs": "2026-09-30"
+  },
+  "edgar:AAPL": {
+   "ok": true,
+   "last_success": "2026-12-07T13:28+00:00",
+   "last_obs": "2026-09-26"
+  },
+  "edgar:AMZN": {
+   "ok": true,
+   "last_success": "2026-12-07T13:28+00:00",
+   "last_obs": "2026-09-30"
+  },
+  "edgar:GOOGL": {
+   "ok": true,
+   "last_success": "2026-12-07T13:28+00:00",
+   "last_obs": "2026-09-30"
+  },
+  "edgar:META": {
+   "ok": true,
+   "last_success": "2026-12-07T13:28+00:00",
+   "last_obs": "2026-09-30"
+  },
+  "edgar:AVGO": {
+   "ok": true,
+   "last_success": "2026-12-07T13:28+00:00",
+   "last_obs": "2026-08-02"
+  },
+  "edgar:TSLA": {
+   "ok": true,
+   "last_success": "2026-12-07T13:28+00:00",
+   "last_obs": "2026-09-30"
+  },
+  "edgar:AMD": {
+   "ok": true,
+   "last_success": "2026-12-07T13:29+00:00",
+   "last_obs": "2026-09-26"
+  },
+  "edgar:MU": {
+   "ok": true,
+   "last_success": "2026-12-07T13:29+00:00",
+   "last_obs": "2026-09-03"
+  },
+  "edgar:LLY": {
+   "ok": true,
+   "last_success": "2026-12-07T13:29+00:00",
+   "last_obs": "2026-09-30"
+  },
+  "edgar:WMT": {
+   "ok": true,
+   "last_success": "2026-12-07T13:29+00:00",
+   "last_obs": "2026-10-31"
+  },
+  "edgar:JPM": {
+   "ok": true,
+   "last_success": "2026-12-07T13:29+00:00",
+   "last_obs": "2026-09-30"
+  },
+  "edgar:V": {
+   "ok": true,
+   "last_success": "2026-12-07T13:29+00:00",
+   "last_obs": "2026-09-30"
+  },
+  "edgar:ORCL": {
+   "ok": true,
+   "last_success": "2026-12-07T13:29+00:00",
+   "last_obs": "2026-08-31"
+  },
+  "edgar:MA": {
+   "ok": true,
+   "last_success": "2026-12-07T13:29+00:00",
+   "last_obs": "2026-09-30"
+  },
+  "edgar:XOM": {
+   "ok": true,
+   "last_success": "2026-12-07T13:29+00:00",
+   "last_obs": "2026-03-31"
+  },
+  "edgar:NFLX": {
+   "ok": true,
+   "last_success": "2026-12-07T13:29+00:00",
+   "last_obs": "2026-09-30"
+  },
+  "edgar:COST": {
+   "ok": true,
+   "last_success": "2026-12-07T13:29+00:00",
+   "last_obs": "2026-08-30"
+  },
+  "edgar:JNJ": {
+   "ok": true,
+   "last_success": "2026-12-07T13:29+00:00",
+   "last_obs": "2026-09-27"
+  },
+  "edgar:PLTR": {
+   "ok": true,
+   "last_success": "2026-12-07T13:29+00:00",
+   "last_obs": "2026-09-30"
+  },
+  "edgar:HD": {
+   "ok": true,
+   "last_success": "2026-12-07T13:29+00:00",
+   "last_obs": "2026-11-01"
+  },
+  "edgar:PG": {
+   "ok": true,
+   "last_success": "2026-12-07T13:29+00:00",
+   "last_obs": "2026-09-30"
+  },
+  "edgar:ABBV": {
+   "ok": true,
+   "last_success": "2026-12-07T13:29+00:00",
+   "last_obs": "2026-09-30"
+  },
+  "edgar:CSCO": {
+   "ok": true,
+   "last_success": "2026-12-07T13:29+00:00",
+   "last_obs": "2026-10-24"
+  },
+  "edgar:IBM": {
+   "ok": true,
+   "last_success": "2026-12-07T13:29+00:00",
+   "last_obs": "2026-09-30"
+  },
+  "edgar:INTC": {
+   "ok": true,
+   "last_success": "2026-12-07T13:29+00:00",
+   "last_obs": "2026-09-26"
+  },
+  "edgar:QCOM": {
+   "ok": true,
+   "last_success": "2026-12-07T13:29+00:00",
+   "last_obs": "2026-09-27"
+  },
+  "edgar:UNH": {
+   "ok": true,
+   "last_success": "2026-12-07T13:29+00:00",
+   "last_obs": "2026-09-30"
+  },
+  "edgar:CVX": {
+   "ok": true,
+   "last_success": "2026-12-07T13:29+00:00",
+   "last_obs": "2026-09-30"
+  },
+  "edgar:AMAT": {
+   "ok": true,
+   "last_success": "2026-12-07T13:29+00:00",
+   "last_obs": "2026-07-26"
+  },
+  "edgar:LRCX": {
+   "ok": true,
+   "last_success": "2026-12-07T13:29+00:00",
+   "last_obs": "2026-09-27"
+  }
+ },
+ "size_out": 50699
+}
