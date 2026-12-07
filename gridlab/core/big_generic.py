@@ -9,7 +9,7 @@ from .. import settings as S
 import numpy as np, pandas as pd
 from . import gridlib as gl, config as cf, cycles as cy, post as po
 
-LEVN = {"SOXL": 3, "TQQQ": 3, "QLD": 2, "USD": 2}
+LEVN = cf.LEVN
 W_HIST = 0.5
 D_SENS = 0.05
 

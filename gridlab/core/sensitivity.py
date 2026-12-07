@@ -17,7 +17,7 @@ def run_variant(ticker, name, theta=None, w_bust=None, w_boom=None, p_arith=None
     piv = out["piv"]; st = sp["st"]; P0 = st["P0"]
     bp = piv["i"][0]; bt = piv["i_t"][0]; hold = bt <= 0
     rng = np.random.default_rng(5)
-    c = cf.CFG[ticker]; L = {"SOXL":3,"TQQQ":3,"QLD":2,"USD":2}.get(ticker, 1)
+    c = cf.CFG[ticker]; L = cf.LEVN.get(ticker, 1)
     U = gl.build_underlyings()
     legs = cy.cycle_table(U[c["U"]]["idx"], cy.extended_etf(ticker, c["U"], L, tr_basis=c.get("tr_basis", False)), st["theta"])
     tp4, tt4, nleg = po.m4_sample(bp, bt, legs, rng)

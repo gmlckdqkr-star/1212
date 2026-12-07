@@ -9,7 +9,8 @@ import argparse, os, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-TICKERS = ["SOXL", "USD", "SOXX", "TQQQ", "QLD", "QQQM", "SPY", "SCHD", "GDE"]
+import yaml
+TICKERS = list(yaml.safe_load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "config", "tickers.yaml"), encoding="utf-8")).keys())
 # walk-forward backtests: family, theta, bounce level x0, bust drift, number of parts (as in the 2026-12 analysis)
 BACKTESTS = [("SEMI", 0.25, 0.38, -0.50, 2), ("NDX", 0.20, 0.32, -0.35, 2), ("SPX", 0.15, 0.33, -0.25, 3)]
 STEPS = ["fetch", "macro", "grid", "sims", "backtest", "analogs", "btsum", "calib", "finalize", "touch", "sensitivity", "report", "big", "publish"]
@@ -53,11 +54,16 @@ def main():
     os.environ.update(GRIDLAB_ASOF=a.asof, GRIDLAB_DATA=os.path.abspath(a.data), GRIDLAB_OUT=os.path.abspath(a.out), GRIDLAB_PATHS=str(a.paths))
     os.makedirs(a.out, exist_ok=True); logs = os.path.join(a.out, "logs"); os.makedirs(logs, exist_ok=True)
     global PROGRESS; PROGRESS = os.path.join(logs, "progress.txt")
-    bf = os.path.join(a.out, "big_failed.txt")
-    if os.path.exists(bf): os.remove(bf)
+    for nm in ("big_failed.txt", "ticker_failed.txt"):
+        bf = os.path.join(a.out, nm)
+        if os.path.exists(bf): os.remove(bf)
     if a.skip_backtest:
         steps = [s for s in steps if s not in ("backtest", "analogs", "btsum", "calib")]
         note("  backtest reused from cache (weekly refresh)")
+    global TICKERS
+    miss = [t for t in TICKERS if not os.path.exists(os.path.join(a.data, f"yf_{t}.csv"))]
+    if miss:
+        note(f"  no price file for {miss}: skipped"); TICKERS = [t for t in TICKERS if t not in miss]
     print(f"as-of {a.asof} | data {a.data} | out {a.out} | paths {a.paths} | jobs {a.jobs}", flush=True)
     pool = ThreadPoolExecutor(a.jobs)
     def run1(c):

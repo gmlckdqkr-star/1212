@@ -31,7 +31,7 @@ def load_sim(ticker, tag=""):
     return pickle.load(open(f"{S.OUT}/sim_{ticker}{tag}.pkl", "rb"))
 
 def legs_for(ticker):
-    c = cf.CFG[ticker]; L = {"SOXL":3,"TQQQ":3,"QLD":2,"USD":2}.get(ticker, 1)
+    c = cf.CFG[ticker]; L = cf.LEVN.get(ticker, 1)
     U = gl.build_underlyings()
     e = cy.extended_etf(ticker, c["U"], L, tr_basis=c.get("tr_basis", False))
     tab = cy.cycle_table(U[c["U"]]["idx"], e, c["theta"])

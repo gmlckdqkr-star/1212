@@ -78,7 +78,9 @@ def fair_values(ticker):
 
 if __name__ == "__main__":
     res = {}
+    import os as _os
     for tk in cf.CFG:
+        if not _os.path.exists(f"{S.DATA}/yf_{tk}.csv"): continue
         c = cf.CFG[tk]
         e = cf.etf_frame(tk, c.get("tr_basis", False))
         g, summ, nlev = grid_stats(e)

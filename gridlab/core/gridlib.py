@@ -36,7 +36,12 @@ def _frame(r, intr):
 _cache = {}
 def build_underlyings(verbose=False):
     if "U" in _cache: return _cache["U"]
-    T = {t: load(t) for t in ["SOXL","USD","SOXX","QQQM","QLD","TQQQ","SPY","SCHD","GDE","^SOX","^NDX","^GSPC","QQQ","GLD","GC=F","^IRX","VYM","DVY"]}
+    import yaml as _yaml, os as _os
+    _cfgT = _yaml.safe_load(open(_os.path.join(S.ROOT, "config", "tickers.yaml"), encoding="utf-8"))
+    _tk = list(_cfgT.keys())
+    _tk = [t for t in _tk if _os.path.exists(f"{DATA}/yf_{t}.csv")]          # 자료가 없는 종목은 건너뛴다(그 종목만 계산 제외)
+    T = {t: load(t) for t in _tk + [x for x in ["^SOX","^NDX","^GSPC","QQQ","GLD","GC=F","^IRX","VYM","DVY"] + [v["pre"][0] for v in _cfgT.values() if v.get("pre")]
+                                           if x not in _tk and _os.path.exists(f"{DATA}/yf_{x.replace('^','_').replace('=','_')}.csv")]}
     rf = (T["^IRX"]["Close"]/100.0)
     U = {}
     # --- SEMI (SOXX TR; pre-2001 ^SOX price)
@@ -96,6 +101,16 @@ def build_underlyings(verbose=False):
     a = _frame(gde, ig)
     b = _frame(syn, _intraday(T["SPY"]).assign(valid=False))
     U["GDEU"] = _splice(a, b)
+    # --- 자기 자신을 기초지수로 쓰는 종목(self: true): ETF 총수익 계열, 상장 전은 pre 지수 가격수익률 + 연 가산율
+    for tk, v in _cfgT.items():
+        if not v.get("self") or tk not in T: continue
+        a = _frame(T[tk]["Adj Close"].pct_change(), _intraday(T[tk]))
+        if v.get("pre") and v["pre"][0] in T:
+            pz = T[v["pre"][0]]
+            b = _frame(pz["Close"].pct_change() + float(v["pre"][1])/252, _intraday(pz))
+            U[v["U"]] = _splice(a, b)
+        else:
+            U[v["U"]] = a
     info = dict(beta_usd_semi=beta_us, schd_vym_spy=c1.tolist(), schd_dvy_spy=c2.tolist(), schd_spy=c3, gde_coef=cg.tolist(),
                 gde_r2=float(1 - ((x["g"] - X@cg).var()/x["g"].var())), schd_r2=float(1-((y["s"]-(y["vym"]*c1[0]+y["spy"]*c1[1])).var()/y["s"].var())))
     for k in U:

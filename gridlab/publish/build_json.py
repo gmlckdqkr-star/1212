@@ -6,9 +6,10 @@ from .. import settings as S
 from .fmt import sig, pct_int, p100, xun, month, span
 
 SITE_DATA = os.environ.get("GRIDLAB_SITE_DATA", os.path.join(S.ROOT, "site", "data"))
-NAMES = {"SOXL": "반도체 3배", "USD": "반도체 2배", "SOXX": "반도체", "TQQQ": "나스닥100 3배", "QLD": "나스닥100 2배", "QQQM": "나스닥100",
-         "SPY": "S&P500", "SCHD": "미국 배당", "GDE": "S&P500+금"}
-ORDER = ["SOXL", "USD", "SOXX", "TQQQ", "QLD", "QQQM", "SPY", "SCHD", "GDE"]
+import yaml as _yaml
+_TK = _yaml.safe_load(open(os.path.join(S.ROOT, "config", "tickers.yaml"), encoding="utf-8"))
+NAMES = {k: v.get("name", k) for k, v in _TK.items()}
+ORDER = list(_TK.keys())
 DISCLAIMER = "수리적 참고 자료이며 투자 조언이 아님"
 
 def _j(p):
@@ -66,11 +67,58 @@ def _cal_interval(d, fam, kind):
     lo, hi = it["levels"]
     return [sig(_qlev(d, lo)), sig(_qlev(d, hi))], dict(levels=[lo, hi], coverage_raw80=it["coverage_raw80"], n=it["n"])
 
-FAM = {"SOXL": "SEMI", "USD": "SEMI", "SOXX": "SEMI", "TQQQ": "NDX", "QLD": "NDX", "QQQM": "NDX", "SPY": "SPX", "SCHD": "SPX", "GDE": "SPX"}
+FAM = {k: (None if v.get("calib", "none") == "none" else v["calib"].replace("borrow_", "")) for k, v in _TK.items()}
+CALIB_KIND = {k: v.get("calib", "none") for k, v in _TK.items()}
+GROUPS = {k: v.get("group", "") for k, v in _TK.items()}
+
+def _ladder_cycles(t, out, from_peak_pct=None):
+    tt = _csv("touch_tables.csv")
+    if tt is not None:
+        x = tt[tt["ticker"] == t]
+        out["ladder"] = [dict(side="down" if "하락" in s else "up", level=sig(l), vs_now=round(v), p21=int(round(a)), p63=int(round(b)), p252=int(round(c)))
+                         for s, l, v, a, b, c in zip(x["side"], x["level"], x["vs_now_pct"], x["21d"], x["63d"], x["252d"])]
+    cy = _csv(f"cycles_{t}.csv")
+    if cy is not None:
+        cy = cy.tail(8)
+        out["cycles"] = [dict(peak_date=a, bottom_date=b, decline=round(c), bear_days=int(d), top_date=e if isinstance(e, str) else None,
+                              mult=None if pd.isna(f) else sig(f), bull_days=None if pd.isna(g) else int(g), synthetic=bool(h))
+                         for a, b, c, d, e, f, g, h in zip(cy["etf_prev_top_date"], cy["etf_bottom_date"], cy["etf_decline"], cy["etf_bear_days"],
+                                                           cy["etf_top_date"], cy["etf_mult"], cy["etf_bull_days"], cy["synthetic"])]
+        done = cy.dropna(subset=["etf_decline"])
+        if len(done) >= 3 and from_peak_pct is not None:
+            out["state"]["decline_pctile"] = int(round((done["etf_decline"] >= from_peak_pct).mean() * 100))
+
+def _fair(t):
+    gf = (_j("grid_fair.json") or {}).get(t, {}).get("fair")
+    return None if gf is None else dict(lo=sig(gf["fair_lo"]), mid=sig(gf["fair_mid"]), hi=sig(gf["fair_hi"]), gap_pct=round(gf["gap_pct"]),
+                                        methods={k: sig(v) for k, v in gf["comp"].items()}, vol_band=[sig(x) for x in gf["vol_band"]],
+                                        spread_ratio=sig(gf["max_method"] / gf["min_method"]) if gf.get("min_method") else None)
+
+def quarterly_up(t, r):
+    """분기급 상승 파동 진행 중(기준일이 파동 최고 종가). 고점이 먼저, 그다음 바닥."""
+    T, B, st = r["top"], r["bottom"], r["state"]; price = r["price"]
+    out = dict(
+        theta=r["theta"], phase="up", validation="none",
+        state=dict(direction="상승 파동 진행 중 (고점 미확정)", run_high=sig(st["run_high"]), run_high_date=st["run_high_date"],
+                   rise_pct=round(st["U_rise"] * 100), since=st["U_trough_date"], confirm_down_pct=round(st["confirm_down_pct"] * 100)),
+        p_top_in=dict(value=p100(T["p_hold"]), path_model=p100(T["p_hold_M1"])),
+        p_bottom_in=None,
+        top=dict(rank=_rank(T["cells"], "top"), p80_price=[sig(T["price_q"]["0.1"]), sig(T["price_q"]["0.9"])],
+                 p80_when=None if not T.get("newhigh_t_q") else span(T["newhigh_t_q"]["0.1"], T["newhigh_t_q"]["0.9"]),
+                 median_price=sig(T["price_q"]["0.5"]), median_when=None),
+        bottom=dict(rank=_rank(B["cells"], "bottom"), p80_price=[sig(B["all_price_q"]["0.1"]), sig(B["all_price_q"]["0.9"])],
+                    p80_when=span(B["t_q"]["0.1"], B["t_q"]["0.9"]), median_price=sig(B["all_price_q"]["0.5"]), median_when=xun(B["t_q"]["0.5"])),
+        fair=_fair(t), methods=dict(path_model=dict(note="상승 파동 상태는 경로모형만 사용(순차 검증 대상 아님)")), uncertain=True)
+    _ladder_cycles(t, out)
+    out["reasons"] = [f"기초지수가 직전 저점({st['U_trough_date']})에서 {round(st['U_rise'] * 100)}% 올라 오늘이 이번 상승의 최고 종가입니다.",
+                      f"여기서 기초지수가 {abs(round(st['confirm_down_pct'] * 100))}% 떨어지면 지금 고점이 분기급 고점으로 확정됩니다.",
+                      "이 상태(상승 중)의 확률은 과거 순차 검증을 거치지 않아 불확실성이 큽니다."]
+    return out
 
 def quarterly(t):
     r = _j(f"result_{t}.json")
     if r is None: return None
+    if r.get("mode") == "up": return quarterly_up(t, r)
     fam = FAM[t]
     B, T, st = r["bottom"], r["top"], r["state"]
     gf = (_j("grid_fair.json") or {}).get(t, {}).get("fair")
@@ -78,7 +126,8 @@ def quarterly(t):
     peak_date = T["prior_top_date"]; peak = T["prior_top"]
     out = dict(
         theta=r["theta"],
-        state=dict(direction="하락 파동 진행 중 (바닥 미확정)", peak=sig(peak), peak_date=peak_date, from_peak_pct=round((price / peak - 1) * 100),
+        phase="down", validation={"none": "none"}.get(CALIB_KIND[t], "borrow" if CALIB_KIND[t].startswith("borrow") else "own"),
+        state=dict(direction=("고점 대비 조정 중 (분기급 하락은 아직 미확정)" if r.get("forced") else "하락 파동 진행 중 (바닥 미확정)"), forced=bool(r.get("forced")), peak=sig(peak), peak_date=peak_date, from_peak_pct=round((price / peak - 1) * 100),
                    prior_low=sig(st["prior_low"]), prior_low_date=st["prior_low_date"], rebound_pct=round((price / st["prior_low"] - 1) * 100),
                    rebound_high=sig(st["rebound_high"]), rebound_high_date=st["rebound_high_date"],
                    days_from_peak=int(np.busday_count(pd.Timestamp(peak_date).date(), S.ASOF.date())),
@@ -212,7 +261,7 @@ def chart(t, q, b):
                     piv.append(dict(frame="big", type=ty, date=r[k + "_date"], price=sig(r[k]), confirmed=bool(r["confirmed"]) or ty == "bottom"))
     out["pivots"] = piv
     if q:
-        out["boxes"] = [dict(frame="q", type="bottom", p=q["bottom"]["newlow_p80_price"], when=q["bottom"]["newlow_p80_when"]),
+        out["boxes"] = [dict(frame="q", type="bottom", p=q["bottom"].get("newlow_p80_price") or q["bottom"]["p80_price"], when=q["bottom"].get("newlow_p80_when") or q["bottom"].get("p80_when")),
                         dict(frame="q", type="top", p=q["top"]["p80_price"], when=q["top"]["p80_when"])]
     return out
 
@@ -273,9 +322,13 @@ def main():
         elif b:
             nb = f"다음 대고점 중앙 {b['top']['median_price']} ({b['top']['median_when']}), 80% 구간 {b['top']['p80_price'][0]}~{b['top']['p80_price'][1]}"
             bl = f"대단위급 바닥 확률 {b['p_bottom_in']['value']}% (검증 표본 적음)"
-        lines = dict(quarterly=f"분기급 하락 중, 바닥 확률 {q['p_bottom_in']['value']}%",
+        if q.get("phase") == "up": ql = f"분기급 상승 중, 고점 형성 확률 {q['p_top_in']['value']}%"
+        elif q["state"].get("forced"): ql = f"고점 대비 {q['state']['from_peak_pct']}% 조정 중, 바닥 확률 {q['p_bottom_in']['value']}%"
+        else: ql = f"분기급 하락 중, 바닥 확률 {q['p_bottom_in']['value']}%"
+        lines = dict(quarterly=ql,
                      big=bl,
                      next_top=nb or f"다음 분기급 고점 중앙 {q['top']['median_price']} ({q['top']['median_when']})")
+        qp = q.get("p_bottom_in") or {}
         doc = dict(ticker=t, name=NAMES[t], asof=asof, price=sig(price), chg_1d=round((price / prev - 1) * 100, 1), lines=lines,
                    quarterly=q, big=b, chart=chart(t, q, b), disclaimer=DISCLAIMER)
         if b:
@@ -286,13 +339,18 @@ def main():
             if len(ps) > 1: doc["presets"] = ps
         json.dump(doc, open(os.path.join(SITE_DATA, f"t_{t}.json"), "w"), ensure_ascii=False, separators=(",", ":"), default=float)
         summary.append(dict(ticker=t, name=NAMES[t], price=doc["price"], chg_1d=doc["chg_1d"], lines=lines, uncertain=q["uncertain"],
-                            p_bottom_q=q["p_bottom_in"]["value"], p_bottom_big=b["p_bottom_in"]["value"] if b and b.get("p_bottom_in") else None,
+                            group=GROUPS.get(t, ""), q_phase=q.get("phase", "down"), big_phase=(b or {}).get("phase", "down") if b else None,
+                            p_bottom_q=qp.get("value"), p_top_q=(q.get("p_top_in") or {}).get("value"), p_bottom_big=b["p_bottom_in"]["value"] if b and b.get("p_bottom_in") else None,
                             p_top_big=b["p_top_in"]["value"] if b and b.get("p_top_in") else None))
     changes = changes_vs_previous(summary)
     json.dump(dict(asof=asof, tickers=summary), open(os.path.join(SITE_DATA, "tickers.json"), "w"), ensure_ascii=False, indent=0)
     publish_macro(asof)
     src = sources_status()
     warns = [dict(level="warn", text=f"{x['name']}: {x['note']}") for x in src if not x["ok"]]
+    tf = os.path.join(S.OUT, "ticker_failed.txt")
+    if os.path.exists(tf):
+        names = sorted({ln.split(":")[0] for ln in open(tf) if ln.strip()})
+        warns.append(dict(level="warn", text=f"오늘 계산에 실패한 종목({', '.join(names)})은 표시하지 않습니다."))
     bf = os.path.join(S.OUT, "big_failed.txt")
     if os.path.exists(bf):
         names = sorted({ln.split(":")[0] for ln in open(bf) if ln.strip()})

@@ -76,9 +76,9 @@ def check_ticker(doc, prev_doc, now):
     if not doc.get("price") or doc["price"] <= 0:
         errs.append(f"{t}: 가격 이상 {doc.get('price')}")
     q = doc.get("quarterly") or {}
-    p = (q.get("p_bottom_in") or {}).get("value")
+    p = (q.get("p_bottom_in") or q.get("p_top_in") or {}).get("value")
     if p is None or not (0 <= p <= 100):
-        errs.append(f"{t}: 분기급 바닥 확률 이상 {p}")
+        errs.append(f"{t}: 분기급 확률 이상 {p}")
     _check_ranks(errs, f"{t} 분기급 바닥", q.get("bottom"))
     _check_ranks(errs, f"{t} 분기급 고점", q.get("top"))
     f = q.get("fair") or {}
@@ -101,7 +101,8 @@ def check_ticker(doc, prev_doc, now):
     # 원인 없는 급변
     if prev_doc and prev_doc.get("asof") != asof:
         pq = prev_doc.get("quarterly") or {}
-        pp = (pq.get("p_bottom_in") or {}).get("value")
+        pp = (pq.get("p_bottom_in") or pq.get("p_top_in") or {}).get("value")
+        if pq.get("phase", "down") != q.get("phase", "down"): pp = None      # 파동 방향이 바뀌면 비교 대상이 아님
         if pp is not None and p is not None and abs(p - pp) > JUMP_PP:
             px0, px1 = prev_doc.get("price"), doc.get("price")
             moved = px0 and px1 and abs(px1 / px0 - 1) * 100 > CAUSE_PRICE_PCT

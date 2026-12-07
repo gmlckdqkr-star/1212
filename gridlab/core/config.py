@@ -8,8 +8,13 @@ import os as _os, yaml as _yaml
 from .. import settings as _S
 _A = _yaml.safe_load(open(_os.path.join(_S.ROOT, "config", "assumptions.yaml"), encoding="utf-8"))["model"]
 ERP = _A["ERP"]; W_BUST = _A["W_BUST"]; W_BOOM = _A["W_BOOM"]; P_ARITH = _A["P_ARITH"]
-CFG = {k: {kk: vv for kk, vv in v.items() if kk != "big_d"} for k, v in _yaml.safe_load(open(_os.path.join(_S.ROOT, "config", "tickers.yaml"), encoding="utf-8")).items()}
-BIG_D = {k: v["big_d"] for k, v in _yaml.safe_load(open(_os.path.join(_S.ROOT, "config", "tickers.yaml"), encoding="utf-8")).items()}
+_T = _yaml.safe_load(open(_os.path.join(_S.ROOT, "config", "tickers.yaml"), encoding="utf-8"))
+CFG = {k: {kk: vv for kk, vv in v.items() if kk not in ("big_d", "name", "L", "group", "calib", "self", "pre")} for k, v in _T.items()}
+BIG_D = {k: v["big_d"] for k, v in _T.items()}
+LEVN = {k: int(v.get("L", 1)) for k, v in _T.items()}            # 레버리지 배수
+NAMES = {k: v.get("name", k) for k, v in _T.items()}
+ORDER = list(_T.keys())
+CALIB = {k: v.get("calib", "none") for k, v in _T.items()}          # SEMI|NDX|SPX|borrow_SPX|none                                          # 화면·계산 순서
 _fit_cache = {}
 def vol_fit(Uname, asof=None):
     key = (Uname, asof)

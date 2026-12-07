@@ -5,7 +5,8 @@ from .. import settings as S
 import numpy as np, pandas as pd
 from . import config as cf, post as po
 OUT = S.OUT
-TK = ["SOXL","USD","SOXX","QQQM","QLD","TQQQ","SPY","SCHD","GDE"]
+import os as _os
+TK = [t for t in cf.ORDER if _os.path.exists(f"{S.OUT}/result_{t}.json") and json.load(open(f"{S.OUT}/result_{t}.json")).get("mode") != "up"]
 R = {t: json.load(open(f"{OUT}/result_{t}.json")) for t in TK}
 GF = json.load(open(f"{OUT}/grid_fair.json"))
 def d(t): return po.date_of(t).strftime("%Y-%m-%d")

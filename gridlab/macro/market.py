@@ -121,12 +121,12 @@ def build():
     try:
         c = yf("^GSPC")["Close"]; g = (c / c.rolling(200).mean() - 1).dropna() * 100
         above = 0; n = 0
-        for t in ["SOXL", "USD", "SOXX", "TQQQ", "QLD", "QQQM", "SPY", "SCHD", "GDE"]:
+        for t in list(cfg("tickers.yaml").keys()):
             e = yf(t)
             if e is None or len(e) < 200: continue
             n += 1; above += int(e["Close"].iloc[-1] > e["Close"].rolling(200).mean().iloc[-1])
         d = _card("trend", "S&P500 200일선 이격", g, "%", g, R, f"{g.index[0].year}~", digits=1, extra=dict(above200=above, of=n))
-        d["text"] += f" 9종목 중 200일선 위: {above}개."; cards.append(d)
+        d["text"] += f" {n}종목 중 200일선 위: {above}개."; cards.append(d)
     except Exception as e:
         warn.append(f"추세 실패: {type(e).__name__}")
     out = dict(asof=S.ASOF.strftime("%Y-%m-%d"), cards=cards, warnings=warn)

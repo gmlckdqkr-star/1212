@@ -5,10 +5,10 @@ from .. import settings as S
 import numpy as np, pandas as pd
 from . import gridlib as gl, config as cf, cycles as cy, post as po
 
-LEV = {"SOXL": "L3", "TQQQ": "L3", "USD": "L2", "QLD": "L2", "SOXX": "L1", "QQQM": "L1", "SPY": "L1", "SCHD": "L1", "GDE": "L1"}
+LEV = {k: "L%d" % v for k, v in cf.LEVN.items()}
 BTU = {"SEMI": "SEMI", "USDU": "SEMI", "NDX": "NDX", "SPX": None, "SCHDU": None, "GDEU": None}
 # weight of the historical-cycle model (M4) in the top mixture: used where the walk-forward test supports it (semis, Nasdaq-100); M1 only for the S&P-type family
-M4W = {"SOXL": 0.5, "SOXX": 0.5, "USD": 0.5, "TQQQ": 0.5, "QLD": 0.5, "QQQM": 0.5, "SPY": 0.0, "SCHD": 0.0, "GDE": 0.0}
+M4W = {k: (0.5 if cf.CFG[k]["U"] in ("SEMI", "USDU", "NDX") else 0.0) for k in cf.ORDER}
 
 def empirical_hold():
     """realized frequency that the ETF intraday low held, from walk-forward analog instances (per underlying family and leverage)"""
@@ -33,6 +33,9 @@ def fmt_date(t): return po.date_of(t).strftime("%Y-%m-%d")
 
 def process(ticker, tag="", emp=None, seed=77, verbose=True):
     out = po.load_sim(ticker, tag); sp = out["spec"]; st = sp["st"]; c = sp["cfg"]; n = out["n"]; piv = out["piv"]
+    if st["mode0"] == 1:                                      # 상승 파동 진행 중(기준일이 파동 최고 종가) → 거울 대칭 결과
+        from . import finalize_up
+        return finalize_up.process(ticker, out, tag=tag, verbose=verbose)
     rng = np.random.default_rng(seed)
     P0 = st["P0"]
     bp = piv["i"][0].astype(float); bt = piv["i_t"][0].astype(np.int64); bpc = piv["c"][0].astype(float); btc = piv["c_t"][0].astype(np.int64)
@@ -47,10 +50,10 @@ def process(ticker, tag="", emp=None, seed=77, verbose=True):
         p_emp = float(np.clip(x_now + delta, 0.02, 0.98))
     pF = pM1 if p_emp is None else 0.5*pM1 + 0.5*p_emp
     pF_ref = pF; calib_note = None
-    CAL = _calib()
+    CAL = _calib() if cf.CALIB.get(ticker, "none") != "none" else None      # calib: none → 보정 없이 경로모형 그대로
+    famc = cf.CALIB.get(ticker, "none").replace("borrow_", "")
     if CAL is not None:                                       # 8번 보정: 순차 백테스트에서 이긴 후보 공식만 사용
         from ..calib.calibrate import apply_hold
-        famc = {"SEMI": "SEMI", "USDU": "SEMI", "NDX": "NDX"}.get(sp["Uname"], "SPX")
         levs = ("L3", "L1") if lev == "L2" else (lev,)
         vals = [apply_hold(CAL, famc, lv, pM1, x_now) for lv in levs]
         if all(v[0] is not None for v in vals):
@@ -90,7 +93,6 @@ def process(ticker, tag="", emp=None, seed=77, verbose=True):
     tp4, tt4, nleg = po.m4_sample(bp, bt, legs, rng)
     w4 = M4W.get(ticker, 0.5)
     if CAL is not None:                                       # 7번 채택 원칙: 로그 점수로 정한 M1/M4 혼합 가중치(동일가중 쪽 절반 수축)
-        famc = {"SEMI": "SEMI", "USDU": "SEMI", "NDX": "NDX"}.get(sp["Uname"], "SPX")
         w4 = float(CAL["top_weight"].get(famc, {}).get("w", w4))
     TP = np.concatenate([tp1[ok1], tp4]); TT = np.concatenate([tt1[ok1], tt4]); TW = np.concatenate([(1-w4)*w[ok1]/w[ok1].sum(), w4*w])
     keep = TW > 0; TP = TP[keep]; TT = TT[keep]; TW = TW[keep]
@@ -166,5 +168,12 @@ if __name__ == "__main__":
     emp = empirical_hold()
     print({k: {kk: round(vv, 3) for kk, vv in v.items()} for k, v in emp.items()})
     tks = sys.argv[1:] if len(sys.argv) > 1 else list(cf.CFG.keys())
+    import os, traceback
     for tk in tks:
-        process(tk, emp=emp)
+        f = f"{S.OUT}/result_{tk}.json"
+        if os.path.exists(f): os.remove(f)                 # 오늘 계산이 실패하면 어제 결과가 남지 않게 한다
+        try:
+            process(tk, emp=emp)
+        except Exception as e:                              # 한 종목 실패가 다른 종목을 막지 않게
+            traceback.print_exc()
+            with open(f"{S.OUT}/ticker_failed.txt", "a") as fh: fh.write(f"{tk}: {type(e).__name__} {e}\n")
