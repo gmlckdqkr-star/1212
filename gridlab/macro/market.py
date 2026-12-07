@@ -127,9 +127,12 @@ def build():
         if os.path.exists(f):
             j = json.load(open(f)); fg = j.get("fear_and_greed", {})
             ts = pd.Timestamp(fg.get("timestamp", "1900-01-01")[:10])
+            hist = pd.Series({pd.Timestamp(x["x"], unit="ms"): x["y"] for x in j.get("fear_and_greed_historical", {}).get("data", [])}, dtype=float).sort_index()
+            hist = hist.loc[:S.ASOF + pd.Timedelta(hours=23, minutes=59)]
             if fg.get("score") is not None and (S.ASOF - ts).days <= 4 and ts <= S.ASOF + pd.Timedelta(days=1):
-                hist = pd.Series({pd.Timestamp(x["x"], unit="ms"): x["y"] for x in j.get("fear_and_greed_historical", {}).get("data", [])}).sort_index()
-                cnn = (float(fg["score"]), hist.loc[:S.ASOF], ts)
+                cnn = (float(fg["score"]), hist, ts)
+            elif len(hist) and (S.ASOF - hist.index[-1]).days <= 4:      # CNN의 실시간 값이 기준일보다 뒤(장중)이면 기준일의 CNN 값을 쓴다
+                cnn = (float(hist.iloc[-1]), hist, hist.index[-1].normalize())
         if own is not None:
             tot, comps = own
         if cnn is not None:
