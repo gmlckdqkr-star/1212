@@ -414,10 +414,10 @@ OUTLOOK_DEF = {
 }
 def _verdict(skill):
     """과거 검증에서 '평소 빈도만 말하는 것'보다 나았는지."""
-    if skill is None: return dict(key="none", label="검증 자료 부족", text="과거 검증 표본이 부족합니다.")
-    if skill > 0.02: return dict(key="good", label="검증: 평소보다 조금 나음", text="과거 검증에서 '평소 빈도'만 말하는 것보다 조금 더 잘 맞았습니다. 차이는 크지 않습니다.")
-    if skill >= -0.02: return dict(key="same", label="검증: 평소 빈도 수준", text="과거 검증에서 '평소 빈도'만 말하는 것과 비슷했습니다. 평소 빈도와 함께 보세요.")
-    return dict(key="worse", label="검증: 평소 빈도보다 못함", text="과거 검증에서 '평소 빈도'만 말하는 것보다 못했습니다. 이 숫자보다 평소 빈도를 우선 참고하세요.")
+    if skill is None: return dict(key="none", label="예측 검증 자료 부족", text="과거 검증 표본이 부족합니다.")
+    if skill > 0.02: return dict(key="good", label="예측 검증: 조금 나은 편", text="과거 검증에서 '평소 빈도'만 말하는 것보다 조금 더 잘 맞았습니다. 차이는 크지 않습니다.")
+    if skill >= -0.02: return dict(key="same", label="예측 검증: 평소 빈도 수준", text="과거 검증에서 '평소 빈도'만 말하는 것과 비슷했습니다. 평소 빈도와 함께 보세요.")
+    return dict(key="worse", label="예측 검증: 평소 빈도보다 못함", text="과거 검증에서 '평소 빈도'만 말하는 것보다 못했습니다. 이 숫자보다 평소 빈도를 우선 참고하세요.")
 
 def _pack_q(hist, today):
     """분기 간격 과거 값 + 오늘 값 → 추이 차트용."""
