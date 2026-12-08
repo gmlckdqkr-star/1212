@@ -86,7 +86,8 @@ def items():
                     pc = pctile(s, v); pack = _series_pack(s); pfrom = str(s.index[0].year)
                 else:          # 일별 자료와 옛 월간 자료가 섞이면 일별이 백분위를 독차지하므로, 백분위·전체 차트는 월말 값으로 본다
                     mx = sx.resample("ME").last().dropna()
-                    pc = pctile(mx, v); pack = _series_pack(s); pfrom = str(sx.index[0].year)
+                    own = it["ext"].get("pct") == "base"          # 물가를 빼지 않은 가격(유가)은 아주 옛날과 견주면 뜻이 없어 백분위는 원래 기간으로
+                    pc = pctile(s, v) if own else pctile(mx, v); pack = _series_pack(s); pfrom = str((s if own else sx).index[0].year)
                     pack["all"] = L.series_pack(pd.concat([mx.iloc[:-1], s.iloc[-1:]]) if s.index[-1] > mx.index[-1] else mx)["all"]
                 row = dict(id=it["id"], name=it["name"], value=round(v, 2), unit=it["unit"], prev=round(prev, 2), change=round(v - prev, 2),
                            change_1y=yoy, pctile=None if pc is None else int(round(pc)), pctile_from=pfrom,
@@ -94,7 +95,8 @@ def items():
                            series=pack)
                 notes = [it["note"]] if it.get("note") else []
                 if xinfo is not None:
-                    notes.append(f"{xinfo['joined'][:4]}년 이전 자료는 {xinfo['src']}입니다({xinfo['since']}년부터 이어 붙임). 백분위는 이어 붙인 전체 기간의 월말 값으로 계산합니다."
+                    notes.append(f"{xinfo['joined'][:4]}년 이전 자료는 {xinfo['src']}입니다({xinfo['since']}년부터 이어 붙임). "
+                                 + (f"물가를 빼지 않은 가격이라 백분위는 {s.index[0].year}년부터의 값으로만 계산합니다." if it["ext"].get("pct") == "base" else "백분위는 이어 붙인 전체 기간의 월말 값으로 계산합니다.")
                                  + (f" 겹치는 {xinfo['overlap']}개월에서 두 자료는 거의 같게 움직였습니다(상관 {xinfo['corr']:.3f})." if "corr" in xinfo else ""))
                 if notes: row["note"] = " ".join(notes)
                 rows.append(row); flat[it["id"]] = (row, s, it)

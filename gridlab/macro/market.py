@@ -124,6 +124,8 @@ def own_feargreed():
         s = s.dropna()
         sc[k] = s.rolling(1260, min_periods=500).apply(lambda a: (a[:-1] < a[-1]).mean() * 100, raw=True)
     df = pd.DataFrame(sc).dropna(how="all")
+    # 항목이 3개 이상 있는 날만 쓴다(2026-12-08 검토: 1990년 이전은 모멘텀 하나뿐이라 '공포탐욕'이라 부를 수 없었음)
+    df = df[df.notna().sum(axis=1) >= 3]
     tot = df.mean(axis=1, skipna=True).dropna()
     return tot, {k: (None if pd.isna(df[k].iloc[-1]) else int(round(df[k].iloc[-1]))) for k in df.columns}
 
@@ -163,7 +165,7 @@ def build():
             d.update(source="CNN", own_calc=None if own is None else int(round(tot.iloc[-1])), components=None if own is None else comps)
             if own is not None and len(tot) > len(s):          # CNN 공식 과거는 2021년부터만 받을 수 있어, 더 긴 자체 근사값을 따로(섞지 않고) 보여 준다
                 d.update(alt_series=series_pack(tot, 1), alt_labels=[f"CNN ({s.index[0].year}~)", f"자체 근사 ({tot.index[0].year}~)"], alt_unit="점",
-                         note=f"CNN 공식 값의 과거는 {s.index[0].year}년 {s.index[0].month}월부터만 받을 수 있습니다. 그 전은 CNN과 비슷한 방식으로 이 앱이 직접 계산한 근사값으로 볼 수 있고"
+                         note=f"CNN 공식 값은 {s.index[0].year}년 {s.index[0].month}월부터 받아 옵니다(2020년 중반 이전은 CNN이 주지 않음). 그 전은 CNN과 비슷한 방식으로 이 앱이 직접 계산한 근사값으로 볼 수 있고"
                               f"(같은 차트에 섞지 않음), 백분위와 '같은 방향 읽기'도 이 근사값의 {tot.index[0].year}년부터 분포로 계산합니다.")
             d["pctile"] = None if own is None else d["pctile"]
             d["band"] = "극단" if cnn[0] <= 25 or cnn[0] >= 75 else ("낮음" if cnn[0] < 45 else ("높음" if cnn[0] > 55 else "보통"))
