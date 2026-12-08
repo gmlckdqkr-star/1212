@@ -1144,7 +1144,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.24';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v24)와 같이 올린다 */
+  var APP_VER = '1.25';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v25)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls) {
     if (FOLD_ALL) return details('i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
