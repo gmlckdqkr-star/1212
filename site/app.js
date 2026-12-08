@@ -190,6 +190,8 @@
       ['확률 보정', '계산한 확률이 실제로 일어난 빈도와 맞도록 고치는 일입니다.'],
       ['로그점수', '과거 예측이 얼마나 맞았는지 매긴 점수로, 0에 가까울수록 잘 맞았습니다.'],
       ['표본외 검증', '규칙을 만들 때 쓰지 않은 기간의 자료로 다시 시험해 본 결과입니다.'],
+      ['우연일 가능성', '아무 뜻 없이 움직이는 가짜 가격에서도 그만한 차이가 나오는 비율입니다. 가격 위치 점수는 이 값이 10% 아래여야 검증됨으로 표시합니다.'],
+      ['상장 전 자료 잇기', 'ETF가 생기기 전 기간을 그 나라 지수(달러로 환산)나 먼저 나온 비슷한 ETF의 실제 수익률로 이어 붙인 것입니다. 모형으로 만든 값은 쓰지 않습니다.'],
       ['가정 프리셋', '대단위급 숫자를 계산할 때 넣는 가정 묶음입니다. 고르면 이 기기에만 저장됩니다.']
     ]]
   ];
@@ -1237,7 +1239,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.27';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v27)와 같이 올린다 */
+  var APP_VER = '1.28';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v28)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls) {
     if (FOLD_ALL) return details('i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
