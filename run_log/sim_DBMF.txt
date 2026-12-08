@@ -1,4 +1,4 @@
-DBMF simulated n=200000 H=2520 in 55.7s
+DBMF simulated n=200000 H=2520 in 69.3s
   P(bottom intraday low already in [30.96]) = 30.7% | P(closing low already in [31.08]) = 32.8% | bottom confirmed within horizon: 100.0%
   P(underlying closing trough already in) = 36.3%
   new-low branch (69.3%): bottom price pct [5,10,25,50,75,90,95] = [19.29 21.73 25.87 28.83 30.22 30.72 30.84] ; date pct = ['2026-12-14', '2026-12-17', '2027-01-11', '2027-03-11', '2027-08-06', '2028-04-17', '2028-09-18']
