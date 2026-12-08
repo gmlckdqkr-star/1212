@@ -1,0 +1,790 @@
+{
+ "backtest": {
+  "note": "순차 백테스트: 과거 각 시점에서 그때까지의 자료로만 예측하고 실제와 비교. 성적이 나쁜 방법도 그대로 보여 줍니다.",
+  "rows": [
+   {
+    "family": "반도체",
+    "lev": "3배",
+    "frame": "분기급",
+    "n": 32,
+    "period": "1998~2026",
+    "hold_pred": 43,
+    "hold_real": 41,
+    "bottom_rank1_pred": 43,
+    "bottom_rank1_hit": 41,
+    "top_rank1_pred": 14,
+    "top_rank1_hit": 12,
+    "cov80_bottom": 72,
+    "cov80_top": 85
+   },
+   {
+    "family": "반도체",
+    "lev": "1배",
+    "frame": "분기급",
+    "n": 32,
+    "period": "1998~2026",
+    "hold_pred": 49,
+    "hold_real": 47,
+    "bottom_rank1_pred": 49,
+    "bottom_rank1_hit": 47,
+    "top_rank1_pred": 13,
+    "top_rank1_hit": 8,
+    "cov80_bottom": 81,
+    "cov80_top": 88
+   },
+   {
+    "family": "나스닥100",
+    "lev": "3배",
+    "frame": "분기급",
+    "n": 36,
+    "period": "1990~2025",
+    "hold_pred": 43,
+    "hold_real": 22,
+    "bottom_rank1_pred": 43,
+    "bottom_rank1_hit": 22,
+    "top_rank1_pred": 11,
+    "top_rank1_hit": 12,
+    "cov80_bottom": 75,
+    "cov80_top": 92
+   },
+   {
+    "family": "나스닥100",
+    "lev": "1배",
+    "frame": "분기급",
+    "n": 36,
+    "period": "1990~2025",
+    "hold_pred": 48,
+    "hold_real": 33,
+    "bottom_rank1_pred": 48,
+    "bottom_rank1_hit": 33,
+    "top_rank1_pred": 11,
+    "top_rank1_hit": 15,
+    "cov80_bottom": 81,
+    "cov80_top": 92
+   },
+   {
+    "family": "S&P500",
+    "lev": "3배",
+    "frame": "분기급",
+    "n": 48,
+    "period": "1957~2025",
+    "hold_pred": 47,
+    "hold_real": 50,
+    "bottom_rank1_pred": 47,
+    "bottom_rank1_hit": 50,
+    "top_rank1_pred": 12,
+    "top_rank1_hit": 7,
+    "cov80_bottom": 60,
+    "cov80_top": 71
+   },
+   {
+    "family": "S&P500",
+    "lev": "1배",
+    "frame": "분기급",
+    "n": 48,
+    "period": "1957~2025",
+    "hold_pred": 53,
+    "hold_real": 54,
+    "bottom_rank1_pred": 53,
+    "bottom_rank1_hit": 54,
+    "top_rank1_pred": 11,
+    "top_rank1_hit": 7,
+    "cov80_bottom": 62,
+    "cov80_top": 71
+   }
+  ]
+ },
+ "calibration": {
+  "rows": [
+   {
+    "family": "반도체",
+    "lev": "3배",
+    "n": 32,
+    "real": 40.6,
+    "before": 43.3,
+    "after": 43.3,
+    "method": "경로모형 그대로",
+    "logscore_before": -0.6744,
+    "logscore_after": -0.6744,
+    "small_sample": false
+   },
+   {
+    "family": "반도체",
+    "lev": "1배",
+    "n": 32,
+    "real": 46.9,
+    "before": 49.2,
+    "after": 49.2,
+    "method": "경로모형 그대로",
+    "logscore_before": -0.6968,
+    "logscore_after": -0.6968,
+    "small_sample": false
+   },
+   {
+    "family": "나스닥100",
+    "lev": "3배",
+    "n": 36,
+    "real": 22.2,
+    "before": 42.9,
+    "after": 29.7,
+    "method": "경로모형 편향 보정",
+    "logscore_before": -0.6079,
+    "logscore_after": -0.5402,
+    "small_sample": false
+   },
+   {
+    "family": "나스닥100",
+    "lev": "1배",
+    "n": 36,
+    "real": 33.3,
+    "before": 48.1,
+    "after": 38.7,
+    "method": "경로모형 편향 보정",
+    "logscore_before": -0.6454,
+    "logscore_after": -0.6213,
+    "small_sample": false
+   },
+   {
+    "family": "S&P500",
+    "lev": "3배",
+    "n": 48,
+    "real": 50.0,
+    "before": 47.0,
+    "after": 47.0,
+    "method": "경로모형 그대로",
+    "logscore_before": -0.7461,
+    "logscore_after": -0.7461,
+    "small_sample": false
+   },
+   {
+    "family": "S&P500",
+    "lev": "1배",
+    "n": 48,
+    "real": 54.2,
+    "before": 53.4,
+    "after": 58.5,
+    "method": "경로모형+과거빈도 반반(이전 분석)",
+    "logscore_before": -0.7014,
+    "logscore_after": -0.673,
+    "small_sample": false
+   },
+   {
+    "family": "반도체",
+    "lev": "",
+    "n": 64,
+    "item": "80% 구간(bottom_price)",
+    "real": null,
+    "before": 88,
+    "after": 80,
+    "method": "분위수 0.11~0.89 사용(필요폭의 절반만 반영)"
+   },
+   {
+    "family": "반도체",
+    "lev": "",
+    "n": 64,
+    "item": "80% 구간(top_price_M1)",
+    "real": null,
+    "before": 75,
+    "after": 80,
+    "method": "분위수 0.09~0.91 사용(필요폭의 절반만 반영)"
+   },
+   {
+    "family": "반도체",
+    "lev": "",
+    "n": 64,
+    "item": "80% 구간(top_time_M1)",
+    "real": null,
+    "before": 86,
+    "after": 80,
+    "method": "분위수 0.12~0.88 사용(필요폭의 절반만 반영)"
+   },
+   {
+    "family": "반도체",
+    "lev": "",
+    "n": 52,
+    "item": "80% 구간(top_price_mix)",
+    "real": null,
+    "before": 87,
+    "after": 80,
+    "method": "분위수 0.12~0.88 사용(필요폭의 절반만 반영)"
+   },
+   {
+    "family": "반도체",
+    "lev": "",
+    "n": 52,
+    "item": "80% 구간(top_time_mix)",
+    "real": null,
+    "before": 87,
+    "after": 80,
+    "method": "분위수 0.12~0.88 사용(필요폭의 절반만 반영)"
+   },
+   {
+    "family": "나스닥100",
+    "lev": "",
+    "n": 72,
+    "item": "80% 구간(bottom_price)",
+    "real": null,
+    "before": 90,
+    "after": 80,
+    "method": "분위수 0.12~0.88 사용(필요폭의 절반만 반영)"
+   },
+   {
+    "family": "나스닥100",
+    "lev": "",
+    "n": 60,
+    "item": "80% 구간(top_price_M1)",
+    "real": null,
+    "before": 80,
+    "after": 80,
+    "method": "분위수 0.10~0.90 사용(필요폭의 절반만 반영)"
+   },
+   {
+    "family": "나스닥100",
+    "lev": "",
+    "n": 60,
+    "item": "80% 구간(top_time_M1)",
+    "real": null,
+    "before": 70,
+    "after": 80,
+    "method": "분위수 0.07~0.93 사용(필요폭의 절반만 반영)"
+   },
+   {
+    "family": "나스닥100",
+    "lev": "",
+    "n": 52,
+    "item": "80% 구간(top_price_mix)",
+    "real": null,
+    "before": 92,
+    "after": 80,
+    "method": "분위수 0.13~0.87 사용(필요폭의 절반만 반영)"
+   },
+   {
+    "family": "나스닥100",
+    "lev": "",
+    "n": 52,
+    "item": "80% 구간(top_time_mix)",
+    "real": null,
+    "before": 71,
+    "after": 80,
+    "method": "분위수 0.09~0.91 사용(필요폭의 절반만 반영)"
+   },
+   {
+    "family": "S&P500",
+    "lev": "",
+    "n": 96,
+    "item": "80% 구간(bottom_price)",
+    "real": null,
+    "before": 77,
+    "after": 80,
+    "method": "분위수 0.10~0.90 사용(필요폭의 절반만 반영)"
+   },
+   {
+    "family": "S&P500",
+    "lev": "",
+    "n": 94,
+    "item": "80% 구간(top_price_M1)",
+    "real": null,
+    "before": 72,
+    "after": 80,
+    "method": "분위수 0.08~0.92 사용(필요폭의 절반만 반영)"
+   },
+   {
+    "family": "S&P500",
+    "lev": "",
+    "n": 94,
+    "item": "80% 구간(top_time_M1)",
+    "real": null,
+    "before": 65,
+    "after": 80,
+    "method": "분위수 0.08~0.92 사용(필요폭의 절반만 반영)"
+   },
+   {
+    "family": "S&P500",
+    "lev": "",
+    "n": 84,
+    "item": "80% 구간(top_price_mix)",
+    "real": null,
+    "before": 71,
+    "after": 80,
+    "method": "분위수 0.08~0.92 사용(필요폭의 절반만 반영)"
+   },
+   {
+    "family": "S&P500",
+    "lev": "",
+    "n": 84,
+    "item": "80% 구간(top_time_mix)",
+    "real": null,
+    "before": 67,
+    "after": 80,
+    "method": "분위수 0.08~0.92 사용(필요폭의 절반만 반영)"
+   }
+  ]
+ },
+ "adoption": {
+  "rows": [
+   {
+    "family": "반도체",
+    "item": "분기급 고점: 과거 사이클 통계 비중",
+    "n": 52,
+    "logscore_M1": -3.614,
+    "logscore_M4": -4.001,
+    "best_weight": 0.0,
+    "used_weight": 0.25,
+    "note": "로그 점수 최적값을 동일가중(0.5) 쪽으로 절반 수축"
+   },
+   {
+    "family": "나스닥100",
+    "item": "분기급 고점: 과거 사이클 통계 비중",
+    "n": 52,
+    "logscore_M1": -3.849,
+    "logscore_M4": -4.588,
+    "best_weight": 0.0,
+    "used_weight": 0.25,
+    "note": "로그 점수 최적값을 동일가중(0.5) 쪽으로 절반 수축"
+   },
+   {
+    "family": "S&P500",
+    "item": "분기급 고점: 과거 사이클 통계 비중",
+    "n": 84,
+    "logscore_M1": -4.195,
+    "logscore_M4": -4.794,
+    "best_weight": 0.15,
+    "used_weight": 0.325,
+    "note": "로그 점수 최적값을 동일가중(0.5) 쪽으로 절반 수축"
+   },
+   {
+    "family": "반도체",
+    "lev": "3배",
+    "item": "저점 유지: 경로모형 그대로",
+    "n": 32,
+    "logscore": -0.6744,
+    "brier": 0.2406,
+    "adopted": true
+   },
+   {
+    "family": "반도체",
+    "lev": "3배",
+    "item": "저점 유지: 경로모형+과거빈도 반반(이전 분석)",
+    "n": 32,
+    "logscore": -0.6857,
+    "brier": 0.2461,
+    "adopted": false
+   },
+   {
+    "family": "반도체",
+    "lev": "3배",
+    "item": "저점 유지: 경로모형 편향 보정",
+    "n": 32,
+    "logscore": -0.6932,
+    "brier": 0.2496,
+    "adopted": false
+   },
+   {
+    "family": "반도체",
+    "lev": "3배",
+    "item": "저점 유지: 반반+편향 보정",
+    "n": 32,
+    "logscore": -0.6921,
+    "brier": 0.249,
+    "adopted": false
+   },
+   {
+    "family": "반도체",
+    "lev": "1배",
+    "item": "저점 유지: 경로모형 그대로",
+    "n": 32,
+    "logscore": -0.6968,
+    "brier": 0.2518,
+    "adopted": true
+   },
+   {
+    "family": "반도체",
+    "lev": "1배",
+    "item": "저점 유지: 경로모형+과거빈도 반반(이전 분석)",
+    "n": 32,
+    "logscore": -0.7079,
+    "brier": 0.2572,
+    "adopted": false
+   },
+   {
+    "family": "반도체",
+    "lev": "1배",
+    "item": "저점 유지: 경로모형 편향 보정",
+    "n": 32,
+    "logscore": -0.7162,
+    "brier": 0.2613,
+    "adopted": false
+   },
+   {
+    "family": "반도체",
+    "lev": "1배",
+    "item": "저점 유지: 반반+편향 보정",
+    "n": 32,
+    "logscore": -0.7145,
+    "brier": 0.2604,
+    "adopted": false
+   },
+   {
+    "family": "나스닥100",
+    "lev": "3배",
+    "item": "저점 유지: 경로모형 그대로",
+    "n": 36,
+    "logscore": -0.6079,
+    "brier": 0.2083,
+    "adopted": false
+   },
+   {
+    "family": "나스닥100",
+    "lev": "3배",
+    "item": "저점 유지: 경로모형+과거빈도 반반(이전 분석)",
+    "n": 36,
+    "logscore": -0.5854,
+    "brier": 0.1977,
+    "adopted": false
+   },
+   {
+    "family": "나스닥100",
+    "lev": "3배",
+    "item": "저점 유지: 경로모형 편향 보정",
+    "n": 36,
+    "logscore": -0.5402,
+    "brier": 0.1774,
+    "adopted": true
+   },
+   {
+    "family": "나스닥100",
+    "lev": "3배",
+    "item": "저점 유지: 반반+편향 보정",
+    "n": 36,
+    "logscore": -0.5471,
+    "brier": 0.18,
+    "adopted": false
+   },
+   {
+    "family": "나스닥100",
+    "lev": "1배",
+    "item": "저점 유지: 경로모형 그대로",
+    "n": 36,
+    "logscore": -0.6454,
+    "brier": 0.2266,
+    "adopted": false
+   },
+   {
+    "family": "나스닥100",
+    "lev": "1배",
+    "item": "저점 유지: 경로모형+과거빈도 반반(이전 분석)",
+    "n": 36,
+    "logscore": -0.6495,
+    "brier": 0.2286,
+    "adopted": false
+   },
+   {
+    "family": "나스닥100",
+    "lev": "1배",
+    "item": "저점 유지: 경로모형 편향 보정",
+    "n": 36,
+    "logscore": -0.6213,
+    "brier": 0.2152,
+    "adopted": true
+   },
+   {
+    "family": "나스닥100",
+    "lev": "1배",
+    "item": "저점 유지: 반반+편향 보정",
+    "n": 36,
+    "logscore": -0.6292,
+    "brier": 0.2187,
+    "adopted": false
+   },
+   {
+    "family": "S&P500",
+    "lev": "3배",
+    "item": "저점 유지: 경로모형 그대로",
+    "n": 48,
+    "logscore": -0.7461,
+    "brier": 0.2741,
+    "adopted": true
+   },
+   {
+    "family": "S&P500",
+    "lev": "3배",
+    "item": "저점 유지: 경로모형+과거빈도 반반(이전 분석)",
+    "n": 48,
+    "logscore": -0.7451,
+    "brier": 0.2689,
+    "adopted": false
+   },
+   {
+    "family": "S&P500",
+    "lev": "3배",
+    "item": "저점 유지: 경로모형 편향 보정",
+    "n": 48,
+    "logscore": -0.7632,
+    "brier": 0.2815,
+    "adopted": false
+   },
+   {
+    "family": "S&P500",
+    "lev": "3배",
+    "item": "저점 유지: 반반+편향 보정",
+    "n": 48,
+    "logscore": -0.7498,
+    "brier": 0.2723,
+    "adopted": false
+   },
+   {
+    "family": "S&P500",
+    "lev": "1배",
+    "item": "저점 유지: 경로모형 그대로",
+    "n": 48,
+    "logscore": -0.7014,
+    "brier": 0.2548,
+    "adopted": false
+   },
+   {
+    "family": "S&P500",
+    "lev": "1배",
+    "item": "저점 유지: 경로모형+과거빈도 반반(이전 분석)",
+    "n": 48,
+    "logscore": -0.673,
+    "brier": 0.2429,
+    "adopted": true
+   },
+   {
+    "family": "S&P500",
+    "lev": "1배",
+    "item": "저점 유지: 경로모형 편향 보정",
+    "n": 48,
+    "logscore": -0.7173,
+    "brier": 0.2624,
+    "adopted": false
+   },
+   {
+    "family": "S&P500",
+    "lev": "1배",
+    "item": "저점 유지: 반반+편향 보정",
+    "n": 48,
+    "logscore": -0.6783,
+    "brier": 0.2449,
+    "adopted": false
+   },
+   {
+    "family": "전체",
+    "item": "대단위급 방법 가중치",
+    "note": "과거 대사이클이 7개 안팎이라 가중치를 추정하지 않고 동일가중 유지, 방법 간 최소~최대 범위를 함께 표시"
+   }
+  ]
+ },
+ "rules": [
+  {
+   "name": "침체·신용사건 확률(프로빗)",
+   "adopted": false,
+   "value": 0.067,
+   "preset_value": 0.28,
+   "oos": "표본외 334개월 Brier 0.163 vs 과거평균 0.161",
+   "effect": "통과 못함 → 프리셋 값 유지",
+   "calibration": [
+    {
+     "bin": "(-0.001, 0.1]",
+     "n": 204,
+     "pred": 1,
+     "real": 6
+    },
+    {
+     "bin": "(0.1, 0.2]",
+     "n": 25,
+     "pred": 15,
+     "real": 12
+    },
+    {
+     "bin": "(0.2, 0.4]",
+     "n": 27,
+     "pred": 29,
+     "real": 41
+    },
+    {
+     "bin": "(0.4, 0.6]",
+     "n": 18,
+     "pred": 49,
+     "real": 61
+    },
+    {
+     "bin": "(0.6, 1.0]",
+     "n": 60,
+     "pred": 90,
+     "real": 40
+    }
+   ]
+  }
+ ],
+ "methods": [
+  {
+   "name": "경로 시뮬레이션",
+   "text": "기초지수의 일일 수익률에 변동성 군집 모형(하락 시 변동성이 더 커지는 성질 포함)을 맞추고, 과거의 표준화된 하루 충격을 다시 뽑아 10년치 경로 20만 개를 만듭니다. 레버리지 ETF는 매일 수익률에 배수를 곱해 복리로 쌓고 비용을 뺍니다. 경로마다 지그재그 저점·고점을 추적합니다. 난수 시드가 고정돼 같은 자료면 같은 결과가 나옵니다."
+  },
+  {
+   "name": "과거 사이클 통계",
+   "text": "같은 급의 과거 하락·상승 다리의 깊이와 기간 분포에서, 지금 진행 정도보다 큰 것만 남겨 다음 저점·고점을 추정합니다."
+  },
+  {
+   "name": "유사국면",
+   "text": "지금처럼 고점 대비 크게 빠진 뒤 저점에서 일정 비율 반등했던 과거 시점들이 그 뒤 저점을 지켰는지, 얼마나 더 빠졌는지, 얼마나 걸렸는지를 셉니다."
+  },
+  {
+   "name": "추세채널",
+   "text": "장기 로그 추세선과 표준편차 띠로 과거 저점·고점이 몇 σ에서 나왔는지를 보고 가격대를 환산합니다(적정가 계산에도 사용)."
+  },
+  {
+   "name": "다음 대고점",
+   "text": "과거 '대바닥에서 대고점까지'의 상승 배수와 기간 분포를 이번 대바닥 후보에 적용합니다."
+  },
+  {
+   "name": "보정과 채택",
+   "text": "과거 여러 시점에서 그때까지의 자료로만 예측을 만들고(순차 백테스트) 실제와 비교합니다. 방법별 가중치와 확률 보정은 이 성적으로 정하며, 복잡한 방법이 단순한 방법을 이기지 못하면 단순한 쪽을 씁니다."
+  }
+ ],
+ "limits": [
+  "결과는 과거 자료의 통계적 성질이 앞으로도 비슷하다는 가정 위의 계산입니다. 전례 없는 사건은 반영하지 못합니다.",
+  "대단위급은 종목마다 과거 대사이클이 5~10개뿐이라 검증 표본이 적습니다. 숫자보다 범위를 보세요.",
+  "뉴스·정책·기업 실적 계획 같은 정보는 확률 계산에 들어가지 않습니다. 뉴스 탭과 주요 기업 화면은 보기용입니다. 한 달에 한 번 '가정 점검'으로 프리셋을 고르세요.",
+  "버핏지수는 Wilshire 5000 지수 1포인트를 10억 달러로 근사해 수준에 오차가 있습니다. 백분위와 추세 대비 괴리를 함께 보세요.",
+  "상장 전 기간은 기초지수로 합성한 가격이며 표에서 '합성'으로 구분합니다.",
+  "출처가 하루 실패하면 마지막 정상값을 쓰고 '며칠 전 값'으로 표시합니다.",
+  "VOO·QQQM·GLDM·VEA는 수수료가 낮은 대신 상장이 늦어, 상장 전 기간은 같은(또는 비슷한) 지수를 따르는 SPY·QQQ·GLD·EFA로 연결합니다. 종목 화면에 겹치는 기간의 차이를 적어 둡니다.",
+  "나라별 ETF(일본·중국·인도·유럽·한국·대만)는 상장 전 기간을 실제 자료로 잇습니다: 더 오래된 미국 상장 ETF·펀드(중국 FXI, 인도 EPI, 유럽 VEURX), 그 전은 그 나라 대표 지수(닛케이225, 코스피, 가권, 센섹스, 홍콩 상장 중국기업 지수)를 그날 환율로 달러로 바꾼 것입니다. 지수에는 배당이 없어, 겹치는 기간에 ETF와 연평균 수익률이 같아지도록 연 3%p 안에서 보정합니다. 현지 지수는 미국 장과 시간이 어긋나고 구성도 조금 달라 상장 전 기간은 대략적인 참고입니다.",
+  "가격 위치 점수의 '검증됨'은 낮은 점수 뒤 1년 수익률이 높은 점수 뒤보다 높았고, 그 차이가 순서만 뒤섞은 가짜 가격 1,000개 가운데 10% 미만에서만 나올 만큼 뚜렷하다는 뜻입니다. 통과하지 못한 종목의 점수는 '참고만'입니다.",
+  "RSST(S&P500+추세추종)와 SHLD(방산)는 2023년 상장이라, 그 이전은 실제 수익률을 이어 붙인 '합성 이력'입니다(RSST: S&P500과 추세추종 펀드 2개 평균, SHLD: 미국 항공·방산 ETF). 종목 화면에 상장 뒤 실제와의 차이를 적어 둡니다. 실제와 똑같지 않습니다.",
+  "뉴스는 시장이 평소의 2배 넘게 움직인 날에 나온 제목만 보여 줍니다. 점수를 매기지 않고 어떤 계산에도 넣지 않습니다. 원인이라고 단정할 수 없습니다.",
+  "주요 기업은 후보 약 30곳 가운데 시가총액 상위 10곳을 매일 자동으로 고릅니다. 미국 SEC 공시 원자료와 종가로 계산한 값이며 화면 표시용입니다. 애널리스트 전망은 넣지 않습니다. 해외 기업(TSMC 등)과 버크셔 해서웨이는 후보에 없습니다.",
+  "지표의 과거 비교 기간을 늘릴 때는 실제 가격·금리 자료만 이어 붙입니다(달러지수 1971년~, 구리/금 1980년~, Baa-10년 스프레드 1953년~). 모형으로 만든 값은 넣지 않습니다. 순유동성(2002년~)과 실질금리(2003년~)는 그 이전 자료가 없어 짧은 그대로입니다."
+ ],
+ "presets": [
+  {
+   "id": "neutral",
+   "name": "중립 (2026-12 판단값)",
+   "default": true
+  },
+  {
+   "id": "optimistic",
+   "name": "낙관",
+   "default": false
+  },
+  {
+   "id": "pessimistic",
+   "name": "비관",
+   "default": false
+  }
+ ],
+ "assumption_check": {
+  "last": "2026-12-04",
+  "days": 3,
+  "due": false,
+  "summary_text": "[가정 점검용 요약] 기준일 2026-12-07 (수리적 참고 자료이며 투자 조언이 아님)\n\n■ 미국 경제 한 줄 총평: 성장 견조(GDP +4.3%), 물가 높음(근원 PCE 3.3%), 연준 인상 중(기준금리 4.00%, 실질 +0.7%p), 유동성 완만 확대(M2 +5.9%), 신용 보통(NFCI -0.41)\n  침체 확률(프로빗): 7%\n■ 시장 지표: 버핏지수 219.0%(극단 높음), 공포탐욕지수 32.0점(낮음), 미국 M2 통화량 증가율 5.9%(보통), 순유동성 5.77조$(보통), VIX 23.3(보통), 하이일드 스프레드 3.55%p(보통), 반도체 매출 증가율(3개월 평균) 146.8%(극단 높음), 10년물 금리 5.01%(보통), 10년 실질금리 2.9%(극단 높음), S&P500 200일선 이격 -2.0%(보통), 달러지수(DXY) 104.6(보통), 구리/금 비율 1.44(극단 낮음)\n■ 종목별 바닥 확률(분기급 / 대단위급): SOXL 27%/18%, USD 14%/7%, SOXX 32%/28%, TQQQ 13%/-%, QLD 16%/-%, QQQM 21%/-%, VOO 50%/-%, SCHD 79%/-%, IWM 47%/-%, VEA 56%/-%, EWJ 55%/-%, MCHI 26%/-%, INDA 88%/-%, VGK 56%/-%, EWY 22%/40%, EWT 18%/31%, XLE 41%/-%, XLV 76%/-%, XLF 50%/-%, SHLD 76%/-%, TLT 40%/24%, GLDM 61%/49%, GDE 64%/55%, RSST 42%/-%, DBMF 31%/-%\n■ 현재 중립 가정: 반도체 펀더멘털 깊이 F=[0.2, 0.35, 0.3, 0.15], 침체·신용사건 확률 0.28, 저점 유지 비중 0.75\n\n■ 점검할 질문 (뉴스로만 알 수 있는 것)\n1. 대형 반도체·AI 기업들의 설비투자 계획이 지난달보다 늘었나, 줄었나?\n2. 연준의 최근 발언은 추가 인상·동결·인하 중 어느 쪽을 시사하나?\n3. 반도체 재고·가격(메모리 등)에 대한 업계 발표가 바뀌었나?\n4. 관세·수출규제 등 정책 변화가 있었나?\n5. 위 답을 보면 낙관·중립·비관 중 어느 프리셋이 지금에 가까운가?"
+ },
+ "sources": [
+  {
+   "name": "야후 파이낸스(가격·VIX·윌셔5000)",
+   "ok": true,
+   "ok_count": 91,
+   "total": 91,
+   "last": "2026-12-07",
+   "note": null
+  },
+  {
+   "name": "Nasdaq.com(종가 교차검증)",
+   "ok": true,
+   "ok_count": 29,
+   "total": 29,
+   "last": "2026-12-07",
+   "note": null
+  },
+  {
+   "name": "FRED(미국 경제지표)",
+   "ok": true,
+   "ok_count": 56,
+   "total": 56,
+   "last": "2026-12-08",
+   "note": null
+  },
+  {
+   "name": "OECD 통화량",
+   "ok": true,
+   "ok_count": 6,
+   "total": 6,
+   "last": "2026-10",
+   "note": null
+  },
+  {
+   "name": "OECD 물가",
+   "ok": true,
+   "ok_count": 6,
+   "total": 6,
+   "last": "2026-11",
+   "note": null
+  },
+  {
+   "name": "ECB(유로존 통화량·물가)",
+   "ok": true,
+   "ok_count": 3,
+   "total": 3,
+   "last": "2026-10",
+   "note": null
+  },
+  {
+   "name": "BIS 정책금리",
+   "ok": true,
+   "ok_count": 6,
+   "total": 6,
+   "last": "2026-11",
+   "note": null
+  },
+  {
+   "name": "CNN 공포탐욕",
+   "ok": true,
+   "ok_count": 1,
+   "total": 1,
+   "last": "2026-12-08",
+   "note": null
+  },
+  {
+   "name": "WSTS 반도체 매출",
+   "ok": true,
+   "ok_count": 1,
+   "total": 1,
+   "last": "Sep 2026",
+   "note": null
+  },
+  {
+   "name": "연준·BEA 일정",
+   "ok": true,
+   "ok_count": 2,
+   "total": 2,
+   "last": null,
+   "note": null
+  },
+  {
+   "name": "뉴스 제목(구글 뉴스 검색·연준·MarketWatch)",
+   "ok": true,
+   "ok_count": 5,
+   "total": 5,
+   "last": "2026-12-08",
+   "note": null
+  },
+  {
+   "name": "미국 SEC 공시(기업 재무)",
+   "ok": true,
+   "ok_count": 32,
+   "total": 32,
+   "last": "2026-11-01",
+   "note": null
+  },
+  {
+   "name": "BIS 실질실효환율",
+   "ok": true,
+   "ok_count": 6,
+   "total": 6,
+   "last": "2026-10",
+   "note": null
+  }
+ ]
+}
