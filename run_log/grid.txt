@@ -1,6 +1,6 @@
    dwell[5y] median 50.85 mode 61.78 value-area70 31.68~67.51 | touch-mode 62.32
    dwell[3y] median 57.18 mode 61.78 value-area70 33.22~67.68 | touch-mode 62.32
-   dwell[1y] median 64.78 mode 62.71 value-area70 60.33~74.60 | touch-mode 63.11
+   dwell[1y] median 64.78 mode 62.71 value-area70 60.33~74.60 | touch-mode 63.26
    fair comps: {'추세회귀(전체기간)': 50.99, '추세회귀(최근15년)': 53.76, '체류중앙값(1년)': 64.56, '체류중앙값(3년)': 56.92, '200일 로그평균': 65.12, '52주 기하중간': 65.6}
    FAIR low/mid/high = 54.55 / 60.74 / 64.98 | gap vs mid +3.0% | vol band(200d±1sd) 60.09~70.58 | trend z full 0.97 (growth 13.0%/yr, sd 0.21), z 15y 0.79 (growth 13.7%/yr) | own: SMA200 65.43 SMA50 60.58 52w 55.13~78.49
 === TLT: grid levels 523 (0.25% log step) | price 80.63
@@ -18,9 +18,9 @@
    fair comps: {'추세회귀(전체기간)': 66.17, '추세회귀(최근15년)': 56.26, '체류중앙값(1년)': 86.52, '체류중앙값(3년)': 65.92, '200일 로그평균': 85.84, '52주 기하중간': 86.27}
    FAIR low/mid/high = 65.99 / 76.01 / 86.16 | gap vs mid -1.6% | vol band(200d±1sd) 78.71~93.62 | trend z full 0.46 (growth 8.4%/yr, sd 0.27), z 15y 1.19 (growth 6.5%/yr) | own: SMA200 86.16 SMA50 78.32 52w 67.78~109.74
 === GDE: grid levels 821 (0.25% log step) | price 47.48
-   dwell[all] median 26.83 mode 18.40 value-area70 16.84~53.79 | touch-mode 52.85
-   dwell[5y] median 26.83 mode 18.40 value-area70 16.84~53.79 | touch-mode 52.85
-   dwell[3y] median 37.87 mode 57.61 value-area70 25.30~56.68 | touch-mode 52.85
+   dwell[all] median 26.83 mode 18.40 value-area70 16.84~53.79 | touch-mode 52.72
+   dwell[5y] median 26.83 mode 18.40 value-area70 16.84~53.79 | touch-mode 52.72
+   dwell[3y] median 37.87 mode 57.61 value-area70 25.30~56.68 | touch-mode 52.72
    dwell[1y] median 56.05 mode 57.61 value-area70 52.20~60.03 | touch-mode 53.39
    fair comps: {'추세회귀(전체기간)': 34.89, '추세회귀(최근15년)': 37.37, '체류중앙값(1년)': 56.1, '체류중앙값(3년)': 37.91, '200일 로그평균': 55.43, '52주 기하중간': 53.01}
    FAIR low/mid/high = 37.50 / 45.46 / 54.82 | gap vs mid +4.4% | vol band(200d±1sd) 51.57~59.58 | trend z full 1.41 (growth 12.8%/yr, sd 0.22), z 15y 1.03 (growth 14.0%/yr) | own: SMA200 55.57 SMA50 51.76 52w 42.46~67.88
