@@ -75,14 +75,26 @@
     }
   }
   function badge(text, kind) { return '<span class="badge ' + (kind || '') + '">' + esc(text) + '</span>'; }
-  var BANDS = { '낮음': 1, '보통': 2, '높음': 3, '극단': 4 };
-  function band(b) {
-    if (!has(b)) return '<span class="muted">–</span>';
-    var n = BANDS[b] || 0;
-    var cells = '';
-    for (var i = 1; i <= 4; i++) cells += '<i class="' + (i <= n ? 'on' : '') + '"></i>';
-    return '<span class="band"><span class="meter" aria-hidden="true">' + cells + '</span><span>' + esc(b) + '</span></span>';
+  /* 수준 칸: 다섯 칸 중 지금 위치 한 칸만 칠한다(왼쪽 = 과거보다 낮음, 오른쪽 = 높음). 2026-12-08 Hee 요청으로 4칸 → 5칸.
+     예전 4칸은 '극단'이 낮은 쪽·높은 쪽 모두 네 칸이 다 차서, 극단적으로 낮을 때도 높은 것처럼 보였다. */
+  var BAND_KEYS = ['extreme_low', 'low', 'mid', 'high', 'extreme_high'];
+  var BAND_WORD = { extreme_low: '극단 낮음', low: '낮음', mid: '보통', high: '높음', extreme_high: '극단 높음' };
+  function bandKey(c) {
+    if (!isObj(c)) return null;
+    if (BAND_KEYS.indexOf(c.band_key) >= 0) return c.band_key;
+    var w = String(c.band || '');
+    if (w === '낮음') return 'low'; if (w === '보통') return 'mid'; if (w === '높음') return 'high';
+    if (/극단/.test(w)) return /낮/.test(w) || (typeof c.pctile === 'number' && c.pctile < 50) ? 'extreme_low' : 'extreme_high';
+    return null;
   }
+  function band(c) {
+    var k = bandKey(c);
+    if (!k) return '<span class="muted">–</span>';
+    var n = BAND_KEYS.indexOf(k), cells = '';
+    for (var i = 0; i < 5; i++) cells += '<i class="' + (i === n ? 'on b' + i : '') + '"></i>';
+    return '<span class="band" title="다섯 칸: 왼쪽부터 극단 낮음·낮음·보통·높음·극단 높음"><span class="meter" aria-hidden="true">' + cells + '</span><span>' + esc(BAND_WORD[k]) + '</span></span>';
+  }
+  function bandWord(c) { var k = bandKey(c); return k ? BAND_WORD[k] : (isObj(c) && has(c.band) ? String(c.band) : '–'); }
   function dirArrowWord(w) {
     if (!has(w)) return '–';
     var s = String(w);
@@ -1144,7 +1156,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.23';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v23)와 같이 올린다 */
+  var APP_VER = '1.24';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v24)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls) {
     if (FOLD_ALL) return details('i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -1292,10 +1304,10 @@
   function marketMini(c) {
     if (!isObj(c)) return '';
     var u = chgUnit(c.unit);
-    return '<a class="mcard" href="' + cardHref(c) + '" aria-label="' + esc((c.name || '') + ' ' + (has(c.value) ? c.value : '자료 없음') + (c.unit || '') + ' ' + (c.band || '')) + ' 추이 보기">' +
+    return '<a class="mcard" href="' + cardHref(c) + '" aria-label="' + esc((c.name || '') + ' ' + (has(c.value) ? c.value : '자료 없음') + (c.unit || '') + ' ' + bandWord(c)) + ' 추이 보기">' +
       '<span class="mname">' + esc(c.name || '–') + '</span>' +
       '<span class="mval">' + fmt(c.value) + '<small>' + esc(c.unit || '') + '</small></span>' +
-      '<span class="mrow">' + (isObj(c.reading) ? '<span class="lvl">수준 <b>' + (has(c.band) ? esc(c.band) : '–') + '</b></span>' : band(c.band)) + spark(sparkPts(c)) + '</span>' +
+      '<span class="mrow">' + (isObj(c.reading) ? '<span class="lvl">수준 <b>' + esc(bandWord(c)) + '</b></span>' : band(c)) + spark(sparkPts(c)) + '</span>' +
       favBar(c) +
       (typeof c.chg_1m === 'number' ? '<span class="msub">1개월 ' + chg(c.chg_1m, u) + '</span>' : '') +
       (c.stale_days > 0 ? '<span class="mstale">' + esc(c.stale_days) + '거래일 전 값</span>' : '') +
@@ -1305,7 +1317,7 @@
     if (!isObj(c)) return '';
     return '<a class="mrowlink" href="' + cardHref(c) + '"><span class="mrn">' + esc(c.name || '–') + '</span>' + spark(sparkPts(c)) +
       '<span class="mrv">' + fmt(c.value) + '<small>' + esc(c.unit || '') + '</small></span>' +
-      '<span class="mrb">' + (isObj(c.reading) ? '<b class="favword ' + (typeof c.reading.fav === 'number' ? (TONE[c.reading.tone] || 'mid') : 'none') + '">' + (typeof c.reading.fav === 'number' ? esc(c.reading.tone) : '방향 없음') + '</b>' : (has(c.band) ? esc(c.band) : '')) + '</span></a>';
+      '<span class="mrb">' + (isObj(c.reading) ? '<b class="favword ' + (typeof c.reading.fav === 'number' ? (TONE[c.reading.tone] || 'mid') : 'none') + '">' + (typeof c.reading.fav === 'number' ? esc(c.reading.tone) : '방향 없음') + '</b>' : esc(bandWord(c))) + '</span></a>';
   }
   var CHECK = { '좋음': ['확률 검증 좋음', 'good'], '보통': ['확률 검증 보통', 'mid'], '주의': ['확률 검증 주의', 'warn'], 'none': ['확률 검증 없음', 'muted'], 'pending': ['확률 검증 준비 중', 'muted'] };
   function checkBadge(v) {
@@ -1374,7 +1386,7 @@
     var h = '', bot = byKind('bot'), top = byKind('top');
     if (bot.length) h += '<p class="fcap">분기급 <b>바닥이 이미 형성됐을</b> 확률이 높은 순</p><ol class="flist">' + bot.map(row).join('') + '</ol>';
     if (top.length) h += '<p class="fcap">분기급 <b>고점이 이미 형성됐을</b> 확률이 높은 순</p><ol class="flist">' + top.map(row).join('') + '</ol>';
-    var ext = sortCards(market && market.cards).filter(function (c) { return /extreme/.test(String(c.band_key || '')) || c.band === '극단'; });
+    var ext = sortCards(market && market.cards).filter(function (c) { return /extreme/.test(String(bandKey(c) || '')); });
     if (ext.length) {
       h += '<p class="fext"><span class="muted">극단 구간 지표</span> ' + ext.map(function (c) {
         return '<a href="' + cardHref(c) + '">' + esc(c.name || '–') + '</a>';
@@ -2629,7 +2641,7 @@
     var can = cardSeries(c);
     var main = '<p class="mval big">' + fmt(c.value) + '<small>' + esc(c.unit || '') + '</small></p>' +
       '<span class="mspk">' + spark(sparkPts(c)) + (can ? '<span class="mopen">' + (open ? '접기 ▴' : '추이 보기 ▾') + '</span>' : '') + '</span>';
-    var h = '<article class="card mbig' + (c.core ? ' core' : '') + '" id="m-' + esc(c.id || i) + '"><header class="mhead"><h2>' + esc(c.name || '–') + '</h2>' + band(c.band) + '</header>' +
+    var h = '<article class="card mbig' + (c.core ? ' core' : '') + '" id="m-' + esc(c.id || i) + '"><header class="mhead"><h2>' + esc(c.name || '–') + '</h2>' + band(c) + '</header>' +
       (can ? '<button type="button" class="mmain" data-act="mtrend" data-k="' + i + '" aria-expanded="' + !!open + '">' + main + '</button>' +
         '<div class="mchart" id="mc-' + i + '"' + (open ? '' : ' hidden') + '>' + (open ? marketChart(i) : '') + '</div>'
         : '<div class="mmain">' + main + '</div>') +

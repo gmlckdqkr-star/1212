@@ -168,7 +168,9 @@ def build():
                          note=f"CNN 공식 값은 {s.index[0].year}년 {s.index[0].month}월부터 받아 옵니다(2020년 중반 이전은 CNN이 주지 않음). 그 전은 CNN과 비슷한 방식으로 이 앱이 직접 계산한 근사값으로 볼 수 있고"
                               f"(같은 차트에 섞지 않음), 백분위와 '같은 방향 읽기'도 이 근사값의 {tot.index[0].year}년부터 분포로 계산합니다.")
             d["pctile"] = None if own is None else d["pctile"]
-            d["band"] = "극단" if cnn[0] <= 25 or cnn[0] >= 75 else ("낮음" if cnn[0] < 45 else ("높음" if cnn[0] > 55 else "보통"))
+            # 수준 칸·문구는 CNN 자체 구간(극단 공포 <25, 공포 25~45, 중립 45~55, 탐욕 55~75, 극단 탐욕 >75)을 따른다(2026-12-08: 예전엔 문구만 자체 백분위를 따라 어긋났음)
+            v = cnn[0]; bk = "extreme_low" if v < 25 else "low" if v < 45 else "mid" if v <= 55 else "high" if v <= 75 else "extreme_high"
+            d["band_key"] = bk; d["band"] = R["band_words"][bk]; d["text"] = R["cards"]["feargreed"].get(bk, "")
             cards.append(d)
         elif own is not None:
             d = _card("feargreed", "공포탐욕지수(자체 계산·근사)", tot, "점", tot, R, f"{tot.index[0].year}~", digits=0)
