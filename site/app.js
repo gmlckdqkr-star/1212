@@ -1142,7 +1142,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.21';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v21)와 같이 올린다 */
+  var APP_VER = '1.22';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v22)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls) {
     if (FOLD_ALL) return details('i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -1285,7 +1285,7 @@
       '<span class="mrow">' + (isObj(c.reading) ? '<span class="lvl">수준 <b>' + (has(c.band) ? esc(c.band) : '–') + '</b></span>' : band(c.band)) + spark(sparkPts(c)) + '</span>' +
       favBar(c) +
       (typeof c.chg_1m === 'number' ? '<span class="msub">1개월 ' + chg(c.chg_1m, u) + '</span>' : '') +
-      (c.stale_days > 0 ? '<span class="mstale">' + esc(c.stale_days) + '일 전 값</span>' : '') +
+      (c.stale_days > 0 ? '<span class="mstale">' + esc(c.stale_days) + '거래일 전 값</span>' : '') +
       '</a>';
   }
   function marketRow(c) {
@@ -1875,7 +1875,7 @@
         ['반등 고점', has(s.rebound_high) ? fmt(s.rebound_high) + (has(s.rebound_high_date) ? ' (' + esc(s.rebound_high_date) + ')' : '') : null],
         ['고점 이후 경과', has(s.days_from_peak) ? fmt(s.days_from_peak) + '일' : null],
         ['기초지수 낙폭', has(s.underlying_depth_pct) ? sgn(s.underlying_depth_pct) + '%' : null],
-        ['바닥 확정에 필요한 기초지수 반등', has(s.confirm_up_pct) ? '+' + fmt(s.confirm_up_pct) + '%' : null],
+        ['바닥 확정까지 기초지수가 더 올라야 하는 폭', has(s.confirm_up_pct) ? '+' + fmt(s.confirm_up_pct) + '%' : null],
         ['과거 분기급 하락과 비교', has(s.decline_n) && has(s.decline_deeper_than) ?
           (has(s.leg_peak_date) ? '이번 하락 파동(' + esc(s.leg_peak_date) + ' 고점 대비 ' + sgn(s.leg_from_peak_pct) + '%)은 ' : '') +
           '끝난 하락 ' + fmt(s.decline_n) + '번 중 ' + fmt(s.decline_deeper_than) + '번보다 깊음' : null]
@@ -2258,9 +2258,9 @@
       if (!isObj(rc)) return null;
       return (kv([
         ['침체 확률 (프로빗 모형)', has(rc.probit) ? '<b class="numbig">' + pct(rc.probit) + '</b>' : null],
-        ['샴 지표 (실업률 변화)', has(rc.sahm) ? fmt(rc.sahm) : null],
+        ['삼의 법칙 지표 (실업률 변화)', has(rc.sahm) ? fmt(rc.sahm) : null],
         ['10년-3개월 금리차', has(rc.curve_10y3m) ? sgn(rc.curve_10y3m) + '%p' + (rc.curve_10y3m < 0 ? ' <span class="muted small">(역전)</span>' : '') : null]
-      ]) || '') + (has(rc.sahm) ? '<p class="muted small">샴 지표는 0.5 이상이면 침체 신호로 봅니다.</p>' : '') + (has(rc.note) ? '<p class="muted small">' + esc(rc.note) + '</p>' : '');
+      ]) || '') + (has(rc.sahm) && !has(rc.note) ? '<p class="muted small">삼의 법칙 지표는 0.5 이상이면 침체 신호로 봅니다.</p>' : '') + (has(rc.note) ? '<p class="muted small">' + esc(rc.note) + '</p>' : '');
     }));
     h += section('달라진 점', safe(function () {
       var c = arr(e.changes).filter(function (x) { return isObj(x) ? has(x.text) : has(x); });
@@ -2269,7 +2269,7 @@
     }));
     var groups = arr(e.groups).filter(isObj);
     econCtx = { items: {} };
-    h += '<section class="card x-detail"><h2>지표 묶음</h2>' + (groups.length ? gl('백분위') + groups.map(function (g, gi) {
+    h += '<section class="card x-detail"><h2>지표 묶음</h2>' + (groups.length ? gl('백분위') + '<p class="muted small">화살표(▲▼)는 석 달 전(주간 자료는 4주 전, 일간 자료는 약 한 달 전)과 견준 방향이고, ‘변화’는 바로 앞 값과의 차이입니다. 그래서 둘의 방향이 다를 수 있습니다.</p>' + groups.map(function (g, gi) {
       var items = arr(g.items).filter(isObj);
       var body = items.length ? items.map(function (it, ii) {
         var key = gi + '-' + ii;
@@ -2405,6 +2405,7 @@
       var ser = p.filter(function (x) { return arr(x.series).length >= 2; }).map(function (x) { return { name: x.area, pts: x.series }; });
       var c = ser.length ? multiChart({ series: ser, unit: '%', name: '기준금리' }) : null;
       if (c) out += '<h4>추이 (%)</h4>' + c;
+      out += '<p class="muted small">미국은 목표 범위의 가운데 값입니다(BIS 집계 기준). 미국 탭의 ‘기준금리 상단’은 범위의 위쪽 끝이라 0.125%p 높게 보입니다.</p>';
       return out;
     }));
     h += section('물가 (CPI 전년비)', safe(function () {
@@ -2633,7 +2634,7 @@
     if (has(c.note)) h += '<p class="muted small">ⓘ ' + esc(c.note) + '</p>';
     h += '<p class="muted small">' + (has(c.asof) ? esc(c.asof) + ' 기준' : '기준일 자료 없음') +
       (has(c.ref_period) ? ' · ' + esc(c.ref_period) + ' 값' : '') +
-      (c.stale_days > 0 ? ' · ' + badge(c.stale_days + '일 전 값', 'warn') : '') + '</p></article>';
+      (c.stale_days > 0 ? ' · ' + badge(c.stale_days + '거래일 전 값', 'warn') : '') + '</p></article>';
     return h;
   }
   async function viewMarket(focus) {
