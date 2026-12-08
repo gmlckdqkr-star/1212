@@ -194,6 +194,9 @@
       ['확률 보정', '계산한 확률이 실제로 일어난 빈도와 맞도록 고치는 일입니다.'],
       ['로그점수', '과거 예측이 얼마나 맞았는지 매긴 점수로, 0에 가까울수록 잘 맞았습니다.'],
       ['표본외 검증', '규칙을 만들 때 쓰지 않은 기간의 자료로 다시 시험해 본 결과입니다.'],
+      ['과거 적중률', '가격 위치 점수가 낮았던 달(1~3)과 높았던 달(8~10)을 하나씩 짝지었을 때, 낮았던 달 쪽이 1년 뒤 수익이 더 좋았던 비율입니다. 50%면 동전 던지기와 같고, 높을수록 점수가 과거에 잘 맞았습니다.'],
+      ['우연일 가능성', '아무 뜻 없이 움직이는 가짜 가격에서도 그만한 차이가 나오는 비율입니다. 가격 위치 점수는 이 값이 10% 아래여야 검증됨으로 표시합니다.'],
+      ['상장 전 자료 잇기', 'ETF가 생기기 전 기간을 그 나라 지수(달러로 환산)나 먼저 나온 비슷한 ETF의 실제 수익률로 이어 붙인 것입니다. 모형으로 만든 값은 쓰지 않습니다.'],
       ['가정 프리셋', '대단위급 숫자를 계산할 때 넣는 가정 묶음입니다. 고르면 이 기기에만 저장됩니다.']
     ]]
   ];
@@ -1241,7 +1244,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.28';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v27)와 같이 올린다 */
+  var APP_VER = '1.29';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v29)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls) {
     if (FOLD_ALL) return details('i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -1434,7 +1437,7 @@
   function tickerBtn(t) {
     if (!isObj(t) || !has(t.ticker)) return '';
     var l = isObj(t.lines) ? t.lines : {};
-    var badges = posPill(t.score, t.score_ok) + checkBadge(t.check) + (t.synth ? badge('합성 이력', 'warn') : '') + (has(t.short_years) ? badge('자료 ' + fmt(t.short_years) + '년뿐', 'warn') : '') + (t.uncertain ? badge('불확실성 큼', 'warn') : '');
+    var badges = posPill(t.score, t.score_ok, false, t.score_hit) + checkBadge(t.check) + (t.synth ? badge('합성 이력', 'warn') : '') + (has(t.short_years) ? badge('자료 ' + fmt(t.short_years) + '년뿐', 'warn') : '') + (t.uncertain ? badge('불확실성 큼', 'warn') : '');
     return '<a class="tbtn" href="#/t/' + encodeURIComponent(t.ticker) + '">' +
       '<span class="trow"><span class="tid"><b>' + esc(t.ticker) + '</b><span class="tname">' + esc(t.name || '') + '</span></span>' +
       '<span class="tpx"><b>' + fmt(t.price) + '</b>' + chg(t.chg_1d, '%') + '</span></span>' +
@@ -1866,11 +1869,13 @@
   }
 
   /* 가격 위치 점수: 1 = 자기 과거 중 싼 편, 10 = 비싼 편 (사고팔 신호 아님) */
-  function posPill(score, ok, btn) {
+  /* hit = 과거 적중률(%): 낮은 점수였던 달이 높은 점수였던 달보다 1년 뒤 수익이 좋았던 비율. 50이면 동전 던지기 */
+  function posPill(score, ok, btn, hit) {
     if (typeof score !== 'number') return '';
-    var inner = '위치 <b>' + fmt(score) + '</b>/10 <small>' + (ok ? '검증됨' : '참고만') + '</small>';
+    var ht = typeof hit === 'number' ? ' · 적중 ' + fmt(hit) + '%' : '';
+    var inner = '위치 <b>' + fmt(score) + '</b>/10 <small>' + (ok ? '검증됨' : '참고만') + ht + '</small>';
     var cls = 'ppill ' + (ok ? 'ok' : 'ref');
-    return btn ? '<button type="button" class="' + cls + '" data-act="topos" aria-label="가격 위치 ' + esc(score) + '/10, ' + (ok ? '검증됨' : '참고만') + ', 설명으로 이동">' + inner + '</button>'
+    return btn ? '<button type="button" class="' + cls + '" data-act="topos" aria-label="가격 위치 ' + esc(score) + '/10, ' + (ok ? '검증됨' : '참고만') + (ht ? ', 과거 적중률 ' + esc(hit) + '%' : '') + ', 설명으로 이동">' + inner + '</button>'
       : '<span class="' + cls + '">' + inner + '</span>';
   }
   function sgnM(v) { return typeof v !== 'number' ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v)); }
@@ -1894,6 +1899,11 @@
     var ok = !!sc.validated;
     var h = '<p class="phead"><b class="pnum">' + fmt(sc.score) + '<small>/10</small></b>' +
       (has(sc.label) ? ' <span class="plab">' + esc(sc.label) + '</span>' : '') + ' ' + (ok ? badge('검증됨', 'good') : badge('참고만', 'mid')) + '</p>';
+    var v = isObj(sc.validation) ? sc.validation : null;
+    if (v && typeof v.hit === 'number') {
+      h += '<p class="phit">과거 적중률 <b>' + fmt(v.hit) + '%</b> <span class="muted small">점수가 낮았던 달이 높았던 달보다 1년 뒤 수익이 좋았던 비율입니다. 50%면 동전 던지기와 같습니다' +
+        (v.hit < 50 ? '. 50%보다 낮으니 과거에는 오히려 반대였습니다.' : '.') + '</span></p>';
+    }
     h += posScale(sc.score);
     var pt = isObj(sc.parts) ? sc.parts : {};
     h += '<ul class="facts pparts">' +
@@ -1902,7 +1912,6 @@
       (typeof sc.pct === 'number' ? '<li>두 가지를 합쳐 다시 비교한 위치 <b>' + (sc.pct <= 50 ? '하위 ' + fmt(sc.pct) : '상위 ' + fmt(100 - sc.pct)) + '%</b> <span class="muted">→ ' + fmt(sc.score) + '점</span></li>' : '') + '</ul>';
     if (has(sc.text)) h += '<p class="sctext">' + esc(sc.text) + '</p>';
     if (SIMPLE) return h;
-    var v = isObj(sc.validation) ? sc.validation : null;
     var groups = v ? arr(v.groups).filter(isObj) : [];
     if (groups.length) {
       var pc = function (x) { return typeof x === 'number' ? sgnM(Math.abs(x) >= 100 ? Math.round(x) : x) + '%' : '–'; };
@@ -1918,6 +1927,7 @@
       var cap = [];
       if (has(v.first)) cap.push('검증 기간 ' + esc(v.first) + '~' + esc(v.last || ''));
       if (has(v.n)) cap.push(fmt(v.n) + '개월');
+      if (typeof v.p === 'number' && has(v.diff_low_high)) cap.push('낮은 점수와 높은 점수의 차이 ' + sgn(v.diff_low_high) + '%p, 우연일 가능성 ' + (v.p < 0.01 ? '1% 미만' : fmt(Math.round(v.p * 100)) + '%'));
       cap.push('색칠한 줄이 지금 점수대');
       h += '<p class="muted small">' + cap.join(' · ') + '</p>';
       if (sc.synthetic) h += '<p class="muted small">ⓘ 레버리지 ETF는 기초지수로 만든 비슷한 가격 흐름으로 검증했습니다.</p>';
@@ -2209,7 +2219,7 @@
     var unc = (row && row.uncertain) || get(t, 'quarterly.uncertain');
     var chk = row ? checkBadge(row.check) : '';
     var psc = isObj(t.score) ? t.score : null;
-    chk = (psc ? posPill(psc.score, !!psc.validated, true) : row ? posPill(row.score, row.score_ok, true) : '') + chk;
+    chk = (psc ? posPill(psc.score, !!psc.validated, true, isObj(psc.validation) ? psc.validation.hit : null) : row ? posPill(row.score, row.score_ok, true, row.score_hit) : '') + chk;
     h += '<header class="thead"><h1>' + esc(t.ticker || sym) + ' <span class="tname">' + esc(t.name || '') + '</span></h1>' +
       '<p class="tprice"><b>' + fmt(t.price) + '</b> ' + chg(t.chg_1d, '%') + '</p>' +
       ((unc || chk) ? '<p class="tbadges">' + chk + (unc ? badge('불확실성 큼', 'warn') : '') + '</p>' : '') +
@@ -2307,32 +2317,41 @@
     var yrs = typeof o.n_days === 'number' ? Math.round(o.n_days / 252 * 10) / 10 : null;
     return '<ul class="plain">' +
       '<li>견준 기간: 상장 뒤 ' + (yrs !== null ? '약 ' + fmt(yrs) + '년' : '') + ' (' + esc(o.start || '') + '부터)</li>' +
-      '<li>주간 수익률 상관 ' + fmt(o.corr_w) + ' (1에 가까울수록 같이 움직임)</li>' +
+      corrLine(o) +
       '<li>연 오차 약 ' + fmt(o.te_ann) + '%p</li>' +
       '<li>같은 기간 수익: 실제 ' + sgn(o.cum_actual) + '%, 연결한 자료 ' + sgn(o.cum_synth) + '%</li>' +
       '<li>연 변동성: 실제 ' + fmt(o.vol_actual) + '%, 연결한 자료 ' + fmt(o.vol_synth) + '%</li></ul>';
   }
+  /* 현지 지수를 달러로 바꿔 이은 자료는 날짜가 하루 가까이 어긋나서 주간이 아니라 월간 상관으로 잰다(corr_m) */
+  function corrLine(o) {
+    return typeof o.corr_m === 'number' ? '<li>월간 수익률 상관 ' + fmt(o.corr_m) + ' (1에 가까울수록 같이 움직임)</li>'
+      : '<li>주간 수익률 상관 ' + fmt(o.corr_w) + ' (1에 가까울수록 같이 움직임)</li>';
+  }
   /* 같은(비슷한) 지수를 따르는 긴 이력의 ETF로 연결한 종목: 조용한 한 줄 + 접힌 비교 */
   function linkText(hh) {
     var o = isObj(hh.overlap) ? hh.overlap : null;
-    var weak = !!o && ((typeof o.corr_w === 'number' && o.corr_w < 0.95) || (typeof o.cum_actual === 'number' && typeof o.cum_synth === 'number' && Math.abs(o.cum_actual - o.cum_synth) > 30));
+    var weak = !!o && ((typeof o.corr_w === 'number' && o.corr_w < 0.95) || (typeof o.corr_m === 'number' && o.corr_m < 0.95) || (typeof o.cum_actual === 'number' && typeof o.cum_synth === 'number' && Math.abs(o.cum_actual - o.cum_synth) > 30));
     return 'ⓘ 상장' + (has(hh.listed) ? '(' + esc(String(hh.listed).slice(0, 7)) + ')' : '') + ' 전 기간은 ' + esc(hh.parts || hh.link) + '로 연결했습니다.' +
       (weak ? ' 겹치는 기간에 차이가 있었으니 상장 전 기간은 참고로만 보세요.' : '') +
       (o ? '<details class="synthd"><summary>실제와 얼마나 비슷했나</summary>' + overlapList(o) + '</details>' : '');
   }
   function synthText(hh) {
     var o = isObj(hh.overlap) ? hh.overlap : null;
-    var weak = !!o && ((typeof o.corr_w === 'number' && o.corr_w < 0.85) || (typeof o.cum_actual === 'number' && typeof o.cum_synth === 'number' && Math.abs(o.cum_actual - o.cum_synth) > 30));
+    var weak = !!o && ((typeof o.corr_w === 'number' && o.corr_w < 0.85) || (typeof o.corr_m === 'number' && o.corr_m < 0.90) || (typeof o.cum_actual === 'number' && typeof o.cum_synth === 'number' && Math.abs(o.cum_actual - o.cum_synth) > 30));
     var yrs = o && typeof o.n_days === 'number' ? Math.round(o.n_days / 252 * 10) / 10 : null;
     return '상장' + (has(hh.listed) ? '(' + esc(String(hh.listed).slice(0, 7)) + ')' : '') + ' 전 기간은 ' + esc(hh.parts || '다른 자료') + '의 실제 수익률로 이어 붙였습니다(' + esc(hh.since) + '년부터). ' +
       (weak ? '겹치는 기간에 실제와 차이가 컸습니다. 상장 전 기간은 대략적인 참고로만 보세요.' : '실제와 똑같지 않으니 숫자보다 범위를 보세요.') +
       (o ? '<details class="synthd"><summary>실제와 얼마나 비슷했나</summary><ul class="plain">' +
         '<li>견준 기간: 상장 뒤 ' + (yrs !== null ? '약 ' + fmt(yrs) + '년' : '') + ' (' + esc(o.start || '') + '부터)</li>' +
-        '<li>주간 수익률 상관 ' + fmt(o.corr_w) + ' (1에 가까울수록 같이 움직임)</li>' +
+        corrLine(o) +
         '<li>연 오차 약 ' + fmt(o.te_ann) + '%p</li>' +
         '<li>같은 기간 수익: 실제 ' + sgn(o.cum_actual) + '%, 합성 ' + sgn(o.cum_synth) + '%</li>' +
         '<li>연 변동성: 실제 ' + fmt(o.vol_actual) + '%, 합성 ' + fmt(o.vol_synth) + '%</li></ul></details>' : '');
   }
+  /* 묶음 화면 아래에 붙는 한 줄. 한 번 계산한 검증 결과(docs/country_validation_result.md의 C2)라 날짜를 적는다. 매일 다시 계산하지 않는다. */
+  var GROUP_NOTE = {
+    '나라별': '미국에 상장된 나라별 ETF 19개를 함께 보면, 2010~2025년에 가격 위치 점수가 낮았던 달(1~3) 뒤 1년 수익률이 높았던 달(8~10) 뒤보다 평균 13.7%p 높았습니다(18개가 같은 방향, 우연일 가능성 7%). 2026년 12월에 한 번 계산한 값이고, 나라 ETF 전체로 본 결과라 나라마다는 달랐습니다.'
+  };
   async function viewGroup(name) {
     var r = await Promise.all([load('tickers'), load('meta')]);
     var tk = r[0], meta = r[1];
@@ -2341,7 +2360,8 @@
     h += '<header class="thead"><h1>' + esc(name || '종목') + (list.length ? ' <span class="tname">' + list.length + '개</span>' : '') + '</h1>' +
       '<p class="muted small">자료 기준 ' + dataTime(meta, tk) + '</p></header>';
     if (!list.length) return h + na('이 묶음 자료 없음') + footer(meta);
-    h += '<section class="card lead-sec">' + gl('분기급', '대단위급', '위치') + '<div class="tlist">' + list.map(tickerBtn).join('') + '</div></section>';
+    h += '<section class="card lead-sec">' + gl('분기급', '대단위급', '위치') + '<div class="tlist">' + list.map(tickerBtn).join('') + '</div>' +
+      (GROUP_NOTE[name] ? '<p class="muted small tapnote">ⓘ ' + esc(GROUP_NOTE[name]) + '</p>' : '') + '</section>';
     h += footer(meta);
     return h;
   }

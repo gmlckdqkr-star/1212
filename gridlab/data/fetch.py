@@ -18,15 +18,23 @@ UA_BROWSER = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebK
               "Accept": "application/json, text/plain, */*", "Accept-Language": "en-US,en;q=0.9"}
 
 import yaml as _yaml
-ETFS = list(_yaml.safe_load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "config", "tickers.yaml"), encoding="utf-8")).keys())
+_TCFG = _yaml.safe_load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "config", "tickers.yaml"), encoding="utf-8"))
+ETFS = list(_TCFG.keys())
+def _pre_rows(v):
+    p = v.get("pre") or []
+    return [p] if p and isinstance(p[0], str) else p
+PRE_YAHOO = [str(c[0]) for v in _TCFG.values() for c in _pre_rows(v)]                           # 상장 전 구간을 잇는 자료(지수·옛 ETF)
+PRE_FX = [str(c[3]) for v in _TCFG.values() for c in _pre_rows(v) if len(c) > 3 and c[3]]       # 그 지수를 달러로 바꿀 환율(FRED)
 YAHOO = ETFS + [x for x in ["^SOX", "^NDX", "^GSPC", "QQQ", "SPY", "GLD", "EFA", "GC=F", "^IRX", "VYM", "DVY", "^VIX", "^VIX3M", "^W5000", "^TNX", "^VXN", "TLT", "RSP",
                             "^RUT", "IWM", "HG=F", "CL=F", "BTC-USD", "DX-Y.NYB", "AQMIX", "ASFYX", "ITA"] if x not in ETFS]
+YAHOO += [x for x in dict.fromkeys(PRE_YAHOO) if x not in YAHOO]
 FRED = ["GDP", "NCBEILQ027S", "BAMLH0A0HYM2", "BAA10Y", "DGS10", "T10Y2Y", "T10Y3M", "DGS2", "DFII10", "DFEDTARU", "DFEDTARL", "MORTGAGE30US", "USREC",
         "UNRATE", "NFCI", "A191RL1Q225SBEA", "GDPNOW", "INDPRO", "RSAFS", "CFNAI", "UMCSENT", "CPIAUCSL", "CPILFESL", "PCEPI", "PCEPILFE",
         "T10YIE", "DCOILWTICO", "PAYEMS", "ICSA", "JTSJOL", "SAHMREALTIME", "M2SL", "WM2NS", "WALCL", "WRESBAL", "RRPONTSYD", "WTREGEN",
         "STLFSI4", "DRTSCILM", "DTWEXBGS", "BAA", "GS10", "DEXUSEU", "DEXJPUS", "DEXCHUS", "DEXKOUS", "DEXUSUK", "DTB3",
         # 2026-12-08: 주택착공·건축허가, ISM 대신 필라델피아 연준 제조업지수, 기간을 늘리기 위한 옛 계열(유가 월평균 1946~, 기준금리 목표 1982~2008, 소매판매 1947~2001)
         "HOUST", "PERMIT", "GACDFSA066MSFRBPHI", "WTISPLC", "DFEDTAR", "RETAIL"]
+FRED += [x for x in dict.fromkeys(PRE_FX) if x not in FRED]
 COMPANIES = _yaml.safe_load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "config", "companies.yaml"), encoding="utf-8")) or {}
 YAHOO += [x for x in COMPANIES if x not in YAHOO]
 # SEC는 자동 요청에 프로그램 이름을 요구한다. 개인 연락처는 넣지 않는다(2026-12 GitHub 실행기에서 이 이름으로 200 확인).

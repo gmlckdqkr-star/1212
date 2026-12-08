@@ -147,14 +147,24 @@ def _history(t):
         for c in ch:                              # 가장 옛 자료까지 이어진 길이
             try: z = _raw(c[0]); e = z if z.index[0] < e.index[0] else e
             except Exception: pass
-        yrs = (S.ASOF - e.index[0]).days / 365.25
-        out = dict(since=int(e.index[0].year), years=int(yrs), short=bool(yrs < 15))
+        first = e.index[0]
+        pi = (_j("pre_info.json") or {}).get(t) or []           # 실제로 이어 붙인 구간(gridlib이 적어 둠). 달러로 바꾼 지수는 환율 자료가 있는 날부터만 쓰인다
+        if pi and any(x.get("fx") or x.get("overlap") for x in pi):
+            first = min(pd.Timestamp(x["start"]) for x in pi)
+        yrs = (S.ASOF - first).days / 365.25
+        out = dict(since=int(first.year), years=int(yrs), short=bool(yrs < 15))
+        def near():
+            """가장 가까운(바로 앞) 이은 자료가 겹치는 기간에 실제와 얼마나 같았나."""
+            c = ch[0]
+            if c[3] or c[1] == "match":                          # 달러로 바꾼 현지 지수: 날짜가 어긋나므로 월간으로 잰 값
+                return next((x.get("overlap") for x in pi if x.get("src") == c[0]), None)
+            return _overlap(tr(own), pre_returns(_raw(c[0]), c[1], c[2]))
         if v.get("link"):
             out.update(linked(own))
         elif ch and (S.ASOF - own.index[0]).days / 365.25 < 15:          # 자기 자료가 짧아 대부분이 이어 붙인 자료인 종목
-            z = _raw(ch[0][0])
-            out.update(synthetic=True, listed=str(own.index[0].date()), parts=v.get("pre_name", ch[0][0]),
-                       overlap=_overlap(tr(own), pre_returns(z, ch[0][1], ch[0][2])))
+            out.update(synthetic=True, listed=str(own.index[0].date()), parts=v.get("pre_name", ch[0][0]), overlap=near())
+        elif ch and v.get("pre_name"):                                   # 자기 자료도 길지만 그 앞을 다른 자료로 이은 종목: 조용한 한 줄로 알림
+            out.update(link=ch[0][0], listed=str(own.index[0].date()), parts=v["pre_name"], overlap=near())
         return out
     except Exception:
         return None
@@ -598,7 +608,7 @@ def main():
             if len(ps) > 1: doc["presets"] = ps
         json.dump(doc, open(os.path.join(SITE_DATA, f"t_{t}.json"), "w"), ensure_ascii=False, separators=(",", ":"), default=float)
         summary.append(dict(ticker=t, name=NAMES[t], price=doc["price"], chg_1d=doc["chg_1d"], lines=lines, uncertain=q["uncertain"],
-                            group=GROUPS.get(t, ""), bundle=_TK[t].get("bundle"), short_years=(doc["history"] or {}).get("years") if (doc["history"] or {}).get("short") else None, synth=bool((doc["history"] or {}).get("synthetic")), score=(doc["score"] or {}).get("score"), score_ok=bool((doc["score"] or {}).get("validated")), check=doc["scorecard"].get("grade", doc["scorecard"]["kind"]), check_kind=doc["scorecard"]["kind"], check_family=doc["scorecard"].get("family"), q_phase=q.get("phase", "down"), big_phase=(b or {}).get("phase", "down") if b else None,
+                            group=GROUPS.get(t, ""), bundle=_TK[t].get("bundle"), short_years=(doc["history"] or {}).get("years") if (doc["history"] or {}).get("short") else None, synth=bool((doc["history"] or {}).get("synthetic")), score=(doc["score"] or {}).get("score"), score_ok=bool((doc["score"] or {}).get("validated")), score_hit=((doc["score"] or {}).get("validation") or {}).get("hit"), check=doc["scorecard"].get("grade", doc["scorecard"]["kind"]), check_kind=doc["scorecard"]["kind"], check_family=doc["scorecard"].get("family"), q_phase=q.get("phase", "down"), big_phase=(b or {}).get("phase", "down") if b else None,
                             p_bottom_q=qp.get("value"), p_top_q=(q.get("p_top_in") or {}).get("value"), p_bottom_big=b["p_bottom_in"]["value"] if b and b.get("p_bottom_in") else None,
                             p_top_big=b["p_top_in"]["value"] if b and b.get("p_top_in") else None))
     changes, prev_day = changes_vs_previous(summary, asof)

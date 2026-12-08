@@ -27,7 +27,7 @@ def extended_etf(ticker, Uname, L, tr_basis=False):
     s = synth_etf(U, rf, L)[["Close","Low","High"]]
     t0 = e.index[0]
     if t0 > s.index[0]:
-        k = e["Close"].iloc[0]/s["Close"].loc[t0]
+        k = e["Close"].iloc[0]/s["Close"].loc[:t0].iloc[-1]      # 상장 첫날이 이은 자료(현지 지수)의 휴일이면 그 직전 거래일 값
         pre = s.loc[:t0 - pd.Timedelta(days=1)]*k
         out = pd.concat([pre, e])
     else: out = e
