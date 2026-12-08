@@ -136,7 +136,9 @@
   var IS_IOS = /iPhone|iPad|iPod/i.test(UA_S) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var IS_ANDROID = /Android/i.test(UA_S);
   var IS_KAKAO = /KAKAOTALK/i.test(UA_S);
-  var IN_APK = /GridApp\//.test(UA_S);          /* 갤럭시용 앱 파일로 열었을 때(앱이 주소 끝에 붙이는 표시) */
+  var IN_APK = /GridApp\//.test(UA_S);
+  var NATIVE = IN_APK && !!(window.GridApp && window.GridApp.setAlerts);   /* 휴대폰 알림을 띄울 수 있는 새 앱 */
+  if (NATIVE) { try { if (window.GridApp.alertsOn() !== alertOn()) window.GridApp.setAlerts(alertOn()); } catch (e) { /* 무시 */ } }          /* 갤럭시용 앱 파일로 열었을 때(앱이 주소 끝에 붙이는 표시) */
   var STANDALONE = IN_APK || !!((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true);
   var INAPP = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps|BAND\/|everytimeApp|Twitter|Threads|Slack|Claude|GSA\/|; wv\)/i.test(UA_S) && !IN_APK || (IS_IOS && !/Safari\//i.test(UA_S));
   /* 갤럭시(안드로이드)용 앱 파일. 저장소의 android-app 작업이 만들어 올린다. 아이폰용은 없다. */
@@ -1142,7 +1144,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.22';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v22)와 같이 올린다 */
+  var APP_VER = '1.23';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v23)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls) {
     if (FOLD_ALL) return details('i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -1199,7 +1201,18 @@
     var log = arr(al && al.log).filter(isObj).slice(0, 10);
     h += '<p class="setlab">최근 알림</p>' + (log.length ? '<ul class="plain small">' + log.map(function (a) { return '<li>' + esc(a.since) + ' · ' + esc(a.title) + '</li>'; }).join('') + '</ul>' : '<p class="muted small">아직 없습니다.</p>');
     if (seenCount()) h += '<p><button type="button" class="linkbtn" data-act="alertreset">닫은 알림 다시 보기</button></p>';
-    h += '<p class="setlab">폰 알림 (앱을 닫아 둬도 받기)</p><p class="muted small">무료 앱 ntfy로 받습니다. 앱을 깔고 따로 받은 구독 이름을 추가하면, 새 알림이 생긴 아침에 폰 알림이 크게(소리·팝업) 옵니다. 끄려면 ntfy 앱에서 구독을 지우거나 알림을 끄면 됩니다. 구독 이름은 공개 화면에 적지 않습니다.</p>';
+    h += '<p class="setlab">휴대폰 알림 (앱을 닫아 둬도 받기)</p>';
+    if (NATIVE) {
+      var perm = 'granted';
+      try { perm = window.GridApp.notifyPermission(); } catch (e) { /* 예전 앱 */ }
+      h += '<p class="muted small">이 앱이 몇 시간마다 확인해서, 새 알림이 생기면 휴대폰 알림(소리·팝업)으로 한 번 알려 드립니다. 위에서 끄기를 누르면 휴대폰 알림도 꺼집니다.</p>' +
+        (on && perm === 'denied' ? '<p class="onewarn">⚠ 휴대폰에서 이 앱의 알림이 꺼져 있습니다. <button type="button" class="linkbtn" data-act="notifyset">알림 허용하러 가기</button></p>' : '');
+    } else if (IN_APK) {
+      h += '<p class="muted small">지금 깔린 앱은 예전 판이라 휴대폰 알림을 못 띄웁니다. 앱을 지우고 새 앱 파일을 받아 다시 깔면 됩니다(초대 코드는 다시 넣어야 합니다).</p><p><a class="btn" href="' + APK_URL + '">새 앱 파일 받기</a></p>';
+    } else {
+      h += '<p class="muted small">휴대폰 알림은 갤럭시용 CH바닥탐지 앱에서만 됩니다. 앱이 아닌 브라우저나 아이폰에서는 이 화면을 열 때 홈 맨 위 카드로만 보입니다.</p>' +
+        (IS_IOS ? '' : '<p><a class="btn" href="' + APK_URL + '">갤럭시용 앱 파일 받기</a></p>');
+    }
     return h;
     function seenCount() { return alertSeen().length; }
   }
@@ -2926,8 +2939,11 @@
       if (box && !box.querySelector('.alertc')) box.remove();
     } else if (act === 'alert') {
       lsSet(LS_ALERT, v === 'off' ? 'off' : 'on');
+      if (NATIVE) { try { window.GridApp.setAlerts(v !== 'off'); } catch (e) { /* 무시 */ } }
       toast(v === 'off' ? '시장 알림을 껐습니다' : '시장 알림을 켰습니다');
       route();
+    } else if (act === 'notifyset') {
+      try { window.GridApp.openNotifySettings(); } catch (e) { /* 무시 */ }
     } else if (act === 'alertreset') {
       lsSet(LS_ALERT_SEEN, '[]');
       toast('닫은 알림을 다시 보여 줍니다');

@@ -1,7 +1,11 @@
 package app.gridlab.viewer;
 
 import android.app.Activity;
+import android.app.NotificationManager;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.webkit.JavascriptInterface;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
@@ -17,7 +21,7 @@ import android.webkit.WebViewClient;
 /**
  * 웹 화면을 그대로 감싸는 앱 틀.
  * 화면과 자료는 모두 아래 주소에서 불러오므로, 웹이 바뀌면 앱도 같이 바뀐다.
- * 이 앱은 휴대폰 안의 어떤 정보도 읽지 않고, 인터넷 권한만 쓴다.
+ * 이 앱은 휴대폰 안의 어떤 정보도 읽지 않는다. 인터넷과, 시장 알림을 띄우는 알림 권한만 쓴다.
  */
 public class MainActivity extends Activity {
     private static final String HOST = "gmlckdqkr-star.github.io";
@@ -27,6 +31,9 @@ public class MainActivity extends Activity {
     private static final String UA_MARK = " GridApp/1";
     /** 이만큼 쉬었다가 돌아오면 새 자료를 받도록 화면을 다시 불러온다. */
     private static final long STALE_MS = 30L * 60L * 1000L;
+    /** 알림을 눌러 열 때 보여 줄 화면(#/t/SOXL 같은 앱 안 주소). */
+    static final String EXTRA_HREF = "href";
+    private static final String PERM_NOTIFY = "android.permission.POST_NOTIFICATIONS";
 
     private WebView web;
     private boolean offline = false;      // 지금 "연결 안 됨" 화면을 보여 주는 중인지
@@ -52,8 +59,74 @@ public class MainActivity extends Activity {
         s.setUserAgentString(s.getUserAgentString() + UA_MARK);
 
         web.setWebViewClient(new Client());
-        if (saved == null || web.restoreState(saved) == null) {
-            web.loadUrl(HOME);
+        web.addJavascriptInterface(new Bridge(), "GridApp");   // 화면의 '시장 알림 켜기/끄기'를 앱 알림에도 적용
+        String start = hrefUrl(getIntent());
+        if (start != null) web.loadUrl(start);
+        else if (saved == null || web.restoreState(saved) == null) web.loadUrl(HOME);
+
+        AlertCheck.ensureChannel(this);
+        AlertCheck.schedule(this);
+        if (AlertCheck.isOn(this)) askNotifyPermission();
+    }
+
+    /** 알림에서 넘어온 앱 안 주소(#/…)만 받아 들인다. */
+    private static String hrefUrl(Intent i) {
+        String h = i == null ? null : i.getStringExtra(EXTRA_HREF);
+        if (h == null || !h.matches("#/[A-Za-z0-9/._\\-]*")) return null;
+        return HOME + h;
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        String u = hrefUrl(i);
+        if (u != null && web != null) web.loadUrl(u);
+    }
+
+    /** 안드로이드 13부터는 알림을 띄우려면 한 번 허락을 받아야 한다. */
+    private void askNotifyPermission() {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(PERM_NOTIFY) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{PERM_NOTIFY}, 7);
+        }
+    }
+
+    private String notifyState() {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(PERM_NOTIFY) != PackageManager.PERMISSION_GRANTED) return "denied";
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm != null && !nm.areNotificationsEnabled()) return "denied";
+        return "granted";
+    }
+
+    /** 웹 화면(site/app.js)이 부르는 작은 다리. 우리 주소의 화면만 앱 안에서 열리므로 다른 사이트는 부를 수 없다. */
+    private final class Bridge {
+        @JavascriptInterface
+        public void setAlerts(final boolean on) {
+            AlertCheck.setOn(MainActivity.this, on);
+            if (on) runOnUiThread(new Runnable() { @Override public void run() { askNotifyPermission(); } });
+        }
+
+        @JavascriptInterface
+        public boolean alertsOn() {
+            return AlertCheck.isOn(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public String notifyPermission() {
+            return notifyState();
+        }
+
+        @JavascriptInterface
+        public void openNotifySettings() {
+            runOnUiThread(new Runnable() { @Override public void run() {
+                try {
+                    Intent i = new Intent("android.settings.APP_NOTIFICATION_SETTINGS");
+                    i.putExtra("android.provider.extra.APP_PACKAGE", getPackageName());
+                    startActivity(i);
+                } catch (Exception ignored) {
+                    // 설정 화면을 열 수 없으면 아무 일도 하지 않는다.
+                }
+            } });
         }
     }
 

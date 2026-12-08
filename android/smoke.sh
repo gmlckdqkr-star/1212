@@ -20,6 +20,8 @@ PY
 }
 
 adb install -r etf-app.apk || { echo "설치 실패"; exit 1; }
+# 알림 허락 창이 화면을 가리지 않게 미리 허락해 둔다(실제 폰에서는 처음 켤 때 한 번 묻는다)
+adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS 2>/dev/null || true
 adb shell am start -W -n "$PKG/.MainActivity" || { echo "실행 실패"; exit 1; }
 sleep 30
 adb exec-out screencap -p > "$OUT/shot1.png"
@@ -47,7 +49,21 @@ PID="$(adb shell pidof "$PKG" | tr -d '\r')"
 FOCUS="$(adb shell dumpsys window | grep -E 'mCurrentFocus' | tr -d '\r')"
 echo "pid=$PID"; echo "$FOCUS"
 
+# 시장 알림: 확인 예약이 걸렸는지, 바로 한 번 돌려서 휴대폰 알림이 뜨는지
+JOBS="$(adb shell dumpsys jobscheduler | tr -d '\r' | grep -c "$PKG/.AlertCheck")"
+echo "예약된 알림 확인 작업: $JOBS"
+adb shell cmd jobscheduler run -f "$PKG" 1; sleep 20
+adb shell dumpsys notification --noredact | tr -d '\r' > "$OUT/notif.txt" 2>/dev/null
+NOTIF="$(grep -c "pkg=$PKG" "$OUT/notif.txt")"
+echo "띄운 알림: $NOTIF"; grep -E "android.title=|android.bigText=" "$OUT/notif.txt" | head -6
+LIVE="$(curl -s https://gmlckdqkr-star.github.io/1212/data/alerts.json | python3 -c "import json,sys; print(len(json.load(sys.stdin).get('active',[])))" 2>/dev/null || echo 0)"
+echo "지금 켜진 알림 수(자료 파일): $LIVE"
+
 fail=0
+[ "$JOBS" -ge 1 ] || { echo "실패: 알림 확인 작업이 예약되지 않았습니다"; fail=1; }
+if [ "$LIVE" -ge 1 ]; then
+  [ "$NOTIF" -ge 1 ] || { echo "실패: 켜진 알림이 있는데 휴대폰 알림이 뜨지 않았습니다"; fail=1; }
+fi
 [ -n "$PID" ] || { echo "실패: 앱이 꺼져 있습니다"; fail=1; }
 grep -q "FATAL EXCEPTION" "$OUT/log.txt" && grep -q "$PKG" "$OUT/log.txt" && { echo "실패: 앱 오류 기록이 있습니다"; fail=1; }
 grep -q "초대 코드를 넣어 주세요" "$OUT/ui1.txt" || { echo "실패: 잠금 화면 글자를 찾지 못했습니다"; fail=1; }
