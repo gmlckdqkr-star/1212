@@ -1,7 +1,7 @@
 name: probe-sources
 on:
   push:
-    branches: [claude/project-thread-bu8wdq]
+    branches: ['claude/probe-*']
     paths: ['probe/p_*.py', '.github/workflows/probe.yml']
 permissions:
   contents: write
@@ -9,17 +9,51 @@ concurrency: { group: probe, cancel-in-progress: true }
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: '3.11' }
-      - run: pip install -q numpy pandas requests yfinance
-      - { name: fred3, run: python probe/p_fred3.py, timeout-minutes: 15, continue-on-error: true }
+        with: { python-version: '3.11', cache: 'pip' }
+      - run: pip install -q -r requirements.txt
+      - id: d
+        run: python -c "import datetime as dt; print('week=' + dt.date.today().strftime('%G-W%V'))" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        with: { path: data_raw, key: 'raw-none', restore-keys: 'raw-' }
+      - id: bt
+        uses: actions/cache/restore@v4
+        with:
+          key: 'bt-${{ steps.d.outputs.week }}-v2'
+          path: |
+            work/bt_*
+            work/btarr_*
+            work/analog_*
+            work/backtest_*
+            work/calibration.json
+      - name: fetch
+        timeout-minutes: 25
+        continue-on-error: true
+        run: python -m gridlab.data.fetch data_raw
+      - name: compute
+        id: run
+        timeout-minutes: 75
+        env: { GRIDLAB_SITE_DATA: work/site_new }
+        run: |
+          mkdir -p work/site_new && cp -f site/data/*.json work/site_new/ 2>/dev/null || true
+          python run_all.py --no-fetch --paths 200000 --jobs 4 ${{ steps.bt.outputs.cache-hit == 'true' && '--skip-backtest' || '' }} 2>&1 | tail -60 > probe/res_run.txt
+      - name: checks
+        if: always()
+        run: python -m gridlab.publish.checks work/site_new site/data > probe/res_checks.txt 2>&1 || true
+      - name: summarize
+        if: always()
+        run: python probe/p_country.py > probe/res_country.txt 2>&1 || true
       - name: commit result
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add probe/res_*.json || true
-          git commit -m "probe result [skip ci]" && git pull --rebase -q && git push
+          mkdir -p probe/out && cp work/site_new/t_EWJ.json work/site_new/t_MCHI.json work/site_new/t_INDA.json work/site_new/t_VGK.json work/site_new/t_EWY.json work/site_new/t_EWT.json work/site_new/tickers.json work/site_new/meta.json probe/out/ 2>/dev/null || true
+          cp work/logs/progress.txt probe/res_progress.txt 2>/dev/null || true
+          for t in EWJ MCHI INDA VGK EWY EWT; do tail -15 work/logs/sim_$t.txt work/logs/big_$t.txt >> probe/res_logs.txt 2>/dev/null || true; done
+          cat work/big_failed.txt work/ticker_failed.txt >> probe/res_logs.txt 2>/dev/null || true
+          git add probe/ || true
+          git commit -m "probe result [skip ci]" && git push
