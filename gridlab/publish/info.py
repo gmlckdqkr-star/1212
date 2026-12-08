@@ -70,6 +70,10 @@ def adoption_rows(cal):
         fam, lev = k.split("_")
         for nm, c in h["candidates"].items():
             rows.append(dict(family=FAMK[fam], lev=LEVK[lev], item=f"저점 유지: {nm}", n=h["n"], logscore=c["logscore"], brier=c["brier"], adopted=(nm == h["chosen"])))
+    rows.append(dict(family="전체", item="대단위급 일반판: 126거래일보다 짧은 다리를 앞뒤 다리에 합치기", adopted=False,
+                     note="2026-12 검토 B1. 합치면 다리 수가 크게 줄고(예: QQQM 25→9개) 2020년 코로나 급락 같은 실제 급락도 사라지며, 다음 대고점 중앙이 크게 바뀐다(TQQQ는 3배 넘게). "
+                          "합치면 맞혀야 할 대상(대사이클의 정의) 자체가 바뀌어 같은 잣대의 과거 검증 점수로 견줄 수 없고, 대사이클이 종목마다 5~12개뿐이라 "
+                          "'나빠지지 않는다'를 보일 수 없어 채택하지 않음(비교 표: tests/b1_compare.py)"))
     rows.append(dict(family="전체", item="대단위급 방법 가중치", note="과거 대사이클이 7개 안팎이라 가중치를 추정하지 않고 동일가중 유지, 방법 간 최소~최대 범위를 함께 표시"))
     return rows
 
