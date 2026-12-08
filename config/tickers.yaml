@@ -17,6 +17,14 @@ VOO: {group: "대형주", calib: SPX, name: "S&P500", L: 1, U: SPX,   theta: 0.1
 SCHD: {group: "대형주", calib: borrow_SPX, name: "미국 배당", L: 1, U: SCHDU, theta: 0.125, lev: one, bust: -0.18, step: 0.03,  ratio: 1.06,  big_d: 0.15}
 IWM: {group: "소형주·해외", calib: borrow_SPX, name: "미국 소형주", L: 1, U: IWM, self: true, pre: ["^RUT", 0.013], theta: 0.175, lev: one, bust: -0.30, step: 0.05, ratio: 1.09, big_d: 0.25}
 VEA: {group: "소형주·해외", calib: borrow_SPX, name: "선진국(미국 제외)", L: 1, U: VEA, self: true, pre: [["EFA", 0.0, "tr"]], link: "EFA", pre_name: "비슷한 선진국 지수를 따르는 EFA", theta: 0.15, lev: one, bust: -0.25, step: 0.04, ratio: 1.075, big_d: 0.20}
+# 나라별 지수(2026-12-08 Hee 요청). 모두 미국 상장 ETF 자기 총수익 계열(달러 기준이라 그 나라 통화 움직임도 들어감). 상장 전 구간은 잇지 않음.
+# theta·bust·step·ratio·big_d는 변동성이 비슷한 기존 종목을 따름: 일본·유럽 ≈ VEA, 인도 ≈ IWM, 한국·대만·중국 ≈ XLE. big_d는 각 나라의 과거 큰 하락(일본 1990~2012, 유럽 2008, 중국 2021~22)을 보고 한 단계씩 넓힘.
+EWJ: {group: "나라별", calib: borrow_SPX, name: "일본", L: 1, U: EWJ, self: true, theta: 0.15, lev: one, bust: -0.25, step: 0.04, ratio: 1.075, big_d: 0.25}
+MCHI: {group: "나라별", calib: borrow_SPX, name: "중국", L: 1, U: MCHI, self: true, theta: 0.20, lev: one, bust: -0.40, step: 0.06, ratio: 1.11, big_d: 0.40}
+INDA: {group: "나라별", calib: borrow_SPX, name: "인도", L: 1, U: INDA, self: true, theta: 0.175, lev: one, bust: -0.30, step: 0.05, ratio: 1.09, big_d: 0.30}
+VGK: {group: "나라별", calib: borrow_SPX, name: "유럽", L: 1, U: VGK, self: true, theta: 0.15, lev: one, bust: -0.28, step: 0.04, ratio: 1.075, big_d: 0.25}
+EWY: {group: "나라별", calib: borrow_SPX, name: "한국", L: 1, U: EWY, self: true, theta: 0.20, lev: one, bust: -0.35, step: 0.06, ratio: 1.11, big_d: 0.35}
+EWT: {group: "나라별", calib: borrow_SPX, name: "대만", L: 1, U: EWT, self: true, theta: 0.20, lev: one, bust: -0.35, step: 0.06, ratio: 1.11, big_d: 0.35}
 XLE: {group: "업종", calib: borrow_SPX, name: "에너지", L: 1, U: XLE, self: true, theta: 0.20, lev: one, bust: -0.35, step: 0.06, ratio: 1.11, big_d: 0.35}
 XLV: {group: "업종", calib: borrow_SPX, name: "헬스케어", L: 1, U: XLV, self: true, theta: 0.125, lev: one, bust: -0.20, step: 0.035, ratio: 1.065, big_d: 0.20}
 XLF: {group: "업종", calib: borrow_SPX, name: "금융", L: 1, U: XLF, self: true, theta: 0.175, lev: one, bust: -0.35, step: 0.05, ratio: 1.09, big_d: 0.30}
