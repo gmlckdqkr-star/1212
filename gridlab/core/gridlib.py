@@ -1,0 +1,257 @@
+
+# gridlib.py — common library: data loading, underlying construction, GARCH-FHS, zigzag utilities
+from .. import settings as S
+import numpy as np, pandas as pd, warnings, json, os
+warnings.filterwarnings("ignore")
+DATA = S.DATA
+ASOF = S.ASOF
+
+def load(t):
+    df = pd.read_csv(f"{DATA}/yf_{t.replace('^','_').replace('=','_')}.csv", index_col=0)
+    df.index = pd.to_datetime(df.index, utc=True).tz_convert("America/New_York").tz_localize(None).normalize()
+    df = df[~df.index.duplicated(keep="last")].sort_index()
+    df = df.loc[:ASOF]                       # as-of discipline: never read data after the as-of date
+    if "Adj Close" not in df.columns: df["Adj Close"] = df["Close"]
+    return df
+
+def _intraday(df):
+    """log low/high relative to previous close; valid flag"""
+    pc = df["Close"].shift(1)
+    lo = np.log(df["Low"]/pc); hi = np.log(df["High"]/pc); rc = np.log(df["Close"]/pc)
+    valid = (df["High"] > df["Low"]) & (df["Low"] <= df["Close"]+1e-9) & (df["High"] >= df["Close"]-1e-9) & pc.notna()
+    # sanity: discard absurd ranges
+    valid &= ((hi - lo) < 0.6)
+    return pd.DataFrame({"lo": lo, "hi": hi, "rc": rc, "valid": valid})
+
+def _splice(primary, older):
+    """primary/older: DataFrames with columns r, lo, hi, rc, valid ; older used before primary starts"""
+    cut = primary.index[0]
+    return pd.concat([older.loc[:cut - pd.Timedelta(days=1)], primary]).sort_index()
+
+def _frame(r, intr):
+    out = pd.DataFrame({"r": r}).join(intr, how="left")
+    out["valid"] = out["valid"].fillna(False).astype(bool)
+    return out.dropna(subset=["r"])
+
+def pre_chain(v):
+    """설정의 pre를 [(티커, 연 가산율, 방식)] 목록으로. 방식 "tr" = 배당 포함 수익률(쌍둥이 ETF), "px" = 가격 수익률 + 연 가산율."""
+    p = v.get("pre") if isinstance(v, dict) else None
+    if not p: return []
+    if isinstance(p[0], str): p = [p]
+    return [(str(c[0]), float(c[1]) if len(c) > 1 else 0.0, str(c[2]) if len(c) > 2 else "px") for c in p]
+
+def pre_returns(df, add, mode):
+    col = "Adj Close" if mode == "tr" and "Adj Close" in df.columns else "Close"
+    return df[col].pct_change() + float(add) / 252
+
+_cache = {}
+def build_underlyings(verbose=False):
+    if "U" in _cache: return _cache["U"]
+    import yaml as _yaml, os as _os
+    _cfgT = _yaml.safe_load(open(_os.path.join(S.ROOT, "config", "tickers.yaml"), encoding="utf-8"))
+    _tk = list(_cfgT.keys())
+    _tk = [t for t in _tk if _os.path.exists(f"{DATA}/yf_{t}.csv")]          # 자료가 없는 종목은 건너뛴다(그 종목만 계산 제외)
+    T = {t: load(t) for t in _tk + [x for x in ["^SOX","^NDX","^GSPC","QQQ","SPY","GLD","GC=F","^IRX","VYM","DVY","AQMIX","ASFYX"] + [c[0] for v in _cfgT.values() for c in pre_chain(v)]
+                                           if x not in _tk and _os.path.exists(f"{DATA}/yf_{x.replace('^','_').replace('=','_')}.csv")]}
+    rf = (T["^IRX"]["Close"]/100.0)
+    U = {}
+    # --- SEMI (SOXX TR; pre-2001 ^SOX price)
+    a = _frame(T["SOXX"]["Adj Close"].pct_change(), _intraday(T["SOXX"]))
+    b = _frame(T["^SOX"]["Close"].pct_change(), _intraday(T["^SOX"]))
+    U["SEMI"] = _splice(a, b)
+    # --- NDX (QQQ TR; pre-1999 ^NDX price + 0.3%/yr)
+    a = _frame(T["QQQ"]["Adj Close"].pct_change(), _intraday(T["QQQ"]))
+    b = _frame(T["^NDX"]["Close"].pct_change() + 0.003/252, _intraday(T["^NDX"]))
+    U["NDX"] = _splice(a, b)
+    # --- SPX (SPY TR; pre-1993 ^GSPC price + 3.5%/yr), from 1950
+    a = _frame(T["SPY"]["Adj Close"].pct_change(), _intraday(T["SPY"]))
+    g = T["^GSPC"].loc["1950-01-01":]
+    b = _frame(g["Close"].pct_change() + 0.035/252, _intraday(g))
+    U["SPX"] = _splice(a, b)
+    # long SPX from 1928 for zigzag statistics only
+    g2 = T["^GSPC"].loc["1928-01-01":]
+    b2 = _frame(g2["Close"].pct_change() + 0.035/252, _intraday(g2))
+    U["SPX1928"] = _splice(a, b2)
+    # --- USD underlying (de-levered USD; pre-2007 SEMI proxy)
+    usd = T["USD"]
+    rfa = rf.reindex(usd.index).ffill().bfill()
+    c_usd = (0.0095 + 1.0*(rfa + 0.005))/252.0
+    r_u = (usd["Adj Close"].pct_change() + c_usd)/2.0
+    intr = _intraday(usd)
+    intr["lo"] = np.log1p(((np.exp(intr["lo"]) - 1) + c_usd)/2.0)
+    intr["hi"] = np.log1p(((np.exp(intr["hi"]) - 1) + c_usd)/2.0)
+    intr["rc"] = np.log1p(((np.exp(intr["rc"]) - 1) + c_usd)/2.0)
+    a = _frame(r_u, intr)
+    x = pd.DataFrame({"u": a["r"], "s": U["SEMI"]["r"]}).dropna().loc["2007-02-02":"2012-12-31"]
+    beta_us = float(np.polyfit(x["s"], x["u"], 1)[0])
+    b = U["SEMI"].copy(); b["r"] = b["r"]*beta_us; b["lo"] *= beta_us; b["hi"] *= beta_us; b["rc"] *= beta_us
+    U["USDU"] = _splice(a, b)
+    # --- SCHD (pre-2011 proxy: VYM+SPY, DVY+SPY, SPY)
+    s = T["SCHD"]["Adj Close"].pct_change()
+    x = pd.DataFrame({"s": s, "vym": T["VYM"]["Adj Close"].pct_change(), "dvy": T["DVY"]["Adj Close"].pct_change(), "spy": T["SPY"]["Adj Close"].pct_change()})
+    y = x.dropna()
+    c1, *_ = np.linalg.lstsq(y[["vym","spy"]].values, y["s"].values, rcond=None)
+    c2, *_ = np.linalg.lstsq(y[["dvy","spy"]].values, y["s"].values, rcond=None)
+    c3 = float(np.polyfit(y["spy"], y["s"], 1)[0])
+    p1 = (x["vym"]*c1[0] + x["spy"]*c1[1]); p2 = (x["dvy"]*c2[0] + x["spy"]*c2[1]); p3 = x["spy"]*c3
+    proxy = p1.combine_first(p2).combine_first(p3)
+    a = _frame(s, _intraday(T["SCHD"]))
+    b = _frame(proxy, _intraday(T["SPY"]).assign(valid=False))
+    U["SCHDU"] = _splice(a, b)
+    # --- GDE (pre-2022 synthetic: SPY + GLD (pre-2004: GC=F))
+    gde = T["GDE"]["Adj Close"].pct_change()
+    gld = T["GLD"]["Adj Close"].pct_change()
+    gcf = T["GC=F"]["Close"].pct_change()
+    gold = gld.combine_first(gcf)
+    x = pd.DataFrame({"g": gde, "spy": T["SPY"]["Adj Close"].pct_change(), "gold": gold}).dropna()
+    X = np.column_stack([np.ones(len(x)), x["spy"], x["gold"]])
+    cg, *_ = np.linalg.lstsq(X, x["g"].values, rcond=None)
+    xx = pd.DataFrame({"spy": T["SPY"]["Adj Close"].pct_change(), "gold": gold}).dropna()
+    syn = cg[0] + cg[1]*xx["spy"] + cg[2]*xx["gold"]
+    ig = _intraday(T["GDE"]); ig.loc[:"2022-12-31","valid"] = False
+    a = _frame(gde, ig)
+    b = _frame(syn, _intraday(T["SPY"]).assign(valid=False))
+    U["GDEU"] = _splice(a, b)
+    # --- RSST (S&P500 1배 + 추세추종 선물 1배, 2023-09 상장). 상장 전은 실제 수익률을 합쳐 만든 합성 이력:
+    #     SPY 총수익 + lam × (추세추종 펀드 AQMIX·ASFYX 평균 총수익 − 단기금리).  2010-08부터.
+    #     · 주식 1배 + 추세추종 1배는 펀드 설계값 그대로 둔다(회귀로 맞추지 않음).
+    #     · lam: 상장 뒤 실제 RSST의 변동성과 같아지도록 추세추종 쪽 크기만 맞춘 값(0.8~1.8). 위험을 작게 잡지 않기 위함.
+    #     · 비용: 얹은 1배의 조달 비용은 단기금리를 빼서 반영. 펀드 수익률에는 그 펀드 보수(연 1.3~1.5%)가 이미 빠져 있고
+    #       RSST 총보수(연 0.99%)보다 커서 더 빼지 않는다(조금 보수적).
+    #     · DBMF는 쓰지 않는다: 2026-12 점검에서 실제 RSST와의 주간 상관이 두 펀드 평균(0.95)보다 낮았고(0.94) 누적 수익 차이가 컸다.
+    synth = {}
+    if "RSST" in T:
+        rs = T["RSST"]["Adj Close"].pct_change()
+        a = _frame(rs, _intraday(T["RSST"]))
+        U["RSSTU"] = a
+        if "AQMIX" in T and "ASFYX" in T:
+            spy = T["SPY"]["Adj Close"].pct_change()
+            cash = (rf / 252).reindex(spy.index).ffill()
+            mfx = pd.concat([T["AQMIX"]["Adj Close"].pct_change(), T["ASFYX"]["Adj Close"].pct_change()], axis=1).mean(axis=1, skipna=False) - cash
+            ov = pd.DataFrame({"y": rs, "s": spy, "m": mfx}).dropna()
+            lam = 1.0
+            if len(ov) > 250:
+                vs, vm, vy, c = ov["s"].var(), ov["m"].var(), ov["y"].var(), ov["s"].cov(ov["m"])
+                disc = c * c - vm * (vs - vy)
+                if vm > 0 and disc > 0: lam = float(np.clip((-c + np.sqrt(disc)) / vm, 0.8, 1.8))
+            syn = (spy + lam * mfx).dropna()
+            syn = syn[np.isfinite(syn) & (syn.abs() < 0.5)]
+            if len(syn) > 1000:
+                U["RSSTU"] = _splice(a, _frame(syn, _intraday(T["SPY"]).assign(valid=False)))
+                synth.update(listed=str(T["RSST"].index[0].date()), since=str(syn.index[0].date()), parts=["SPY", "AQMIX", "ASFYX"], lam=round(lam, 2))
+                o2 = pd.DataFrame({"a": rs, "b": syn}).dropna()
+                if len(o2) > 120:
+                    wk = (1 + o2).resample("W-FRI").prod() - 1
+                    synth["overlap"] = dict(start=str(o2.index[0].date()), n_days=int(len(o2)), corr_w=round(float(wk["a"].corr(wk["b"])), 3),
+                                            te_ann=round(float((o2["a"] - o2["b"]).std() * np.sqrt(252) * 100), 1),
+                                            cum_actual=round(float(((1 + o2["a"]).prod() - 1) * 100), 1), cum_synth=round(float(((1 + o2["b"]).prod() - 1) * 100), 1),
+                                            vol_actual=round(float(o2["a"].std() * np.sqrt(252) * 100), 1), vol_synth=round(float(o2["b"].std() * np.sqrt(252) * 100), 1))
+        try:
+            fp = _os.path.join(S.OUT, "synth_RSST.json"); tmp = fp + f".{_os.getpid()}.tmp"
+            _os.makedirs(S.OUT, exist_ok=True); json.dump(synth, open(tmp, "w"), ensure_ascii=False); _os.replace(tmp, fp)
+        except Exception:
+            pass
+    # --- 자기 자신을 기초지수로 쓰는 종목(self: true): ETF 총수익 계열, 상장 전은 pre 지수 가격수익률 + 연 가산율
+    for tk, v in _cfgT.items():
+        if not v.get("self") or tk not in T: continue
+        a = _frame(T[tk]["Adj Close"].pct_change(), _intraday(T[tk]))
+        for ptk, add, mode in pre_chain(v):                    # 차례로 더 옛 구간을 잇는다
+            if ptk not in T: continue
+            pz = T[ptk]
+            a = _splice(a, _frame(pre_returns(pz, add, mode), _intraday(pz)))
+        U[v["U"]] = a
+    info = dict(beta_usd_semi=beta_us, schd_vym_spy=c1.tolist(), schd_dvy_spy=c2.tolist(), schd_spy=c3, gde_coef=cg.tolist(),
+                gde_r2=float(1 - ((x["g"] - X@cg).var()/x["g"].var())), schd_r2=float(1-((y["s"]-(y["vym"]*c1[0]+y["spy"]*c1[1])).var()/y["s"].var())))
+    for k in U:
+        U[k] = U[k].loc[:ASOF]
+        U[k]["logr"] = np.log1p(U[k]["r"])
+        U[k]["idx"] = np.exp(U[k]["logr"].cumsum())
+    _cache["U"] = U; _cache["T"] = T; _cache["rf"] = rf; _cache["info"] = info
+    if verbose:
+        print("proxy info:", json.dumps(info, indent=0))
+        for k,v in U.items(): print(k, v.index[0].date(), "->", v.index[-1].date(), len(v), "valid OHLC days:", int(v["valid"].sum()))
+    return U
+
+def raw(t):
+    build_underlyings(); return _cache["T"][t]
+def rf_series():
+    build_underlyings(); return _cache["rf"]
+
+# ---------------- GARCH (GJR) fit + FHS pools ----------------
+def fit_garch(logr, dist="t"):
+    """logr: pd.Series of daily log returns (decimal). Returns dict with params (decimal units), sigma series, z series."""
+    from arch import arch_model
+    am = arch_model(100*logr, mean="Constant", vol="GARCH", p=1, o=1, q=1, dist=dist)
+    res = am.fit(disp="off", show_warning=False)
+    p = res.params
+    mu = p["mu"]/100.0; omega = p["omega"]/1e4; alpha = p["alpha[1]"]; gamma = p["gamma[1]"]; beta = p["beta[1]"]
+    sig = res.conditional_volatility/100.0
+    eps = res.resid/100.0
+    z = eps/sig
+    epsT = eps.iloc[-1]; sigT = sig.iloc[-1]
+    sig2_next = omega + (alpha + gamma*(epsT < 0))*epsT**2 + beta*sigT**2
+    pers = alpha + gamma/2 + beta
+    lr_var = omega/(1-pers) if pers < 1 else np.nan
+    return dict(mu=mu, omega=omega, alpha=alpha, gamma=gamma, beta=beta, nu=p.get("nu", np.nan), sig=sig, z=z, sig2_next=float(sig2_next),
+                pers=float(pers), lr_vol=float(np.sqrt(lr_var*252)) if pers < 1 else np.nan, loglik=float(res.loglikelihood))
+
+def build_pool(Udf, g, seed=7):
+    """FHS pool: standardized residual z and standardized intraday excess ranges (e_lo, e_hi) >= 0 for each day in fit sample."""
+    z = g["z"].values.copy()
+    sig = g["sig"].values
+    d = Udf.loc[g["z"].index]
+    e_lo = ((d["rc"] - d["lo"])/sig).values
+    e_hi = ((d["hi"] - d["rc"])/sig).values
+    valid = d["valid"].values & np.isfinite(e_lo) & np.isfinite(e_hi) & (e_lo >= -1e-9) & (e_hi >= -1e-9)
+    e_lo = np.where(valid, np.maximum(e_lo, 0), np.nan); e_hi = np.where(valid, np.maximum(e_hi, 0), np.nan)
+    # fill invalid days by nearest-z matching among valid days (random among 10 nearest)
+    rng = np.random.default_rng(seed)
+    vi = np.where(valid)[0]
+    if len(vi) < 200:
+        # no usable intraday data in the fit window: generic excess ranges (exponential, calibrated to typical means)
+        e_lo = rng.exponential(0.60, len(z)); e_hi = rng.exponential(0.57, len(z))
+        zc = (z - z.mean())/z.std()
+        return dict(z=zc, e_lo=e_lo, e_hi=e_hi, n=len(zc))
+    order = vi[np.argsort(z[vi])]; zs = z[order]
+    inv = np.where(~valid)[0]
+    if len(inv) > 0:
+        pos = np.searchsorted(zs, z[inv])
+        jit = rng.integers(-5, 6, size=len(inv))
+        pos = np.clip(pos + jit, 0, len(order)-1)
+        src = order[pos]
+        e_lo[inv] = e_lo[src]; e_hi[inv] = e_hi[src]
+    zc = (z - z.mean())/z.std()
+    return dict(z=zc, e_lo=e_lo, e_hi=e_hi, n=len(zc))
+
+# ---------------- zigzag utilities ----------------
+def zigzag(vals, theta):
+    """closing-basis zigzag. vals: np.array. returns list of (i_ext, type, i_confirm) ; last = provisional with confirm None, and final mode"""
+    piv = []; mode = None
+    hi = lo = vals[0]; hi_i = lo_i = 0
+    for i in range(len(vals)):
+        v = vals[i]
+        if mode is None:
+            if v > hi: hi, hi_i = v, i
+            if v < lo: lo, lo_i = v, i
+            if v <= hi*(1-theta): mode = "down"; piv.append((hi_i, "peak", i)); lo, lo_i = v, i
+            elif v >= lo/(1-theta): mode = "up"; piv.append((lo_i, "trough", i)); hi, hi_i = v, i
+        elif mode == "down":
+            if v < lo: lo, lo_i = v, i
+            elif v >= lo/(1-theta): piv.append((lo_i, "trough", i)); mode = "up"; hi, hi_i = v, i
+        else:
+            if v > hi: hi, hi_i = v, i
+            elif v <= hi*(1-theta): piv.append((hi_i, "peak", i)); mode = "down"; lo, lo_i = v, i
+    piv.append((lo_i, "trough?", None) if mode == "down" else (hi_i, "peak?", None))
+    return piv, mode
+
+# NYSE-like trading calendar for future dates
+def future_trading_days(start, n):
+    from pandas.tseries.holiday import AbstractHolidayCalendar, Holiday, nearest_workday, USMartinLutherKingJr, USPresidentsDay, GoodFriday, USMemorialDay, USLaborDay, USThanksgivingDay
+    class NYSE(AbstractHolidayCalendar):
+        rules = [Holiday("NewYear", month=1, day=1, observance=nearest_workday), USMartinLutherKingJr, USPresidentsDay, GoodFriday, USMemorialDay,
+                 Holiday("Juneteenth", month=6, day=19, observance=nearest_workday), Holiday("July4", month=7, day=4, observance=nearest_workday),
+                 USLaborDay, USThanksgivingDay, Holiday("Christmas", month=12, day=25, observance=nearest_workday)]
+    end = start + pd.Timedelta(days=int(n*1.5)+40)
+    hol = NYSE().holidays(start, end)
+    days = pd.bdate_range(start + pd.Timedelta(days=1), end, freq="C", holidays=hol)
+    return days[:n]

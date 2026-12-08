@@ -1,0 +1,96 @@
+name: android-app
+# 갤럭시(안드로이드)용 앱 파일을 만들어 Releases에 올린다. 아이폰은 지원하지 않는다.
+# 앱은 웹 화면을 감싸는 틀이라, 화면·자료가 바뀌어도 다시 만들 필요가 없다(android/ 가 바뀔 때만 다시 만든다).
+# 서명 키: 저장소 시크릿 APK_SIGN_KEY_B64·APK_SIGN_CERT_B64 가 있으면 그것을 쓰고,
+#          없으면 그때 한 번만 쓰고 버리는 키로 서명한다(키는 어디에도 남기지 않는다).
+#          버리는 키로 만든 앱은 새 파일로 덮어 깔 수 없어, 바꿀 때 예전 앱을 지우고 깔아야 한다.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-bu8wdq]
+    paths: ['android/**', '.github/workflows/apk.yml']
+permissions:
+  contents: read
+concurrency: { group: 'android-app-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 앱 파일 만들기
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.0.${{ github.run_number }}
+        run: bash android/build.sh
+      - name: 서명하고 확인
+        env:
+          SIGN_KEY_B64: ${{ secrets.APK_SIGN_KEY_B64 }}
+          SIGN_CERT_B64: ${{ secrets.APK_SIGN_CERT_B64 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          K="$RUNNER_TEMP/sign"; mkdir -p "$K"
+          if [ -n "${SIGN_KEY_B64:-}" ] && [ -n "${SIGN_CERT_B64:-}" ]; then
+            echo "저장소에 보관된 서명 키를 씁니다."
+            printf '%s' "$SIGN_KEY_B64" | base64 -d > "$K/key.pk8"
+            printf '%s' "$SIGN_CERT_B64" | base64 -d > "$K/cert.pem"
+          else
+            echo "보관된 서명 키가 없어, 이번 한 번만 쓰고 버리는 키로 서명합니다."
+            openssl req -x509 -newkey rsa:2048 -nodes -keyout "$K/key.pem" -out "$K/cert.pem" \
+              -days 10950 -subj "/CN=Grid ETF Viewer" >/dev/null 2>&1
+            openssl pkcs8 -topk8 -nocrypt -inform PEM -outform DER -in "$K/key.pem" -out "$K/key.pk8"
+          fi
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          "$BT/apksigner" sign --key "$K/key.pk8" --cert "$K/cert.pem" --out etf-app.apk android/build/aligned.apk
+          rm -rf "$K"
+          "$BT/apksigner" verify --verbose --print-certs etf-app.apk | grep -E "^Verif|certificate SHA-256"
+          "$BT/aapt2" dump badging etf-app.apk | grep -E "^package|^sdkVersion|^minSdkVersion|^targetSdkVersion|^application-label:|^uses-permission|^launchable"
+          ls -l etf-app.apk; sha256sum etf-app.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: etf-app, path: etf-app.apk, retention-days: 14 }
+
+  smoke:   # 가상 휴대폰에서 실제로 깔고 켜 본다
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: etf-app }
+      - name: 가상 휴대폰 준비(KVM)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: 깔고 켜 보기
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash android/smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: smoke, path: smoke_out, retention-days: 7 }
+
+  release:   # 시험을 통과한 파일만 내려받는 곳에 올린다
+    needs: [build, smoke]
+    if: github.ref == 'refs/heads/claude/project-thread-bu8wdq'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: etf-app }
+      - name: Releases에 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh release view apk >/dev/null 2>&1 || gh release create apk --target "$GITHUB_SHA" --latest \
+            --title "갤럭시용 앱 파일" \
+            --notes "갤럭시(안드로이드) 휴대폰에 설치하는 앱 파일입니다. 아래 etf-app.apk 를 받아 설치합니다. 아이폰은 지원하지 않습니다. 수리적 참고 자료이며 투자 조언이 아닙니다."
+          gh release upload apk etf-app.apk --clobber
+          gh release view apk --json assets --jq '.assets[] | [.name, .size, .url] | @tsv'

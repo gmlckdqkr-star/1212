@@ -1,0 +1,130 @@
+"""가격 위치 점수 (1 = 자기 과거에 비해 쌈 ~ 10 = 비쌈)와 그 과거 검증.
+
+점수는 과거 어느 날에도 '그날까지의 자료만으로' 똑같이 계산할 수 있는 두 가지로만 만든다(그래야 검증할 수 있다).
+  (가) 적정가 괴리: 화면의 '적정가'와 같은 여섯 방법(추세회귀 전체·15년, 체류중앙값 1년·3년, 200일 로그평균, 52주 기하중간)의 중앙값 대비 현재 위치
+  (나) 3년 고점 대비 하락폭
+각각을 '그날까지의 자기 과거 중 몇 %가 지금보다 낮았나'(확장 백분위)로 바꿔 평균하고, 그 평균을 다시 확장 백분위로 바꿔 10등분한다.
+바닥·고점 확률은 과거 매 시점에 다시 계산할 수 없어 점수에 넣지 않는다(화면에서 따로 보여 준다).
+
+검증: 월말마다 점수와 그 뒤 1년(252거래일) 수익률을 짝지어, 점수대별 평균·중앙값·오른 비율을 낸다.
+통과 기준(미리 정함): 낮은 점수(1~3)의 1년 뒤 평균 수익률이 높은 점수(8~10)보다 높고, 12개월 블록 부트스트랩 한쪽 p < 0.10, 순위상관 < 0.
+레버리지 종목은 기초지수 수익률로 만든 '닮은꼴 계열'(일일 배수·비용 반영)로 길게 검증한다."""
+import os, json
+import numpy as np, pandas as pd
+from .. import settings as S
+from . import gridlib as gl, config as cf
+from .backtest import synth_lev
+
+MIN_DAYS = 1260          # 첫 계산까지 필요한 과거(5년)
+MIN_OBS = 36             # 두 재료의 백분위를 내기 전 필요한 월 수
+MIN_OBS2 = 24            # 합친 값의 백분위를 내기 전 필요한 월 수 (합쳐서 첫 점수까지 약 10년)
+H1, H3 = 252, 756
+GROUPS = [(1, 2), (3, 4), (5, 6), (7, 8), (9, 10)]
+
+def series_for(t):
+    c = cf.CFG[t]; U = gl.build_underlyings()[c["U"]]; L = float(cf.LEVN.get(t, 1))
+    idx = U["idx"]
+    s = idx if L == 1 else synth_lev(U, gl.rf_series(), L=L)["Close"]
+    return idx, s
+
+def _gap(lu):
+    """log(현재 / 적정가 중앙값). 양수 = 적정가보다 위."""
+    n = len(lu); now = lu[-1]; f = []
+    for w in (n, min(n, 3780)):
+        y = lu[-w:]; t = np.arange(w) / 252.0
+        b, a = np.polyfit(t, y, 1); f.append(a + b * t[-1])
+    f.append(np.median(lu[-252:])); f.append(np.median(lu[-756:])); f.append(lu[-200:].mean())
+    f.append(0.5 * (lu[-252:].max() + lu[-252:].min()))
+    return float(now - np.median(f))
+
+def _exp_pct(x, min_obs=None):
+    """각 시점 값이 '그때까지의 (유효한) 값들' 중 몇 분위인지(자기 포함, 0~1]. 유효값이 min_obs개가 되기 전은 NaN."""
+    min_obs = MIN_OBS if min_obs is None else min_obs
+    x = np.asarray(x, float); out = np.full(len(x), np.nan); ok = np.isfinite(x)
+    for j in range(len(x)):
+        if not ok[j]: continue
+        past = x[:j + 1][ok[:j + 1]]
+        if len(past) >= min_obs: out[j] = float((past <= x[j]).mean())
+    return out
+
+def _positions(index):
+    s = pd.Series(np.arange(len(index)), index=index)
+    pos = s.groupby([index.year, index.month]).last().values
+    pos = np.unique(np.append(pos, len(index) - 1))
+    return pos[pos >= MIN_DAYS]
+
+def table(t):
+    """월말(+기준일)마다 점수와 이후 수익률."""
+    idx, s = series_for(t)
+    lu = np.log(idx.values); ls = np.log(s.values); n = len(lu)
+    pos = _positions(idx.index)
+    if len(pos) < MIN_OBS + MIN_OBS2 + 12: return None
+    gap = np.array([_gap(lu[:i + 1]) for i in pos])
+    dd = np.array([ls[i] - ls[max(0, i - H3 + 1):i + 1].max() for i in pos])
+    pg = _exp_pct(gap); pd_ = _exp_pct(dd)
+    pc = _exp_pct((pg + pd_) / 2.0, MIN_OBS2)
+    score = np.clip(np.ceil(pc * 10 - 1e-9), 1, 10)
+    f1 = np.array([np.exp(ls[i + H1] - ls[i]) - 1 if i + H1 < n else np.nan for i in pos])
+    f3 = np.array([np.exp(ls[i + H3] - ls[i]) - 1 if i + H3 < n else np.nan for i in pos])
+    return pd.DataFrame({"date": idx.index[pos], "gap": gap, "dd": dd, "pct_gap": pg, "pct_dd": pd_, "pct": pc, "score": score, "fwd1": f1, "fwd3": f3})
+
+def _boot_p(sc, f, reps=2000, block=12, seed=5):
+    """낮은 점수(1~3) − 높은 점수(8~10) 평균 수익률 차이와, 그 차이가 0 이하일 부트스트랩 비율."""
+    lo = sc <= 3; hi = sc >= 8
+    if lo.sum() < 12 or hi.sum() < 12: return None, None
+    diff = float(f[lo].mean() - f[hi].mean())
+    rng = np.random.default_rng(seed); n = len(f); nb = int(np.ceil(n / block)); bad = 0; ok = 0
+    for _ in range(reps):
+        st = rng.integers(0, n, nb)
+        ii = (st[:, None] + np.arange(block)[None, :]).ravel()[:n] % n
+        s2 = sc[ii]; f2 = f[ii]; l2 = s2 <= 3; h2 = s2 >= 8
+        if l2.sum() < 3 or h2.sum() < 3: continue
+        ok += 1; bad += (f2[l2].mean() - f2[h2].mean()) <= 0
+    return diff, (bad / ok if ok else None)
+
+def validate(df):
+    d = df.dropna(subset=["score", "fwd1"])
+    if len(d) < 120: return dict(passed=False, reason="표본 부족", n=int(len(d)))
+    sc = d["score"].values; f = d["fwd1"].values
+    groups = []
+    for a, b in GROUPS:
+        m = (sc >= a) & (sc <= b); g = d[m]
+        if not len(g): continue
+        g3 = g["fwd3"].dropna()
+        groups.append(dict(label=f"{a}~{b}", n=int(len(g)), mean1=round(float(g["fwd1"].mean()) * 100, 1), median1=round(float(g["fwd1"].median()) * 100, 1),
+                           up1=round(float((g["fwd1"] > 0).mean()) * 100), worst1=round(float(g["fwd1"].quantile(0.1)) * 100, 1),
+                           mean3=None if len(g3) < 12 else round(float(g3.mean()) * 100, 1), up3=None if len(g3) < 12 else round(float((g3 > 0).mean()) * 100)))
+    diff, p = _boot_p(sc, f)
+    rho = float(pd.Series(sc).corr(pd.Series(f), method="spearman"))
+    passed = bool(diff is not None and diff > 0 and p is not None and p < 0.10 and rho < 0)
+    return dict(passed=passed, n=int(len(d)), first=d["date"].iloc[0].strftime("%Y-%m"), last=d["date"].iloc[-1].strftime("%Y-%m"), groups=groups,
+                diff_low_high=None if diff is None else round(diff * 100, 1), p=None if p is None else round(float(p), 3), spearman=round(rho, 3),
+                reason=None if passed else ("표본 부족" if diff is None else "점수대별 1년 뒤 수익률 차이가 통계적으로 뚜렷하지 않음"))
+
+def run():
+    out = {}
+    for t in cf.ORDER:
+        if not os.path.exists(f"{S.DATA}/yf_{t}.csv"): continue
+        try:
+            df = table(t)
+            if df is None or not np.isfinite(df["score"].iloc[-1]): out[t] = dict(score=None, reason="과거 기록이 짧아 계산 불가"); continue
+            last = df.iloc[-1]; L = int(cf.LEVN.get(t, 1)); h = df.dropna(subset=["score"])
+            out[t] = dict(score=int(last["score"]), pct=round(float(last["pct"]) * 100), asof=last["date"].strftime("%Y-%m-%d"),
+                          parts=dict(gap_pct=round(float(np.expm1(last["gap"])) * 100, 1), gap_rank=round(float(last["pct_gap"]) * 100),
+                                     dd_pct=round(float(np.expm1(last["dd"])) * 100, 1), dd_rank=round(float(last["pct_dd"]) * 100)),
+                          synthetic=L != 1, leverage=L, underlying=cf.CFG[t]["U"],
+                          history=[[d.strftime("%Y-%m-%d"), int(s)] for d, s in zip(h["date"], h["score"])],
+                          validation=validate(df))
+        except Exception as ex:
+            out[t] = dict(score=None, reason="계산 실패: " + repr(ex)[:80])
+    json.dump(out, open(os.path.join(S.OUT, "score.json"), "w"), ensure_ascii=False, indent=1, default=float)
+    return out
+
+if __name__ == "__main__":
+    o = run()
+    for t, v in o.items():
+        if v.get("score") is None: print(t, v.get("reason")); continue
+        va = v["validation"]
+        print("%-5s score %2d (pct %3d) gap %+6.1f%% dd %+6.1f%% | n %s diff %s p %s rho %s -> %s" % (
+            t, v["score"], v["pct"], v["parts"]["gap_pct"], v["parts"]["dd_pct"], va.get("n"), va.get("diff_low_high"), va.get("p"), va.get("spearman"), "통과" if va["passed"] else "미통과"))
+        for g in va.get("groups", []): print("      %5s n%4d  1y mean %+6.1f med %+6.1f up %3d%% worst10 %+6.1f | 3y mean %s" % (g["label"], g["n"], g["mean1"], g["median1"], g["up1"], g["worst1"], g["mean3"]))
