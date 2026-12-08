@@ -2,7 +2,7 @@
 import json, os
 import numpy as np, pandas as pd
 from .. import settings as S
-from .load import fred, yf, pctile, band, chg, spark, stale_days, cfg, series_pack, month_tail, yoy, wsts_monthly, hist_monthly, splice_monthly
+from .load import fred, yf, pctile, band, chg, spark, stale_days, stale_late, freq_of, cfg, series_pack, month_tail, yoy, wsts_monthly, hist_monthly, splice_monthly
 
 _SIG = {}
 def _card(id, name, s, unit, hist, rules, period, digits=2, extra=None, value=None):
@@ -12,7 +12,7 @@ def _card(id, name, s, unit, hist, rules, period, digits=2, extra=None, value=No
     d = dict(id=id, name=name, value=round(v, digits), unit=unit, chg_1w=None if chg(s, 7) is None else round(chg(s, 7), digits),
              chg_1m=None if chg(s, 30) is None else round(chg(s, 30), digits), pctile=None if p is None else int(round(p)), pctile_period=period,
              band=rules["band_words"].get(bd), band_key=bd, text=rules["cards"][id].get(bd, ""), asof=s.index[-1].strftime("%Y-%m-%d"),
-             stale_days=stale_days(s.index[-1]), spark=spark(s), series=series_pack(s, 4 if digits >= 2 else 2))
+             stale_days=stale_days(s.index[-1]), stale_late=stale_late(s), freq=freq_of(s), spark=spark(s), series=series_pack(s, 4 if digits >= 2 else 2))
     if extra: d.update(extra)
     return d
 

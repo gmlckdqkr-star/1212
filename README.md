@@ -67,10 +67,21 @@ ETF 25개(종목 목록은 `config/tickers.yaml`)의 바닥·고점 확률과 �
 
 ## 갤럭시용 앱 파일 (아이폰은 Safari에서 홈 화면에 추가해 사용)
 
-- `android/`는 웹 화면을 그대로 감싸는 작은 앱 틀입니다. 화면과 자료는 모두 앱 주소에서 불러오므로, 웹이 바뀌면 앱도 같이 바뀌고 앱을 다시 만들 필요가 없습니다. 초대 코드 잠금도 똑같이 작동합니다. 앱은 인터넷 권한만 씁니다.
+- `android/`는 웹 화면을 그대로 감싸는 작은 앱 틀입니다. 화면과 자료는 모두 앱 주소에서 불러오므로, 웹이 바뀌면 앱도 같이 바뀌고 앱을 다시 만들 필요가 없습니다. 초대 코드 잠금도 똑같이 작동합니다.
+- 앱이 쓰는 권한은 네 가지입니다(`android/AndroidManifest.xml`): **인터넷**(화면·자료 불러오기), **알림 보내기**(시장 알림을 휴대폰 알림으로), **부팅 후 이어가기**(휴대폰을 껐다 켜도 3시간마다 알림 확인을 계속), **네트워크 상태 보기**(인터넷이 될 때만 알림 확인). 뒤의 셋은 모두 휴대폰 알림 때문에 있습니다. 하나라도 빠지면 앱이 켜지자마자 꺼집니다.
 - Actions의 **android-app**이 앱 파일을 만들고, 가상 휴대폰에서 깔아 켜 본 뒤(잠금 화면이 뜨는지, 틀린 코드를 거절하는지), 통과하면 Releases의 `etf-app.apk`로 올립니다. `android/`가 바뀔 때와 **Run workflow**를 눌렀을 때만 돕니다.
 - 받는 주소: https://github.com/gmlckdqkr-star/1212/releases/download/apk/etf-app.apk
 - 서명 키는 저장소에 두지 않습니다. 시크릿 `APK_SIGN_KEY_B64`·`APK_SIGN_CERT_B64`가 있으면 그것으로 서명하고, 없으면 그때 한 번만 쓰고 버리는 키로 서명합니다. 버리는 키로 만든 앱은 새 파일로 덮어 깔 수 없어, 앱 파일을 다시 만들면 예전 앱을 지우고 새로 깔아야 합니다(그래서 꼭 필요할 때만 다시 만듭니다).
+- **업데이트 때 지우지 않고 덮어 깔게 하려면(고정 서명 키)**: 한 번만 아래처럼 키를 만들어 저장소 시크릿에 넣으면, 그 뒤로 만드는 앱 파일은 모두 같은 키로 서명돼 그냥 덮어 깔립니다. 단, 시크릿을 넣은 뒤 처음 만드는 파일은 지금 깔린 앱과 키가 달라 그때 한 번은 지우고 새로 깔아야 합니다.
+  1. 컴퓨터(또는 GitHub Codespaces)에서:
+     ```
+     openssl req -x509 -newkey rsa:2048 -nodes -days 10000 -subj "/CN=CH" -keyout key.pem -out cert.pem
+     openssl pkcs8 -topk8 -nocrypt -inform PEM -outform DER -in key.pem -out key.pk8
+     base64 -w0 key.pk8 > key.b64; base64 -w0 cert.pem > cert.b64      # 맥은 base64 -i key.pk8 -o key.b64
+     ```
+  2. 저장소 **Settings → Secrets and variables → Actions → New repository secret**에서 `APK_SIGN_KEY_B64`에 key.b64 내용을, `APK_SIGN_CERT_B64`에 cert.b64 내용을 붙여 넣습니다.
+  3. **Actions → android-app → Run workflow**로 한 번 다시 만듭니다.
+  4. key.pem·key.pk8·key.b64는 저장소에 올리지 말고 안전한 곳에 보관합니다(잃어버리면 다음 업데이트 때 다시 지우고 깔아야 하고, 남이 가지면 가짜 업데이트를 만들 수 있습니다).
 
 ## 무료 사용 한도와 주의점
 

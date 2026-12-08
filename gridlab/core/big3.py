@@ -2,11 +2,11 @@
 import sys
 from .. import settings as S
 import numpy as np, pandas as pd
-from . import gridlib as gl, cycles as cy
+from . import gridlib as gl, cycles as cy, cycle_state as cs_
 pd.set_option("display.width", 250); pd.set_option("display.max_rows", 200)
 e = cy.extended_etf("SOXL", "SEMI", 3)
 lo = e["Low"].values; hi = e["High"].values; cl = e["Close"].values; dates = e.index
-U = gl.build_underlyings()["SEMI"]["idx"].reindex(dates).ffill(); px = (U*137.60/U.iloc[-1]).values
+px = cs_.soxx_px().reindex(dates).ffill().values          # SOXX 환산(기준일 종가 기준; 아래에서는 비율로만 쓴다)
 def instances(min_drop=0.85, bounce=0.55, up=5.0):
     """within each major bear (from a major top), each running intraday low L after decline>=min_drop; fire when close >= L*(1+bounce) before a new low; outcome: x5 reached (high>=5L) before low< L ?"""
     rows = []

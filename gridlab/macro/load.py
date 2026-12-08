@@ -124,3 +124,16 @@ def spark(s, n=60, years=1):
 def stale_days(d):
     if d is None: return None
     return int(np.busday_count(pd.Timestamp(d).date(), S.ASOF.date()))
+
+# 발표 주기별 '정상' 지연(거래일). 이보다 오래된 값일 때만 화면에 '몇 거래일 전 값' 경고를 붙인다(2026-12 검토 B5-1:
+# 예전에는 주기와 상관없이 하루만 지나도 붙어서 월간·분기 자료(M2 등)에는 늘 경고가 떠 있었다).
+STALE_LIMIT = {"일간": 3, "주간": 10, "월간": 65, "분기": 150}
+def freq_of(s):
+    """최근 관측 간격(달력일 중앙값)으로 발표 주기를 짐작한다."""
+    if s is None or len(s) < 3: return "일간"
+    gap = float(np.median(np.diff(s.index[-13:].values).astype("timedelta64[D]").astype(float)))
+    return "일간" if gap <= 4 else "주간" if gap <= 10 else "월간" if gap <= 45 else "분기"
+def stale_late(s):
+    """마지막 값이 그 주기의 정상 지연보다 오래됐는지."""
+    if s is None or len(s) == 0: return None
+    return stale_days(s.index[-1]) > STALE_LIMIT[freq_of(s)]

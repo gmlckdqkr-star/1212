@@ -4,10 +4,10 @@
 import sys
 from .. import settings as S
 import numpy as np, pandas as pd
-from . import gridlib as gl
+from . import gridlib as gl, cycle_state as cs_
 pd.set_option("display.width", 250); pd.set_option("display.max_rows", 200)
-U = gl.build_underlyings()["SEMI"]["idx"]            # 반도체 기초지수(1994~, SOXX 가격 환산용)
-px = U*137.60/U.iloc[-1]
+CS = cs_.get()                                       # 사이클 상태(기준일 자료)
+px = cs_.soxx_px()                                   # 반도체 기초지수(1994~)를 기준일 SOXX 종가로 환산
 vix = pd.read_csv(S.DATA + "/yf__VIX.csv", index_col=0)["Close"]
 vix.index = pd.to_datetime(vix.index.astype(str).str[:10])   # 야후 원자료는 시간대 포함/미포함이 섞여 있어 날짜만 쓴다
 vix = vix[~vix.index.duplicated(keep="last")].sort_index().loc[:S.ASOF].reindex(px.index).ffill()
@@ -48,7 +48,7 @@ def study(TH=33.0, DD=-0.35, bounce=0.10, gap=40, verbose=True):
     D = pd.DataFrame(rows)
     if verbose: print(D.to_string(index=False))
     return D
-L0 = 123.40; edges = [118, 105, 92, 80, 65]
+L0 = CS["soxx_low_close"]; edges = CS["soxx_edges"]          # 현재 SOXX 환산 종가 저점, 구간 경계(사이클 상태)
 res = {}
 for TH, DDv in ((33.0, -0.35), (30.0, -0.35), (33.0, -0.30), (30.0, -0.30)):
     print("\n=== VIX >= %.0f, 반도체지수 3년 고점 대비 <= %.0f%% & 신저가, 이후 종가 저점 대비 +10%% 반등한 날(t0) ===" % (TH, DDv*100))
@@ -62,7 +62,7 @@ for TH, DDv in ((33.0, -0.35), (30.0, -0.35), (33.0, -0.30), (30.0, -0.30)):
     low_eq = L0*(1 + H["further"].values/100.0)
     b = np.array([np.searchsorted(-np.array(edges), -x, side="left") for x in low_eq])
     pe = [float(H["w"].values[b == k].sum()*100) for k in range(6)]; pr = [float((b == k).mean()*100) for k in range(6)]
-    print("SOXX 저점 구간 [>=118,105-118,92-105,80-92,65-80,<65] : 약세장 동일가중 %s | 단순 %s" % (np.round(pe, 1), np.round(pr, 1)))
+    print("SOXX 저점 구간 %s :" % cs_.bin_labels(CS), "약세장 동일가중 %s | 단순 %s" % (np.round(pe, 1), np.round(pr, 1)))
     mt = nh["months_to_final"].values; wn = nh["w"].values/nh["w"].sum()
     be = [2.9, 5.9, 8.9, 12.9, 18.9]
     db = np.searchsorted(be, mt, side="left")

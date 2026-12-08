@@ -28,7 +28,7 @@ PRE_FX = [str(c[3]) for v in _TCFG.values() for c in _pre_rows(v) if len(c) > 3 
 YAHOO = ETFS + [x for x in ["^SOX", "^NDX", "^GSPC", "QQQ", "SPY", "GLD", "EFA", "GC=F", "^IRX", "VYM", "DVY", "^VIX", "^VIX3M", "^W5000", "^TNX", "^VXN", "TLT", "RSP",
                             "^RUT", "IWM", "HG=F", "CL=F", "BTC-USD", "DX-Y.NYB", "AQMIX", "ASFYX", "ITA"] if x not in ETFS]
 YAHOO += [x for x in dict.fromkeys(PRE_YAHOO) if x not in YAHOO]
-FRED = ["GDP", "NCBEILQ027S", "BAMLH0A0HYM2", "BAA10Y", "DGS10", "T10Y2Y", "T10Y3M", "DGS2", "DFII10", "DFEDTARU", "MORTGAGE30US", "USREC",
+FRED = ["GDP", "NCBEILQ027S", "BAMLH0A0HYM2", "BAA10Y", "DGS10", "T10Y2Y", "T10Y3M", "DGS2", "DFII10", "DFEDTARU", "DFEDTARL", "MORTGAGE30US", "USREC",
         "UNRATE", "NFCI", "A191RL1Q225SBEA", "GDPNOW", "INDPRO", "RSAFS", "CFNAI", "UMCSENT", "CPIAUCSL", "CPILFESL", "PCEPI", "PCEPILFE",
         "T10YIE", "DCOILWTICO", "PAYEMS", "ICSA", "JTSJOL", "SAHMREALTIME", "M2SL", "WM2NS", "WALCL", "WRESBAL", "RRPONTSYD", "WTREGEN",
         "STLFSI4", "DRTSCILM", "DTWEXBGS", "BAA", "GS10", "DEXUSEU", "DEXJPUS", "DEXCHUS", "DEXKOUS", "DEXUSUK", "DTB3",

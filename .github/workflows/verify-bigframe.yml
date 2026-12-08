@@ -1,0 +1,36 @@
+name: verify-bigframe
+# SOXL 대단위급 검사 3종(가격 척도, 저점 갱신, 참고값 비교)과 B1 비교표를 실제 자료로 돌린다(2026-12 외부 검토 A3·B1).
+# 결과는 작업 기록(로그)에만 남고, 화면 자료나 기본 브랜치는 건드리지 않는다.
+on:
+  workflow_dispatch:
+    inputs:
+      asof: { description: '기준일 (참고값 파일이 있는 날이면 비교도 함)', required: false, default: '2026-12-07' }
+  push:
+    branches-ignore: [claude/project-thread-bu8wdq]
+    paths: ['gridlab/core/**', 'tests/bigframe_checks.py', 'tests/b1_compare.py', '.github/workflows/verify-bigframe.yml']
+permissions:
+  contents: read
+concurrency: { group: 'verify-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: { ASOF: "${{ github.event.inputs.asof || '2026-12-07' }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11', cache: 'pip' }
+      - run: pip install -q -r requirements.txt tabulate
+      - name: restore last raw data (from the daily run)
+        uses: actions/cache/restore@v4
+        with: { path: data_raw, key: 'raw-none', restore-keys: 'raw-' }
+      - name: data check
+        run: python -c "import pandas as pd; s=pd.read_csv('data_raw/yf_SOXL.csv', index_col=0); print('SOXL rows', len(s), 'last', str(s.index[-1])[:10])"
+      - name: bigframe checks (scale, new low, reference)
+        run: |
+          FX=tests/fixtures/integrated_SOXL_${ASOF}.json
+          T=scale,newlow; [ -f "$FX" ] && T=ref,scale,newlow
+          python tests/bigframe_checks.py --data data_raw --asof "$ASOF" --work work_verify --paths 200000 --tests "$T" --fixture "$FX" --report bigframe_check.md
+      - name: B1 comparison (short legs merged vs not)
+        if: always()
+        run: GRIDLAB_OUT=work_b1 python tests/b1_compare.py --data data_raw --asof "$ASOF" --paths 20000 --out b1_compare.md
