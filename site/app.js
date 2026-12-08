@@ -1142,6 +1142,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
+  var APP_VER = '1.20';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v20)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls) {
     if (FOLD_ALL) return details('i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -2220,7 +2221,7 @@
   function econChart(key) {
     var it = econCtx && econCtx.items[key];
     if (!it) return na();
-    return indChart(it) || na('추이 자료 없음');
+    return (indChart(it) || na('추이 자료 없음')) + (has(it.note) ? '<p class="muted small">ⓘ ' + esc(it.note) + '</p>' : '');
   }
 
   function econSnapshot(e, meta) {
@@ -2588,15 +2589,18 @@
   function marketChart(i) {
     var c = marketCtx && marketCtx.cards[i];
     if (!c) return na();
-    var lvl = isObj(c.level_series) && Object.keys(c.level_series).some(function (k) { return tsPts(c.level_series[k]).length >= 2; });
-    var alt = lvl && marketCtx.alt[i] === 'level';
+    /* 두 번째 계열: 통화량은 잔액, 공포탐욕·하이일드는 더 긴 다른 계열(섞지 않고 버튼으로 바꿔 봄) */
+    var okSer = function (s) { return isObj(s) && Object.keys(s).some(function (k) { return tsPts(s[k]).length >= 2; }); };
+    var lvl = okSer(c.level_series), gen = !lvl && okSer(c.alt_series);
+    var labs = gen && arr(c.alt_labels).length === 2 ? c.alt_labels : ['증가율', '잔액(조 달러)'];
+    var alt = (lvl || gen) && marketCtx.alt[i] === 'level';
     var h = '';
-    if (lvl) {
+    if (lvl || gen) {
       h += '<div class="seg small" role="group" aria-label="무엇을 볼지">' +
-        '<button type="button" data-act="malt" data-k="' + i + '" data-v="rate" aria-pressed="' + !alt + '">증가율</button>' +
-        '<button type="button" data-act="malt" data-k="' + i + '" data-v="level" aria-pressed="' + alt + '">잔액(조 달러)</button></div>';
+        '<button type="button" data-act="malt" data-k="' + i + '" data-v="rate" aria-pressed="' + !alt + '">' + esc(labs[0]) + '</button>' +
+        '<button type="button" data-act="malt" data-k="' + i + '" data-v="level" aria-pressed="' + alt + '">' + esc(labs[1]) + '</button></div>';
     }
-    var it = alt ? { name: c.name + ' 잔액', unit: '조$', series: c.level_series } : c;
+    var it = !alt ? c : lvl ? { name: c.name + ' 잔액', unit: '조$', series: c.level_series } : { name: c.name + ' ' + labs[1], unit: c.alt_unit || c.unit || '', series: c.alt_series };
     return h + (indChart(it) || na('추이 자료 없음'));
   }
   function marketCard(c, i, open) {
@@ -2660,7 +2664,7 @@
     try { return viewInfoBody(info, meta, r[2]); } finally { FOLD_ALL = false; }
   }
   function viewInfoBody(info, meta, al) {
-    var h = '<h1>정보</h1>' + settingsBlock(al);
+    var h = '<h1>정보 <small class="appver">v' + APP_VER + '</small></h1>' + settingsBlock(al);
     var ip = info || {};
     var sel = currentPreset(info, meta);
     h += section('가정 프리셋', safe(function () {
