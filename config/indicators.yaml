@@ -18,7 +18,7 @@ groups:
       - {id: PCEPI, name: "PCE 물가(전년비)", transform: yoy, unit: "%", freq: M, lag_days: 30}
       - {id: PCEPILFE, name: "근원 PCE(전년비)", transform: yoy, unit: "%", freq: M, lag_days: 30}
       - {id: T10YIE, name: "10년 기대인플레이션", transform: level, unit: "%", freq: D, lag_days: 1}
-      - {id: DCOILWTICO, name: "유가(WTI)", transform: level, unit: "$", freq: D, lag_days: 7, ext: {id: WTISPLC, how: ratio, name: "WTI 월평균 현물가격"}}
+      - {id: DCOILWTICO, name: "유가(WTI)", transform: level, unit: "$", freq: D, lag_days: 7, ext: {id: WTISPLC, how: ratio, name: "WTI 월평균 현물가격", pct: base}}
   - id: housing_mfg
     name: 주택·제조업
     items:
