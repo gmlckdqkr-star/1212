@@ -33,3 +33,18 @@ def test_no_base_keeps_written_sentences(tmp_path, monkeypatch):
     assert bj.changes_vs_previous(today, "2026-12-07") == (["앞서 적은 문장"], None)
     (tmp_path / "tickers.json").unlink()
     assert bj.changes_vs_previous(today, "2026-12-07") == ([], None)
+
+
+def test_month_tail_never_labels_a_future_month_end(monkeypatch):
+    import pandas as pd
+    from gridlab.macro import load as L
+    monkeypatch.setattr(L.S, "ASOF", pd.Timestamp("2026-12-07"))
+    d = pd.Series(range(40), index=pd.bdate_range("2026-10-14", periods=40), dtype=float)      # 일간, 끝은 2026-12-08 이전
+    d = d.loc[:"2026-12-04"]
+    m = d.resample("ME").last()
+    assert m.index[-1] == pd.Timestamp("2026-12-31")
+    out = L.month_tail(m, d)
+    assert list(out.index.strftime("%Y-%m-%d")) == ["2026-10-31", "2026-11-30", "2026-12-04"] and out.iloc[-1] == d.iloc[-1]
+    mo = pd.Series([1.0, 2.0], index=pd.to_datetime(["2026-09-01", "2026-10-01"]))               # 월간: 지난 달 월말 표기는 그대로 둔다
+    mm = mo.resample("ME").last()
+    assert list(L.month_tail(mm, mo).index.strftime("%Y-%m-%d")) == ["2026-09-30", "2026-10-31"]

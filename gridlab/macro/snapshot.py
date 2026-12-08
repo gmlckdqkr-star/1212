@@ -88,7 +88,7 @@ def items():
                     mx = sx.resample("ME").last().dropna()
                     own = it["ext"].get("pct") == "base"          # 물가를 빼지 않은 가격(유가)은 아주 옛날과 견주면 뜻이 없어 백분위는 원래 기간으로
                     pc = pctile(s, v) if own else pctile(mx, v); pack = _series_pack(s); pfrom = str((s if own else sx).index[0].year)
-                    pack["all"] = L.series_pack(pd.concat([mx.iloc[:-1], s.iloc[-1:]]) if s.index[-1] > mx.index[-1] else mx)["all"]
+                    pack["all"] = L.series_pack(L.month_tail(mx, s))["all"]
                 row = dict(id=it["id"], name=it["name"], value=round(v, 2), unit=it["unit"], prev=round(prev, 2), change=round(v - prev, 2),
                            change_1y=yoy, pctile=None if pc is None else int(round(pc)), pctile_from=pfrom,
                            direction=dirn, ref_period=_ref(s.index[-1], it["freq"]), obs_date=s.index[-1].strftime("%Y-%m-%d"), z=round(z, 2),
