@@ -576,10 +576,10 @@ def main():
         e = _raw(t); price = float(e["Close"].iloc[-1]); prev = float(e["Close"].iloc[-2])
         nb = None; bl = "대단위급 계산 준비 중"
         if b and b.get("phase") == "up":
-            nb = f"다음 대바닥 중앙 {b['bottom']['median_price']} ({b['bottom']['median_when']}), 80% 구간 {b['bottom']['p80_price'][0]}~{b['bottom']['p80_price'][1]}"
+            nb = f"다음 대바닥 중앙 {b['bottom']['median_price']} ({b['bottom']['median_when']}), 50% 구간 {b['bottom']['p50_price'][0]}~{b['bottom']['p50_price'][1]} (80% {b['bottom']['p80_price'][0]}~{b['bottom']['p80_price'][1]})"
             bl = f"대단위급 상승 중, 고점 형성 확률 {b['p_top_in']['value']}% (검증 표본 적음)"
         elif b:
-            nb = f"다음 대고점 중앙 {b['top']['median_price']} ({b['top']['median_when']}), 80% 구간 {b['top']['p80_price'][0]}~{b['top']['p80_price'][1]}"
+            nb = f"다음 대고점 중앙 {b['top']['median_price']} ({b['top']['median_when']}), 50% 구간 {b['top']['p50_price'][0]}~{b['top']['p50_price'][1]} (80% {b['top']['p80_price'][0]}~{b['top']['p80_price'][1]})"
             bl = f"대단위급 바닥 확률 {b['p_bottom_in']['value']}% (검증 표본 적음)"
         if q.get("phase") == "up": ql = f"분기급 상승 중, 고점 형성 확률 {q['p_top_in']['value']}%"
         elif q["state"].get("forced"): ql = f"고점 대비 {q['state']['from_peak_pct']}% 조정 중, 바닥 확률 {q['p_bottom_in']['value']}%"
