@@ -1,0 +1,2194 @@
+{
+ "run": "success",
+ "checks": "success",
+ "bt_cache": "true",
+ "progress.txt": "12:35:23   start run_sim XLE 200000\n12:35:24   run_sim EWT 200000 -> ok (49s)\n12:35:24   start run_sim XLV 200000\n12:35:24   run_sim INDA 200000 -> ok (55s)\n12:35:24   start run_sim XLF 200000\n12:35:28   run_sim VGK 200000 -> ok (57s)\n12:35:28   start run_sim SHLD 200000\n12:36:16   run_sim XLV 200000 -> ok (52s)\n12:36:16   start run_sim TLT 200000\n12:36:16   run_sim XLE 200000 -> ok (53s)\n12:36:16   start run_sim GLDM 200000\n12:36:19   run_sim XLF 200000 -> ok (54s)\n12:36:19   start run_sim GDE 200000\n12:36:23   run_sim SHLD 200000 -> ok (55s)\n12:36:23   start run_sim RSST 200000\n12:37:08   run_sim GLDM 200000 -> ok (52s)\n12:37:08   start run_sim DBMF 200000\n12:37:10   run_sim GDE 200000 -> ok (51s)\n12:37:10   start run_big \n12:37:10   run_sim TLT 200000 -> ok (55s)\n12:37:10   start big_generic USD\n12:37:16   run_sim RSST 200000 -> ok (53s)\n12:37:16   start big_generic SOXX\n12:37:58   run_sim DBMF 200000 -> ok (50s)\n12:37:58   start big_generic TQQQ\n12:38:01   big_generic USD -> ok (51s)\n12:38:01   start big_generic QLD\n12:38:04   big_generic SOXX -> ok (48s)\n12:38:04   start big_generic QQQM\n12:38:08   run_big  -> ok (58s)\n12:38:08   start big_generic VOO\n12:38:49   big_generic TQQQ -> ok (51s)\n12:38:49   start big_generic SCHD\n12:38:51   big_generic QLD -> ok (50s)\n12:38:51   start big_generic IWM\n12:38:54   big_generic QQQM -> ok (49s)\n12:38:54   start big_generic VEA\n12:39:02   big_generic VOO -> ok (54s)\n12:39:02   start big_generic EWJ\n12:39:40   big_generic SCHD -> ok (50s)\n12:39:40   start big_generic MCHI\n12:39:43   big_generic VEA -> ok (49s)\n12:39:43   start big_generic INDA\n12:39:44   big_generic IWM -> ok (53s)\n12:39:44   start big_generic VGK\n12:39:53   big_generic EWJ -> ok (51s)\n12:39:53   start big_generic EWY\n12:39:55   big_generic EWY -> FAILED (2s)\n12:39:55   start big_generic EWT\n12:39:57   big_generic EWT -> FAILED (2s)\n12:39:57   start big_generic XLE\n12:40:29   big_generic MCHI -> ok (49s)\n12:40:29   start big_generic XLV\n12:40:34   big_generic INDA -> ok (51s)\n12:40:34   start big_generic XLF\n12:40:36   big_generic VGK -> ok (51s)\n12:40:36   start big_generic SHLD\n12:40:48   big_generic XLE -> ok (51s)\n12:40:48   start big_generic TLT\n12:41:20   big_generic XLV -> ok (51s)\n12:41:20   start big_generic GLDM\n12:41:26   big_generic SHLD -> ok (51s)\n12:41:26   start big_generic GDE\n12:41:27   big_generic XLF -> ok (53s)\n12:41:27   start big_generic RSST\n12:41:39   big_generic TLT -> ok (50s)\n12:41:39   start big_generic DBMF\n12:42:11   big_generic GDE -> ok (45s)\n12:42:12   big_generic GLDM -> ok (52s)\n12:42:13   big_generic RSST -> ok (46s)\n12:42:20   big_generic DBMF -> ok (41s)\n12:42:20   start finalize SOXL USD SOXX TQQQ QLD QQQM VOO SCHD IWM VEA EWJ MCHI INDA VGK EWY EWT XLE XLV XLF SHLD TLT GLDM GDE RSST DBMF\n12:42:45   finalize SOXL USD SOXX TQQQ QLD QQQM VOO SCHD IWM VEA EWJ MCHI INDA VGK EWY EWT XLE XLV XLF SHLD TLT GLDM GDE RSST DBMF -> ok (25s)\n12:42:45   start touch_tables \n12:42:47   touch_tables  -> FAILED (2s)\n",
+ "checks_out.txt": "checks passed; published 34 files\n",
+ "big_failed.txt": "EWY: step failed: big_generic ('EWY',) (log: /home/runner/work/1212/1212/work/logs/big_EWY.txt)\nEWT: step failed: big_generic ('EWT',) (log: /home/runner/work/1212/1212/work/logs/big_EWT.txt)\n",
+ "ticker_failed.txt": "EWY: KeyError Timestamp('2000-05-12 00:00:00')\nEWT: KeyError Timestamp('2000-06-23 00:00:00')\n",
+ "tickers": {
+  "EWJ": {
+   "before": {
+    "asof": "2026-12-07",
+    "price": 89.5,
+    "history": {
+     "since": 1996,
+     "years": 30,
+     "short": false
+    },
+    "lines": {
+     "quarterly": "분기급 하락 중, 바닥 확률 54%",
+     "big": "대단위급 상승 중, 고점 형성 확률 41% (검증 표본 적음)",
+     "next_top": "다음 대바닥 중앙 67.2 (2029년 5월 하순), 80% 구간 41.7~111.0"
+    },
+    "q": {
+     "phase": "down",
+     "state": {
+      "direction": "하락 파동 진행 중 (바닥 미확정)",
+      "forced": false,
+      "peak": 100.0,
+      "peak_date": "2026-10-06",
+      "from_peak_pct": -10,
+      "prior_low": 83.3,
+      "prior_low_date": "2026-11-20",
+      "rebound_pct": 7,
+      "rebound_high": 91.9,
+      "rebound_high_date": "2026-12-03",
+      "days_from_peak": 44,
+      "underlying_depth_pct": -16,
+      "confirm_up_pct": 10,
+      "decline_pctile": 0,
+      "decline_n": 19,
+      "decline_deeper_than": 0
+     }
+    },
+    "q_keys": [
+     "theta",
+     "phase",
+     "validation",
+     "state",
+     "p_bottom_in",
+     "bottom",
+     "top",
+     "fair",
+     "methods",
+     "uncertain",
+     "ladder",
+     "cycles",
+     "reasons"
+    ],
+    "big": {
+     "phase": "up"
+    },
+    "big_keys": [
+     "generic",
+     "phase",
+     "small_sample",
+     "d",
+     "extreme",
+     "p_bottom_in",
+     "p_top_in",
+     "bottom",
+     "top",
+     "methods",
+     "confirm",
+     "touch_down",
+     "sensitivity",
+     "d_range",
+     "cycles",
+     "n_cycles_since_1990",
+     "assumptions"
+    ],
+    "score": {
+     "score": 4,
+     "pct": 37,
+     "parts": {
+      "gap_pct": 7.5,
+      "gap_rank": 56,
+      "dd_pct": -9.9,
+      "dd_rank": 53
+     },
+     "validated": false,
+     "text": "이 점수는 '지금 가격이 자기 과거에 비해 어디쯤인가'만 보여 줍니다. 과거 검증에서 점수가 낮다고 1년 뒤 수익률이 뚜렷하게 높지 않았습니다(점수대별 1년 뒤 수익률 차이가 통계적으로 뚜렷하지 않음). 사고팔 근거로 쓰지 마세요."
+    },
+    "val": {
+     "passed": false,
+     "n": 239,
+     "first": "2006-01",
+     "last": "2025-11",
+     "diff_low_high": 0.1,
+     "p": 0.466,
+     "spearman": -0.022
+    }
+   },
+   "after": {
+    "asof": "2026-12-07",
+    "price": 89.5,
+    "history": {
+     "since": 1996,
+     "years": 30,
+     "short": false
+    },
+    "lines": {
+     "quarterly": "분기급 하락 중, 바닥 확률 54%",
+     "big": "대단위급 상승 중, 고점 형성 확률 41% (검증 표본 적음)",
+     "next_top": "다음 대바닥 중앙 67.2 (2029년 5월 하순), 80% 구간 41.7~111.0"
+    },
+    "q": {
+     "phase": "down",
+     "state": {
+      "direction": "하락 파동 진행 중 (바닥 미확정)",
+      "forced": false,
+      "peak": 100.0,
+      "peak_date": "2026-10-06",
+      "from_peak_pct": -10,
+      "prior_low": 83.3,
+      "prior_low_date": "2026-11-20",
+      "rebound_pct": 7,
+      "rebound_high": 91.9,
+      "rebound_high_date": "2026-12-03",
+      "days_from_peak": 44,
+      "underlying_depth_pct": -16,
+      "confirm_up_pct": 10,
+      "decline_pctile": 0,
+      "decline_n": 19,
+      "decline_deeper_than": 0
+     }
+    },
+    "q_keys": [
+     "theta",
+     "phase",
+     "validation",
+     "state",
+     "p_bottom_in",
+     "bottom",
+     "top",
+     "fair",
+     "methods",
+     "uncertain",
+     "ladder",
+     "cycles",
+     "reasons"
+    ],
+    "big": {
+     "phase": "up"
+    },
+    "big_keys": [
+     "generic",
+     "phase",
+     "small_sample",
+     "d",
+     "extreme",
+     "p_bottom_in",
+     "p_top_in",
+     "bottom",
+     "top",
+     "methods",
+     "confirm",
+     "touch_down",
+     "sensitivity",
+     "d_range",
+     "cycles",
+     "n_cycles_since_1990",
+     "assumptions"
+    ],
+    "score": {
+     "score": 4,
+     "pct": 37,
+     "parts": {
+      "gap_pct": 7.5,
+      "gap_rank": 56,
+      "dd_pct": -9.9,
+      "dd_rank": 53
+     },
+     "validated": false,
+     "text": "이 점수는 '지금 가격이 자기 과거에 비해 어디쯤인가'만 보여 줍니다. 과거 검증에서 점수가 낮다고 1년 뒤 수익률이 뚜렷하게 높지 않았습니다(점수대별 1년 뒤 수익률 차이가 통계적으로 뚜렷하지 않음). 사고팔 근거로 쓰지 마세요."
+    },
+    "val": {
+     "passed": false,
+     "n": 239,
+     "first": "2006-01",
+     "last": "2025-11",
+     "diff_low_high": 0.1,
+     "p": 0.466,
+     "spearman": -0.022
+    }
+   }
+  },
+  "MCHI": {
+   "before": {
+    "asof": "2026-12-07",
+    "price": 47.0,
+    "history": {
+     "since": 2011,
+     "years": 15,
+     "short": false
+    },
+    "lines": {
+     "quarterly": "분기급 하락 중, 바닥 확률 26%",
+     "big": "대단위급 상승 중, 고점 형성 확률 64% (검증 표본 적음)",
+     "next_top": "다음 대바닥 중앙 32.7 (2028년 11월 하순), 80% 구간 19.2~53.9"
+    },
+    "q": {
+     "phase": "down",
+     "state": {
+      "direction": "하락 파동 진행 중 (바닥 미확정)",
+      "forced": false,
+      "peak": 67.4,
+      "peak_date": "2025-10-02",
+      "from_peak_pct": -30,
+      "prior_low": 45.2,
+      "prior_low_date": "2026-11-25",
+      "rebound_pct": 4,
+      "rebound_high": 48.0,
+      "rebound_high_date": "2026-11-27",
+      "days_from_peak": 307,
+      "underlying_depth_pct": -30,
+      "confirm_up_pct": 22,
+      "decline_pctile": 44,
+      "decline_n": 9,
+      "decline_deeper_than": 4
+     }
+    },
+    "q_keys": [
+     "theta",
+     "phase",
+     "validation",
+     "state",
+     "p_bottom_in",
+     "bottom",
+     "top",
+     "fair",
+     "methods",
+     "uncertain",
+     "ladder",
+     "cycles",
+     "reasons"
+    ],
+    "big": {
+     "phase": "up"
+    },
+    "big_keys": [
+     "generic",
+     "phase",
+     "small_sample",
+     "d",
+     "extreme",
+     "p_bottom_in",
+     "p_top_in",
+     "bottom",
+     "top",
+     "methods",
+     "confirm",
+     "touch_down",
+     "sensitivity",
+     "d_range",
+     "cycles",
+     "n_cycles_since_1990",
+     "assumptions"
+    ],
+    "score": {
+     "score": 4,
+     "pct": 39,
+     "parts": {
+      "gap_pct": -14.1,
+      "gap_rank": 15,
+      "dd_pct": -28.5,
+      "dd_rank": 34
+     },
+     "validated": false,
+     "text": "이 점수는 '지금 가격이 자기 과거에 비해 어디쯤인가'만 보여 줍니다. 과거 검증에서 점수가 낮다고 1년 뒤 수익률이 뚜렷하게 높지 않았습니다(표본 부족). 사고팔 근거로 쓰지 마세요."
+    },
+    "val": {
+     "passed": false,
+     "n": 58,
+     "first": null,
+     "last": null,
+     "diff_low_high": null,
+     "p": null,
+     "spearman": null
+    }
+   },
+   "after": {
+    "asof": "2026-12-07",
+    "price": 47.0,
+    "history": {
+     "since": 2011,
+     "years": 15,
+     "short": false
+    },
+    "lines": {
+     "quarterly": "분기급 하락 중, 바닥 확률 26%",
+     "big": "대단위급 상승 중, 고점 형성 확률 64% (검증 표본 적음)",
+     "next_top": "다음 대바닥 중앙 32.7 (2028년 11월 하순), 80% 구간 19.2~53.9"
+    },
+    "q": {
+     "phase": "down",
+     "state": {
+      "direction": "하락 파동 진행 중 (바닥 미확정)",
+      "forced": false,
+      "peak": 67.4,
+      "peak_date": "2025-10-02",
+      "from_peak_pct": -30,
+      "prior_low": 45.2,
+      "prior_low_date": "2026-11-25",
+      "rebound_pct": 4,
+      "rebound_high": 48.0,
+      "rebound_high_date": "2026-11-27",
+      "days_from_peak": 307,
+      "underlying_depth_pct": -30,
+      "confirm_up_pct": 22,
+      "decline_pctile": 44,
+      "decline_n": 9,
+      "decline_deeper_than": 4
+     }
+    },
+    "q_keys": [
+     "theta",
+     "phase",
+     "validation",
+     "state",
+     "p_bottom_in",
+     "bottom",
+     "top",
+     "fair",
+     "methods",
+     "uncertain",
+     "ladder",
+     "cycles",
+     "reasons"
+    ],
+    "big": {
+     "phase": "up"
+    },
+    "big_keys": [
+     "generic",
+     "phase",
+     "small_sample",
+     "d",
+     "extreme",
+     "p_bottom_in",
+     "p_top_in",
+     "bottom",
+     "top",
+     "methods",
+     "confirm",
+     "touch_down",
+     "sensitivity",
+     "d_range",
+     "cycles",
+     "n_cycles_since_1990",
+     "assumptions"
+    ],
+    "score": {
+     "score": 4,
+     "pct": 39,
+     "parts": {
+      "gap_pct": -14.1,
+      "gap_rank": 15,
+      "dd_pct": -28.5,
+      "dd_rank": 34
+     },
+     "validated": false,
+     "text": "이 점수는 '지금 가격이 자기 과거에 비해 어디쯤인가'만 보여 줍니다. 과거 검증에서 점수가 낮다고 1년 뒤 수익률이 뚜렷하게 높지 않았습니다(표본 부족). 사고팔 근거로 쓰지 마세요."
+    },
+    "val": {
+     "passed": false,
+     "n": 58,
+     "first": null,
+     "last": null,
+     "diff_low_high": null,
+     "p": null,
+     "spearman": null
+    }
+   }
+  },
+  "INDA": {
+   "before": {
+    "asof": "2026-12-07",
+    "price": 53.0,
+    "history": {
+     "since": 2012,
+     "years": 14,
+     "short": true
+    },
+    "lines": {
+     "quarterly": "분기급 하락 중, 바닥 확률 88%",
+     "big": "대단위급 상승 중, 고점 형성 확률 30% (검증 표본 적음)",
+     "next_top": "다음 대바닥 중앙 42.2 (2030년 3월 상순), 80% 구간 28.9~90.0"
+    },
+    "q": {
+     "phase": "down",
+     "state": {
+      "direction": "하락 파동 진행 중 (바닥 미확정)",
+      "forced": false,
+      "peak": 56.0,
+      "peak_date": "2025-06-27",
+      "from_peak_pct": -5,
+      "prior_low": 45.2,
+      "prior_low_date": "2026-03-30",
+      "rebound_pct": 17,
+      "rebound_high": 53.5,
+      "rebound_high_date": "2026-11-30",
+      "days_from_peak": 376,
+      "underlying_depth_pct": -23,
+      "confirm_up_pct": 4,
+      "leg_peak_date": "2024-09-26",
+      "leg_from_peak_pct": -11,
+      "decline_pctile": 0,
+      "decline_n": 6,
+      "decline_deeper_than": 0
+     }
+    },
+    "q_keys": [
+     "theta",
+     "phase",
+     "validation",
+     "state",
+     "p_bottom_in",
+     "bottom",
+     "top",
+     "fair",
+     "methods",
+     "uncertain",
+     "ladder",
+     "cycles",
+     "reasons"
+    ],
+    "big": {
+     "phase": "up"
+    },
+    "big_keys": [
+     "generic",
+     "phase",
+     "small_sample",
+     "d",
+     "extreme",
+     "p_bottom_in",
+     "p_top_in",
+     "bottom",
+     "top",
+     "methods",
+     "confirm",
+     "touch_down",
+     "sensitivity",
+     "d_range",
+     "cycles",
+     "n_cycles_since_1990",
+     "assumptions"
+    ],
+    "score": {
+     "score": 6,
+     "pct": 54,
+     "parts": {
+      "gap_pct": 4.0,
+      "gap_rank": 53,
+      "dd_pct": -9.9,
+      "dd_rank": 44
+     },
+     "validated": false,
+     "text": "이 점수는 '지금 가격이 자기 과거에 비해 어디쯤인가'만 보여 줍니다. 과거 검증에서 점수가 낮다고 1년 뒤 수익률이 뚜렷하게 높지 않았습니다(표본 부족). 사고팔 근거로 쓰지 마세요."
+    },
+    "val": {
+     "passed": false,
+     "n": 48,
+     "first": null,
+     "last": null,
+     "diff_low_high": null,
+     "p": null,
+     "spearman": null
+    }
+   },
+   "after": {
+    "asof": "2026-12-07",
+    "price": 53.0,
+    "history": {
+     "since": 2012,
+     "years": 14,
+     "short": true
+    },
+    "lines": {
+     "quarterly": "분기급 하락 중, 바닥 확률 88%",
+     "big": "대단위급 상승 중, 고점 형성 확률 30% (검증 표본 적음)",
+     "next_top": "다음 대바닥 중앙 42.2 (2030년 3월 상순), 80% 구간 28.9~90.0"
+    },
+    "q": {
+     "phase": "down",
+     "state": {
+      "direction": "하락 파동 진행 중 (바닥 미확정)",
+      "forced": false,
+      "peak": 56.0,
+      "peak_date": "2025-06-27",
+      "from_peak_pct": -5,
+      "prior_low": 45.2,
+      "prior_low_date": "2026-03-30",
+      "rebound_pct": 17,
+      "rebound_high": 53.5,
+      "rebound_high_date": "2026-11-30",
+      "days_from_peak": 376,
+      "underlying_depth_pct": -23,
+      "confirm_up_pct": 4,
+      "leg_peak_date": "2024-09-26",
+      "leg_from_peak_pct": -11,
+      "decline_pctile": 0,
+      "decline_n": 6,
+      "decline_deeper_than": 0
+     }
+    },
+    "q_keys": [
+     "theta",
+     "phase",
+     "validation",
+     "state",
+     "p_bottom_in",
+     "bottom",
+     "top",
+     "fair",
+     "methods",
+     "uncertain",
+     "ladder",
+     "cycles",
+     "reasons"
+    ],
+    "big": {
+     "phase": "up"
+    },
+    "big_keys": [
+     "generic",
+     "phase",
+     "small_sample",
+     "d",
+     "extreme",
+     "p_bottom_in",
+     "p_top_in",
+     "bottom",
+     "top",
+     "methods",
+     "confirm",
+     "touch_down",
+     "sensitivity",
+     "d_range",
+     "cycles",
+     "n_cycles_since_1990",
+     "assumptions"
+    ],
+    "score": {
+     "score": 6,
+     "pct": 54,
+     "parts": {
+      "gap_pct": 4.0,
+      "gap_rank": 53,
+      "dd_pct": -9.9,
+      "dd_rank": 44
+     },
+     "validated": false,
+     "text": "이 점수는 '지금 가격이 자기 과거에 비해 어디쯤인가'만 보여 줍니다. 과거 검증에서 점수가 낮다고 1년 뒤 수익률이 뚜렷하게 높지 않았습니다(표본 부족). 사고팔 근거로 쓰지 마세요."
+    },
+    "val": {
+     "passed": false,
+     "n": 48,
+     "first": null,
+     "last": null,
+     "diff_low_high": null,
+     "p": null,
+     "spearman": null
+    }
+   }
+  },
+  "VGK": {
+   "before": {
+    "asof": "2026-12-07",
+    "price": 86.9,
+    "history": {
+     "since": 2005,
+     "years": 21,
+     "short": false
+    },
+    "lines": {
+     "quarterly": "고점 대비 -7% 조정 중, 바닥 확률 55%",
+     "big": "대단위급 상승 중, 고점 형성 확률 28% (검증 표본 적음)",
+     "next_top": "다음 대바닥 중앙 68.4 (2029년 11월 중순), 80% 구간 39.9~129.0"
+    },
+    "q": {
+     "phase": "down",
+     "state": {
+      "direction": "고점 대비 조정 중 (분기급 하락은 아직 미확정)",
+      "forced": true,
+      "peak": 93.3,
+      "peak_date": "2026-08-26",
+      "from_peak_pct": -7,
+      "prior_low": 82.4,
+      "prior_low_date": "2026-11-20",
+      "rebound_pct": 5,
+      "rebound_high": 86.9,
+      "rebound_high_date": "2026-12-07",
+      "days_from_peak": 73,
+      "underlying_depth_pct": -11,
+      "confirm_up_pct": 7,
+      "decline_pctile": 0,
+      "decline_n": 11,
+      "decline_deeper_than": 0
+     }
+    },
+    "q_keys": [
+     "theta",
+     "phase",
+     "validation",
+     "state",
+     "p_bottom_in",
+     "bottom",
+     "top",
+     "fair",
+     "methods",
+     "uncertain",
+     "ladder",
+     "cycles",
+     "reasons"
+    ],
+    "big": {
+     "phase": "up"
+    },
+    "big_keys": [
+     "generic",
+     "phase",
+     "small_sample",
+     "d",
+     "extreme",
+     "p_bottom_in",
+     "p_top_in",
+     "bottom",
+     "top",
+     "methods",
+     "confirm",
+     "touch_down",
+     "sensitivity",
+     "d_range",
+     "cycles",
+     "n_cycles_since_1990",
+     "assumptions"
+    ],
+    "score": {
+     "score": 5,
+     "pct": 45,
+     "parts": {
+      "gap_pct": 9.1,
+      "gap_rank": 59,
+      "dd_pct": -6.6,
+      "dd_rank": 56
+     },
+     "validated": true,
+     "text": "과거 131개월 검증에서 점수가 낮을 때(1~3) 1년 뒤 평균 수익률이 높을 때(8~10)보다 10.0%p 높았습니다. 평균의 차이일 뿐이고, 낮은 점수에서도 크게 잃은 해가 있었습니다(표의 '나쁜 경우')."
+    },
+    "val": {
+     "passed": true,
+     "n": 131,
+     "first": "2015-01",
+     "last": "2025-11",
+     "diff_low_high": 10.0,
+     "p": 0.094,
+     "spearman": -0.255
+    }
+   },
+   "after": {
+    "asof": "2026-12-07",
+    "price": 86.9,
+    "history": {
+     "since": 2005,
+     "years": 21,
+     "short": false
+    },
+    "lines": {
+     "quarterly": "고점 대비 -7% 조정 중, 바닥 확률 55%",
+     "big": "대단위급 상승 중, 고점 형성 확률 28% (검증 표본 적음)",
+     "next_top": "다음 대바닥 중앙 68.4 (2029년 11월 중순), 80% 구간 39.9~129.0"
+    },
+    "q": {
+     "phase": "down",
+     "state": {
+      "direction": "고점 대비 조정 중 (분기급 하락은 아직 미확정)",
+      "forced": true,
+      "peak": 93.3,
+      "peak_date": "2026-08-26",
+      "from_peak_pct": -7,
+      "prior_low": 82.4,
+      "prior_low_date": "2026-11-20",
+      "rebound_pct": 5,
+      "rebound_high": 86.9,
+      "rebound_high_date": "2026-12-07",
+      "days_from_peak": 73,
+      "underlying_depth_pct": -11,
+      "confirm_up_pct": 7,
+      "decline_pctile": 0,
+      "decline_n": 11,
+      "decline_deeper_than": 0
+     }
+    },
+    "q_keys": [
+     "theta",
+     "phase",
+     "validation",
+     "state",
+     "p_bottom_in",
+     "bottom",
+     "top",
+     "fair",
+     "methods",
+     "uncertain",
+     "ladder",
+     "cycles",
+     "reasons"
+    ],
+    "big": {
+     "phase": "up"
+    },
+    "big_keys": [
+     "generic",
+     "phase",
+     "small_sample",
+     "d",
+     "extreme",
+     "p_bottom_in",
+     "p_top_in",
+     "bottom",
+     "top",
+     "methods",
+     "confirm",
+     "touch_down",
+     "sensitivity",
+     "d_range",
+     "cycles",
+     "n_cycles_since_1990",
+     "assumptions"
+    ],
+    "score": {
+     "score": 5,
+     "pct": 45,
+     "parts": {
+      "gap_pct": 9.1,
+      "gap_rank": 59,
+      "dd_pct": -6.6,
+      "dd_rank": 56
+     },
+     "validated": true,
+     "text": "과거 131개월 검증에서 점수가 낮을 때(1~3) 1년 뒤 평균 수익률이 높을 때(8~10)보다 10.0%p 높았습니다. 평균의 차이일 뿐이고, 낮은 점수에서도 크게 잃은 해가 있었습니다(표의 '나쁜 경우')."
+    },
+    "val": {
+     "passed": true,
+     "n": 131,
+     "first": "2015-01",
+     "last": "2025-11",
+     "diff_low_high": 10.0,
+     "p": 0.094,
+     "spearman": -0.255
+    }
+   }
+  },
+  "EWY": {
+   "before": {
+    "asof": "2026-12-07",
+    "price": 144.0,
+    "history": {
+     "since": 2000,
+     "years": 26,
+     "short": false
+    },
+    "lines": {
+     "quarterly": "고점 대비 -35% 조정 중, 바닥 확률 22%",
+     "big": "대단위급 바닥 확률 40% (검증 표본 적음)",
+     "next_top": "다음 대고점 중앙 254.0 (2028년 7월 중순), 80% 구간 138.0~578.0"
+    },
+    "q": {
+     "phase": "down",
+     "state": {
+      "direction": "고점 대비 조정 중 (분기급 하락은 아직 미확정)",
+      "forced": true,
+      "peak": 221.0,
+      "peak_date": "2026-06-18",
+      "from_peak_pct": -35,
+      "prior_low": 142.0,
+      "prior_low_date": "2026-12-07",
+      "rebound_pct": 1,
+      "rebound_high": 144.0,
+      "rebound_high_date": "2026-12-07",
+      "days_from_peak": 122,
+      "underlying_depth_pct": -7,
+      "confirm_up_pct": 8,
+      "decline_pctile": 45,
+      "decline_n": 22,
+      "decline_deeper_than": 10
+     }
+    },
+    "q_keys": [
+     "theta",
+     "phase",
+     "validation",
+     "state",
+     "p_bottom_in",
+     "bottom",
+     "top",
+     "fair",
+     "methods",
+     "uncertain",
+     "ladder",
+     "cycles",
+     "reasons"
+    ],
+    "big": {
+     "phase": "down"
+    },
+    "big_keys": [
+     "generic",
+     "phase",
+     "small_sample",
+     "d",
+     "extreme",
+     "p_bottom_in",
+     "p_top_in",
+     "bottom",
+     "top",
+     "methods",
+     "confirm",
+     "touch_down",
+     "sensitivity",
+     "d_range",
+     "cycles",
+     "n_cycles_since_1990",
+     "assumptions"
+    ],
+    "score": {
+     "score": 7,
+     "pct": 65,
+     "parts": {
+      "gap_pct": 23.2,
+      "gap_rank": 88,
+      "dd_pct": -34.2,
+      "dd_rank": 13
+     },
+     "validated": false,
+     "text": "이 점수는 '지금 가격이 자기 과거에 비해 어디쯤인가'만 보여 줍니다. 과거 검증에서 점수가 낮다고 1년 뒤 수익률이 뚜렷하게 높지 않았습니다(점수대별 1년 뒤 수익률 차이가 통계적으로 뚜렷하지 않음). 사고팔 근거로 쓰지 마세요."
+    },
+    "val": {
+     "passed": false,
+     "n": 189,
+     "first": "2010-03",
+     "last": "2025-11",
+     "diff_low_high": 6.7,
+     "p": 0.288,
+     "spearman": -0.216
+    }
+   },
+   "after": {
+    "asof": "2026-12-07",
+    "price": 144.0,
+    "history": {
+     "since": 2000,
+     "years": 26,
+     "short": false
+    },
+    "lines": {
+     "quarterly": "고점 대비 -35% 조정 중, 바닥 확률 22%",
+     "big": "대단위급 바닥 확률 40% (검증 표본 적음)",
+     "next_top": "다음 대고점 중앙 254.0 (2028년 7월 중순), 80% 구간 138.0~578.0"
+    },
+    "q": {
+     "phase": "down",
+     "state": {
+      "direction": "고점 대비 조정 중 (분기급 하락은 아직 미확정)",
+      "forced": true,
+      "peak": 221.0,
+      "peak_date": "2026-06-18",
+      "from_peak_pct": -35,
+      "prior_low": 142.0,
+      "prior_low_date": "2026-12-07",
+      "rebound_pct": 1,
+      "rebound_high": 144.0,
+      "rebound_high_date": "2026-12-07",
+      "days_from_peak": 122,
+      "underlying_depth_pct": -7,
+      "confirm_up_pct": 8,
+      "decline_pctile": 45,
+      "decline_n": 22,
+      "decline_deeper_than": 10
+     }
+    },
+    "q_keys": [
+     "theta",
+     "phase",
+     "validation",
+     "state",
+     "p_bottom_in",
+     "bottom",
+     "top",
+     "fair",
+     "methods",
+     "uncertain",
+     "ladder",
+     "cycles",
+     "reasons"
+    ],
+    "big": {
+     "phase": "down"
+    },
+    "big_keys": [
+     "generic",
+     "phase",
+     "small_sample",
+     "d",
+     "extreme",
+     "p_bottom_in",
+     "p_top_in",
+     "bottom",
+     "top",
+     "methods",
+     "confirm",
+     "touch_down",
+     "sensitivity",
+     "d_range",
+     "cycles",
+     "n_cycles_since_1990",
+     "assumptions"
+    ],
+    "score": {
+     "score": 7,
+     "pct": 65,
+     "parts": {
+      "gap_pct": 23.2,
+      "gap_rank": 88,
+      "dd_pct": -34.2,
+      "dd_rank": 13
+     },
+     "validated": false,
+     "text": "이 점수는 '지금 가격이 자기 과거에 비해 어디쯤인가'만 보여 줍니다. 과거 검증에서 점수가 낮다고 1년 뒤 수익률이 뚜렷하게 높지 않았습니다(점수대별 1년 뒤 수익률 차이가 통계적으로 뚜렷하지 않음). 사고팔 근거로 쓰지 마세요."
+    },
+    "val": {
+     "passed": false,
+     "n": 189,
+     "first": "2010-03",
+     "last": "2025-11",
+     "diff_low_high": 6.7,
+     "p": 0.288,
+     "spearman": -0.216
+    }
+   }
+  },
+  "EWT": {
+   "before": {
+    "asof": "2026-12-07",
+    "price": 84.9,
+    "history": {
+     "since": 2000,
+     "years": 26,
+     "short": false
+    },
+    "lines": {
+     "quarterly": "고점 대비 -28% 조정 중, 바닥 확률 19%",
+     "big": "대단위급 바닥 확률 31% (검증 표본 적음)",
+     "next_top": "다음 대고점 중앙 150.0 (2028년 9월 중순), 80% 구간 79.8~331.0"
+    },
+    "q": {
+     "phase": "down",
+     "state": {
+      "direction": "고점 대비 조정 중 (분기급 하락은 아직 미확정)",
+      "forced": true,
+      "peak": 118.0,
+      "peak_date": "2026-10-06",
+      "from_peak_pct": -28,
+      "prior_low": 84.2,
+      "prior_low_date": "2026-12-07",
+      "rebound_pct": 1,
+      "rebound_high": 84.9,
+      "rebound_high_date": "2026-12-07",
+      "days_from_peak": 44,
+      "underlying_depth_pct": -10,
+      "confirm_up_pct": 11,
+      "decline_pctile": 19,
+      "decline_n": 16,
+      "decline_deeper_than": 3
+     }
+    },
+    "q_keys": [
+     "theta",
+     "phase",
+     "validation",
+     "state",
+     "p_bottom_in",
+     "bottom",
+     "top",
+     "fair",
+     "methods",
+     "uncertain",
+     "ladder",
+     "cycles",
+     "reasons"
+    ],
+    "big": {
+     "phase": "down"
+    },
+    "big_keys": [
+     "generic",
+     "phase",
+     "small_sample",
+     "d",
+     "extreme",
+     "p_bottom_in",
+     "p_top_in",
+     "bottom",
+     "top",
+     "methods",
+     "confirm",
+     "touch_down",
+     "sensitivity",
+     "d_range",
+     "cycles",
+     "n_cycles_since_1990",
+     "assumptions"
+    ],
+    "score": {
+     "score": 4,
+     "pct": 32,
+     "parts": {
+      "gap_pct": 14.1,
+      "gap_rank": 71,
+      "dd_pct": -28.1,
+      "dd_rank": 7
+     },
+     "validated": true,
+     "text": "과거 187개월 검증에서 점수가 낮을 때(1~3) 1년 뒤 평균 수익률이 높을 때(8~10)보다 16.2%p 높았습니다. 평균의 차이일 뿐이고, 낮은 점수에서도 크게 잃은 해가 있었습니다(표의 '나쁜 경우')."
+    },
+    "val": {
+     "passed": true,
+     "n": 187,
+     "first": "2010-05",
+     "last": "2025-11",
+     "diff_low_high": 16.2,
+     "p": 0.009,
+     "spearman": -0.363
+    }
+   },
+   "after": {
+    "asof": "2026-12-07",
+    "price": 84.9,
+    "history": {
+     "since": 2000,
+     "years": 26,
+     "short": false
+    },
+    "lines": {
+     "quarterly": "고점 대비 -28% 조정 중, 바닥 확률 19%",
+     "big": "대단위급 바닥 확률 31% (검증 표본 적음)",
+     "next_top": "다음 대고점 중앙 150.0 (2028년 9월 중순), 80% 구간 79.8~331.0"
+    },
+    "q": {
+     "phase": "down",
+     "state": {
+      "direction": "고점 대비 조정 중 (분기급 하락은 아직 미확정)",
+      "forced": true,
+      "peak": 118.0,
+      "peak_date": "2026-10-06",
+      "from_peak_pct": -28,
+      "prior_low": 84.2,
+      "prior_low_date": "2026-12-07",
+      "rebound_pct": 1,
+      "rebound_high": 84.9,
+      "rebound_high_date": "2026-12-07",
+      "days_from_peak": 44,
+      "underlying_depth_pct": -10,
+      "confirm_up_pct": 11,
+      "decline_pctile": 19,
+      "decline_n": 16,
+      "decline_deeper_than": 3
+     }
+    },
+    "q_keys": [
+     "theta",
+     "phase",
+     "validation",
+     "state",
+     "p_bottom_in",
+     "bottom",
+     "top",
+     "fair",
+     "methods",
+     "uncertain",
+     "ladder",
+     "cycles",
+     "reasons"
+    ],
+    "big": {
+     "phase": "down"
+    },
+    "big_keys": [
+     "generic",
+     "phase",
+     "small_sample",
+     "d",
+     "extreme",
+     "p_bottom_in",
+     "p_top_in",
+     "bottom",
+     "top",
+     "methods",
+     "confirm",
+     "touch_down",
+     "sensitivity",
+     "d_range",
+     "cycles",
+     "n_cycles_since_1990",
+     "assumptions"
+    ],
+    "score": {
+     "score": 4,
+     "pct": 32,
+     "parts": {
+      "gap_pct": 14.1,
+      "gap_rank": 71,
+      "dd_pct": -28.1,
+      "dd_rank": 7
+     },
+     "validated": true,
+     "text": "과거 187개월 검증에서 점수가 낮을 때(1~3) 1년 뒤 평균 수익률이 높을 때(8~10)보다 16.2%p 높았습니다. 평균의 차이일 뿐이고, 낮은 점수에서도 크게 잃은 해가 있었습니다(표의 '나쁜 경우')."
+    },
+    "val": {
+     "passed": true,
+     "n": 187,
+     "first": "2010-05",
+     "last": "2025-11",
+     "diff_low_high": 16.2,
+     "p": 0.009,
+     "spearman": -0.363
+    }
+   }
+  },
+  "IWM": {
+   "before": {
+    "asof": "2026-12-07",
+    "price": 271.0,
+    "history": {
+     "since": 1987,
+     "years": 39,
+     "short": false
+    },
+    "lines": {
+     "quarterly": "고점 대비 -11% 조정 중, 바닥 확률 47%",
+     "big": "대단위급 상승 중, 고점 형성 확률 34% (검증 표본 적음)",
+     "next_top": "다음 대바닥 중앙 219.0 (2028년 9월 하순), 80% 구간 149.0~436.0"
+    },
+    "q": {
+     "phase": "down",
+     "state": {
+      "direction": "고점 대비 조정 중 (분기급 하락은 아직 미확정)",
+      "forced": true,
+      "peak": 305.0,
+      "peak_date": "2026-08-14",
+      "from_peak_pct": -11,
+      "prior_low": 256.0,
+      "prior_low_date": "2026-11-20",
+      "rebound_pct": 6,
+      "rebound_high": 278.0,
+      "rebound_high_date": "2026-12-04",
+      "days_from_peak": 81,
+      "underlying_depth_pct": -16,
+      "confirm_up_pct": 12,
+      "decline_pctile": 0,
+      "decline_n": 18,
+      "decline_deeper_than": 0
+     }
+    },
+    "q_keys": [
+     "theta",
+     "phase",
+     "validation",
+     "state",
+     "p_bottom_in",
+     "bottom",
+     "top",
+     "fair",
+     "methods",
+     "uncertain",
+     "ladder",
+     "cycles",
+     "reasons"
+    ],
+    "big": {
+     "phase": "up"
+    },
+    "big_keys": [
+     "generic",
+     "phase",
+     "small_sample",
+     "d",
+     "extreme",
+     "p_bottom_in",
+     "p_top_in",
+     "bottom",
+     "top",
+     "methods",
+     "confirm",
+     "touch_down",
+     "sensitivity",
+     "d_range",
+     "cycles",
+     "n_cycles_since_1990",
+     "assumptions"
+    ],
+    "score": {
+     "score": 4,
+     "pct": 39,
+     "parts": {
+      "gap_pct": 1.2,
+      "gap_rank": 31,
+      "dd_pct": -10.8,
+      "dd_rank": 36
+     },
+     "validated": true,
+     "text": "과거 341개월 검증에서 점수가 낮을 때(1~3) 1년 뒤 평균 수익률이 높을 때(8~10)보다 11.6%p 높았습니다. 평균의 차이일 뿐이고, 낮은 점수에서도 크게 잃은 해가 있었습니다(표의 '나쁜 경우')."
+    },
+    "val": {
+     "passed": true,
+     "n": 341,
+     "first": "1997-07",
+     "last": "2025-11",
+     "diff_low_high": 11.6,
+     "p": 0.021,
+     "spearman": -0.215
+    }
+   },
+   "after": {
+    "asof": "2026-12-07",
+    "price": 271.0,
+    "history": {
+     "since": 1987,
+     "years": 39,
+     "short": false
+    },
+    "lines": {
+     "quarterly": "고점 대비 -11% 조정 중, 바닥 확률 47%",
+     "big": "대단위급 상승 중, 고점 형성 확률 34% (검증 표본 적음)",
+     "next_top": "다음 대바닥 중앙 219.0 (2028년 9월 하순), 80% 구간 149.0~436.0"
+    },
+    "q": {
+     "phase": "down",
+     "state": {
+      "direction": "고점 대비 조정 중 (분기급 하락은 아직 미확정)",
+      "forced": true,
+      "peak": 305.0,
+      "peak_date": "2026-08-14",
+      "from_peak_pct": -11,
+      "prior_low": 256.0,
+      "prior_low_date": "2026-11-20",
+      "rebound_pct": 6,
+      "rebound_high": 278.0,
+      "rebound_high_date": "2026-12-04",
+      "days_from_peak": 81,
+      "underlying_depth_pct": -16,
+      "confirm_up_pct": 12,
+      "decline_pctile": 0,
+      "decline_n": 18,
+      "decline_deeper_than": 0
+     }
+    },
+    "q_keys": [
+     "theta",
+     "phase",
+     "validation",
+     "state",
+     "p_bottom_in",
+     "bottom",
+     "top",
+     "fair",
+     "methods",
+     "uncertain",
+     "ladder",
+     "cycles",
+     "reasons"
+    ],
+    "big": {
+     "phase": "up"
+    },
+    "big_keys": [
+     "generic",
+     "phase",
+     "small_sample",
+     "d",
+     "extreme",
+     "p_bottom_in",
+     "p_top_in",
+     "bottom",
+     "top",
+     "methods",
+     "confirm",
+     "touch_down",
+     "sensitivity",
+     "d_range",
+     "cycles",
+     "n_cycles_since_1990",
+     "assumptions"
+    ],
+    "score": {
+     "score": 4,
+     "pct": 39,
+     "parts": {
+      "gap_pct": 1.2,
+      "gap_rank": 31,
+      "dd_pct": -10.8,
+      "dd_rank": 36
+     },
+     "validated": true,
+     "text": "과거 341개월 검증에서 점수가 낮을 때(1~3) 1년 뒤 평균 수익률이 높을 때(8~10)보다 11.6%p 높았습니다. 평균의 차이일 뿐이고, 낮은 점수에서도 크게 잃은 해가 있었습니다(표의 '나쁜 경우')."
+    },
+    "val": {
+     "passed": true,
+     "n": 341,
+     "first": "1997-07",
+     "last": "2025-11",
+     "diff_low_high": 11.6,
+     "p": 0.021,
+     "spearman": -0.215
+    }
+   }
+  },
+  "VEA": {
+   "before": {
+    "asof": "2026-12-07",
+    "price": 67.8,
+    "history": {
+     "since": 2001,
+     "years": 25,
+     "short": false,
+     "link": "EFA",
+     "listed": "2007-07-26",
+     "parts": "비슷한 선진국 지수를 따르는 EFA",
+     "overlap": {
+      "start": "2007-07-27",
+      "n_days": 4872,
+      "corr_w": 0.996,
+      "te_ann": 3.2,
+      "cum_actual": 152.2,
+      "cum_synth": 130.7,
+      "vol_actual": 21.5,
+      "vol_synth": 21.7
+     }
+    },
+    "lines": {
+     "quarterly": "고점 대비 -8% 조정 중, 바닥 확률 56%",
+     "big": "대단위급 상승 중, 고점 형성 확률 38% (검증 표본 적음)",
+     "next_top": "다음 대바닥 중앙 57.0 (2028년 10월 중순), 80% 구간 40.5~100.0"
+    },
+    "q": {
+     "phase": "down",
+     "state": {
+      "direction": "고점 대비 조정 중 (분기급 하락은 아직 미확정)",
+      "forced": true,
+      "peak": 74.0,
+      "peak_date": "2026-08-17",
+      "from_peak_pct": -8,
+      "prior_low": 63.5,
+      "prior_low_date": "2026-11-20",
+      "rebound_pct": 7,
+      "rebound_high": 68.5,
+      "rebound_high_date": "2026-12-03",
+      "days_from_peak": 80,
+      "underlying_depth_pct": -14,
+      "confirm_up_pct": 9,
+      "decline_pctile": 0,
+      "decline_n": 14,
+      "decline_deeper_than": 0
+     }
+    },
+    "q_keys": [
+     "theta",
+     "phase",
+     "validation",
+     "state",
+     "p_bottom_in",
+     "bottom",
+     "top",
+     "fair",
+     "methods",
+     "uncertain",
+     "ladder",
+     "cycles",
+     "reasons"
+    ],
+    "big": {
+     "phase": "up"
+    },
+    "big_keys": [
+     "generic",
+     "phase",
+     "small_sample",
+     "d",
+     "extreme",
+     "p_bottom_in",
+     "p_top_in",
+     "bottom",
+     "top",
+     "methods",
+     "confirm",
+     "touch_down",
+     "sensitivity",
+     "d_range",
+     "cycles",
+     "n_cycles_since_1990",
+     "assumptions"
+    ],
+    "score": {
+     "score": 6,
+     "pct": 52,
+     "parts": {
+      "gap_pct": 9.8,
+      "gap_rank": 77,
+      "dd_pct": -7.9,
+      "dd_rank": 50
+     },
+     "validated": true,
+     "text": "과거 173개월 검증에서 점수가 낮을 때(1~3) 1년 뒤 평균 수익률이 높을 때(8~10)보다 7.0%p 높았습니다. 평균의 차이일 뿐이고, 낮은 점수에서도 크게 잃은 해가 있었습니다(표의 '나쁜 경우')."
+    },
+    "val": {
+     "passed": true,
+     "n": 173,
+     "first": "2011-07",
+     "last": "2025-11",
+     "diff_low_high": 7.0,
+     "p": 0.097,
+     "spearman": -0.134
+    }
+   },
+   "after": {
+    "asof": "2026-12-07",
+    "price": 67.8,
+    "history": {
+     "since": 2001,
+     "years": 25,
+     "short": false,
+     "link": "EFA",
+     "listed": "2007-07-26",
+     "parts": "비슷한 선진국 지수를 따르는 EFA",
+     "overlap": {
+      "start": "2007-07-27",
+      "n_days": 4872,
+      "corr_w": 0.996,
+      "te_ann": 3.2,
+      "cum_actual": 152.2,
+      "cum_synth": 130.7,
+      "vol_actual": 21.5,
+      "vol_synth": 21.7
+     }
+    },
+    "lines": {
+     "quarterly": "고점 대비 -8% 조정 중, 바닥 확률 56%",
+     "big": "대단위급 상승 중, 고점 형성 확률 38% (검증 표본 적음)",
+     "next_top": "다음 대바닥 중앙 57.0 (2028년 10월 중순), 80% 구간 40.5~100.0"
+    },
+    "q": {
+     "phase": "down",
+     "state": {
+      "direction": "고점 대비 조정 중 (분기급 하락은 아직 미확정)",
+      "forced": true,
+      "peak": 74.0,
+      "peak_date": "2026-08-17",
+      "from_peak_pct": -8,
+      "prior_low": 63.5,
+      "prior_low_date": "2026-11-20",
+      "rebound_pct": 7,
+      "rebound_high": 68.5,
+      "rebound_high_date": "2026-12-03",
+      "days_from_peak": 80,
+      "underlying_depth_pct": -14,
+      "confirm_up_pct": 9,
+      "decline_pctile": 0,
+      "decline_n": 14,
+      "decline_deeper_than": 0
+     }
+    },
+    "q_keys": [
+     "theta",
+     "phase",
+     "validation",
+     "state",
+     "p_bottom_in",
+     "bottom",
+     "top",
+     "fair",
+     "methods",
+     "uncertain",
+     "ladder",
+     "cycles",
+     "reasons"
+    ],
+    "big": {
+     "phase": "up"
+    },
+    "big_keys": [
+     "generic",
+     "phase",
+     "small_sample",
+     "d",
+     "extreme",
+     "p_bottom_in",
+     "p_top_in",
+     "bottom",
+     "top",
+     "methods",
+     "confirm",
+     "touch_down",
+     "sensitivity",
+     "d_range",
+     "cycles",
+     "n_cycles_since_1990",
+     "assumptions"
+    ],
+    "score": {
+     "score": 6,
+     "pct": 52,
+     "parts": {
+      "gap_pct": 9.8,
+      "gap_rank": 77,
+      "dd_pct": -7.9,
+      "dd_rank": 50
+     },
+     "validated": true,
+     "text": "과거 173개월 검증에서 점수가 낮을 때(1~3) 1년 뒤 평균 수익률이 높을 때(8~10)보다 7.0%p 높았습니다. 평균의 차이일 뿐이고, 낮은 점수에서도 크게 잃은 해가 있었습니다(표의 '나쁜 경우')."
+    },
+    "val": {
+     "passed": true,
+     "n": 173,
+     "first": "2011-07",
+     "last": "2025-11",
+     "diff_low_high": 7.0,
+     "p": 0.097,
+     "spearman": -0.134
+    }
+   }
+  },
+  "SOXL": {
+   "before": {
+    "asof": "2026-12-07",
+    "price": 33.4,
+    "history": null,
+    "lines": {
+     "quarterly": "분기급 하락 중, 바닥 확률 27%",
+     "big": "대단위급 바닥 확률 18% (검증 표본 적음)",
+     "next_top": "다음 대고점 중앙 111.0 (2028년 9월 하순), 80% 구간 2.9~885.0"
+    },
+    "q": {
+     "phase": "down",
+     "state": {
+      "direction": "하락 파동 진행 중 (바닥 미확정)",
+      "forced": false,
+      "peak": 302.0,
+      "peak_date": "2026-06-22",
+      "from_peak_pct": -89,
+      "prior_low": 24.6,
+      "prior_low_date": "2026-11-25",
+      "rebound_pct": 36,
+      "rebound_high": 48.7,
+      "rebound_high_date": "2026-12-03",
+      "days_from_peak": 120,
+      "underlying_depth_pct": -43,
+      "confirm_up_pct": 25,
+      "decline_pctile": 50,
+      "decline_n": 16,
+      "decline_deeper_than": 8
+     }
+    },
+    "q_keys": [
+     "theta",
+     "phase",
+     "validation",
+     "state",
+     "p_bottom_in",
+     "bottom",
+     "top",
+     "fair",
+     "methods",
+     "uncertain",
+     "ladder",
+     "cycles",
+     "reasons"
+    ],
+    "big": {},
+    "big_keys": [
+     "small_sample",
+     "p_bottom_in",
+     "bottom",
+     "top",
+     "scenarios",
+     "methods",
+     "confirm",
+     "touch_down",
+     "assumptions",
+     "sensitivity",
+     "cycles"
+    ],
+    "score": {
+     "score": 1,
+     "pct": 9,
+     "parts": {
+      "gap_pct": -2.7,
+      "gap_rank": 26,
+      "dd_pct": -88.4,
+      "dd_rank": 25
+     },
+     "validated": true,
+     "text": "과거 261개월 검증에서 점수가 낮을 때(1~3) 1년 뒤 평균 수익률이 높을 때(8~10)보다 126.6%p 높았습니다. 평균의 차이일 뿐이고, 낮은 점수에서도 크게 잃은 해가 있었습니다(표의 '나쁜 경우')."
+    },
+    "val": {
+     "passed": true,
+     "n": 261,
+     "first": "2004-03",
+     "last": "2025-11",
+     "diff_low_high": 126.6,
+     "p": 0.009,
+     "spearman": -0.203
+    }
+   },
+   "after": {
+    "asof": "2026-12-07",
+    "price": 33.4,
+    "history": null,
+    "lines": {
+     "quarterly": "분기급 하락 중, 바닥 확률 27%",
+     "big": "대단위급 바닥 확률 18% (검증 표본 적음)",
+     "next_top": "다음 대고점 중앙 111.0 (2028년 9월 하순), 80% 구간 2.9~885.0"
+    },
+    "q": {
+     "phase": "down",
+     "state": {
+      "direction": "하락 파동 진행 중 (바닥 미확정)",
+      "forced": false,
+      "peak": 302.0,
+      "peak_date": "2026-06-22",
+      "from_peak_pct": -89,
+      "prior_low": 24.6,
+      "prior_low_date": "2026-11-25",
+      "rebound_pct": 36,
+      "rebound_high": 48.7,
+      "rebound_high_date": "2026-12-03",
+      "days_from_peak": 120,
+      "underlying_depth_pct": -43,
+      "confirm_up_pct": 25,
+      "decline_pctile": 50,
+      "decline_n": 16,
+      "decline_deeper_than": 8
+     }
+    },
+    "q_keys": [
+     "theta",
+     "phase",
+     "validation",
+     "state",
+     "p_bottom_in",
+     "bottom",
+     "top",
+     "fair",
+     "methods",
+     "uncertain",
+     "ladder",
+     "cycles",
+     "reasons"
+    ],
+    "big": {},
+    "big_keys": [
+     "small_sample",
+     "p_bottom_in",
+     "bottom",
+     "top",
+     "scenarios",
+     "methods",
+     "confirm",
+     "touch_down",
+     "assumptions",
+     "sensitivity",
+     "cycles"
+    ],
+    "score": {
+     "score": 1,
+     "pct": 9,
+     "parts": {
+      "gap_pct": -2.7,
+      "gap_rank": 26,
+      "dd_pct": -88.4,
+      "dd_rank": 25
+     },
+     "validated": true,
+     "text": "과거 261개월 검증에서 점수가 낮을 때(1~3) 1년 뒤 평균 수익률이 높을 때(8~10)보다 126.6%p 높았습니다. 평균의 차이일 뿐이고, 낮은 점수에서도 크게 잃은 해가 있었습니다(표의 '나쁜 경우')."
+    },
+    "val": {
+     "passed": true,
+     "n": 261,
+     "first": "2004-03",
+     "last": "2025-11",
+     "diff_low_high": 126.6,
+     "p": 0.009,
+     "spearman": -0.203
+    }
+   }
+  },
+  "VOO": {
+   "before": {
+    "asof": "2026-12-07",
+    "price": 663.0,
+    "history": {
+     "link": "SPY",
+     "listed": "2010-09-09",
+     "parts": "같은 S&P500 지수를 따르는 SPY",
+     "overlap": {
+      "start": "2010-09-10",
+      "n_days": 4085,
+      "corr_w": 1.0,
+      "te_ann": 0.9,
+      "cum_actual": 770.9,
+      "cum_synth": 765.6,
+      "vol_actual": 17.0,
+      "vol_synth": 17.0
+     }
+    },
+    "lines": {
+     "quarterly": "고점 대비 -8% 조정 중, 바닥 확률 50%",
+     "big": "대단위급 상승 중, 고점 형성 확률 30% (검증 표본 적음)",
+     "next_top": "다음 대바닥 중앙 566.0 (2028년 7월 하순), 80% 구간 415.0~1161.0"
+    },
+    "q": {
+     "phase": "down",
+     "state": {
+      "direction": "고점 대비 조정 중 (분기급 하락은 아직 미확정)",
+      "forced": true,
+      "peak": 718.0,
+      "peak_date": "2026-10-06",
+      "from_peak_pct": -8,
+      "prior_low": 631.0,
+      "prior_low_date": "2026-11-20",
+      "rebound_pct": 5,
+      "rebound_high": 681.0,
+      "rebound_high_date": "2026-12-02",
+      "days_from_peak": 44,
+      "underlying_depth_pct": -11,
+      "confirm_up_pct": 8,
+      "decline_pctile": 0,
+      "decline_n": 25,
+      "decline_deeper_than": 0
+     }
+    },
+    "q_keys": [
+     "theta",
+     "phase",
+     "validation",
+     "state",
+     "p_bottom_in",
+     "bottom",
+     "top",
+     "fair",
+     "methods",
+     "uncertain",
+     "ladder",
+     "cycles",
+     "reasons"
+    ],
+    "big": {
+     "phase": "up"
+    },
+    "big_keys": [
+     "generic",
+     "phase",
+     "small_sample",
+     "d",
+     "extreme",
+     "p_bottom_in",
+     "p_top_in",
+     "bottom",
+     "top",
+     "methods",
+     "confirm",
+     "touch_down",
+     "sensitivity",
+     "d_range",
+     "cycles",
+     "n_cycles_since_1990",
+     "assumptions"
+    ],
+    "score": {
+     "score": 3,
+     "pct": 28,
+     "parts": {
+      "gap_pct": 2.2,
+      "gap_rank": 31,
+      "dd_pct": -7.4,
+      "dd_rank": 31
+     },
+     "validated": false,
+     "text": "이 점수는 '지금 가격이 자기 과거에 비해 어디쯤인가'만 보여 줍니다. 과거 검증에서 점수가 낮다고 1년 뒤 수익률이 뚜렷하게 높지 않았습니다(점수대별 1년 뒤 수익률 차이가 통계적으로 뚜렷하지 않음). 사고팔 근거로 쓰지 마세요."
+    },
+    "val": {
+     "passed": false,
+     "n": 793,
+     "first": "1959-11",
+     "last": "2025-11",
+     "diff_low_high": 0.9,
+     "p": 0.398,
+     "spearman": -0.055
+    }
+   },
+   "after": {
+    "asof": "2026-12-07",
+    "price": 663.0,
+    "history": {
+     "link": "SPY",
+     "listed": "2010-09-09",
+     "parts": "같은 S&P500 지수를 따르는 SPY",
+     "overlap": {
+      "start": "2010-09-10",
+      "n_days": 4085,
+      "corr_w": 1.0,
+      "te_ann": 0.9,
+      "cum_actual": 770.9,
+      "cum_synth": 765.6,
+      "vol_actual": 17.0,
+      "vol_synth": 17.0
+     }
+    },
+    "lines": {
+     "quarterly": "고점 대비 -8% 조정 중, 바닥 확률 50%",
+     "big": "대단위급 상승 중, 고점 형성 확률 30% (검증 표본 적음)",
+     "next_top": "다음 대바닥 중앙 566.0 (2028년 7월 하순), 80% 구간 415.0~1161.0"
+    },
+    "q": {
+     "phase": "down",
+     "state": {
+      "direction": "고점 대비 조정 중 (분기급 하락은 아직 미확정)",
+      "forced": true,
+      "peak": 718.0,
+      "peak_date": "2026-10-06",
+      "from_peak_pct": -8,
+      "prior_low": 631.0,
+      "prior_low_date": "2026-11-20",
+      "rebound_pct": 5,
+      "rebound_high": 681.0,
+      "rebound_high_date": "2026-12-02",
+      "days_from_peak": 44,
+      "underlying_depth_pct": -11,
+      "confirm_up_pct": 8,
+      "decline_pctile": 0,
+      "decline_n": 25,
+      "decline_deeper_than": 0
+     }
+    },
+    "q_keys": [
+     "theta",
+     "phase",
+     "validation",
+     "state",
+     "p_bottom_in",
+     "bottom",
+     "top",
+     "fair",
+     "methods",
+     "uncertain",
+     "ladder",
+     "cycles",
+     "reasons"
+    ],
+    "big": {
+     "phase": "up"
+    },
+    "big_keys": [
+     "generic",
+     "phase",
+     "small_sample",
+     "d",
+     "extreme",
+     "p_bottom_in",
+     "p_top_in",
+     "bottom",
+     "top",
+     "methods",
+     "confirm",
+     "touch_down",
+     "sensitivity",
+     "d_range",
+     "cycles",
+     "n_cycles_since_1990",
+     "assumptions"
+    ],
+    "score": {
+     "score": 3,
+     "pct": 28,
+     "parts": {
+      "gap_pct": 2.2,
+      "gap_rank": 31,
+      "dd_pct": -7.4,
+      "dd_rank": 31
+     },
+     "validated": false,
+     "text": "이 점수는 '지금 가격이 자기 과거에 비해 어디쯤인가'만 보여 줍니다. 과거 검증에서 점수가 낮다고 1년 뒤 수익률이 뚜렷하게 높지 않았습니다(점수대별 1년 뒤 수익률 차이가 통계적으로 뚜렷하지 않음). 사고팔 근거로 쓰지 마세요."
+    },
+    "val": {
+     "passed": false,
+     "n": 793,
+     "first": "1959-11",
+     "last": "2025-11",
+     "diff_low_high": 0.9,
+     "p": 0.398,
+     "spearman": -0.055
+    }
+   }
+  }
+ },
+ "tickers_json_after": [
+  {
+   "ticker": "SOXL",
+   "score": 1,
+   "score_ok": true,
+   "synth": false,
+   "short_years": null,
+   "q_phase": "down",
+   "big_phase": "down",
+   "p_bottom": null,
+   "p_top": null
+  },
+  {
+   "ticker": "USD",
+   "score": 1,
+   "score_ok": true,
+   "synth": false,
+   "short_years": null,
+   "q_phase": "down",
+   "big_phase": "down",
+   "p_bottom": null,
+   "p_top": null
+  },
+  {
+   "ticker": "SOXX",
+   "score": 1,
+   "score_ok": true,
+   "synth": false,
+   "short_years": null,
+   "q_phase": "down",
+   "big_phase": "down",
+   "p_bottom": null,
+   "p_top": null
+  },
+  {
+   "ticker": "TQQQ",
+   "score": 2,
+   "score_ok": false,
+   "synth": false,
+   "short_years": null,
+   "q_phase": "down",
+   "big_phase": "up",
+   "p_bottom": null,
+   "p_top": null
+  },
+  {
+   "ticker": "QLD",
+   "score": 2,
+   "score_ok": false,
+   "synth": false,
+   "short_years": null,
+   "q_phase": "down",
+   "big_phase": "up",
+   "p_bottom": null,
+   "p_top": null
+  },
+  {
+   "ticker": "QQQM",
+   "score": 2,
+   "score_ok": false,
+   "synth": false,
+   "short_years": null,
+   "q_phase": "down",
+   "big_phase": "up",
+   "p_bottom": null,
+   "p_top": null
+  },
+  {
+   "ticker": "VOO",
+   "score": 3,
+   "score_ok": false,
+   "synth": false,
+   "short_years": null,
+   "q_phase": "down",
+   "big_phase": "up",
+   "p_bottom": null,
+   "p_top": null
+  },
+  {
+   "ticker": "SCHD",
+   "score": 7,
+   "score_ok": true,
+   "synth": false,
+   "short_years": null,
+   "q_phase": "down",
+   "big_phase": "up",
+   "p_bottom": null,
+   "p_top": null
+  },
+  {
+   "ticker": "IWM",
+   "score": 4,
+   "score_ok": true,
+   "synth": false,
+   "short_years": null,
+   "q_phase": "down",
+   "big_phase": "up",
+   "p_bottom": null,
+   "p_top": null
+  },
+  {
+   "ticker": "VEA",
+   "score": 6,
+   "score_ok": true,
+   "synth": false,
+   "short_years": null,
+   "q_phase": "down",
+   "big_phase": "up",
+   "p_bottom": null,
+   "p_top": null
+  },
+  {
+   "ticker": "EWJ",
+   "score": 4,
+   "score_ok": false,
+   "synth": false,
+   "short_years": null,
+   "q_phase": "down",
+   "big_phase": "up",
+   "p_bottom": null,
+   "p_top": null
+  },
+  {
+   "ticker": "MCHI",
+   "score": 4,
+   "score_ok": false,
+   "synth": false,
+   "short_years": null,
+   "q_phase": "down",
+   "big_phase": "up",
+   "p_bottom": null,
+   "p_top": null
+  },
+  {
+   "ticker": "INDA",
+   "score": 6,
+   "score_ok": false,
+   "synth": false,
+   "short_years": 14,
+   "q_phase": "down",
+   "big_phase": "up",
+   "p_bottom": null,
+   "p_top": null
+  },
+  {
+   "ticker": "VGK",
+   "score": 5,
+   "score_ok": true,
+   "synth": false,
+   "short_years": null,
+   "q_phase": "down",
+   "big_phase": "up",
+   "p_bottom": null,
+   "p_top": null
+  },
+  {
+   "ticker": "EWY",
+   "score": 7,
+   "score_ok": false,
+   "synth": false,
+   "short_years": null,
+   "q_phase": "down",
+   "big_phase": "down",
+   "p_bottom": null,
+   "p_top": null
+  },
+  {
+   "ticker": "EWT",
+   "score": 4,
+   "score_ok": true,
+   "synth": false,
+   "short_years": null,
+   "q_phase": "down",
+   "big_phase": "down",
+   "p_bottom": null,
+   "p_top": null
+  },
+  {
+   "ticker": "XLE",
+   "score": 8,
+   "score_ok": false,
+   "synth": false,
+   "short_years": null,
+   "q_phase": "down",
+   "big_phase": "up",
+   "p_bottom": null,
+   "p_top": null
+  },
+  {
+   "ticker": "XLV",
+   "score": 8,
+   "score_ok": false,
+   "synth": false,
+   "short_years": null,
+   "q_phase": "down",
+   "big_phase": "up",
+   "p_bottom": null,
+   "p_top": null
+  },
+  {
+   "ticker": "XLF",
+   "score": 5,
+   "score_ok": true,
+   "synth": false,
+   "short_years": null,
+   "q_phase": "down",
+   "big_phase": "up",
+   "p_bottom": null,
+   "p_top": null
+  },
+  {
+   "ticker": "SHLD",
+   "score": 3,
+   "score_ok": false,
+   "synth": true,
+   "short_years": null,
+   "q_phase": "down",
+   "big_phase": "up",
+   "p_bottom": null,
+   "p_top": null
+  },
+  {
+   "ticker": "TLT",
+   "score": 5,
+   "score_ok": false,
+   "synth": false,
+   "short_years": null,
+   "q_phase": "down",
+   "big_phase": "down",
+   "p_bottom": null,
+   "p_top": null
+  },
+  {
+   "ticker": "GLDM",
+   "score": 3,
+   "score_ok": false,
+   "synth": false,
+   "short_years": null,
+   "q_phase": "down",
+   "big_phase": "down",
+   "p_bottom": null,
+   "p_top": null
+  },
+  {
+   "ticker": "GDE",
+   "score": 2,
+   "score_ok": false,
+   "synth": false,
+   "short_years": null,
+   "q_phase": "down",
+   "big_phase": "down",
+   "p_bottom": null,
+   "p_top": null
+  },
+  {
+   "ticker": "RSST",
+   "score": 2,
+   "score_ok": false,
+   "synth": true,
+   "short_years": null,
+   "q_phase": "down",
+   "big_phase": "up",
+   "p_bottom": null,
+   "p_top": null
+  },
+  {
+   "ticker": "DBMF",
+   "score": null,
+   "score_ok": false,
+   "synth": false,
+   "short_years": 7,
+   "q_phase": "down",
+   "big_phase": "up",
+   "p_bottom": null,
+   "p_top": null
+  }
+ ]
+}
