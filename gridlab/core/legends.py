@@ -19,7 +19,24 @@
   통과 = '좋음'인 달의 평균이 '나쁨'인 달보다 높고, 12개월 블록 부트스트랩 한쪽 p < 0.10.
   좋음·나쁨이 각각 24개월 이상, 합쳐 120개월 이상이어야 판정한다(모자라면 '표본 부족'으로 미통과).
   레버리지 종목은 기초지수 수익률로 만든 닮은꼴 계열(일일 배수·비용 반영)로 검증한다(가격 위치 점수와 같은 방식).
-  통과하지 못한 판정도 숨기지 않고 '참고만'으로 표시한다."""
+  통과하지 못한 판정도 숨기지 않고 '참고만'으로 표시한다.
+
+2차 검증 '쉬어 가기'(2026-12-08 추가. 기준 전문은 docs/legends_validation_v2.md, 실제 자료로 돌리기 전에 저장소에 먼저 올렸다):
+  위 규칙의 숫자는 하나도 바꾸지 않는다. 바꾼 것은 '무엇을 시험하느냐'다. 이 규칙들은 다음 달 수익을 맞히려는 게 아니라 나쁜 구간을 피하려는 것이므로
+  "판정이 '나쁨'인 달에 쉬었다면(단기국채), 같은 만큼 아무 때나 쉰 것보다 위험 대비 수익이 뚜렷이 좋았는가"를 본다.
+  - 매달 마지막 거래일의 판정이 '나쁨'이면 그다음 한 달은 단기국채, 아니면(좋음·중립) 그 종목을 들고 있는다. 판정 다음 날 종가에 갈아탄다(하루 늦게).
+    갈아탈 때마다 0.2%를 비용으로 뺀다.
+  - 위험 대비 수익 = 달마다 단기국채를 뺀 수익의 평균 ÷ 표준편차(샤프 비율).
+  - 비교 대상(우연): 같은 판정 순서를 14개월 이상 어긋나게 밀어 붙인 모든 경우(쉰 달 수와 뭉친 모양은 같고 시점만 무관).
+    p = (그 가운데 샤프 비율이 실제 이상인 경우 + 1) / (경우 수 + 1).
+  - 통과 = ① 모든 칸의 p를 한꺼번에 놓고 벤자미니-호크버그 10% 기준을 넘고(여러 칸을 보면 우연히 통과하는 칸이 생기는 것을 막음),
+           ② 기간을 앞뒤 절반으로 나눠도 양쪽 모두에서 어긋나게 민 경우들의 중간보다 낫고(각 p < 0.5),
+           ③ 샤프 비율이 그냥 들고 있을 때보다 낮지 않을 것. 셋 다 만족해야 한다.
+  - 120개월 이상, '나쁨'인 달과 아닌 달이 각각 24개월 이상이어야 판정한다(모자라면 '표본 부족').
+  - 최대 낙폭·연 수익률은 화면에 보여 주기만 하고 통과 판정에는 쓰지 않는다. (처음에는 최대 낙폭으로 판정하려 했으나, 아무 구조 없는 가짜 가격에서도
+    '내린 뒤에 쉬는' 규칙은 낙폭이 저절로 줄어 통과가 지나치게 잦았다. 실제 자료를 보기 전에 가짜 자료 시험에서 확인하고 바꿨다.)
+  종합 판정(2026-12-08 추가): 그 종목에 해당하는 규칙들의 (좋음 수 − 나쁨 수)가 +2 이상이면 좋음, −2 이하면 나쁨, 그 밖은 중립. 가중치·맞춤 없음.
+  1차 검증(다음 달 수익)의 '검증됨' 표시도 같은 10% 여러 칸 보정을 넘은 칸에만 붙인다(더 엄격해지는 쪽으로만 바꿈)."""
 import os, json
 import numpy as np, pandas as pd
 from .. import settings as S
@@ -35,6 +52,12 @@ FABER_M, FABER_BAND = 10, 0.01
 MOM_N = 252
 DON_IN, DON_OUT = 55, 20
 NO_ONEIL = {"none"}            # 보정 계열이 없는(주식이 아닌) 종목: 채권·금·추세추종 선물
+# 2차 검증(쉬어 가기) 상수. 실제 자료 결과를 보기 전에 정했다(docs/legends_validation_v2.md). 결과를 보고 바꾸지 않는다.
+ASIDE_COST = 0.002             # 갈아탈 때마다 빼는 비용(한 방향 0.2%)
+ASIDE_GAP = 14                 # 판정 순서를 어긋나게 밀 때 건너뛰는 최소 달 수(판정이 돌아보는 12개월과 겹치지 않게)
+BH_Q = 0.10                    # 여러 칸 보정(벤자미니-호크버그) 기준
+HALF_P = 0.5                   # 앞뒤 절반 각각에서 넘어야 하는 선(어긋나게 민 경우들의 중간보다 나음)
+NET_GOOD, NET_BAD = 2, -2      # 종합 판정: 좋음 수 − 나쁨 수
 
 ITEMS = [
     ("oneil", "시장 방향", "윌리엄 오닐", "S&P500의 분산일(거래량 실린 하락) 개수와 반등 확인일로 지금 주식시장이 상승 국면인지 봅니다."),
@@ -42,6 +65,7 @@ ITEMS = [
     ("dual", "듀얼 모멘텀", "게리 안토나치", "최근 1년 수익이 단기국채 이자보다 나은지, S&P500보다도 나은지 봅니다."),
     ("turtle", "신고가 돌파", "제시 리버모어·터틀", "55거래일 최고가를 넘으면 상승 추세, 55거래일 최저가를 깨면 하락 추세로 봅니다."),
 ]
+ALL_ITEM = ("all", "종합 판정", "네 규칙 다수결", "해당하는 규칙 가운데 좋음이 나쁨보다 둘 이상 많으면 좋음, 나쁨이 둘 이상 많으면 나쁨, 그 밖은 중립입니다. 규칙마다 같은 한 표입니다.")
 LABEL = {1: "좋음", 0: "중립", -1: "나쁨"}
 
 # ---------------- 규칙 (순수 함수: 배열을 받아 날마다 판정 1/0/-1, 계산 불가 NaN) ----------------
@@ -123,6 +147,13 @@ def turtle(close):
         v[i] = st; since[i] = s0
     return v, since, hi_in, lo_in
 
+def consensus(vs):
+    """해당 규칙들의 날마다 판정(배열 목록) → (종합 판정, 좋음 수 − 나쁨 수). 하나라도 계산 불가인 날은 NaN."""
+    M = np.vstack([np.asarray(v, float) for v in vs]); ok = np.isfinite(M).all(axis=0)
+    net = (M == 1).sum(axis=0) - (M == -1).sum(axis=0)
+    v = np.where(net >= NET_GOOD, 1.0, np.where(net <= NET_BAD, -1.0, 0.0)); v[~ok] = np.nan
+    return v, net
+
 # ---------------- 검증 ----------------
 def month_ends(index):
     s = pd.Series(np.arange(len(index)), index=index)
@@ -138,7 +169,7 @@ def _boot(sig, f, reps=2000, block=12, seed=7):
         s2 = sig[ii]; f2 = f[ii]; g2 = s2 == 1; b2 = s2 == -1
         if g2.sum() < 3 or b2.sum() < 3: continue
         ok += 1; bad += (f2[g2].mean() - f2[b2].mean()) <= 0
-    return diff, (bad / ok if ok else None)
+    return diff, (bad / ok if ok else None), (bad, ok)
 
 def validate(verdict, logp, dates):
     """verdict: 날마다 판정(NaN 가능), logp: 같은 날짜의 그 종목 로그가격. 월말 판정 → 다음 날부터 21거래일 수익률."""
@@ -159,10 +190,104 @@ def validate(verdict, logp, dates):
     if ng < MIN_EACH or nb < MIN_EACH or ng + nb < MIN_ALL:
         return dict(base, passed=False, diff=None, p=None, reason="표본 부족(좋음·나쁨 달이 모자람)")
     sel = sig != 0
-    diff, p = _boot(sig[sel], f[sel])
+    diff, p, (nbad, nok) = _boot(sig[sel], f[sel])
     passed = bool(diff > 0 and p is not None and p < 0.10)
     return dict(base, passed=passed, diff=round(diff * 100, 2), p=None if p is None else round(float(p), 3),
+                p_adj=None if p is None else (nbad + 1) / (nok + 1),          # 여러 칸 보정에 쓰는 값(0이 나오지 않게 1을 더함)
                 reason=None if passed else "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음")
+
+# ---------------- 검증 2: 쉬어 가기 (기준은 docs/legends_validation_v2.md. 실제 자료 결과를 보기 전에 정했다) ----------------
+SHORT = "표본 부족(달 수나 '나쁨'인 달이 모자람)"
+WHY_BH = "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+WHY_HALF = "기간을 앞뒤 절반으로 나누면 한쪽에서는 효과가 보이지 않음"
+WHY_HOLD = "쉬어 간 쪽의 위험 대비 수익이 그냥 들고 있을 때보다 낮았음"
+
+def _sharpe_rows(E, ra, rc):
+    """E: (경우 수, 달 수) 그 달에 들고 있으면 True, 쉬면 False. ra·rc: 달마다 종목·단기국채 수익률. → 줄마다 샤프 비율(연율).
+    갈아탄 달에는 비용을 뺀다."""
+    R = np.where(E, ra[None, :], rc[None, :])
+    R[:, 1:] = np.where(E[:, 1:] != E[:, :-1], (1 + R[:, 1:]) * (1 - ASIDE_COST) - 1, R[:, 1:])
+    x = R - rc[None, :]; sd = x.std(axis=1, ddof=1)
+    return np.where(sd > 0, x.mean(axis=1) / np.where(sd > 0, sd, 1.0) * np.sqrt(12), -np.inf)
+
+def _shift_p(e, ra, rc):
+    """e: 달마다 들고 있음 여부. 실제 순서의 샤프 비율과, 순서를 ASIDE_GAP달 이상 어긋나게 민 모든 경우의 샤프 비율.
+    → (실제 값, 민 경우들의 값 배열, 그 가운데 실제 이상인 수)"""
+    B = len(e); ks = np.arange(ASIDE_GAP, B - ASIDE_GAP + 1)
+    obs = float(_sharpe_rows(e[None, :], ra, rc)[0])
+    null = _sharpe_rows(e[(np.arange(B)[None, :] - ks[:, None]) % B], ra, rc)
+    return obs, null, int((null >= obs - 1e-12).sum())
+
+def _path(e_day, la, lc, first):
+    """날마다 들고 있음 여부 → (최대 낙폭 비율, 연 복리 수익률). 갈아탄 달의 첫날에 비용을 뺀다. 화면에 보여 주는 숫자일 뿐 통과 판정에는 쓰지 않는다."""
+    lr = np.where(e_day, la, lc)
+    f = first[1:]; lr[f] += np.where(e_day[f] != e_day[f - 1], np.log1p(-ASIDE_COST), 0.0)
+    w = np.cumsum(lr); peak = np.maximum(np.maximum.accumulate(w), 0.0)              # 시작 자산(로그 0)도 고점으로 친다
+    return float(-np.expm1((w - peak).min())), float(np.expm1(w[-1] * 252.0 / len(w)))
+
+def aside(verdict, logp, rf, dates):
+    """쉬어 가기 검증. verdict: 날마다 판정(NaN 가능), logp: 같은 날짜의 그 종목 로그가격, rf: 단기국채 연 이자율(소수).
+    월말 판정이 '나쁨'이면 다음 달은 단기국채, 아니면 그 종목(판정 다음 날 종가에 갈아탐).
+    여기서는 칸 하나의 숫자만 낸다. 여러 칸 보정(bh)과 최종 통과(passed)는 finalize()가 모든 칸을 모아 채운다."""
+    logp = np.asarray(logp, float); rf = np.asarray(rf, float); n = len(logp)
+    dates = pd.DatetimeIndex(dates); pos = month_ends(dates); nb = len(pos) - 2
+    base = dict(n=0, passed=False, bh=None, p=None, p_raw=None)
+    if nb < 1: return dict(base, reason=SHORT)
+    la_all = np.full(n, np.nan); la_all[1:] = np.diff(logp)
+    lc_all = np.full(n, np.nan); lc_all[1:] = np.log1p(rf[:-1] / 252.0)                  # 전날 이자율로 하루치 이자
+    cb = np.concatenate([[0], np.cumsum(~(np.isfinite(la_all) & np.isfinite(lc_all)))])
+    lo = pos[:nb] + 2; hi = pos[1:nb + 1] + 2                                             # 달 b에 들고 있는 날: lo[b] ≤ d < hi[b] (판정 이틀 뒤 수익부터)
+    sig = np.asarray(verdict, float)[pos[:nb]]
+    okb = np.isfinite(sig) & ((cb[hi] - cb[lo]) == 0)
+    inv = np.flatnonzero(~okb); b0 = int(inv[-1]) + 1 if len(inv) else 0                  # 판정·가격·이자율이 끊김 없이 있는 구간만
+    B = nb - b0
+    if B < MIN_ALL: return dict(base, n=int(max(B, 0)), reason=SHORT)
+    sig = sig[b0:]; lo = lo[b0:]; hi = hi[b0:]
+    e = sig != -1; n_out = int((~e).sum())
+    d0 = int(lo[0]); la = la_all[d0:int(hi[-1])]; lc = lc_all[d0:int(hi[-1])]
+    blk = np.repeat(np.arange(B), hi - lo); first = lo - d0
+    info = dict(n=int(B), first=dates[pos[b0]].strftime("%Y-%m"), last=dates[pos[b0 + B - 1]].strftime("%Y-%m"), out_share=round(n_out / B * 100))
+    if n_out < MIN_EACH or B - n_out < MIN_EACH: return dict(base, **info, reason=SHORT)
+    ra = np.expm1(np.bincount(blk, weights=la, minlength=B)); rc = np.expm1(np.bincount(blk, weights=lc, minlength=B))
+    sh, null, better = _shift_p(e, ra, rc)
+    p = (better + 1) / (len(null) + 1)
+    sh_hold = float(_sharpe_rows(np.ones((1, B), bool), ra, rc)[0])
+    half_p = []
+    for a, b in ((0, B // 2), (B // 2, B)):                                               # 앞 절반, 뒤 절반 따로
+        _, nl, bt = _shift_p(e[a:b], ra[a:b], rc[a:b])
+        half_p.append((bt + 1) / (len(nl) + 1))
+    mdd, cagr = _path(e[blk], la, lc, first); mdd_h, cagr_h = _path(np.ones(len(la), bool), la, lc, first)
+    pc = lambda x, k=1: round(float(x) * 100, k)
+    return dict(info, p=round(p, 4), p_raw=p, shifts=int(len(null)), better=better,
+                switches_per_year=round(float((e[1:] != e[:-1]).sum()) / (len(la) / 252.0), 1),
+                rule=dict(sharpe=round(sh, 2), mdd=pc(mdd, 2), cagr=pc(cagr)), hold=dict(sharpe=round(sh_hold, 2), mdd=pc(mdd_h, 2), cagr=pc(cagr_h)),
+                random_sharpe=round(float(np.median(null)), 2),
+                half_p=[round(x, 3) for x in half_p], halves_ok=bool(all(x < HALF_P for x in half_p)), hold_ok=bool(sh >= sh_hold),
+                bh=None, passed=False, reason=None)
+
+def bh(ps, q):
+    """벤자미니-호크버그. ps: p값 목록(None = 판정 불가, 셈에서 뺌) → 통과 여부 목록."""
+    idx = [i for i, x in enumerate(ps) if x is not None]; m = len(idx); out = [False] * len(ps)
+    order = sorted(idx, key=lambda i: ps[i]); kmax = 0
+    for r, i in enumerate(order, 1):
+        if ps[i] <= r * q / m: kmax = r
+    for i in order[:kmax]: out[i] = True
+    return out
+
+def finalize(out):
+    """모든 종목의 모든 칸을 한꺼번에 놓고 여러 칸 보정을 한 뒤, 칸마다 최종 통과 여부를 채운다."""
+    items = [it for t, v in out.items() if not t.startswith("_") and v.get("items") for it in v["items"]]
+    ds = [it.get("aside") or {} for it in items]
+    for it, d, ok in zip(items, ds, bh([d.get("p_raw") for d in ds], BH_Q)):
+        if d.get("p_raw") is not None:
+            d["bh"] = bool(ok); d["passed"] = bool(ok and d["halves_ok"] and d["hold_ok"])
+            d["reason"] = None if d["passed"] else (WHY_BH if not ok else WHY_HALF if not d["halves_ok"] else WHY_HOLD)
+        it["validated"] = bool(d.get("passed"))
+    vs = [it.get("validation") or {} for it in items]
+    for it, v, ok in zip(items, vs, bh([v.get("p_adj") for v in vs], BH_Q)):
+        if v.get("p_adj") is not None: v["bh"] = bool(ok)
+        it["ret_ok"] = bool(v.get("passed") and v.get("bh"))
+    return out
 
 # ---------------- 종목별 계산 ----------------
 _MKT = {}
@@ -184,47 +309,58 @@ def compute(t):
     logp = np.log(s.reindex(dates).values)
     rf = gl.rf_series().reindex(dates).ffill().values
     spx = U["SPX"]["idx"].reindex(dates).ffill().values
-    res = {}
+    res = {}; daily = {}
+    def both(v):                                      # 1차(다음 달 수익)와 2차(쉬어 가기) 검증
+        return dict(validation=validate(v, logp, dates), aside=aside(v, logp, rf, dates))
     # 1) 오닐
     if cf.CALIB.get(t, "none") in NO_ONEIL:
-        res["oneil"] = dict(verdict=None, text="주식이 아닌 종목이라 해당 없음(주식시장 전체 판정)", validation=None)
+        res["oneil"] = dict(verdict=None, text="주식이 아닌 종목이라 해당 없음(주식시장 전체 판정)", validation=None, aside=None)
     else:
         m = market(); mm = m.reindex(dates, method="ffill")
-        vv = mm["v"].values.astype(float)
+        vv = mm["v"].values.astype(float); daily["oneil"] = vv
         last = m.iloc[-1]
         if last["st"] == "up":
             txt = f"확인된 상승 · 최근 25거래일 분산일 {int(last['dd'])}개" + (" (압박받는 상승)" if 4 <= last["dd"] <= 5 else "")
         else:
             txt = "조정 국면" + (f" · 반등 시도 {int(last['rday'])}일째(반등 확인일 대기)" if last["rday"] > 0 else " · 반등 시도 없음")
         res["oneil"] = dict(verdict=None if not np.isfinite(last["v"]) else int(last["v"]), text=txt, market=True,
-                            dd=int(last["dd"]), state=last["st"], validation=validate(vv, logp, dates))
+                            dd=int(last["dd"]), state=last["st"], **both(vv))
     # 2) 페이버
-    v, r = faber(px, dates)
+    v, r = faber(px, dates); daily["faber"] = v
     res["faber"] = dict(verdict=None if not np.isfinite(v[-1]) else int(v[-1]),
                         text=None if not np.isfinite(r[-1]) else f"10개월 평균보다 {abs(r[-1]) * 100:.1f}% {'위' if r[-1] >= 0 else '아래'} (월말에 확정)",
-                        gap_pct=_r(r[-1]), validation=validate(v, logp, dates))
+                        gap_pct=_r(r[-1]), **both(v))
     # 3) 듀얼 모멘텀
     is_b = Uname == "SPX"
-    v, r12, t12, b12 = dual(px, rf, spx, is_b)
+    v, r12, t12, b12 = dual(px, rf, spx, is_b); daily["dual"] = v
     if np.isfinite(r12[-1]) and np.isfinite(t12[-1]):
         txt = f"1년 수익 {r12[-1] * 100:+.1f}% · 단기국채 {t12[-1] * 100:.1f}%" + ("" if is_b or not np.isfinite(b12[-1]) else f" · S&P500 {b12[-1] * 100:+.1f}%")
     else: txt = None
     res["dual"] = dict(verdict=None if not np.isfinite(v[-1]) else int(v[-1]), text=txt, r12=_r(r12[-1]), tbill=_r(t12[-1]), spx=None if is_b else _r(b12[-1]),
-                       validation=validate(v, logp, dates))
+                       **both(v))
     # 4) 터틀
-    v, since, hi, lo = turtle(px)
+    v, since, hi, lo = turtle(px); daily["turtle"] = v
     if np.isfinite(v[-1]):
         d0 = dates[since[-1]].strftime("%Y-%m-%d"); st = int(v[-1])
         txt = {1: f"상승 추세 ({d0} 55일 최고가 돌파)", -1: f"하락 추세 ({d0} 55일 최저가 이탈)",
                0: f"추세 없음 ({d0}부터) · 55일 최고가까지 {(hi[-1] / px[-1] - 1) * 100:+.1f}%"}[st]
     else: txt = None
-    res["turtle"] = dict(verdict=None if not np.isfinite(v[-1]) else int(v[-1]), text=txt, validation=validate(v, logp, dates))
+    res["turtle"] = dict(verdict=None if not np.isfinite(v[-1]) else int(v[-1]), text=txt, **both(v))
+    # 5) 종합: 해당하는 규칙들의 다수결
+    keys = [k for k, *_ in ITEMS if k in daily]
+    v, net = consensus([daily[k] for k in keys])
+    if np.isfinite(v[-1]):
+        cnt = {x: int(sum(daily[k][-1] == x for k in keys)) for x in (1, 0, -1)}
+        res["all"] = dict(verdict=int(v[-1]), text=f"좋음 {cnt[1]} · 중립 {cnt[0]} · 나쁨 {cnt[-1]}", net=int(net[-1]), rules=len(keys), **both(v))
+    else:
+        res["all"] = dict(verdict=None, text=None, rules=len(keys), **both(v))
     items = []
-    for k, title, who, desc in ITEMS:
+    for k, title, who, desc in ITEMS + [ALL_ITEM]:
         x = res[k]; va = x.get("validation") or None
+        if k == "all" and len(keys) != len(ITEMS): who = {3: "세 규칙 다수결", 2: "두 규칙 다수결"}.get(len(keys), who)
         items.append(dict(id=k, title=title, who=who, desc=desc, verdict=x["verdict"], label=LABEL.get(x["verdict"]) if x["verdict"] is not None else "해당 없음",
-                          text=x["text"], validated=bool(va and va.get("passed")), validation=va,
-                          **{kk: vv for kk, vv in x.items() if kk not in ("verdict", "text", "validation")}))
+                          text=x["text"], validated=False, ret_ok=False, validation=va, aside=x.get("aside") or None,
+                          **{kk: vv for kk, vv in x.items() if kk not in ("verdict", "text", "validation", "aside")}))
     L = int(cf.LEVN.get(t, 1))
     return dict(asof=dates[-1].strftime("%Y-%m-%d"), items=items, synthetic=L != 1, leverage=L, underlying=Uname)
 
@@ -234,6 +370,14 @@ def run():
         if not os.path.exists(f"{S.DATA}/yf_{t}.csv"): continue
         try: out[t] = compute(t)
         except Exception as ex: out[t] = dict(items=None, reason="계산 실패: " + repr(ex)[:80])
+    finalize(out)
+    cells = [it for t, v in out.items() if not t.startswith("_") and v.get("items") for it in v["items"]]
+    A = lambda it: it.get("aside") or {}; V = lambda it: it.get("validation") or {}
+    out["_summary"] = dict(
+        aside=dict(tested=sum(1 for it in cells if A(it).get("p_raw") is not None), passed=sum(1 for it in cells if it.get("validated")),
+                   bh=sum(1 for it in cells if A(it).get("bh")), raw10=sum(1 for it in cells if (A(it).get("p_raw") or 1) < 0.10)),
+        ret=dict(tested=sum(1 for it in cells if V(it).get("p_adj") is not None), passed=sum(1 for it in cells if it.get("ret_ok")),
+                 raw10=sum(1 for it in cells if V(it).get("passed"))))
     try: market(); out["_market"] = dict(volume_since=_MKT.get("vol_since"))
     except Exception: pass
     json.dump(out, open(os.path.join(S.OUT, "legends.json"), "w"), ensure_ascii=False, indent=1, default=float)
@@ -242,12 +386,18 @@ def run():
 if __name__ == "__main__":
     o = run()
     print("market volume since", (o.get("_market") or {}).get("volume_since"))
+    print("summary", json.dumps(o.get("_summary"), ensure_ascii=False))
     for t, v in o.items():
         if t.startswith("_"): continue
         if not v.get("items"): print(t, v.get("reason")); continue
         print(t, v["asof"])
         for it in v["items"]:
-            va = it.get("validation") or {}
+            va = it.get("validation") or {}; d = it.get("aside") or {}
             gs = " | ".join(f"{g['label']} n{g['n']} {g['mean']:+.2f}% up{g['up']}" for g in va.get("groups", []))
-            print("   %-6s %-4s %-3s diff %s p %s %s | %s | %s" % (it["id"], it["label"], "통과" if it["validated"] else "--", va.get("diff"), va.get("p"),
-                                                          va.get("first"), gs, it.get("text")))
+            print("   %-6s %-5s 수익 %-3s diff %s p %s %s | %s | %s" % (it["id"], it["label"], "통과" if it.get("ret_ok") else "--", va.get("diff"), va.get("p"),
+                                                                 va.get("first"), gs, it.get("text")))
+            if d.get("p_raw") is None: print("          쉬어가기 --  %s (n %s)" % (d.get("reason"), d.get("n"))); continue
+            print("          쉬어가기 %-3s p %.4f (%d/%d) bh %s 절반 %s 보유이상 %s | 샤프 %s→%s (우연 %s) 낙폭 %s→%s 연수익 %s→%s | 쉼 %s%% 갈아탐 %s/년 %s~%s n%s" % (
+                "통과" if it.get("validated") else "--", d["p_raw"], d["better"], d["shifts"], d["bh"], d["half_p"], d["hold_ok"],
+                d["hold"]["sharpe"], d["rule"]["sharpe"], d["random_sharpe"], d["hold"]["mdd"], d["rule"]["mdd"], d["hold"]["cagr"], d["rule"]["cagr"],
+                d["out_share"], d["switches_per_year"], d["first"], d["last"], d["n"]))

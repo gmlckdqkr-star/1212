@@ -73,3 +73,98 @@ def test_validation_needs_both_states_and_clear_gap():
     assert flat["p"] is not None
     short = lg.validate(np.ones(n), np.cumsum(r), d)                               # 나쁨 달이 없음
     assert not short["passed"] and "표본 부족" in short["reason"]
+
+
+# ---------------- 2차 검증(쉬어 가기)과 종합 판정 ----------------
+def _monthly_world(seed, good_mu=0.0008, bad_mu=-0.0012, n_years=30, sig_from_future=True):
+    """달마다 좋음/나쁨이 바뀌는 가짜 가격. sig_from_future=True면 판정이 그다음 달의 수익과 실제로 이어져 있다."""
+    d = pd.bdate_range("1990-01-01", periods=252 * n_years)
+    rng = np.random.default_rng(seed)
+    pos = lg.month_ends(d)
+    state = rng.random(len(pos)) < 0.3                       # 달마다 30%가 나쁜 달
+    lr = rng.normal(0.0004, 0.01, len(d))
+    sig = np.ones(len(d))
+    for b in range(len(pos) - 1):
+        if not state[b]: continue
+        sig[pos[b - 1] + 1 if b else 0:pos[b] + 1] = -1      # 그 달 말일(판정일)까지 '나쁨'
+        if sig_from_future: lr[pos[b] + 2:pos[b + 1] + 2] += bad_mu - 0.0004      # 판정 이틀 뒤부터 한 달이 실제로 나쁨
+    return d, sig, np.cumsum(lr), np.full(len(d), 0.03)
+
+
+def test_aside_detects_real_link_and_ignores_none():
+    d, sig, logp, rf = _monthly_world(3)
+    a = lg.aside(sig, logp, rf, d)
+    assert a["p_raw"] < 0.01 and a["halves_ok"] and a["hold_ok"]
+    assert a["rule"]["sharpe"] > a["hold"]["sharpe"] > a["random_sharpe"]
+    assert a["rule"]["mdd"] < a["hold"]["mdd"] and 20 <= a["out_share"] <= 40
+    assert a["shifts"] == a["n"] - 2 * lg.ASIDE_GAP + 1
+    ps = []
+    for seed in range(40):                                   # 판정과 수익이 무관하면 p가 고르게 퍼진다(작은 값에 몰리지 않는다)
+        d, sig, logp, rf = _monthly_world(100 + seed, sig_from_future=False)
+        ps.append(lg.aside(sig, logp, rf, d)["p_raw"])
+    assert 0.3 < np.mean(ps) < 0.7 and np.mean(np.array(ps) < 0.10) <= 0.25
+
+
+def test_aside_trades_one_day_late_and_charges_cost():
+    d = pd.bdate_range("2000-01-03", periods=252 * 12)
+    pos = lg.month_ends(d); n = len(d)
+    sig = np.ones(n); rf = np.zeros(n)
+    k = 30; sig[pos[k - 1] + 1:pos[k + 2] + 1] = -1           # k, k+1, k+2번째 월말 판정이 나쁨
+    for extra in range(40, 40 + 30): sig[pos[extra * 2 - 1] + 1:pos[extra * 2] + 1] = -1      # 표본 조건(나쁨 24개월)을 채우려는 나쁨 달
+    lr = np.zeros(n)
+    lr[pos[k] + 1] = np.log(0.90)                            # 판정 다음 날의 하락: 아직 갈아타기 전이라 그대로 맞는다
+    lr[pos[k] + 2] = np.log(0.80)                            # 그다음 날의 하락: 이미 쉬고 있어 피한다
+    a = lg.aside(sig, np.cumsum(lr), rf, d)
+    assert abs(a["hold"]["mdd"] - 28.0) < 0.01                # 0.9 × 0.8 = 0.72
+    cost = lg.ASIDE_COST
+    e = sig[pos[:len(pos) - 2]] != -1                        # 달마다 들고 있음 여부(마지막 덜 찬 달은 빼고)
+    sw = int((e[1:] != e[:-1]).sum())
+    assert sw >= 2 and a["n"] == len(e)
+    # 쉬어 간 쪽: −10%만 맞고, 갈아탈 때마다 0.2%씩 빠진다
+    assert abs((1 - a["rule"]["mdd"] / 100) - 0.9 * (1 - cost) ** sw) < 1e-4
+    assert a["rule"]["mdd"] < 28.0
+
+
+def test_aside_needs_enough_months():
+    d = pd.bdate_range("2015-01-01", "2020-12-31")
+    a = lg.aside(np.ones(len(d)), np.zeros(len(d)), np.full(len(d), 0.02), d)
+    assert a["p_raw"] is None and "표본 부족" in a["reason"]
+    d2 = pd.bdate_range("1990-01-01", "2020-12-31")          # 달 수는 충분하지만 '나쁨'인 달이 없음
+    a2 = lg.aside(np.ones(len(d2)), np.zeros(len(d2)), np.full(len(d2), 0.02), d2)
+    assert a2["p_raw"] is None and a2["out_share"] == 0
+    nanrf = np.full(len(d2), 0.02); nanrf[:2000] = np.nan      # 이자율이 없는 앞부분은 검증 구간에서 빠진다
+    a3 = lg.aside(np.where(np.arange(len(d2)) // 300 % 2 == 0, 1.0, -1.0), np.cumsum(np.full(len(d2), 0.0002)), nanrf, d2)
+    assert a3["first"] >= "1997-08"
+
+
+def test_bh_correction():
+    ps = [0.001, 0.008, 0.039, 0.041, 0.042, 0.06, 0.074, 0.205, 0.212, 0.216, None]
+    assert lg.bh(ps, 0.05) == [True, True] + [False] * 9      # 벤자미니-호크버그(1995) 논문의 예: 5% 기준에서 앞의 둘만 통과
+    assert lg.bh(ps, 0.10) == [True] * 6 + [False] * 5        # 10% 기준: 6번째(0.06 ≤ 6×0.01)까지. 3·4번째는 혼자서는 못 넘지만 함께 통과한다
+    assert lg.bh([0.02, 0.03, 0.03, 0.04, None], 0.10) == [True, True, True, True, False]
+    assert lg.bh([None, None], 0.10) == [False, False]
+
+
+def test_consensus_majority():
+    a = np.array([1, 1, 1, 0, -1, -1, np.nan, 1])
+    b = np.array([1, 1, 0, 0, -1, 0, 1, -1])
+    c = np.array([1, 0, 0, 0, -1, 0, 1, -1])
+    e = np.array([1, -1, -1, 1, 0, -1, 1, 0])
+    v, net = lg.consensus([a, b, c, e])
+    assert list(v[:6]) == [1, 0, 0, 0, -1, -1] and np.isnan(v[6]) and v[7] == 0
+    v3, _ = lg.consensus([b, c, e])
+    assert v3[0] == 1 and v3[4] == -1 and v3[2] == 0
+
+
+def test_finalize_marks_only_cells_passing_all_three():
+    mk = lambda p, h=True, s=True: dict(aside=dict(p_raw=p, halves_ok=h, hold_ok=s), validation=None)
+    out = {"A": dict(items=[mk(0.001), mk(0.002, h=False), mk(0.003, s=False), mk(0.5), dict(aside=dict(p_raw=None, reason="표본 부족"), validation=None)]),
+           "B": dict(items=[dict(aside=None, validation=dict(passed=True, p_adj=0.0005)), dict(aside=None, validation=dict(passed=True, p_adj=0.09))]
+                           + [dict(aside=None, validation=dict(passed=False, p_adj=0.5)) for _ in range(8)]),
+           "_market": {}}
+    lg.finalize(out)
+    it = out["A"]["items"]
+    assert [x["validated"] for x in it] == [True, False, False, False, False]
+    assert it[1]["aside"]["bh"] and it[1]["aside"]["reason"] == lg.WHY_HALF and it[2]["aside"]["reason"] == lg.WHY_HOLD
+    assert it[3]["aside"]["bh"] is False and it[3]["aside"]["reason"] == lg.WHY_BH
+    assert [x["ret_ok"] for x in out["B"]["items"]][:2] == [True, False]     # 0.09는 예전 기준(10%)은 넘지만 10칸을 함께 보는 보정은 못 넘음
