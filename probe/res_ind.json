@@ -1,0 +1,199 @@
+{
+ "cnn": {
+  "code": 200,
+  "n": 252,
+  "first": "2025-12-08",
+  "last": "2026-12-07",
+  "keys": [
+   "fear_and_greed",
+   "fear_and_greed_historical",
+   "market_momentum_sp500",
+   "market_momentum_sp125",
+   "stock_price_strength",
+   "stock_price_breadth",
+   "put_call_options",
+   "market_volatility_vix",
+   "market_volatility_vix_50",
+   "junk_bond_demand",
+   "safe_haven_demand"
+  ]
+ },
+ "cnn/2005-01-01": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')",
+ "cnn/2011-01-01": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')",
+ "cnn/2018-01-01": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')",
+ "cnn/2020-01-01": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')",
+ "cnn/2021-01-01": {
+  "code": 200,
+  "n": 1490,
+  "first": "2021-01-04",
+  "last": "2026-12-07",
+  "keys": [
+   "fear_and_greed",
+   "fear_and_greed_historical",
+   "market_momentum_sp500",
+   "market_momentum_sp125",
+   "stock_price_strength",
+   "stock_price_breadth",
+   "put_call_options",
+   "market_volatility_vix",
+   "market_volatility_vix_50",
+   "junk_bond_demand",
+   "safe_haven_demand"
+  ]
+ },
+ "HOUST": {
+  "n": 814,
+  "first": "1959-01-01",
+  "last": "2026-10-01",
+  "lastv": 1309.0
+ },
+ "PERMIT": {
+  "n": 802,
+  "first": "1960-01-01",
+  "last": "2026-10-01",
+  "lastv": 1297.0
+ },
+ "WTISPLC": {
+  "n": 971,
+  "first": "1946-01-01",
+  "last": "2026-11-01",
+  "lastv": 89.38
+ },
+ "MCOILWTICO": {
+  "n": 491,
+  "first": "1986-01-01",
+  "last": "2026-11-01",
+  "lastv": 89.38
+ },
+ "DFEDTAR": {
+  "n": 9577,
+  "first": "1982-09-27",
+  "last": "2008-12-15",
+  "lastv": 1.0
+ },
+ "FEDFUNDS": {
+  "n": 869,
+  "first": "1954-07-01",
+  "last": "2026-11-01",
+  "lastv": 3.88
+ },
+ "GACDFSA066MSFRBPHI": {
+  "n": 703,
+  "first": "1968-05-01",
+  "last": "2026-11-01",
+  "lastv": 6.3
+ },
+ "NOCDFSA066MSFRBPHI": {
+  "n": 703,
+  "first": "1968-05-01",
+  "last": "2026-11-01",
+  "lastv": -0.4
+ },
+ "GACDINA066MSFRBNY": "ParserError('Error tokenizing data. C error: Expected 1 fields in line 6, saw 2\\n')",
+ "BSCICP03USM665S": {
+  "n": 889,
+  "first": "1950-01-01",
+  "last": "2024-01-01",
+  "lastv": 98.96989
+ },
+ "BSCICP02USM460S": {
+  "n": 922,
+  "first": "1950-01-01",
+  "last": "2026-10-01",
+  "lastv": 11.0
+ },
+ "NEWORDER": {
+  "n": 417,
+  "first": "1992-02-01",
+  "last": "2026-10-01",
+  "lastv": 89477.0
+ },
+ "AMTMNO": {
+  "n": 417,
+  "first": "1992-02-01",
+  "last": "2026-10-01",
+  "lastv": 685447.0
+ },
+ "TWEXB": {
+  "n": 1305,
+  "first": "1995-01-04",
+  "last": "2020-01-01",
+  "lastv": 128.6539
+ },
+ "TWEXMMTH": {
+  "n": 564,
+  "first": "1973-01-01",
+  "last": "2019-12-01",
+  "lastv": 91.8702
+ },
+ "VXOCLS": {
+  "n": 9002,
+  "first": "1986-01-02",
+  "last": "2021-09-23",
+  "lastv": 17.87
+ },
+ "IC4WSA": {
+  "n": 3123,
+  "first": "1967-01-28",
+  "last": "2026-11-28",
+  "lastv": 194000.0
+ },
+ "RETAIL": {
+  "n": 652,
+  "first": "1947-01-01",
+  "last": "2001-04-01",
+  "lastv": 275549.0
+ },
+ "RSXFS": {
+  "n": 418,
+  "first": "1992-01-01",
+  "last": "2026-10-01",
+  "lastv": 655299.0
+ },
+ "CUMFNS": {
+  "n": 946,
+  "first": "1948-01-01",
+  "last": "2026-10-01",
+  "lastv": 77.0513
+ },
+ "T5YIE": {
+  "n": 5986,
+  "first": "2003-01-02",
+  "last": "2026-12-07",
+  "lastv": 2.11
+ },
+ "EXHOSLUSM495S": {
+  "n": 13,
+  "first": "2025-10-01",
+  "last": "2026-10-01",
+  "lastv": 3750000.0
+ },
+ "HSN1F": {
+  "n": 766,
+  "first": "1963-01-01",
+  "last": "2026-10-01",
+  "lastv": 701.0
+ },
+ "CSUSHPINSA": {
+  "n": 477,
+  "first": "1987-01-01",
+  "last": "2026-09-01",
+  "lastv": 335.754
+ },
+ "TOTALSA": {
+  "n": 611,
+  "first": "1976-01-01",
+  "last": "2026-11-01",
+  "lastv": 16.213
+ },
+ "DCOILBRENTEU": {
+  "n": 9142,
+  "first": "1987-05-20",
+  "last": "2026-12-01",
+  "lastv": 98.28
+ },
+ "philly_csv": {
+  "code": 200,
+  "head": "\r\n<!DOCTYPE html>\r\n\r\n<html lang=\"en\">\r\n<head>\r\n    \r\n\r\n<title>Error - 404</title>\r\n<link rel=\"icon\" type=\"image/png\" href=\"/-/media/Project/FRBP/FRBP-Portal/Settings/favicon-196x196.png\" sizes=\"196x196\"/>\r\n<link rel=\"icon\" type=\"image/png\" href=\"/-/media/Project/FRBP/FRBP-Portal/Settings/favicon-128"
+ }
+}
