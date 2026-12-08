@@ -1,0 +1,527 @@
+{
+ "warnings": [],
+ "cards": {
+  "buffett": {
+   "value": 219.0,
+   "pctile": 99,
+   "period": "1947~ 월말",
+   "first": "1947-12-31",
+   "n_all": 400,
+   "alt": null,
+   "alt_first": null,
+   "note": "Wilshire 5000 지수 1포인트를 10억 달러로 근사(오차 있음). 수준보다 백분위·추세 괴리를 보세요. 1989년 이전은 연준 Z.1의 비금융기업 주식시가 ÷ GDP(분기)를 겹치는 기간의 비율로 맞춰 이어 붙였습니다(1947년부터, 겹치는 150분기 상관 0.987). 추세 괴리는 1971년부터의 추세로 계산합니다.",
+   "trend_gap": 23,
+   "tone": "부담",
+   "good": "low"
+  },
+  "feargreed": {
+   "value": 32.0,
+   "pctile": 29,
+   "period": "자체 계산 분포",
+   "first": "2020-10-01",
+   "n_all": 400,
+   "alt": [
+    "CNN (2020~)",
+    "자체 근사 (1930~)"
+   ],
+   "alt_first": "1930-06-30",
+   "note": "CNN 공식 값의 과거는 2020년 10월부터만 받을 수 있습니다. 그 전은 CNN과 비슷한 방식으로 이 앱이 직접 계산한 근사값으로 볼 수 있고(같은 차트에 섞지 않음), 백분위와 '같은 방향 읽기'도 이 근사값의 1930년부터 분포로 계산합니다.",
+   "trend_gap": null,
+   "tone": "부담",
+   "good": "high"
+  },
+  "m2": {
+   "value": 5.9,
+   "pctile": 41,
+   "period": "1960~ 전년비",
+   "first": "1960-01-01",
+   "n_all": 400,
+   "alt": null,
+   "alt_first": null,
+   "note": "M2 잔액(조 달러)의 1년 전 대비 증가율. 월 1회 발표(약 4주 늦음).",
+   "trend_gap": null,
+   "tone": "중립",
+   "good": "low"
+  },
+  "netliq": {
+   "value": 5.77,
+   "pctile": 77,
+   "period": "2002~",
+   "first": "2002-12-18",
+   "n_all": 400,
+   "alt": null,
+   "alt_first": null,
+   "note": "연준 총자산 − 재무부 현금(TGA) − 역레포. 늘면 시장에 풀린 돈이 많아지는 쪽.",
+   "trend_gap": null,
+   "tone": "우호적",
+   "good": "high"
+  },
+  "vix": {
+   "value": 23.3,
+   "pctile": 77,
+   "period": "1990~",
+   "first": "1990-01-02",
+   "n_all": 400,
+   "alt": null,
+   "alt_first": null,
+   "note": null,
+   "trend_gap": null,
+   "tone": null,
+   "good": null
+  },
+  "hy": {
+   "value": 3.55,
+   "pctile": 31,
+   "period": "Baa-10년 스프레드 1953~",
+   "first": "2023-12-08",
+   "n_all": 400,
+   "alt": [
+    "하이일드 (2023~)",
+    "Baa-10년 (1953~)"
+   ],
+   "alt_first": "1953-04-30",
+   "note": "하이일드 지수는 FRED에서 최근 3년치만 제공되어, 장기 비교는 Baa-10년 스프레드로 합니다. 1986년 이전은 같은 스프레드의 월평균(무디스 Baa 금리 − 10년 국채 금리)으로 이어 붙였습니다.",
+   "trend_gap": null,
+   "tone": "우호적",
+   "good": "low"
+  },
+  "rates": {
+   "value": 5.01,
+   "pctile": 46,
+   "period": "1962~",
+   "first": "1962-01-02",
+   "n_all": 400,
+   "alt": null,
+   "alt_first": null,
+   "note": null,
+   "trend_gap": null,
+   "tone": "중립",
+   "good": "low"
+  },
+  "real10y": {
+   "value": 2.9,
+   "pctile": 100,
+   "period": "2003~",
+   "first": "2003-01-02",
+   "n_all": 400,
+   "alt": null,
+   "alt_first": null,
+   "note": "물가를 뺀 금리. 오르면 성장주·금에 부담인 경우가 많습니다.",
+   "trend_gap": null,
+   "tone": "부담",
+   "good": "low"
+  },
+  "trend": {
+   "value": -2.0,
+   "pctile": 26,
+   "period": "1928~",
+   "first": "1928-10-17",
+   "n_all": 400,
+   "alt": null,
+   "alt_first": null,
+   "note": null,
+   "trend_gap": null,
+   "tone": "부담",
+   "good": "high"
+  },
+  "dollar": {
+   "value": 104.7,
+   "pctile": 77,
+   "period": "1971~",
+   "first": "1971-01-04",
+   "n_all": 400,
+   "alt": null,
+   "alt_first": null,
+   "note": "주요 6개 통화(유로·엔·파운드 등) 대비 달러지수(DXY). 오르면 해외 매출 비중 큰 기업에 부담. 연준 광의 지수는 2006년부터라 짧아서, 1971년부터 있는 이 지수로 백분위와 방향을 계산합니다.",
+   "trend_gap": null,
+   "tone": "부담",
+   "good": "low"
+  },
+  "copper_gold": {
+   "value": 1.48,
+   "pctile": 4,
+   "period": "1980~ 월평균",
+   "first": "1980-02-29",
+   "n_all": 400,
+   "alt": null,
+   "alt_first": null,
+   "note": "경기에 민감한 구리를 안전자산 금으로 나눈 값(×1000). 오르면 경기 낙관, 내리면 경기 걱정 쪽. 2000년 이전은 실제 월평균 가격(구리 IMF, 금 세계은행)으로 이어 붙였습니다. 겹치는 202개월에서 두 자료는 거의 같게 움직였습니다(상관 0.999, 차이는 보통 0% 안팎).",
+   "trend_gap": null,
+   "tone": "우호적",
+   "good": "low"
+  }
+ },
+ "econ": {
+  "A191RL1Q225SBEA": {
+   "value": 4.3,
+   "pctile": 68,
+   "pfrom": "1947",
+   "first": "1947-04-01",
+   "ref": "2026년 3분기",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "GDPNOW": {
+   "value": 3.1,
+   "pctile": 72,
+   "pfrom": "2011",
+   "first": "2011-07-01",
+   "ref": "2026년 4분기",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "INDPRO": {
+   "value": 1.66,
+   "pctile": 39,
+   "pfrom": "1920",
+   "first": "1920-01-01",
+   "ref": "2026년 10월",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "RSAFS": {
+   "value": 6.82,
+   "pctile": 63,
+   "pfrom": "1948",
+   "first": "1948-01-31",
+   "ref": "2026년 10월",
+   "missing": null,
+   "err": null,
+   "note": "1992년 이전 자료는 인구조사국의 옛 소매판매 통계(2001년까지 발표)입니다(1947년부터 이어 붙임). 백분위는 이어 붙인 전체 기간의 월말 값으로 계산합니다. 겹치는 112개월에서 두 자료는 거의 같게 움직였습니다(상관 0.999)."
+  },
+  "CFNAI": {
+   "value": -0.06,
+   "pctile": 39,
+   "pfrom": "1967",
+   "first": "1967-03-01",
+   "ref": "2026년 10월",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "UMCSENT": {
+   "value": 48.0,
+   "pctile": 0,
+   "pfrom": "1952",
+   "first": "1952-11-01",
+   "ref": "2026년 10월",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "CPIAUCSL": {
+   "value": 3.72,
+   "pctile": 67,
+   "pfrom": "1948",
+   "first": "1948-01-01",
+   "ref": "2026년 9월",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "CPILFESL": {
+   "value": 2.57,
+   "pctile": 45,
+   "pfrom": "1958",
+   "first": "1958-01-01",
+   "ref": "2026년 9월",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "PCEPI": {
+   "value": 3.84,
+   "pctile": 71,
+   "pfrom": "1960",
+   "first": "1960-01-01",
+   "ref": "2026년 10월",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "PCEPILFE": {
+   "value": 3.26,
+   "pctile": 63,
+   "pfrom": "1960",
+   "first": "1960-01-01",
+   "ref": "2026년 10월",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "T10YIE": {
+   "value": 2.12,
+   "pctile": 39,
+   "pfrom": "2003",
+   "first": "2003-01-02",
+   "ref": "2026-12-07",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "DCOILWTICO": {
+   "value": 86.72,
+   "pctile": 93,
+   "pfrom": "1946",
+   "first": "1946-01-31",
+   "ref": "2026-12-01",
+   "missing": null,
+   "err": null,
+   "note": "1986년 이전 자료는 WTI 월평균 현물가격입니다(1946년부터 이어 붙임). 백분위는 이어 붙인 전체 기간의 월말 값으로 계산합니다. 겹치는 491개월에서 두 자료는 거의 같게 움직였습니다(상관 1.000)."
+  },
+  "HOUST": {
+   "value": 1309.0,
+   "pctile": 34,
+   "pfrom": "1959",
+   "first": "1959-01-01",
+   "ref": "2026년 10월",
+   "missing": null,
+   "err": null,
+   "note": "새로 짓기 시작한 집 수(계절조정 연율). 금리에 민감해 경기보다 먼저 꺾이는 경우가 많았습니다."
+  },
+  "PERMIT": {
+   "value": 1297.0,
+   "pctile": 41,
+   "pfrom": "1960",
+   "first": "1960-01-01",
+   "ref": "2026년 10월",
+   "missing": null,
+   "err": null,
+   "note": "착공보다 한두 달 앞서는 경향이 있는 허가 건수(계절조정 연율)."
+  },
+  "GACDFSA066MSFRBPHI": {
+   "value": 6.3,
+   "pctile": 40,
+   "pfrom": "1968",
+   "first": "1968-05-01",
+   "ref": "2026년 11월",
+   "missing": null,
+   "err": null,
+   "note": "ISM 제조업 PMI는 유료 자료라 쓰지 못해, 무료로 공개되고 ISM과 비슷하게 움직이는 필라델피아 연준 제조업 경기 조사(현재 경기 지수)를 대신 씁니다. 0보다 크면 좋아졌다는 응답이 더 많다는 뜻입니다. 같은 지역 조사라 미국 전체와 다를 때가 있습니다."
+  },
+  "UNRATE": {
+   "value": 4.0,
+   "pctile": 17,
+   "pfrom": "1948",
+   "first": "1948-01-01",
+   "ref": "2026년 11월",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "PAYEMS": {
+   "value": -6.0,
+   "pctile": 21,
+   "pfrom": "1939",
+   "first": "1939-02-01",
+   "ref": "2026년 11월",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "ICSA": {
+   "value": 181.0,
+   "pctile": 0,
+   "pfrom": "1967",
+   "first": "1967-01-07",
+   "ref": "2026-11-28",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "JTSJOL": {
+   "value": 7.74,
+   "pctile": 87,
+   "pfrom": "2000",
+   "first": "2000-12-01",
+   "ref": "2026년 10월",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "SAHMREALTIME": {
+   "value": -0.03,
+   "pctile": 28,
+   "pfrom": "1959",
+   "first": "1959-12-01",
+   "ref": "2026년 11월",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "DFEDTARU": {
+   "value": 4.0,
+   "pctile": 51,
+   "pfrom": "1982",
+   "first": "1982-09-30",
+   "ref": "2026-12-07",
+   "missing": null,
+   "err": null,
+   "note": "2008년 이전 자료는 범위가 아닌 하나의 목표금리(2008년 12월까지)입니다(1982년부터 이어 붙임). 백분위는 이어 붙인 전체 기간의 월말 값으로 계산합니다."
+  },
+  "DGS2": {
+   "value": 4.79,
+   "pctile": 52,
+   "pfrom": "1976",
+   "first": "1976-06-01",
+   "ref": "2026-12-04",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "DGS10": {
+   "value": 5.01,
+   "pctile": 46,
+   "pfrom": "1962",
+   "first": "1962-01-02",
+   "ref": "2026-12-04",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "DFII10": {
+   "value": 2.9,
+   "pctile": 100,
+   "pfrom": "2003",
+   "first": "2003-01-02",
+   "ref": "2026-12-04",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "T10Y3M": {
+   "value": 0.64,
+   "pctile": 27,
+   "pfrom": "1982",
+   "first": "1982-01-04",
+   "ref": "2026-12-07",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "MORTGAGE30US": {
+   "value": 7.21,
+   "pctile": 50,
+   "pfrom": "1971",
+   "first": "1971-04-02",
+   "ref": "2026-12-03",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "M2SL": {
+   "value": 5.89,
+   "pctile": 41,
+   "pfrom": "1960",
+   "first": "1960-01-01",
+   "ref": "2026년 10월",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "WALCL": {
+   "value": 6.74,
+   "pctile": 78,
+   "pfrom": "2002",
+   "first": "2002-12-18",
+   "ref": "2026-12-02",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "WRESBAL": {
+   "value": 2.91,
+   "pctile": 75,
+   "pfrom": "2002",
+   "first": "2002-12-18",
+   "ref": "2026-12-02",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "RRPONTSYD": {
+   "value": 0.69,
+   "pctile": 12,
+   "pfrom": "2003",
+   "first": "2003-02-07",
+   "ref": "2026-12-07",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "WTREGEN": {
+   "value": 0.96,
+   "pctile": 95,
+   "pfrom": "2002",
+   "first": "2002-12-18",
+   "ref": "2026-12-02",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "NETLIQ": {
+   "value": 5.77,
+   "pctile": 77,
+   "pfrom": "2002",
+   "first": "2002-12-18",
+   "ref": "2026-12-02",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "NFCI": {
+   "value": -0.41,
+   "pctile": 48,
+   "pfrom": "1971",
+   "first": "1971-01-08",
+   "ref": "2026-11-27",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "BAA10Y": {
+   "value": 1.52,
+   "pctile": 31,
+   "pfrom": "1953",
+   "first": "1953-04-30",
+   "ref": "2026-12-03",
+   "missing": null,
+   "err": null,
+   "note": "1986년 이전 자료는 같은 스프레드의 월평균(무디스 Baa 금리 − 10년 국채 금리)입니다(1953년부터 이어 붙임). 백분위는 이어 붙인 전체 기간의 월말 값으로 계산합니다."
+  },
+  "STLFSI4": {
+   "value": -0.14,
+   "pctile": 56,
+   "pfrom": "1993",
+   "first": "1993-12-31",
+   "ref": "2026-11-27",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "DRTSCILM": {
+   "value": 1.7,
+   "pctile": 53,
+   "pfrom": "1990",
+   "first": "1990-04-01",
+   "ref": "2026년 4분기",
+   "missing": null,
+   "err": null,
+   "note": null
+  },
+  "DTWEXBGS": {
+   "value": 124.59,
+   "pctile": 97,
+   "pfrom": "2006",
+   "first": "2006-01-02",
+   "ref": "2026-12-04",
+   "missing": null,
+   "err": null,
+   "note": null
+  }
+ },
+ "headline": "성장 견조(GDP +4.3%), 물가 높음(근원 PCE 3.3%), 연준 인상 중(기준금리 4.00%, 실질 +0.7%p), 유동성 완만 확대(M2 +5.9%), 신용 양호(NFCI -0.41)"
+}
