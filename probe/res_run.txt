@@ -1,0 +1,60 @@
+  big_generic VOO -> ok (75s)
+  start big_generic EWJ
+  big_generic VEA -> ok (71s)
+  start big_generic MCHI
+  big_generic SCHD -> ok (74s)
+  start big_generic INDA
+  big_generic IWM -> ok (75s)
+  start big_generic VGK
+  big_generic EWJ -> ok (70s)
+  start big_generic EWY
+  big_generic INDA -> ok (70s)
+  start big_generic EWT
+  big_generic MCHI -> ok (71s)
+  start big_generic XLE
+  big_generic VGK -> ok (72s)
+  start big_generic XLV
+  big_generic EWY -> ok (69s)
+  start big_generic XLF
+  big_generic EWT -> ok (69s)
+  start big_generic SHLD
+  big_generic XLE -> ok (70s)
+  start big_generic TLT
+  big_generic XLV -> ok (70s)
+  start big_generic GLDM
+  big_generic XLF -> ok (71s)
+  start big_generic GDE
+  big_generic SHLD -> ok (72s)
+  start big_generic RSST
+  big_generic TLT -> ok (72s)
+  start big_generic DBMF
+  big_generic GDE -> ok (66s)
+  big_generic GLDM -> ok (72s)
+  big_generic RSST -> ok (42s)
+  big_generic DBMF -> ok (42s)
+  start finalize SOXL USD SOXX TQQQ QLD QQQM VOO SCHD IWM VEA EWJ MCHI INDA VGK EWY EWT XLE XLV XLF SHLD TLT GLDM GDE RSST DBMF
+  finalize SOXL USD SOXX TQQQ QLD QQQM VOO SCHD IWM VEA EWJ MCHI INDA VGK EWY EWT XLE XLV XLF SHLD TLT GLDM GDE RSST DBMF -> ok (37s)
+  start touch_tables 
+  touch_tables  -> ok (3s)
+  start sensitivity 
+  sensitivity  -> ok (227s)
+  start build_report 
+  build_report  -> ok (1s)
+  start big2 
+  big2  -> ok (1s)
+  start big3 
+  big3  -> ok (1s)
+  start components 
+  components  -> ok (1s)
+  start sent_events 
+  sent_events  -> ok (1s)
+  start integrate 
+  integrate  -> ok (7s)
+  start presets 
+  presets  -> ok (6s)
+  start outlook 
+  outlook  -> ok (25s)
+  start score 
+  score  -> ok (5s)
+published 25 tickers to work/site_new
+done
