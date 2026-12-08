@@ -113,7 +113,7 @@ def own_feargreed():
     comp["모멘텀(S&P500 125일선 이격)"] = c / c.rolling(125).mean() - 1
     v = vix["Close"].reindex(c.index).ffill(); comp["변동성(VIX vs 50일 평균, 역)"] = -(v / v.rolling(50).mean() - 1)
     hy = fred("BAMLH0A0HYM2"); baa = fred("BAA10Y")
-    sp = hy if (hy is not None and len(hy) > 500) else baa
+    sp = hy if (hy is not None and len(hy) > 2600) else baa          # FRED 하이일드는 이제 3년치뿐 → 긴 Baa-10년 스프레드로(2026-12-08 검토)
     if sp is not None: comp["신용(스프레드, 역)"] = -sp.reindex(c.index).ffill()
     if tlt is not None:
         tc = tlt["Close"].reindex(c.index).ffill(); comp["안전자산 수요(주식-국채 20일 수익률 차)"] = c.pct_change(20) - tc.pct_change(20)
