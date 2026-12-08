@@ -80,14 +80,30 @@ def buffett():
     r = (w / gd * 100).dropna()
     r = r[r.index >= "1971-01-01"]
     m = r.resample("ME").last().dropna()
-    t = np.arange(len(m)); b = np.polyfit(t, np.log(m.values), 1)
-    gap = float(np.exp(np.log(m.values[-1]) - (b[0] * t[-1] + b[1])) - 1) * 100
-    z1 = fred("NCBEILQ027S"); cross = None
+    z1 = fred("NCBEILQ027S"); cross = None; ext = None
+    try:          # 윌셔 자료(1989~) 이전은 연준 Z.1 비금융기업 주식시가 ÷ GDP(1945~, 분기)를 겹치는 기간의 비율로 맞춰 잇는다(실제 자료끼리만)
+        if z1 is not None and len(z1) > 100:
+            zq = (z1 / 1000.0 / gdp * 100).dropna(); zq.index = zq.index + pd.offsets.QuarterEnd(0)
+            wq = (w.resample("QE").last() / gdp.set_axis(gdp.index + pd.offsets.QuarterEnd(0)).reindex(w.resample("QE").last().index) * 100).dropna()
+            both = pd.DataFrame({"w": wq, "z": zq}).dropna()
+            if len(both) >= 40:
+                k = float((both["w"] / both["z"]).median()); c = float(np.log(both["w"]).corr(np.log(both["z"])))
+                head = zq[zq.index < m.index[0]] * k
+                if c >= 0.97 and len(head) >= 20:
+                    hm = head.resample("ME").last().ffill()
+                    hm = hm[hm.index < m.index[0]]
+                    ext = dict(since=int(hm.index[0].year), joined=m.index[0].strftime("%Y-%m"), overlap=int(len(both)), corr=round(c, 3))
+                    m = pd.concat([hm, m])
+    except Exception:
+        ext = None
+    mt = m[m.index >= "1971-01-01"]          # 추세선은 처음 설계대로 1971년부터로
+    t = np.arange(len(mt)); b = np.polyfit(t, np.log(mt.values), 1)
+    gap = float(np.exp(np.log(mt.values[-1]) - (b[0] * t[-1] + b[1])) - 1) * 100
     if z1 is not None and len(z1):
         zz = z1.iloc[-1] / 1000.0 / gdp.reindex([z1.index[-1]]).ffill().iloc[-1] * 100 if z1.index[-1] in gdp.index else None
         if zz is not None and np.isfinite(zz):
             cross = dict(name="연준 Z.1 비금융기업 주식시가 ÷ GDP", value=f"{zz:.0f}%", asof=z1.index[-1].strftime("%Y-%m"))
-    return r, m, gap, cross
+    return r, m, gap, cross, ext
 
 def own_feargreed():
     """CNN 방식에 가까운 자체 계산(근사): 항목별로 최근 5년 백분위를 0~100점으로 바꿔 평균."""
@@ -97,7 +113,7 @@ def own_feargreed():
     comp["모멘텀(S&P500 125일선 이격)"] = c / c.rolling(125).mean() - 1
     v = vix["Close"].reindex(c.index).ffill(); comp["변동성(VIX vs 50일 평균, 역)"] = -(v / v.rolling(50).mean() - 1)
     hy = fred("BAMLH0A0HYM2"); baa = fred("BAA10Y")
-    sp = hy if (hy is not None and len(hy) > 500) else baa
+    sp = hy if (hy is not None and len(hy) > 2600) else baa          # FRED 하이일드는 이제 3년치뿐 → 긴 Baa-10년 스프레드로(2026-12-08 검토)
     if sp is not None: comp["신용(스프레드, 역)"] = -sp.reindex(c.index).ffill()
     if tlt is not None:
         tc = tlt["Close"].reindex(c.index).ffill(); comp["안전자산 수요(주식-국채 20일 수익률 차)"] = c.pct_change(20) - tc.pct_change(20)
@@ -108,6 +124,8 @@ def own_feargreed():
         s = s.dropna()
         sc[k] = s.rolling(1260, min_periods=500).apply(lambda a: (a[:-1] < a[-1]).mean() * 100, raw=True)
     df = pd.DataFrame(sc).dropna(how="all")
+    # 항목이 3개 이상 있는 날만 쓴다(2026-12-08 검토: 1990년 이전은 모멘텀 하나뿐이라 '공포탐욕'이라 부를 수 없었음)
+    df = df[df.notna().sum(axis=1) >= 3]
     tot = df.mean(axis=1, skipna=True).dropna()
     return tot, {k: (None if pd.isna(df[k].iloc[-1]) else int(round(df[k].iloc[-1]))) for k in df.columns}
 
@@ -115,9 +133,14 @@ def build():
     R = cfg("rules_text.yaml"); cards = []; warn = []; _SIG.clear()
     # 1 버핏지수
     try:
-        r, m, gap, cross = buffett()
-        cards.append(_card("buffett", "버핏지수", r, "%", m, R, f"{m.index[0].year}~ 월말", digits=0,
-                           extra=dict(trend_gap_pct=int(round(gap)), cross_check=cross, note="Wilshire 5000 지수 1포인트를 10억 달러로 근사(오차 있음). 수준보다 백분위·추세 괴리를 보세요.")))
+        r, m, gap, cross, ext = buffett()
+        note = "Wilshire 5000 지수 1포인트를 10억 달러로 근사(오차 있음). 수준보다 백분위·추세 괴리를 보세요."
+        if ext:
+            note += (f" {ext['joined'][:4]}년 이전은 연준 Z.1의 비금융기업 주식시가 ÷ GDP(분기)를 겹치는 기간의 비율로 맞춰 이어 붙였습니다"
+                     f"({ext['since']}년부터, 겹치는 {ext['overlap']}분기 상관 {ext['corr']:.3f}). 추세 괴리는 1971년부터의 추세로 계산합니다.")
+        d = _card("buffett", "버핏지수", r, "%", m, R, f"{m.index[0].year}~ 월말", digits=0, extra=dict(trend_gap_pct=int(round(gap)), cross_check=cross, note=note))
+        if ext: d["series"]["all"] = series_pack(pd.concat([m, r.iloc[-1:]]) if r.index[-1] > m.index[-1] else m, 2)["all"]
+        cards.append(d)
     except Exception as e:
         warn.append(f"버핏지수 계산 실패: {type(e).__name__}")
     # 2 공포탐욕
@@ -140,6 +163,10 @@ def build():
             hist = tot if own is not None else s
             d = _card("feargreed", "공포탐욕지수", s, "점", hist, R, "자체 계산 분포", digits=0, value=cnn[0])
             d.update(source="CNN", own_calc=None if own is None else int(round(tot.iloc[-1])), components=None if own is None else comps)
+            if own is not None and len(tot) > len(s):          # CNN 공식 과거는 2021년부터만 받을 수 있어, 더 긴 자체 근사값을 따로(섞지 않고) 보여 준다
+                d.update(alt_series=series_pack(tot, 1), alt_labels=[f"CNN ({s.index[0].year}~)", f"자체 근사 ({tot.index[0].year}~)"], alt_unit="점",
+                         note=f"CNN 공식 값은 {s.index[0].year}년 {s.index[0].month}월부터 받아 옵니다(2020년 중반 이전은 CNN이 주지 않음). 그 전은 CNN과 비슷한 방식으로 이 앱이 직접 계산한 근사값으로 볼 수 있고"
+                              f"(같은 차트에 섞지 않음), 백분위와 '같은 방향 읽기'도 이 근사값의 {tot.index[0].year}년부터 분포로 계산합니다.")
             d["pctile"] = None if own is None else d["pctile"]
             d["band"] = "극단" if cnn[0] <= 25 or cnn[0] >= 75 else ("낮음" if cnn[0] < 45 else ("높음" if cnn[0] > 55 else "보통"))
             cards.append(d)
@@ -174,6 +201,8 @@ def build():
         d = _card("hy", "하이일드 스프레드", hy if hy is not None else baa, "%p", hb, R, f"Baa-10년 스프레드 {hb.index[0].year}~", digits=2)
         d["pctile"] = None if p is None else int(round(p)); bd = band(p, R); d["band"] = R["band_words"][bd]; d["band_key"] = bd; d["text"] = R["cards"]["hy"][bd]
         d["baa10y"] = round(float(baa.iloc[-1]), 2); d["note"] = "하이일드 지수는 FRED에서 최근 3년치만 제공되어, 장기 비교는 Baa-10년 스프레드로 합니다." + more
+        if hy is not None and len(hb) > 0 and hb.index[0] < hy.index[0] - pd.DateOffset(years=5):          # 긴 추이는 Baa-10년 스프레드로 따로 본다
+            d.update(alt_series=series_pack(hb, 2), alt_labels=[f"하이일드 ({hy.index[0].year}~)", f"Baa-10년 ({hb.index[0].year}~)"], alt_unit="%p")
         cards.append(d)
     except Exception as e:
         warn.append(f"하이일드 실패: {type(e).__name__}")
