@@ -99,6 +99,10 @@ def items():
                                  + (f"물가를 빼지 않은 가격이라 백분위는 {s.index[0].year}년부터의 값으로만 계산합니다." if it["ext"].get("pct") == "base" else "백분위는 이어 붙인 전체 기간의 월말 값으로 계산합니다.")
                                  + (f" 겹치는 {xinfo['overlap']}개월에서 두 자료는 거의 같게 움직였습니다(상관 {xinfo['corr']:.3f})." if "corr" in xinfo else ""))
                 if notes: row["note"] = " ".join(notes)
+                if it["id"] == "DFEDTARU":                 # 기준금리는 목표 범위(하단~상단)로 보여 준다(2026-12 검토 B5-4)
+                    lo = fred("DFEDTARL")
+                    if lo is not None and len(lo) and abs((lo.index[-1] - s.index[-1]).days) <= 7:
+                        row["range"] = [round(float(lo.iloc[-1]), 2), round(v, 2)]; row["name"] = "기준금리 (목표 범위)"
                 rows.append(row); flat[it["id"]] = (row, s, it)
             except Exception as e:
                 rows.append(dict(id=it["id"], name=it["name"], missing=True, error=type(e).__name__))
@@ -123,7 +127,7 @@ def headline(flat, rec):
         s = f[1]; ch6 = float(s.iloc[-1] - s.loc[: s.index[-1] - pd.DateOffset(months=6)].iloc[-1]) if len(s) > 200 else 0.0
         core = p[0]["value"] if p else None; real = None if core is None else f[0]["value"] - core
         st = "인상 중" if ch6 > 0 else ("인하 중" if ch6 < 0 else "동결")
-        parts.append(dict(axis="정책", state=st, evidence=f"기준금리 {f[0]['value']:.2f}%" + ("" if real is None else f", 실질 {real:+.1f}%p")))
+        parts.append(dict(axis="정책", state=st, evidence=(f"기준금리 {f[0]['range'][0]:.2f}~{f[0]['range'][1]:.2f}%" if f[0].get("range") else f"기준금리 상단 {f[0]['value']:.2f}%") + ("" if real is None else f", 실질 {real:+.1f}%p")))
     m = flat.get("M2SL")
     if m:
         v = m[0]["value"]; st = "확대" if v >= 6 else ("완만 확대" if v >= 2 else ("정체" if v >= 0 else "축소"))
@@ -205,6 +209,15 @@ def calendar():
     ev = sorted({(e["date"], e["event"]): e for e in ev}.values(), key=lambda e: e["date"])[:12]
     return ev, stale
 
+def _preset_p_rec():
+    """SOXL 대단위급 계산(중립 가정)에 실제로 쓰는 침체 확률(%). 프로빗이 검증을 통과하지 못하면 이 값을 쓴다."""
+    try:
+        import yaml
+        A = yaml.safe_load(open(os.path.join(S.ROOT, "config", "assumptions.yaml"), encoding="utf-8"))
+        return int(round(A["presets"]["neutral"]["p_rec"]*100))
+    except Exception:
+        return None
+
 def build():
     groups, flat = items()
     rec = None
@@ -224,7 +237,10 @@ def build():
     reg["recession"] = dict(probit=None if rec is None else int(round(rec["p_now"] * 100)), probit_adopted=None if rec is None else rec["adopted"],
                             sahm=None if not sahm else sahm[0]["value"], sahm_trigger=bool(sahm and sahm[0]["value"] >= 0.5),
                             curve_10y3m=None if not curve else curve[0]["value"],
-                            note="앞으로 12개월 안 침체 확률(금리차·Baa 스프레드·실업률 변화·금융여건 프로빗). 삼의 법칙 0.5 이상이면 침체 신호.")
+                            note="앞으로 12개월 안 침체 확률(금리차·Baa 스프레드·실업률 변화·금융여건 프로빗). 삼의 법칙 0.5 이상이면 침체 신호.",
+                            preset_p_rec=_preset_p_rec(),
+                            brier=None if rec is None or rec.get("brier") is None else round(float(rec["brier"]), 3),
+                            brier_base=None if rec is None or rec.get("brier_base") is None else round(float(rec["brier_base"]), 3))
     recent = [(r, s, it) for r, s, it in flat.values() if stale_days(r["obs_date"]) is not None and (S.ASOF - pd.Timestamp(r["obs_date"])).days <= 45]
     recent.sort(key=lambda x: -abs(x[0]["z"]))
     changes = [dict(text=f"{r['name']} {r['value']}{r['unit']} (직전 {r['prev']}{r['unit']}, 변화가 과거 변동폭의 {abs(r['z']):.1f}배)", sigma=abs(r["z"]), id=r["id"])

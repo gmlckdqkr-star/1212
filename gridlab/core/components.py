@@ -6,14 +6,15 @@
 import sys, json
 from .. import settings as S
 import numpy as np, pandas as pd
-from . import gridlib as gl
+from . import gridlib as gl, cycle_state as cs_
 OUT = S.OUT
-U = gl.build_underlyings()["SEMI"]["idx"]; px = U*137.60/U.iloc[-1]
-ASOF = S.ASOF; PEAK_DATE = pd.Timestamp("2026-06-22")
-PEAK_CLOSE = float(px.loc[:"2026-06-22"].iloc[-1]); LOW_CLOSE = float(px.loc["2026-06-22":].min())
-EDGES = np.array([118, 105, 92, 80, 65.0])
-DATE_EDGES = [pd.Timestamp(x) for x in ("2027-02-28", "2027-05-31", "2027-08-31", "2027-12-31", "2028-06-30")]
-def lbin(level): return int(np.searchsorted(-EDGES, -level, side="left"))                 # 0: >=118 ... 5: <65
+CS = cs_.get()                                             # 사이클 상태(기준일 자료): 대고점 날짜, SOXX 환산 고점·저점 종가, 구간 경계
+px = cs_.soxx_px()                                          # 반도체 기초지수를 기준일 SOXX 종가로 환산
+ASOF = S.ASOF; PEAK_DATE = pd.Timestamp(CS["top_date"])
+PEAK_CLOSE = CS["soxx_peak_close"]; LOW_CLOSE = CS["soxx_low_close"]; LOW_CLOSE_DATE = CS["soxx_low_close_date"]
+EDGES = np.array(CS["soxx_edges"])
+DATE_EDGES = cs_.date_edges()
+def lbin(level): return int(np.searchsorted(-EDGES, -level, side="left"))                 # 0: 첫 경계 이상 ... 5: 마지막 경계 미만
 def dbin(date): return int(np.searchsorted(np.array(DATE_EDGES, dtype="datetime64[ns]"), np.datetime64(pd.Timestamp(date)), side="left"))
 def freq(idx, w=None, k=6):
     idx = np.asarray(idx); w = np.ones(len(idx)) if w is None else np.asarray(w, dtype=float); w = w/w.sum()
@@ -39,7 +40,7 @@ res["level"]["2"] = dict(vec=smooth(raw, 3).round(1).tolist(), raw=raw.round(1).
 print("수준②", res["level"]["2"]["raw"], "->", res["level"]["2"]["vec"])
 
 # ---------- 수준 ③ / 시점 ③: 3배 ETF 유사국면(big_analog_instances.csv; 현재 약세장 제외)
-A = pd.read_csv(f"{OUT}/big_analog_instances.csv"); A = A[A["top_date"] < "2026-01-01"].copy(); A["held"] = A["held"].astype(str) == "True"
+A = pd.read_csv(f"{OUT}/big_analog_instances.csv"); A = A[A["top_date"] < CS["top_date"]].copy(); A["held"] = A["held"].astype(str) == "True"
 fin = A[A["held"]].set_index("top_date")["soxx_dd_at_low"]
 A["further_soxx"] = (1 + A["top_date"].map(fin)/100.0)/(1 + A["soxx_dd_at_low"]/100.0) - 1
 A["level"] = LOW_CLOSE*(1 + A["further_soxx"]); A["lb"] = [lbin(x) for x in A["level"]]
@@ -63,7 +64,7 @@ for dt, z in zl.items():
     for h in (0.25, 0.5):
         v = float(np.exp(a + b*(x[-1] + h) + z*sd)); lv.append(v); det.append(dict(low=dt, z=round(z, 2), horizon_months=int(h*12), soxx_level=round(v, 1)))
 raw = freq([lbin(v) for v in lv])
-res["level"]["4"] = dict(vec=smooth(raw, 3).round(1).tolist(), raw=raw.round(1).tolist(), detail=det, z_now=float(z_at("2026-12-04")), z_at_low=float(z_at("2026-11-20")), sd=float(sd), trend_pct=float((np.exp(b)-1)*100),
+res["level"]["4"] = dict(vec=smooth(raw, 3).round(1).tolist(), raw=raw.round(1).tolist(), detail=det, z_now=float(z_at(ASOF)), z_at_low=float(z_at(LOW_CLOSE_DATE)), sd=float(sd), trend_pct=float((np.exp(b)-1)*100),
                          rule="최근 4회 대바닥(2018·2020·2022·2025)의 10년 추세채널 z값(-1.2~-3.4)을 현재 채널의 3·6개월 뒤 가격으로 환산")
 print("수준④ z", {k: round(v, 2) for k, v in zl.items()}, "levels", np.round(lv, 0), "raw", raw.round(1), "->", res["level"]["4"]["vec"])
 
@@ -72,7 +73,7 @@ el = (ASOF - PEAK_DATE).days/30.4375
 D2 = B[B["months"] > el].copy(); D2["bottom_date"] = [add_months(PEAK_DATE, m) for m in D2["months"]]
 raw = freq([dbin(x) for x in D2["bottom_date"]])
 res["date"]["2"] = dict(vec=smooth(raw, 2).round(1).tolist(), raw=raw.round(1).tolist(), durations_months=B["months"].round(1).tolist(), elapsed=round(el, 1), implied_dates=[str(x.date()) for x in D2["bottom_date"]],
-                        rule="과거 대약세장 7회의 지속기간 중 현재 경과(%.1f개월)보다 긴 %d회를 6/22 고점에 더함" % (el, len(D2)))
+                        rule="과거 대약세장 7회의 지속기간 중 현재 경과(%.1f개월)보다 긴 %d회를 %s 고점에 더함" % (el, len(D2), CS["top_date"]))
 print("시점② durations", B["months"].round(1).tolist(), "implied", res["date"]["2"]["implied_dates"], "raw", raw.round(1), "->", res["date"]["2"]["vec"])
 
 # ---------- 시점 ④: 매출 전년비 정점 -> SOX 저점 시차 (wsts3.py 표의 'SOX bottom months after YoY peak' 7개 사이클), 정점=2026-10(최신치가 최고) 가정

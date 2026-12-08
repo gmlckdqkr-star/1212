@@ -184,10 +184,10 @@ def quarterly_up(t, r):
                    rise_pct=round(st["U_rise"] * 100), since=st["U_trough_date"], confirm_down_pct=round(st["confirm_down_pct"] * 100)),
         p_top_in=dict(value=p100(T["p_hold"]), path_model=p100(T["p_hold_M1"])),
         p_bottom_in=None,
-        top=dict(rank=_rank(T["cells"], "top"), p80_price=[sig(T["price_q"]["0.1"]), sig(T["price_q"]["0.9"])],
+        top=dict(rank=_rank(T["cells"], "top"), p80_price=[sig(T["price_q"]["0.1"]), sig(T["price_q"]["0.9"])], p50_price=_q(T["price_q"], "0.25", "0.75"),
                  p80_when=None if not T.get("newhigh_t_q") else span(T["newhigh_t_q"]["0.1"], T["newhigh_t_q"]["0.9"]),
                  median_price=sig(T["price_q"]["0.5"]), median_when=None),
-        bottom=dict(rank=_rank(B["cells"], "bottom"), p80_price=[sig(B["all_price_q"]["0.1"]), sig(B["all_price_q"]["0.9"])],
+        bottom=dict(rank=_rank(B["cells"], "bottom"), p80_price=[sig(B["all_price_q"]["0.1"]), sig(B["all_price_q"]["0.9"])], p50_price=_q(B["all_price_q"], "0.25", "0.75"),
                     p80_when=span(B["t_q"]["0.1"], B["t_q"]["0.9"]), median_price=sig(B["all_price_q"]["0.5"]), median_when=xun(B["t_q"]["0.5"])),
         fair=_fair(t), methods=dict(path_model=dict(note="상승 파동 상태는 경로모형만 사용(순차 검증 대상 아님)")), uncertain=True)
     _ladder_cycles(t, out)
@@ -249,12 +249,13 @@ def quarterly(t):
                          close_basis=p100(B["p_hold_close_M1"]), before_calib=p100(B.get("p_hold_ref_method", B["p_hold"])), calib_method=B.get("calib_method")),
         bottom=dict(rank=_rank(B["cells"], "bottom"),
                     p80_price=_cal_interval(B["all_price_q"], fam, "bottom_price")[0], p80_calib=_cal_interval(B["all_price_q"], fam, "bottom_price")[1], newlow_p80_price=_q(B["newlow_price_q"]),
+                    p50_price=_q(B["all_price_q"], "0.25", "0.75"), newlow_p50_price=_q(B["newlow_price_q"], "0.25", "0.75"),
                     newlow_p80_when=span(B["newlow_t_q"]["0.1"], B["newlow_t_q"]["0.9"]), newlow_median_when=xun(B["newlow_t_q"]["0.5"]),
                     confirm_p80_when=span(B["conf_t_q"]["0.1"], B["conf_t_q"]["0.9"])),
         top=dict(rank=_rank(T["cells"], "top"), p80_price=_cal_interval(T["price_q"], fam, "top_price_mix" if T["w_M4"] > 0 else "top_price_M1")[0],
                  p80_calib=_cal_interval(T["price_q"], fam, "top_price_mix" if T["w_M4"] > 0 else "top_price_M1")[1], p80_when=span(T["t_q"]["0.1"], T["t_q"]["0.9"]),
                  median_price=sig(T["price_q"]["0.5"]), median_when=xun(T["t_q"]["0.5"]), p_above_prior_top=p100(T["p_above_prior_top"]),
-                 prior_top=sig(peak), p_below_now=p100(T["p_below_now"])),
+                 prior_top=sig(peak), p_below_now=p100(T["p_below_now"]), p50_price=_q(T["price_q"], "0.25", "0.75")),
         fair=None if gf is None else dict(lo=sig(gf["fair_lo"]), mid=sig(gf["fair_mid"]), hi=sig(gf["fair_hi"]), gap_pct=round(gf["gap_pct"]),
                                           methods={k: sig(v) for k, v in gf["comp"].items()}, vol_band=[sig(x) for x in gf["vol_band"]],
                                           spread_ratio=round(gf["max_method"] / max(gf["min_method"], 1e-9), 1)),
@@ -292,9 +293,9 @@ def big_generic(g):
     """big_generic.py 결과(SOXL 외 8종목) → 화면용. phase 0 = 하락 중(대바닥 대기), 1 = 상승 중(대고점 대기)."""
     ph = g["phase"]; st = g["state"]
     def by_date(rows): return [dict(date=x["date"], p=int(round(x["p"]))) for x in rows]
-    bottom = dict(rank=_rank(g["bottom_cells"], "bottom"), p80_price=[sig(g["bottom_q"]["10"]), sig(g["bottom_q"]["90"])],
+    bottom = dict(rank=_rank(g["bottom_cells"], "bottom"), p80_price=[sig(g["bottom_q"]["10"]), sig(g["bottom_q"]["90"])], p50_price=_q(g["bottom_q"], "25", "75"),
                   p80_when=span(g["bottom_date_q"]["10"], g["bottom_date_q"]["90"]), median_price=sig(g["bottom_q"]["50"]), median_when=xun(g["bottom_date_q"]["50"]))
-    top = dict(rank=_rank(g["top_cells"], "top"), p80_price=[sig(g["top_q"]["10"]), sig(g["top_q"]["90"])],
+    top = dict(rank=_rank(g["top_cells"], "top"), p80_price=[sig(g["top_q"]["10"]), sig(g["top_q"]["90"])], p50_price=_q(g["top_q"], "25", "75"),
                p80_when=span(g["top_date_q"]["10"], g["top_date_q"]["90"]), median_price=sig(g["top_q"]["50"]), median_when=xun(g["top_date_q"]["50"]),
                p_ge_prior=int(round(g["p_top_ge_ath"])), prior_top=sig(g["ath"]), p_below_now=int(round(g["p_top_lt_now"])))
     if ph == 0: bottom["by_date"] = by_date(g["first_by_date"])
@@ -357,6 +358,9 @@ def big(t, tag=""):
     g = _j(f"integrated_{t}{tag}.json")
     if g is None: return None
     if g.get("generic"): return big_generic(g) if not tag else None
+    cs = g.get("cycle_state") or {}
+    if cs and not cs.get("valid", True):           # 하락 국면 가정이 깨졌거나 시뮬레이션 저점이 자료와 다름 → 틀린 숫자 대신 '재계산 필요'
+        return dict(recompute_needed=True, reasons=cs.get("reasons", []), asof=cs.get("asof"))
     hold = g["p_hold"] / 100.0
     # 시나리오 10줄 중 S1~S4가 합 100이고, H·N1~N5는 그 세부(S1=H+N1, S2=N2+N3, S3=N4+N5)다.
     # 합 100 맞추기는 S1~S4에만 하고, 세부는 원래 값을 반올림만 한다(두 번 나눈 100을 한꺼번에 맞추면 전부 줄어든다).
@@ -366,9 +370,9 @@ def big(t, tag=""):
     out = dict(
         small_sample=True,
         p_bottom_in=dict(value=int(round(g["p_hold"]))),
-        bottom=dict(rank=_rank(g["bottom_cells_coarse"], "bottom"), p80_price=[sig(g["bottom_all_q"]["10"]), sig(g["bottom_all_q"]["90"])],
+        bottom=dict(rank=_rank(g["bottom_cells_coarse"], "bottom"), p80_price=[sig(g["bottom_all_q"]["10"]), sig(g["bottom_all_q"]["90"])], p50_price=_q(g["bottom_all_q"], "25", "75"),
                     by_date=[dict(date=x["date"], p=int(round(x["p"]))) for x in g["bottom_by_date"]]),
-        top=dict(rank=_rank(g["top_cells_coarse"], "top"), p80_price=[sig(g["top_all_q"]["10"]), sig(g["top_all_q"]["90"])],
+        top=dict(rank=_rank(g["top_cells_coarse"], "top"), p80_price=[sig(g["top_all_q"]["10"]), sig(g["top_all_q"]["90"])], p50_price=_q(g["top_all_q"], "25", "75"),
                  p80_when=span(g["top_date_q"]["10"], g["top_date_q"]["90"]), median_price=sig(g["top_all_q"]["50"]), median_when=xun(g["top_date_q"]["50"]),
                  p_ge_prior=int(round(g["p_top_ge302"])), p_below_now=int(round(g["p_top_lt_now"]))),
         scenarios=[dict(name=x["scenario"], prob=ps[i], bottom_med=sig(x["bot_q50"]), bottom_when=xun(x["bot_date_q50"]),
@@ -376,10 +380,14 @@ def big(t, tag=""):
         sub_scenarios=[dict(name=_SUBNAME.get(x["scenario"].split()[0], x["scenario"]), prob=int(round(x["prob"])), bottom_med=sig(x["bot_q50"]), bottom_when=xun(x["bot_date_q50"]),
                             top_med=sig(x["top_q50"]), top_when=xun(x["top_date_q50"])) for x in sub],
         methods=g["method_votes"],
-        confirm=[dict(level=sig(x["level"]), p_reach=int(round(x["p_reach"])), p_hold_if_reached=int(round(x["p_hold_given"]))) for x in g["trigger_up"]],
+        confirm=[dict(level=sig(x["level"]), p_reach=int(round(x["p_reach"])), p_hold_if_reached=int(round(x["p_hold_given"]))) for x in g["trigger_up"] if x["p_reach"] < 99.95],
+        confirm_now=next((sig(x["level"]) for x in g["trigger_up"] if x["p_reach"] >= 99.95), None),   # 이미 닿은 가격(지금까지의 반등 고가): 표에서 빼고 한 줄로
         touch_down=[dict(level=sig(x["level"]), p=int(round(x["p_le"]))) for x in g["touch_bottom"]],
         assumptions=dict(F=g["F"], p_rec=g["p_rec"], hold_share_of_top_bin=g["hold_share_of_top_bin"], preset="2026-12 판단값"),
     )
+    if cs:
+        out["cycle"] = dict(asof=cs["asof"], low=sig(cs["low"]), low_date=cs["low_date"], top=sig(cs["top"]), top_date=cs["top_date"],
+                            rebound_high=sig(cs["rebound_high"]), rebound_date=cs["rebound_date"], confirm_level=sig(cs["confirm_level"]), valid=True)
     sens = _csv(f"sensitivity_bigframe_{t}.csv")
     if sens is not None:
         out["sensitivity"] = [dict(variant=v, p_hold=int(round(h)), top_med=sig(m)) for v, h, m in zip(sens["variant"], sens["p_hold"], sens["top_med"])]
@@ -559,10 +567,12 @@ def changes_vs_previous(summary, asof):
 
 def main():
     os.makedirs(SITE_DATA, exist_ok=True)
-    asof = S.ASOF.strftime("%Y-%m-%d"); summary = []
+    asof = S.ASOF.strftime("%Y-%m-%d"); summary = []; recompute = []
     for t in ORDER:
         q = quarterly(t); b = big(t)
         if q is None: continue
+        if b and b.get("recompute_needed"):         # 대단위급 가정이 깨짐 → 숫자를 싣지 않고 경고만
+            recompute.append(f"{t}: " + "; ".join(b.get("reasons") or ["사이클 상태 점검 실패"])); b = None
         e = _raw(t); price = float(e["Close"].iloc[-1]); prev = float(e["Close"].iloc[-2])
         nb = None; bl = "대단위급 계산 준비 중"
         if b and b.get("phase") == "up":
@@ -588,7 +598,7 @@ def main():
             if len(ps) > 1: doc["presets"] = ps
         json.dump(doc, open(os.path.join(SITE_DATA, f"t_{t}.json"), "w"), ensure_ascii=False, separators=(",", ":"), default=float)
         summary.append(dict(ticker=t, name=NAMES[t], price=doc["price"], chg_1d=doc["chg_1d"], lines=lines, uncertain=q["uncertain"],
-                            group=GROUPS.get(t, ""), bundle=_TK[t].get("bundle"), short_years=(doc["history"] or {}).get("years") if (doc["history"] or {}).get("short") else None, synth=bool((doc["history"] or {}).get("synthetic")), score=(doc["score"] or {}).get("score"), score_ok=bool((doc["score"] or {}).get("validated")), check=doc["scorecard"].get("grade", doc["scorecard"]["kind"]), q_phase=q.get("phase", "down"), big_phase=(b or {}).get("phase", "down") if b else None,
+                            group=GROUPS.get(t, ""), bundle=_TK[t].get("bundle"), short_years=(doc["history"] or {}).get("years") if (doc["history"] or {}).get("short") else None, synth=bool((doc["history"] or {}).get("synthetic")), score=(doc["score"] or {}).get("score"), score_ok=bool((doc["score"] or {}).get("validated")), check=doc["scorecard"].get("grade", doc["scorecard"]["kind"]), check_kind=doc["scorecard"]["kind"], check_family=doc["scorecard"].get("family"), q_phase=q.get("phase", "down"), big_phase=(b or {}).get("phase", "down") if b else None,
                             p_bottom_q=qp.get("value"), p_top_q=(q.get("p_top_in") or {}).get("value"), p_bottom_big=b["p_bottom_in"]["value"] if b and b.get("p_bottom_in") else None,
                             p_top_big=b["p_top_in"]["value"] if b and b.get("p_top_in") else None))
     changes, prev_day = changes_vs_previous(summary, asof)
@@ -606,6 +616,8 @@ def main():
     if os.path.exists(tf):
         names = sorted({ln.split(":")[0] for ln in open(tf) if ln.strip()})
         warns.append(dict(level="warn", text=f"오늘 계산에 실패한 종목({', '.join(names)})은 표시하지 않습니다."))
+    for r in recompute:
+        warns.append(dict(level="warn", text=f"대단위급 재계산 필요({r}). 틀린 숫자를 보여 주지 않으려고 대단위급 결과를 내렸습니다."))
     bf = os.path.join(S.OUT, "big_failed.txt")
     if os.path.exists(bf):
         names = sorted({ln.split(":")[0] for ln in open(bf) if ln.strip()})
