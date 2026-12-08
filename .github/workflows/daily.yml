@@ -1,11 +1,14 @@
 name: daily-update
 # 매일 미국 장 마감 뒤 전체 계산 → site/data/*.json 커밋 → GitHub Pages 배포.
-# 한국시간 06:47(1차)과 08:47(예비). 예비 실행은 이미 6시간 안에 정상 결과가 있으면 건너뛴다.
+# 한국시간 06:47(1차)과 07:23, 08:47, 10:17(예비). GitHub 예약 실행은 알림 없이 건너뛰는 일이 있어 예비를 여러 번 둔다.
+# 예비 실행은 이번 차례(가장 최근의 21:40 UTC 뒤)에 만든 정상 결과가 이미 있으면 건너뛴다.
 # 순차 백테스트·보정은 무거워서 주 1회(그 주 첫 실행)만 새로 하고, 나머지 날은 캐시를 재사용한다.
 on:
   schedule:
     - cron: '47 21 * * 1-5'
+    - cron: '23 22 * * 1-5'
     - cron: '47 23 * * 1-5'
+    - cron: '17 1 * * 2-6'
   workflow_dispatch:
     inputs:
       paths:
@@ -39,8 +42,10 @@ jobs:
           try:
               m = json.load(open("site/data/meta.json"))
               gen = dt.datetime.fromisoformat(m["generated_at"].replace("Z", "+00:00"))
-              if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and os.environ.get("SCHED") == "47 23 * * 1-5" \
-                 and (dt.datetime.now(dt.timezone.utc) - gen).total_seconds() < 6 * 3600 and m.get("ok", True):
+              now = dt.datetime.now(dt.timezone.utc)
+              start = now.replace(hour=21, minute=40, second=0, microsecond=0)      # 이번 차례의 시작(미국 장 마감 뒤)
+              if start > now: start -= dt.timedelta(days=1)
+              if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and gen >= start and m.get("ok", True):
                   skip = "true"
           except Exception:
               pass
