@@ -1,28 +1,20 @@
-import json, io, requests, pandas as pd
-UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36",
-      "Accept": "application/json, text/plain, */*", "Accept-Language": "en-US,en;q=0.9"}
-out = {}
-for st in ["", "/2005-01-01", "/2011-01-01", "/2018-01-01", "/2020-01-01", "/2021-01-01"]:
-    try:
-        r = requests.get("https://production.dataviz.cnn.io/index/fearandgreed/graphdata" + st, headers=UA, timeout=30)
-        j = r.json(); d = j.get("fear_and_greed_historical", {}).get("data", [])
-        ts = [pd.Timestamp(x["x"], unit="ms").strftime("%Y-%m-%d") for x in d]
-        out["cnn" + st] = dict(code=r.status_code, n=len(d), first=ts[0] if ts else None, last=ts[-1] if ts else None, keys=list(j.keys()))
-    except Exception as e:
-        out["cnn" + st] = repr(e)[:200]
-for s in ["HOUST", "PERMIT", "WTISPLC", "MCOILWTICO", "DFEDTAR", "FEDFUNDS", "GACDFSA066MSFRBPHI", "NOCDFSA066MSFRBPHI", "GACDINA066MSFRBNY",
-          "BSCICP03USM665S", "BSCICP02USM460S", "NEWORDER", "AMTMNO", "TWEXB", "TWEXMMTH", "VXOCLS", "IC4WSA", "RETAIL", "RSXFS", "CUMFNS", "T5YIE", "EXHOSLUSM495S", "HSN1F", "CSUSHPINSA", "TOTALSA", "DCOILBRENTEU"]:
-    try:
-        r = requests.get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={s}", headers={"User-Agent": "python-requests/2.31"}, timeout=40)
-        x = pd.read_csv(io.StringIO(r.text)); x.columns = ["d", "v"]; x["v"] = pd.to_numeric(x["v"], errors="coerce"); x = x.dropna()
-        out[s] = dict(n=len(x), first=x["d"].iloc[0], last=x["d"].iloc[-1], lastv=float(x["v"].iloc[-1]))
-    except Exception as e:
-        out[s] = repr(e)[:200]
-# 필라델피아 연준 원본(1968~)
-for nm, url in [("philly_csv", "https://www.philadelphiafed.org/-/media/frbp/assets/surveys-and-data/mbos/historical-data/bos_history.csv")]:
-    try:
-        r = requests.get(url, headers=UA, timeout=40); out[nm] = dict(code=r.status_code, head=r.text[:300])
-    except Exception as e:
-        out[nm] = repr(e)[:200]
-json.dump(out, open("probe/res_ind.json", "w"), indent=1)
-print(json.dumps(out, indent=1))
+import json, os, sys, subprocess
+os.environ["GRIDLAB_DATA"] = "/tmp/raw"; os.environ["GRIDLAB_OUT"] = "/tmp/out"
+from gridlab.data import fetch
+fetch.fetch_all("/tmp/raw", ["yahoo", "fred", "cnn"])
+import pandas as pd
+from gridlab import settings as S
+from gridlab.macro import snapshot, market
+e = snapshot.build(); m = market.build()
+res = {"warnings": m["warnings"], "cards": {}, "econ": {}}
+for c in m["cards"]:
+    res["cards"][c["id"]] = dict(value=c["value"], pctile=c.get("pctile"), period=c.get("pctile_period"), first=(c["series"].get("all") or [[None]])[0][0],
+                                 n_all=len(c["series"].get("all") or []), alt=c.get("alt_labels"), alt_first=((c.get("alt_series") or {}).get("all") or [[None]])[0][0],
+                                 note=c.get("note"), trend_gap=c.get("trend_gap_pct"), tone=(c.get("reading") or {}).get("tone"), good=(c.get("reading") or {}).get("good"))
+for g in e["groups"]:
+    for it in g["items"]:
+        res["econ"][it["id"]] = dict(value=it.get("value"), pctile=it.get("pctile"), pfrom=it.get("pctile_from"), first=((it.get("series") or {}).get("all") or [[None]])[0][0],
+                                     ref=it.get("ref_period"), missing=it.get("missing"), err=it.get("error"), note=it.get("note"))
+res["headline"] = e["headline"]
+json.dump(res, open("probe/res_ind2.json", "w"), ensure_ascii=False, indent=1, default=str)
+print(json.dumps(res, ensure_ascii=False, indent=1, default=str)[:3000])
