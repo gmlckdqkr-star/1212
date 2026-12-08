@@ -275,7 +275,7 @@ def quarterly(t):
 def reasons_q(q):
     s = q["state"]; p = q["p_bottom_in"]; R = []
     R.append(f"고점({s['peak_date']}) 대비 {s['from_peak_pct']}%, 직전 저점({s['prior_low_date']}) 대비 +{s['rebound_pct']}%.")
-    R.append(f"기초지수가 저점에서 {s['confirm_up_pct']}% 더 오르면 이번 저점이 분기급 바닥으로 확정됩니다.")
+    R.append(f"기초지수가 지금보다 {s['confirm_up_pct']}% 더 오르면 이번 저점이 분기급 바닥으로 확정됩니다.")
     m = p.get("calib_method")
     if m:
         R.append(f"바닥 확률 {p['value']}%: 순차 백테스트에서 가장 잘 맞은 방식({m})으로 계산(경로 시뮬레이션 {p['path_model']}%, 보정 전 {p['before_calib']}%).")
@@ -381,6 +381,8 @@ def big(t, tag=""):
 def chart(t, q, b):
     e = _raw(t)
     w = e["Close"].resample("W-FRI").last().dropna()                       # 상장 이후 전체(주간)
+    if len(w) and w.index[-1] > e.index[-1]:                               # 아직 안 끝난 이번 주는 금요일(앞날)이 아니라 마지막 거래일 날짜로 적는다
+        w.index = w.index[:-1].append(pd.DatetimeIndex([e.index[-1]]))
     dly = e.loc[e.index[-1] - pd.DateOffset(years=3):]                      # 최근 3년(일간, 고가·저가 포함)
     out = dict(weekly=[[d.strftime("%Y-%m-%d"), sig(v)] for d, v in w.items()],
                daily=[[d.strftime("%Y-%m-%d"), sig(c), sig(l), sig(h)] for d, c, l, h in zip(dly.index, dly["Close"], dly["Low"], dly["High"])])
@@ -513,22 +515,38 @@ def sources_status():
                  note=None if not a["failed"] else "실패: " + ", ".join(a["failed"][:6]) + (" 외" if len(a["failed"]) > 6 else "") + " → 마지막 정상값 사용")
             for g, a in agg.items()]
 
-def changes_vs_previous(summary):
-    f = os.path.join(SITE_DATA, "tickers.json")
-    if not os.path.exists(f): return []
-    try:
-        prev = {x["ticker"]: x for x in json.load(open(f))["tickers"]}
-    except Exception:
-        return []
+def _changes(base_rows, summary):
+    """직전 거래일 값(base_rows)과 오늘 값(summary)을 견줘 확률이 5%p 이상 달라진 종목 문장을 만든다(큰 순서로 3개)."""
     out = []
     for x in summary:
-        p = prev.get(x["ticker"])
+        p = (base_rows or {}).get(x["ticker"])
         if not p: continue
-        a, b = p.get("p_bottom_q"), x.get("p_bottom_q")
-        if a is not None and b is not None and abs(a - b) >= 5:
-            out.append(dict(ticker=x["ticker"], text=f"{x['ticker']} 분기급 바닥 확률 {a}% → {b}% (가격 {p['price']} → {x['price']})", delta=b - a))
+        for key, word in (("p_bottom_q", "바닥"), ("p_top_q", "고점")):
+            a, b = p.get(key), x.get(key)
+            if a is not None and b is not None and abs(a - b) >= 5:
+                out.append(dict(text=f"{x['ticker']} 분기급 {word} 확률 {a}% → {b}% (가격 {p.get('price')} → {x['price']})", delta=b - a))
     out.sort(key=lambda d: -abs(d["delta"]))
     return [d["text"] for d in out[:3]]
+
+def changes_vs_previous(summary, asof):
+    """'어제와 달라진 점'. 하루에 여러 번 계산해도 견주는 기준이 오늘 값으로 바뀌지 않도록,
+    직전 거래일 값을 tickers.json의 prev에 들고 다닌다. (문장 목록, 다음 실행에 넘길 prev)를 돌려준다."""
+    f = os.path.join(SITE_DATA, "tickers.json")
+    try:
+        old = json.load(open(f))
+    except Exception:
+        return [], None
+    if str(old.get("asof") or "") < asof:          # 지난번 계산이 더 앞 날짜: 그 값이 곧 직전 거래일 값
+        base = dict(asof=old.get("asof"), rows={x["ticker"]: {k: x.get(k) for k in ("price", "p_bottom_q", "p_top_q")} for x in old.get("tickers", [])})
+    else:                                          # 같은 날 다시 계산: 들고 다니던 직전 거래일 값
+        base = old.get("prev") if isinstance(old.get("prev"), dict) else None
+    if not base or not base.get("rows"):           # 기준이 없으면(처음 한 번) 앞서 적어 둔 문장을 그대로 둔다
+        try:
+            m = json.load(open(os.path.join(SITE_DATA, "meta.json")))
+            return (list(m.get("changes_today") or []) if m.get("asof") == asof else []), None
+        except Exception:
+            return [], None
+    return _changes(base["rows"], summary), base
 
 def main():
     os.makedirs(SITE_DATA, exist_ok=True)
@@ -564,8 +582,8 @@ def main():
                             group=GROUPS.get(t, ""), bundle=_TK[t].get("bundle"), short_years=(doc["history"] or {}).get("years") if (doc["history"] or {}).get("short") else None, synth=bool((doc["history"] or {}).get("synthetic")), score=(doc["score"] or {}).get("score"), score_ok=bool((doc["score"] or {}).get("validated")), check=doc["scorecard"].get("grade", doc["scorecard"]["kind"]), q_phase=q.get("phase", "down"), big_phase=(b or {}).get("phase", "down") if b else None,
                             p_bottom_q=qp.get("value"), p_top_q=(q.get("p_top_in") or {}).get("value"), p_bottom_big=b["p_bottom_in"]["value"] if b and b.get("p_bottom_in") else None,
                             p_top_big=b["p_top_in"]["value"] if b and b.get("p_top_in") else None))
-    changes = changes_vs_previous(summary)
-    json.dump(dict(asof=asof, tickers=summary), open(os.path.join(SITE_DATA, "tickers.json"), "w"), ensure_ascii=False, indent=0)
+    changes, prev_day = changes_vs_previous(summary, asof)
+    json.dump(dict(asof=asof, tickers=summary, prev=prev_day), open(os.path.join(SITE_DATA, "tickers.json"), "w"), ensure_ascii=False, indent=0)
     for f in glob.glob(os.path.join(SITE_DATA, "t_*.json")):          # 목록에서 뺀 종목의 옛 파일은 지운다(그날만 실패한 종목 것은 남긴다)
         if os.path.basename(f)[2:-5] not in _TK:
             try: os.remove(f)

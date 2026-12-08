@@ -75,6 +75,14 @@ def diff_cal(s, max_gap_days=40):
     s = s.dropna(); d = s.diff(); gap = s.index.to_series().diff().dt.days
     return d[gap <= max_gap_days].dropna()
 
+def month_tail(m, s):
+    """월말로 묶은 계열 m의 끝을 실제 마지막 관측(s의 끝)에 맞춘다.
+    이번 달은 아직 끝나지 않았으므로 월말 날짜(앞날)로 적지 않고, 마지막으로 관측된 날짜로 적는다."""
+    if m is None or s is None or len(m) == 0 or len(s) == 0: return m
+    if m.index[-1] > S.ASOF: return pd.concat([m[m.index < s.index[-1]], s.iloc[-1:]])
+    if s.index[-1] > m.index[-1]: return pd.concat([m, s.iloc[-1:]])
+    return m
+
 def series_pack(s, digits=3):
     """화면 추이 차트용: 1년(촘촘), 5년, 전체(성기게)."""
     s = s.dropna()

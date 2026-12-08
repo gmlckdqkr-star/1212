@@ -2,7 +2,7 @@
 import json, os
 import numpy as np, pandas as pd
 from .. import settings as S
-from .load import fred, yf, pctile, band, chg, spark, stale_days, cfg, series_pack, yoy, wsts_monthly, hist_monthly, splice_monthly
+from .load import fred, yf, pctile, band, chg, spark, stale_days, cfg, series_pack, month_tail, yoy, wsts_monthly, hist_monthly, splice_monthly
 
 _SIG = {}
 def _card(id, name, s, unit, hist, rules, period, digits=2, extra=None, value=None):
@@ -139,7 +139,7 @@ def build():
             note += (f" {ext['joined'][:4]}년 이전은 연준 Z.1의 비금융기업 주식시가 ÷ GDP(분기)를 겹치는 기간의 비율로 맞춰 이어 붙였습니다"
                      f"({ext['since']}년부터, 겹치는 {ext['overlap']}분기 상관 {ext['corr']:.3f}). 추세 괴리는 1971년부터의 추세로 계산합니다.")
         d = _card("buffett", "버핏지수", r, "%", m, R, f"{m.index[0].year}~ 월말", digits=0, extra=dict(trend_gap_pct=int(round(gap)), cross_check=cross, note=note))
-        if ext: d["series"]["all"] = series_pack(pd.concat([m, r.iloc[-1:]]) if r.index[-1] > m.index[-1] else m, 2)["all"]
+        if ext: d["series"]["all"] = series_pack(month_tail(m, r), 2)["all"]
         cards.append(d)
     except Exception as e:
         warn.append(f"버핏지수 계산 실패: {type(e).__name__}")
@@ -290,7 +290,7 @@ def build():
         note += (f" {inf['joined'][:4]}년 이전은 실제 월평균 가격(구리 IMF, 금 세계은행)으로 이어 붙였습니다."
                  f" 겹치는 {inf['overlap']}개월에서 두 자료는 거의 같게 움직였습니다(상관 {inf['corr']:.3f}, 차이는 보통 {inf['dev']:.0f}% 안팎).")
         d = _card("copper_gold", "구리/금 비율", s, "", hm, R, f"{inf['since']}~ 월평균", digits=2, extra=dict(note=note, history=inf))
-        d["series"]["all"] = series_pack(pd.concat([hm, s.iloc[-1:]]) if s.index[-1] > hm.index[-1] else hm, 4)["all"]
+        d["series"]["all"] = series_pack(month_tail(hm, s), 4)["all"]
         return d
     for fn, lb in ((m2, "M2"), (netliq, "순유동성"), (real10y, "실질금리"), (dollar, "달러"), (semis, "반도체 매출"), (copper_gold, "구리/금")):
         add(fn, lb)
