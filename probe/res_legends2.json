@@ -1,0 +1,7529 @@
+{
+ "SOXL": {
+  "asof": "2026-12-07",
+  "items": [
+   {
+    "id": "oneil",
+    "title": "시장 방향",
+    "who": "윌리엄 오닐",
+    "desc": "S&P500의 분산일(거래량 실린 하락) 개수와 반등 확인일로 지금 주식시장이 상승 국면인지 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "조정 국면 · 반등 시도 10일째(반등 확인일 대기)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 390,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 154,
+       "mean": 2.9,
+       "up": 50,
+       "worst": -32.1,
+       "share": 39
+      },
+      {
+       "label": "중립",
+       "n": 55,
+       "mean": 2.95,
+       "up": 51,
+       "worst": -21.1,
+       "share": 14
+      },
+      {
+       "label": "나쁨",
+       "n": 181,
+       "mean": 4.89,
+       "up": 52,
+       "worst": -33.1,
+       "share": 46
+      }
+     ],
+     "first": "1994-05",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -1.99,
+     "p": 0.703,
+     "p_adj": 0.7031484257871065,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 390,
+     "first": "1994-05",
+     "last": "2026-10",
+     "out_share": 46,
+     "p": 0.4643,
+     "p_raw": 0.4642857142857143,
+     "shifts": 363,
+     "better": 168,
+     "switches_per_year": 4.5,
+     "rule": {
+      "sharpe": 0.3,
+      "mdd": 99.8,
+      "cagr": -1.4
+     },
+     "hold": {
+      "sharpe": 0.42,
+      "mdd": 100.0,
+      "cagr": -8.7
+     },
+     "random_sharpe": 0.29,
+     "half_p": [
+      0.669,
+      0.201
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "market": true,
+    "dd": 0,
+    "state": "corr"
+   },
+   {
+    "id": "faber",
+    "title": "10개월 평균선",
+    "who": "멥 페이버",
+    "desc": "월말 가격이 10개월 평균보다 위면 추세가 살아 있다고 봅니다. 큰 하락장을 피하는 규칙으로 알려졌습니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "10개월 평균보다 18.7% 아래 (월말에 확정)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 381,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 235,
+       "mean": 6.11,
+       "up": 55,
+       "worst": -22.7,
+       "share": 62
+      },
+      {
+       "label": "중립",
+       "n": 23,
+       "mean": -2.75,
+       "up": 39,
+       "worst": -31.1,
+       "share": 6
+      },
+      {
+       "label": "나쁨",
+       "n": 123,
+       "mean": 0.12,
+       "up": 46,
+       "worst": -43.2,
+       "share": 32
+      }
+     ],
+     "first": "1995-02",
+     "last": "2026-10",
+     "passed": true,
+     "diff": 5.99,
+     "p": 0.027,
+     "p_adj": 0.027486256871564217,
+     "reason": null,
+     "bh": false
+    },
+    "aside": {
+     "n": 381,
+     "first": "1995-02",
+     "last": "2026-10",
+     "out_share": 32,
+     "p": 0.0028,
+     "p_raw": 0.0028169014084507044,
+     "shifts": 354,
+     "better": 0,
+     "switches_per_year": 1.8,
+     "rule": {
+      "sharpe": 0.51,
+      "mdd": 98.69,
+      "cagr": 16.2
+     },
+     "hold": {
+      "sharpe": 0.4,
+      "mdd": 100.0,
+      "cagr": -10.3
+     },
+     "random_sharpe": 0.32,
+     "half_p": [
+      0.006,
+      0.6
+     ],
+     "halves_ok": false,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "gap_pct": -18.7
+   },
+   {
+    "id": "dual",
+    "title": "듀얼 모멘텀",
+    "who": "게리 안토나치",
+    "desc": "최근 1년 수익이 단기국채 이자보다 나은지, S&P500보다도 나은지 봅니다.",
+    "verdict": 1,
+    "label": "좋음",
+    "text": "1년 수익 +29.6% · 단기국채 3.8% · S&P500 +6.5%",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 378,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 199,
+       "mean": 4.0,
+       "up": 52,
+       "worst": -28.2,
+       "share": 53
+      },
+      {
+       "label": "중립",
+       "n": 50,
+       "mean": -1.89,
+       "up": 44,
+       "worst": -29.2,
+       "share": 13
+      },
+      {
+       "label": "나쁨",
+       "n": 129,
+       "mean": 4.66,
+       "up": 51,
+       "worst": -34.7,
+       "share": 34
+      }
+     ],
+     "first": "1995-05",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.66,
+     "p": 0.586,
+     "p_adj": 0.5857071464267866,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 378,
+     "first": "1995-05",
+     "last": "2026-10",
+     "out_share": 34,
+     "p": 0.483,
+     "p_raw": 0.48295454545454547,
+     "shifts": 351,
+     "better": 169,
+     "switches_per_year": 1.3,
+     "rule": {
+      "sharpe": 0.31,
+      "mdd": 99.87,
+      "cagr": -3.7
+     },
+     "hold": {
+      "sharpe": 0.38,
+      "mdd": 100.0,
+      "cagr": -12.5
+     },
+     "random_sharpe": 0.31,
+     "half_p": [
+      0.571,
+      0.638
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "r12": 29.6,
+    "tbill": 3.8,
+    "spx": 6.5
+   },
+   {
+    "id": "turtle",
+    "title": "신고가 돌파",
+    "who": "제시 리버모어·터틀",
+    "desc": "55거래일 최고가를 넘으면 상승 추세, 55거래일 최저가를 깨면 하락 추세로 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "하락 추세 (2026-10-16 55일 최저가 이탈)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 388,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 165,
+       "mean": 5.43,
+       "up": 50,
+       "worst": -22.7,
+       "share": 43
+      },
+      {
+       "label": "중립",
+       "n": 142,
+       "mean": 4.52,
+       "up": 56,
+       "worst": -32.4,
+       "share": 37
+      },
+      {
+       "label": "나쁨",
+       "n": 81,
+       "mean": -0.39,
+       "up": 46,
+       "worst": -39.5,
+       "share": 21
+      }
+     ],
+     "first": "1994-07",
+     "last": "2026-10",
+     "passed": true,
+     "diff": 5.82,
+     "p": 0.092,
+     "p_adj": 0.09295352323838081,
+     "reason": null,
+     "bh": false
+    },
+    "aside": {
+     "n": 388,
+     "first": "1994-07",
+     "last": "2026-10",
+     "out_share": 21,
+     "p": 0.0718,
+     "p_raw": 0.0718232044198895,
+     "shifts": 361,
+     "better": 25,
+     "switches_per_year": 2.8,
+     "rule": {
+      "sharpe": 0.49,
+      "mdd": 99.99,
+      "cagr": 8.5
+     },
+     "hold": {
+      "sharpe": 0.42,
+      "mdd": 100.0,
+      "cagr": -8.3
+     },
+     "random_sharpe": 0.37,
+     "half_p": [
+      0.167,
+      0.042
+     ],
+     "halves_ok": true,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    }
+   },
+   {
+    "id": "all",
+    "title": "종합 판정",
+    "who": "네 규칙 다수결",
+    "desc": "해당하는 규칙 가운데 좋음이 나쁨보다 둘 이상 많으면 좋음, 나쁨이 둘 이상 많으면 나쁨, 그 밖은 중립입니다. 규칙마다 같은 한 표입니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "좋음 1 · 중립 0 · 나쁨 3",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 378,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 167,
+       "mean": 6.03,
+       "up": 51,
+       "worst": -22.6,
+       "share": 44
+      },
+      {
+       "label": "중립",
+       "n": 128,
+       "mean": 0.02,
+       "up": 50,
+       "worst": -37.0,
+       "share": 34
+      },
+      {
+       "label": "나쁨",
+       "n": 83,
+       "mean": 3.53,
+       "up": 51,
+       "worst": -35.0,
+       "share": 22
+      }
+     ],
+     "first": "1995-05",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 2.5,
+     "p": 0.28,
+     "p_adj": 0.280359820089955,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 378,
+     "first": "1995-05",
+     "last": "2026-10",
+     "out_share": 22,
+     "p": 0.4119,
+     "p_raw": 0.4119318181818182,
+     "shifts": 351,
+     "better": 144,
+     "switches_per_year": 2.5,
+     "rule": {
+      "sharpe": 0.35,
+      "mdd": 99.97,
+      "cagr": -4.5
+     },
+     "hold": {
+      "sharpe": 0.38,
+      "mdd": 100.0,
+      "cagr": -12.5
+     },
+     "random_sharpe": 0.33,
+     "half_p": [
+      0.233,
+      0.834
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "net": -2,
+    "rules": 4
+   }
+  ],
+  "synthetic": true,
+  "leverage": 3,
+  "underlying": "SEMI"
+ },
+ "USD": {
+  "asof": "2026-12-07",
+  "items": [
+   {
+    "id": "oneil",
+    "title": "시장 방향",
+    "who": "윌리엄 오닐",
+    "desc": "S&P500의 분산일(거래량 실린 하락) 개수와 반등 확인일로 지금 주식시장이 상승 국면인지 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "조정 국면 · 반등 시도 10일째(반등 확인일 대기)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 390,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 154,
+       "mean": 2.28,
+       "up": 54,
+       "worst": -20.8,
+       "share": 39
+      },
+      {
+       "label": "중립",
+       "n": 55,
+       "mean": 2.7,
+       "up": 53,
+       "worst": -15.1,
+       "share": 14
+      },
+      {
+       "label": "나쁨",
+       "n": 181,
+       "mean": 3.29,
+       "up": 54,
+       "worst": -19.8,
+       "share": 46
+      }
+     ],
+     "first": "1994-05",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -1.01,
+     "p": 0.67,
+     "p_adj": 0.670664667666167,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 390,
+     "first": "1994-05",
+     "last": "2026-10",
+     "out_share": 46,
+     "p": 0.3654,
+     "p_raw": 0.36538461538461536,
+     "shifts": 363,
+     "better": 132,
+     "switches_per_year": 4.5,
+     "rule": {
+      "sharpe": 0.36,
+      "mdd": 94.29,
+      "cagr": 8.9
+     },
+     "hold": {
+      "sharpe": 0.47,
+      "mdd": 99.49,
+      "cagr": 12.7
+     },
+     "random_sharpe": 0.32,
+     "half_p": [
+      0.657,
+      0.16
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "market": true,
+    "dd": 0,
+    "state": "corr"
+   },
+   {
+    "id": "faber",
+    "title": "10개월 평균선",
+    "who": "멥 페이버",
+    "desc": "월말 가격이 10개월 평균보다 위면 추세가 살아 있다고 봅니다. 큰 하락장을 피하는 규칙으로 알려졌습니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "10개월 평균보다 23.5% 아래 (월말에 확정)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 381,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 245,
+       "mean": 4.09,
+       "up": 57,
+       "worst": -14.2,
+       "share": 64
+      },
+      {
+       "label": "중립",
+       "n": 21,
+       "mean": -3.86,
+       "up": 38,
+       "worst": -24.8,
+       "share": 6
+      },
+      {
+       "label": "나쁨",
+       "n": 115,
+       "mean": 0.95,
+       "up": 49,
+       "worst": -25.3,
+       "share": 30
+      }
+     ],
+     "first": "1995-02",
+     "last": "2026-10",
+     "passed": true,
+     "diff": 3.14,
+     "p": 0.043,
+     "p_adj": 0.043478260869565216,
+     "reason": null,
+     "bh": false
+    },
+    "aside": {
+     "n": 381,
+     "first": "1995-02",
+     "last": "2026-10",
+     "out_share": 30,
+     "p": 0.0197,
+     "p_raw": 0.01971830985915493,
+     "shifts": 354,
+     "better": 6,
+     "switches_per_year": 1.8,
+     "rule": {
+      "sharpe": 0.55,
+      "mdd": 83.36,
+      "cagr": 20.2
+     },
+     "hold": {
+      "sharpe": 0.46,
+      "mdd": 99.49,
+      "cagr": 11.7
+     },
+     "random_sharpe": 0.37,
+     "half_p": [
+      0.03,
+      0.473
+     ],
+     "halves_ok": true,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "gap_pct": -23.5
+   },
+   {
+    "id": "dual",
+    "title": "듀얼 모멘텀",
+    "who": "게리 안토나치",
+    "desc": "최근 1년 수익이 단기국채 이자보다 나은지, S&P500보다도 나은지 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "1년 수익 -4.8% · 단기국채 3.8% · S&P500 +6.5%",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 378,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 212,
+       "mean": 2.56,
+       "up": 53,
+       "worst": -19.0,
+       "share": 56
+      },
+      {
+       "label": "중립",
+       "n": 45,
+       "mean": -0.83,
+       "up": 42,
+       "worst": -17.4,
+       "share": 12
+      },
+      {
+       "label": "나쁨",
+       "n": 121,
+       "mean": 3.9,
+       "up": 57,
+       "worst": -22.0,
+       "share": 32
+      }
+     ],
+     "first": "1995-05",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -1.34,
+     "p": 0.722,
+     "p_adj": 0.7221389305347327,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 378,
+     "first": "1995-05",
+     "last": "2026-10",
+     "out_share": 32,
+     "p": 0.5625,
+     "p_raw": 0.5625,
+     "shifts": 351,
+     "better": 197,
+     "switches_per_year": 1.3,
+     "rule": {
+      "sharpe": 0.33,
+      "mdd": 94.93,
+      "cagr": 6.8
+     },
+     "hold": {
+      "sharpe": 0.44,
+      "mdd": 99.49,
+      "cagr": 10.0
+     },
+     "random_sharpe": 0.35,
+     "half_p": [
+      0.613,
+      0.767
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "r12": -4.8,
+    "tbill": 3.8,
+    "spx": 6.5
+   },
+   {
+    "id": "turtle",
+    "title": "신고가 돌파",
+    "who": "제시 리버모어·터틀",
+    "desc": "55거래일 최고가를 넘으면 상승 추세, 55거래일 최저가를 깨면 하락 추세로 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "하락 추세 (2026-10-22 55일 최저가 이탈)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 388,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 164,
+       "mean": 3.34,
+       "up": 53,
+       "worst": -12.8,
+       "share": 42
+      },
+      {
+       "label": "중립",
+       "n": 139,
+       "mean": 3.44,
+       "up": 59,
+       "worst": -20.4,
+       "share": 36
+      },
+      {
+       "label": "나쁨",
+       "n": 85,
+       "mean": 0.88,
+       "up": 47,
+       "worst": -25.2,
+       "share": 22
+      }
+     ],
+     "first": "1994-07",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 2.46,
+     "p": 0.159,
+     "p_adj": 0.15942028985507245,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 388,
+     "first": "1994-07",
+     "last": "2026-10",
+     "out_share": 22,
+     "p": 0.1215,
+     "p_raw": 0.12154696132596685,
+     "shifts": 361,
+     "better": 43,
+     "switches_per_year": 3.1,
+     "rule": {
+      "sharpe": 0.5,
+      "mdd": 98.95,
+      "cagr": 17.0
+     },
+     "hold": {
+      "sharpe": 0.47,
+      "mdd": 99.49,
+      "cagr": 13.0
+     },
+     "random_sharpe": 0.41,
+     "half_p": [
+      0.28,
+      0.101
+     ],
+     "halves_ok": true,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    }
+   },
+   {
+    "id": "all",
+    "title": "종합 판정",
+    "who": "네 규칙 다수결",
+    "desc": "해당하는 규칙 가운데 좋음이 나쁨보다 둘 이상 많으면 좋음, 나쁨이 둘 이상 많으면 나쁨, 그 밖은 중립입니다. 규칙마다 같은 한 표입니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "좋음 0 · 중립 0 · 나쁨 4",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 378,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 169,
+       "mean": 3.44,
+       "up": 51,
+       "worst": -13.6,
+       "share": 45
+      },
+      {
+       "label": "중립",
+       "n": 132,
+       "mean": 1.55,
+       "up": 58,
+       "worst": -23.7,
+       "share": 35
+      },
+      {
+       "label": "나쁨",
+       "n": 77,
+       "mean": 2.48,
+       "up": 49,
+       "worst": -23.5,
+       "share": 20
+      }
+     ],
+     "first": "1995-05",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.96,
+     "p": 0.368,
+     "p_adj": 0.36881559220389803,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 378,
+     "first": "1995-05",
+     "last": "2026-10",
+     "out_share": 20,
+     "p": 0.2642,
+     "p_raw": 0.26420454545454547,
+     "shifts": 351,
+     "better": 92,
+     "switches_per_year": 2.5,
+     "rule": {
+      "sharpe": 0.42,
+      "mdd": 98.09,
+      "cagr": 11.7
+     },
+     "hold": {
+      "sharpe": 0.44,
+      "mdd": 99.49,
+      "cagr": 10.0
+     },
+     "random_sharpe": 0.38,
+     "half_p": [
+      0.294,
+      0.589
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "net": -4,
+    "rules": 4
+   }
+  ],
+  "synthetic": true,
+  "leverage": 2,
+  "underlying": "USDU"
+ },
+ "SOXX": {
+  "asof": "2026-12-07",
+  "items": [
+   {
+    "id": "oneil",
+    "title": "시장 방향",
+    "who": "윌리엄 오닐",
+    "desc": "S&P500의 분산일(거래량 실린 하락) 개수와 반등 확인일로 지금 주식시장이 상승 국면인지 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "조정 국면 · 반등 시도 10일째(반등 확인일 대기)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 390,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 154,
+       "mean": 1.38,
+       "up": 56,
+       "worst": -10.6,
+       "share": 39
+      },
+      {
+       "label": "중립",
+       "n": 55,
+       "mean": 1.79,
+       "up": 55,
+       "worst": -5.4,
+       "share": 14
+      },
+      {
+       "label": "나쁨",
+       "n": 181,
+       "mean": 1.9,
+       "up": 54,
+       "worst": -9.8,
+       "share": 46
+      }
+     ],
+     "first": "1994-05",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.52,
+     "p": 0.663,
+     "p_adj": 0.6636681659170415,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 390,
+     "first": "1994-05",
+     "last": "2026-10",
+     "out_share": 46,
+     "p": 0.3434,
+     "p_raw": 0.3434065934065934,
+     "shifts": 363,
+     "better": 124,
+     "switches_per_year": 4.5,
+     "rule": {
+      "sharpe": 0.38,
+      "mdd": 62.21,
+      "cagr": 9.1
+     },
+     "hold": {
+      "sharpe": 0.51,
+      "mdd": 85.52,
+      "cagr": 15.3
+     },
+     "random_sharpe": 0.33,
+     "half_p": [
+      0.574,
+      0.16
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "market": true,
+    "dd": 0,
+    "state": "corr"
+   },
+   {
+    "id": "faber",
+    "title": "10개월 평균선",
+    "who": "멥 페이버",
+    "desc": "월말 가격이 10개월 평균보다 위면 추세가 살아 있다고 봅니다. 큰 하락장을 피하는 규칙으로 알려졌습니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "10개월 평균보다 18.7% 아래 (월말에 확정)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 381,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 235,
+       "mean": 2.32,
+       "up": 59,
+       "worst": -7.1,
+       "share": 62
+      },
+      {
+       "label": "중립",
+       "n": 23,
+       "mean": -0.4,
+       "up": 39,
+       "worst": -10.0,
+       "share": 6
+      },
+      {
+       "label": "나쁨",
+       "n": 123,
+       "mean": 0.67,
+       "up": 50,
+       "worst": -13.6,
+       "share": 32
+      }
+     ],
+     "first": "1995-02",
+     "last": "2026-10",
+     "passed": true,
+     "diff": 1.66,
+     "p": 0.046,
+     "p_adj": 0.046476761619190406,
+     "reason": null,
+     "bh": false
+    },
+    "aside": {
+     "n": 381,
+     "first": "1995-02",
+     "last": "2026-10",
+     "out_share": 32,
+     "p": 0.0028,
+     "p_raw": 0.0028169014084507044,
+     "shifts": 354,
+     "better": 0,
+     "switches_per_year": 1.8,
+     "rule": {
+      "sharpe": 0.6,
+      "mdd": 48.72,
+      "cagr": 16.0
+     },
+     "hold": {
+      "sharpe": 0.49,
+      "mdd": 85.52,
+      "cagr": 14.8
+     },
+     "random_sharpe": 0.39,
+     "half_p": [
+      0.006,
+      0.588
+     ],
+     "halves_ok": false,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "gap_pct": -18.7
+   },
+   {
+    "id": "dual",
+    "title": "듀얼 모멘텀",
+    "who": "게리 안토나치",
+    "desc": "최근 1년 수익이 단기국채 이자보다 나은지, S&P500보다도 나은지 봅니다.",
+    "verdict": 1,
+    "label": "좋음",
+    "text": "1년 수익 +29.6% · 단기국채 3.8% · S&P500 +6.5%",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 378,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 199,
+       "mean": 1.65,
+       "up": 55,
+       "worst": -8.6,
+       "share": 53
+      },
+      {
+       "label": "중립",
+       "n": 50,
+       "mean": -0.13,
+       "up": 46,
+       "worst": -9.8,
+       "share": 13
+      },
+      {
+       "label": "나쁨",
+       "n": 129,
+       "mean": 2.08,
+       "up": 56,
+       "worst": -11.7,
+       "share": 34
+      }
+     ],
+     "first": "1995-05",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.43,
+     "p": 0.64,
+     "p_adj": 0.6406796601699151,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 378,
+     "first": "1995-05",
+     "last": "2026-10",
+     "out_share": 34,
+     "p": 0.429,
+     "p_raw": 0.4289772727272727,
+     "shifts": 351,
+     "better": 150,
+     "switches_per_year": 1.3,
+     "rule": {
+      "sharpe": 0.39,
+      "mdd": 69.66,
+      "cagr": 9.8
+     },
+     "hold": {
+      "sharpe": 0.47,
+      "mdd": 85.52,
+      "cagr": 13.9
+     },
+     "random_sharpe": 0.37,
+     "half_p": [
+      0.607,
+      0.528
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "r12": 29.6,
+    "tbill": 3.8,
+    "spx": 6.5
+   },
+   {
+    "id": "turtle",
+    "title": "신고가 돌파",
+    "who": "제시 리버모어·터틀",
+    "desc": "55거래일 최고가를 넘으면 상승 추세, 55거래일 최저가를 깨면 하락 추세로 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "하락 추세 (2026-10-16 55일 최저가 이탈)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 388,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 165,
+       "mean": 2.15,
+       "up": 56,
+       "worst": -6.1,
+       "share": 43
+      },
+      {
+       "label": "중립",
+       "n": 142,
+       "mean": 1.81,
+       "up": 56,
+       "worst": -10.1,
+       "share": 37
+      },
+      {
+       "label": "나쁨",
+       "n": 81,
+       "mean": 0.58,
+       "up": 49,
+       "worst": -12.9,
+       "share": 21
+      }
+     ],
+     "first": "1994-07",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 1.57,
+     "p": 0.128,
+     "p_adj": 0.12843578210894552,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 388,
+     "first": "1994-07",
+     "last": "2026-10",
+     "out_share": 21,
+     "p": 0.0967,
+     "p_raw": 0.09668508287292818,
+     "shifts": 361,
+     "better": 34,
+     "switches_per_year": 2.8,
+     "rule": {
+      "sharpe": 0.55,
+      "mdd": 84.02,
+      "cagr": 15.4
+     },
+     "hold": {
+      "sharpe": 0.51,
+      "mdd": 85.52,
+      "cagr": 15.5
+     },
+     "random_sharpe": 0.44,
+     "half_p": [
+      0.238,
+      0.054
+     ],
+     "halves_ok": true,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    }
+   },
+   {
+    "id": "all",
+    "title": "종합 판정",
+    "who": "네 규칙 다수결",
+    "desc": "해당하는 규칙 가운데 좋음이 나쁨보다 둘 이상 많으면 좋음, 나쁨이 둘 이상 많으면 나쁨, 그 밖은 중립입니다. 규칙마다 같은 한 표입니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "좋음 1 · 중립 0 · 나쁨 3",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 378,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 167,
+       "mean": 2.35,
+       "up": 56,
+       "worst": -6.4,
+       "share": 44
+      },
+      {
+       "label": "중립",
+       "n": 128,
+       "mean": 0.29,
+       "up": 52,
+       "worst": -12.0,
+       "share": 34
+      },
+      {
+       "label": "나쁨",
+       "n": 83,
+       "mean": 1.92,
+       "up": 54,
+       "worst": -12.1,
+       "share": 22
+      }
+     ],
+     "first": "1995-05",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.42,
+     "p": 0.381,
+     "p_adj": 0.3808095952023988,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 378,
+     "first": "1995-05",
+     "last": "2026-10",
+     "out_share": 22,
+     "p": 0.3977,
+     "p_raw": 0.3977272727272727,
+     "shifts": 351,
+     "better": 139,
+     "switches_per_year": 2.5,
+     "rule": {
+      "sharpe": 0.42,
+      "mdd": 78.71,
+      "cagr": 10.9
+     },
+     "hold": {
+      "sharpe": 0.47,
+      "mdd": 85.52,
+      "cagr": 13.9
+     },
+     "random_sharpe": 0.4,
+     "half_p": [
+      0.252,
+      0.834
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "net": -2,
+    "rules": 4
+   }
+  ],
+  "synthetic": false,
+  "leverage": 1,
+  "underlying": "SEMI"
+ },
+ "TQQQ": {
+  "asof": "2026-12-07",
+  "items": [
+   {
+    "id": "oneil",
+    "title": "시장 방향",
+    "who": "윌리엄 오닐",
+    "desc": "S&P500의 분산일(거래량 실린 하락) 개수와 반등 확인일로 지금 주식시장이 상승 국면인지 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "조정 국면 · 반등 시도 10일째(반등 확인일 대기)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 493,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 202,
+       "mean": 2.82,
+       "up": 58,
+       "worst": -20.1,
+       "share": 41
+      },
+      {
+       "label": "중립",
+       "n": 71,
+       "mean": 3.2,
+       "up": 55,
+       "worst": -24.6,
+       "share": 14
+      },
+      {
+       "label": "나쁨",
+       "n": 220,
+       "mean": 3.13,
+       "up": 55,
+       "worst": -21.2,
+       "share": 45
+      }
+     ],
+     "first": "1985-10",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.3,
+     "p": 0.565,
+     "p_adj": 0.5652173913043478,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 493,
+     "first": "1985-10",
+     "last": "2026-10",
+     "out_share": 45,
+     "p": 0.3362,
+     "p_raw": 0.3361884368308351,
+     "shifts": 466,
+     "better": 156,
+     "switches_per_year": 4.5,
+     "rule": {
+      "sharpe": 0.39,
+      "mdd": 98.14,
+      "cagr": 9.4
+     },
+     "hold": {
+      "sharpe": 0.49,
+      "mdd": 99.98,
+      "cagr": 11.8
+     },
+     "random_sharpe": 0.35,
+     "half_p": [
+      0.241,
+      0.548
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "market": true,
+    "dd": 0,
+    "state": "corr"
+   },
+   {
+    "id": "faber",
+    "title": "10개월 평균선",
+    "who": "멥 페이버",
+    "desc": "월말 가격이 10개월 평균보다 위면 추세가 살아 있다고 봅니다. 큰 하락장을 피하는 규칙으로 알려졌습니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "10개월 평균보다 6.0% 아래 (월말에 확정)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 484,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 353,
+       "mean": 2.61,
+       "up": 55,
+       "worst": -17.9,
+       "share": 73
+      },
+      {
+       "label": "중립",
+       "n": 25,
+       "mean": 9.35,
+       "up": 72,
+       "worst": -9.1,
+       "share": 5
+      },
+      {
+       "label": "나쁨",
+       "n": 106,
+       "mean": 2.51,
+       "up": 53,
+       "worst": -31.3,
+       "share": 22
+      }
+     ],
+     "first": "1986-07",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.1,
+     "p": 0.515,
+     "p_adj": 0.5152423788105946,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 484,
+     "first": "1986-07",
+     "last": "2026-10",
+     "out_share": 22,
+     "p": 0.0262,
+     "p_raw": 0.026200873362445413,
+     "shifts": 457,
+     "better": 11,
+     "switches_per_year": 1.3,
+     "rule": {
+      "sharpe": 0.54,
+      "mdd": 88.88,
+      "cagr": 19.1
+     },
+     "hold": {
+      "sharpe": 0.48,
+      "mdd": 99.98,
+      "cagr": 10.7
+     },
+     "random_sharpe": 0.41,
+     "half_p": [
+      0.023,
+      0.245
+     ],
+     "halves_ok": true,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "gap_pct": -6.0
+   },
+   {
+    "id": "dual",
+    "title": "듀얼 모멘텀",
+    "who": "게리 안토나치",
+    "desc": "최근 1년 수익이 단기국채 이자보다 나은지, S&P500보다도 나은지 봅니다.",
+    "verdict": 0,
+    "label": "중립",
+    "text": "1년 수익 +3.9% · 단기국채 3.8% · S&P500 +6.5%",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 481,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 290,
+       "mean": 3.19,
+       "up": 57,
+       "worst": -19.3,
+       "share": 60
+      },
+      {
+       "label": "중립",
+       "n": 84,
+       "mean": 3.21,
+       "up": 55,
+       "worst": -15.5,
+       "share": 17
+      },
+      {
+       "label": "나쁨",
+       "n": 107,
+       "mean": 2.12,
+       "up": 52,
+       "worst": -28.3,
+       "share": 22
+      }
+     ],
+     "first": "1986-10",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 1.07,
+     "p": 0.331,
+     "p_adj": 0.3308345827086457,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 481,
+     "first": "1986-10",
+     "last": "2026-10",
+     "out_share": 22,
+     "p": 0.0791,
+     "p_raw": 0.07912087912087912,
+     "shifts": 454,
+     "better": 35,
+     "switches_per_year": 1.2,
+     "rule": {
+      "sharpe": 0.53,
+      "mdd": 96.37,
+      "cagr": 18.1
+     },
+     "hold": {
+      "sharpe": 0.48,
+      "mdd": 99.98,
+      "cagr": 10.9
+     },
+     "random_sharpe": 0.41,
+     "half_p": [
+      0.117,
+      0.116
+     ],
+     "halves_ok": true,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "r12": 3.9,
+    "tbill": 3.8,
+    "spx": 6.5
+   },
+   {
+    "id": "turtle",
+    "title": "신고가 돌파",
+    "who": "제시 리버모어·터틀",
+    "desc": "55거래일 최고가를 넘으면 상승 추세, 55거래일 최저가를 깨면 하락 추세로 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "하락 추세 (2026-10-30 55일 최저가 이탈)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 491,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 236,
+       "mean": 3.33,
+       "up": 56,
+       "worst": -16.5,
+       "share": 48
+      },
+      {
+       "label": "중립",
+       "n": 155,
+       "mean": 2.1,
+       "up": 55,
+       "worst": -25.0,
+       "share": 32
+      },
+      {
+       "label": "나쁨",
+       "n": 100,
+       "mean": 3.37,
+       "up": 57,
+       "worst": -28.3,
+       "share": 20
+      }
+     ],
+     "first": "1985-12",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.04,
+     "p": 0.518,
+     "p_adj": 0.5182408795602199,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 491,
+     "first": "1985-12",
+     "last": "2026-10",
+     "out_share": 20,
+     "p": 0.3806,
+     "p_raw": 0.38064516129032255,
+     "shifts": 464,
+     "better": 176,
+     "switches_per_year": 2.9,
+     "rule": {
+      "sharpe": 0.44,
+      "mdd": 98.89,
+      "cagr": 11.9
+     },
+     "hold": {
+      "sharpe": 0.48,
+      "mdd": 99.98,
+      "cagr": 11.0
+     },
+     "random_sharpe": 0.41,
+     "half_p": [
+      0.137,
+      0.8
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    }
+   },
+   {
+    "id": "all",
+    "title": "종합 판정",
+    "who": "네 규칙 다수결",
+    "desc": "해당하는 규칙 가운데 좋음이 나쁨보다 둘 이상 많으면 좋음, 나쁨이 둘 이상 많으면 나쁨, 그 밖은 중립입니다. 규칙마다 같은 한 표입니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "좋음 0 · 중립 1 · 나쁨 3",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 481,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 250,
+       "mean": 2.75,
+       "up": 56,
+       "worst": -17.3,
+       "share": 52
+      },
+      {
+       "label": "중립",
+       "n": 162,
+       "mean": 2.5,
+       "up": 56,
+       "worst": -24.7,
+       "share": 34
+      },
+      {
+       "label": "나쁨",
+       "n": 69,
+       "mean": 4.77,
+       "up": 54,
+       "worst": -26.4,
+       "share": 14
+      }
+     ],
+     "first": "1986-10",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -2.02,
+     "p": 0.789,
+     "p_adj": 0.7891054472763618,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 481,
+     "first": "1986-10",
+     "last": "2026-10",
+     "out_share": 14,
+     "p": 0.3495,
+     "p_raw": 0.34945054945054943,
+     "shifts": 454,
+     "better": 158,
+     "switches_per_year": 1.9,
+     "rule": {
+      "sharpe": 0.45,
+      "mdd": 99.63,
+      "cagr": 12.0
+     },
+     "hold": {
+      "sharpe": 0.48,
+      "mdd": 99.98,
+      "cagr": 10.9
+     },
+     "random_sharpe": 0.43,
+     "half_p": [
+      0.238,
+      0.66
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "net": -3,
+    "rules": 4
+   }
+  ],
+  "synthetic": true,
+  "leverage": 3,
+  "underlying": "NDX"
+ },
+ "QLD": {
+  "asof": "2026-12-07",
+  "items": [
+   {
+    "id": "oneil",
+    "title": "시장 방향",
+    "who": "윌리엄 오닐",
+    "desc": "S&P500의 분산일(거래량 실린 하락) 개수와 반등 확인일로 지금 주식시장이 상승 국면인지 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "조정 국면 · 반등 시도 10일째(반등 확인일 대기)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 493,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 202,
+       "mean": 2.02,
+       "up": 59,
+       "worst": -13.3,
+       "share": 41
+      },
+      {
+       "label": "중립",
+       "n": 71,
+       "mean": 2.17,
+       "up": 56,
+       "worst": -16.6,
+       "share": 14
+      },
+      {
+       "label": "나쁨",
+       "n": 220,
+       "mean": 2.28,
+       "up": 56,
+       "worst": -13.8,
+       "share": 45
+      }
+     ],
+     "first": "1985-10",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.26,
+     "p": 0.59,
+     "p_adj": 0.5897051474262869,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 493,
+     "first": "1985-10",
+     "last": "2026-10",
+     "out_share": 45,
+     "p": 0.3533,
+     "p_raw": 0.3533190578158458,
+     "shifts": 466,
+     "better": 164,
+     "switches_per_year": 4.5,
+     "rule": {
+      "sharpe": 0.39,
+      "mdd": 87.38,
+      "cagr": 10.9
+     },
+     "hold": {
+      "sharpe": 0.5,
+      "mdd": 98.94,
+      "cagr": 16.6
+     },
+     "random_sharpe": 0.35,
+     "half_p": [
+      0.25,
+      0.543
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "market": true,
+    "dd": 0,
+    "state": "corr"
+   },
+   {
+    "id": "faber",
+    "title": "10개월 평균선",
+    "who": "멥 페이버",
+    "desc": "월말 가격이 10개월 평균보다 위면 추세가 살아 있다고 봅니다. 큰 하락장을 피하는 규칙으로 알려졌습니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "10개월 평균보다 6.0% 아래 (월말에 확정)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 484,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 353,
+       "mean": 1.89,
+       "up": 56,
+       "worst": -11.4,
+       "share": 73
+      },
+      {
+       "label": "중립",
+       "n": 25,
+       "mean": 6.4,
+       "up": 76,
+       "worst": -5.8,
+       "share": 5
+      },
+      {
+       "label": "나쁨",
+       "n": 106,
+       "mean": 1.83,
+       "up": 54,
+       "worst": -21.4,
+       "share": 22
+      }
+     ],
+     "first": "1986-07",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.06,
+     "p": 0.517,
+     "p_adj": 0.5172413793103449,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 484,
+     "first": "1986-07",
+     "last": "2026-10",
+     "out_share": 22,
+     "p": 0.0175,
+     "p_raw": 0.017467248908296942,
+     "shifts": 457,
+     "better": 7,
+     "switches_per_year": 1.3,
+     "rule": {
+      "sharpe": 0.57,
+      "mdd": 71.13,
+      "cagr": 18.3
+     },
+     "hold": {
+      "sharpe": 0.49,
+      "mdd": 98.94,
+      "cagr": 15.9
+     },
+     "random_sharpe": 0.42,
+     "half_p": [
+      0.009,
+      0.208
+     ],
+     "halves_ok": true,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "gap_pct": -6.0
+   },
+   {
+    "id": "dual",
+    "title": "듀얼 모멘텀",
+    "who": "게리 안토나치",
+    "desc": "최근 1년 수익이 단기국채 이자보다 나은지, S&P500보다도 나은지 봅니다.",
+    "verdict": 0,
+    "label": "중립",
+    "text": "1년 수익 +3.9% · 단기국채 3.8% · S&P500 +6.5%",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 481,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 290,
+       "mean": 2.27,
+       "up": 58,
+       "worst": -12.6,
+       "share": 60
+      },
+      {
+       "label": "중립",
+       "n": 84,
+       "mean": 2.28,
+       "up": 56,
+       "worst": -10.2,
+       "share": 17
+      },
+      {
+       "label": "나쁨",
+       "n": 107,
+       "mean": 1.61,
+       "up": 52,
+       "worst": -19.2,
+       "share": 22
+      }
+     ],
+     "first": "1986-10",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.66,
+     "p": 0.344,
+     "p_adj": 0.344327836081959,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 481,
+     "first": "1986-10",
+     "last": "2026-10",
+     "out_share": 22,
+     "p": 0.0637,
+     "p_raw": 0.06373626373626373,
+     "shifts": 454,
+     "better": 28,
+     "switches_per_year": 1.2,
+     "rule": {
+      "sharpe": 0.55,
+      "mdd": 83.16,
+      "cagr": 17.9
+     },
+     "hold": {
+      "sharpe": 0.49,
+      "mdd": 98.94,
+      "cagr": 16.1
+     },
+     "random_sharpe": 0.42,
+     "half_p": [
+      0.103,
+      0.107
+     ],
+     "halves_ok": true,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "r12": 3.9,
+    "tbill": 3.8,
+    "spx": 6.5
+   },
+   {
+    "id": "turtle",
+    "title": "신고가 돌파",
+    "who": "제시 리버모어·터틀",
+    "desc": "55거래일 최고가를 넘으면 상승 추세, 55거래일 최저가를 깨면 하락 추세로 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "하락 추세 (2026-10-30 55일 최저가 이탈)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 491,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 236,
+       "mean": 2.4,
+       "up": 56,
+       "worst": -10.6,
+       "share": 48
+      },
+      {
+       "label": "중립",
+       "n": 155,
+       "mean": 1.44,
+       "up": 57,
+       "worst": -15.6,
+       "share": 32
+      },
+      {
+       "label": "나쁨",
+       "n": 100,
+       "mean": 2.51,
+       "up": 59,
+       "worst": -18.8,
+       "share": 20
+      }
+     ],
+     "first": "1985-12",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.11,
+     "p": 0.543,
+     "p_adj": 0.5432283858070964,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 491,
+     "first": "1985-12",
+     "last": "2026-10",
+     "out_share": 20,
+     "p": 0.3613,
+     "p_raw": 0.36129032258064514,
+     "shifts": 464,
+     "better": 167,
+     "switches_per_year": 2.9,
+     "rule": {
+      "sharpe": 0.45,
+      "mdd": 91.34,
+      "cagr": 13.7
+     },
+     "hold": {
+      "sharpe": 0.49,
+      "mdd": 98.94,
+      "cagr": 16.0
+     },
+     "random_sharpe": 0.42,
+     "half_p": [
+      0.128,
+      0.791
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    }
+   },
+   {
+    "id": "all",
+    "title": "종합 판정",
+    "who": "네 규칙 다수결",
+    "desc": "해당하는 규칙 가운데 좋음이 나쁨보다 둘 이상 많으면 좋음, 나쁨이 둘 이상 많으면 나쁨, 그 밖은 중립입니다. 규칙마다 같은 한 표입니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "좋음 0 · 중립 1 · 나쁨 3",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 481,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 250,
+       "mean": 2.0,
+       "up": 56,
+       "worst": -11.2,
+       "share": 52
+      },
+      {
+       "label": "중립",
+       "n": 162,
+       "mean": 1.72,
+       "up": 57,
+       "worst": -15.4,
+       "share": 34
+      },
+      {
+       "label": "나쁨",
+       "n": 69,
+       "mean": 3.51,
+       "up": 55,
+       "worst": -17.7,
+       "share": 14
+      }
+     ],
+     "first": "1986-10",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -1.51,
+     "p": 0.818,
+     "p_adj": 0.8180909545227386,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 481,
+     "first": "1986-10",
+     "last": "2026-10",
+     "out_share": 14,
+     "p": 0.3275,
+     "p_raw": 0.3274725274725275,
+     "shifts": 454,
+     "better": 148,
+     "switches_per_year": 1.9,
+     "rule": {
+      "sharpe": 0.46,
+      "mdd": 95.71,
+      "cagr": 14.4
+     },
+     "hold": {
+      "sharpe": 0.49,
+      "mdd": 98.94,
+      "cagr": 16.1
+     },
+     "random_sharpe": 0.44,
+     "half_p": [
+      0.22,
+      0.647
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "net": -3,
+    "rules": 4
+   }
+  ],
+  "synthetic": true,
+  "leverage": 2,
+  "underlying": "NDX"
+ },
+ "QQQM": {
+  "asof": "2026-12-07",
+  "items": [
+   {
+    "id": "oneil",
+    "title": "시장 방향",
+    "who": "윌리엄 오닐",
+    "desc": "S&P500의 분산일(거래량 실린 하락) 개수와 반등 확인일로 지금 주식시장이 상승 국면인지 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "조정 국면 · 반등 시도 10일째(반등 확인일 대기)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 493,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 202,
+       "mean": 1.27,
+       "up": 62,
+       "worst": -6.3,
+       "share": 41
+      },
+      {
+       "label": "중립",
+       "n": 71,
+       "mean": 1.29,
+       "up": 61,
+       "worst": -8.3,
+       "share": 14
+      },
+      {
+       "label": "나쁨",
+       "n": 220,
+       "mean": 1.42,
+       "up": 60,
+       "worst": -6.8,
+       "share": 45
+      }
+     ],
+     "first": "1985-10",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.15,
+     "p": 0.6,
+     "p_adj": 0.600199900049975,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 493,
+     "first": "1985-10",
+     "last": "2026-10",
+     "out_share": 45,
+     "p": 0.3704,
+     "p_raw": 0.37044967880085655,
+     "shifts": 466,
+     "better": 172,
+     "switches_per_year": 4.5,
+     "rule": {
+      "sharpe": 0.4,
+      "mdd": 56.22,
+      "cagr": 9.0
+     },
+     "hold": {
+      "sharpe": 0.56,
+      "mdd": 82.96,
+      "cagr": 14.8
+     },
+     "random_sharpe": 0.36,
+     "half_p": [
+      0.277,
+      0.557
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "market": true,
+    "dd": 0,
+    "state": "corr"
+   },
+   {
+    "id": "faber",
+    "title": "10개월 평균선",
+    "who": "멥 페이버",
+    "desc": "월말 가격이 10개월 평균보다 위면 추세가 살아 있다고 봅니다. 큰 하락장을 피하는 규칙으로 알려졌습니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "10개월 평균보다 6.0% 아래 (월말에 확정)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 484,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 353,
+       "mean": 1.21,
+       "up": 61,
+       "worst": -5.5,
+       "share": 73
+      },
+      {
+       "label": "중립",
+       "n": 25,
+       "mean": 3.46,
+       "up": 80,
+       "worst": -2.5,
+       "share": 5
+      },
+      {
+       "label": "나쁨",
+       "n": 106,
+       "mean": 1.18,
+       "up": 56,
+       "worst": -10.8,
+       "share": 22
+      }
+     ],
+     "first": "1986-07",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.03,
+     "p": 0.523,
+     "p_adj": 0.5232383808095952,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 484,
+     "first": "1986-07",
+     "last": "2026-10",
+     "out_share": 22,
+     "p": 0.0087,
+     "p_raw": 0.008733624454148471,
+     "shifts": 457,
+     "better": 3,
+     "switches_per_year": 1.3,
+     "rule": {
+      "sharpe": 0.64,
+      "mdd": 39.92,
+      "cagr": 13.6
+     },
+     "hold": {
+      "sharpe": 0.55,
+      "mdd": 82.96,
+      "cagr": 14.4
+     },
+     "random_sharpe": 0.46,
+     "half_p": [
+      0.005,
+      0.148
+     ],
+     "halves_ok": true,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "gap_pct": -6.0
+   },
+   {
+    "id": "dual",
+    "title": "듀얼 모멘텀",
+    "who": "게리 안토나치",
+    "desc": "최근 1년 수익이 단기국채 이자보다 나은지, S&P500보다도 나은지 봅니다.",
+    "verdict": 0,
+    "label": "중립",
+    "text": "1년 수익 +3.9% · 단기국채 3.8% · S&P500 +6.5%",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 481,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 290,
+       "mean": 1.39,
+       "up": 62,
+       "worst": -5.9,
+       "share": 60
+      },
+      {
+       "label": "중립",
+       "n": 84,
+       "mean": 1.4,
+       "up": 58,
+       "worst": -4.8,
+       "share": 17
+      },
+      {
+       "label": "나쁨",
+       "n": 107,
+       "mean": 1.1,
+       "up": 57,
+       "worst": -9.5,
+       "share": 22
+      }
+     ],
+     "first": "1986-10",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.29,
+     "p": 0.361,
+     "p_adj": 0.3613193403298351,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 481,
+     "first": "1986-10",
+     "last": "2026-10",
+     "out_share": 22,
+     "p": 0.0484,
+     "p_raw": 0.04835164835164835,
+     "shifts": 454,
+     "better": 21,
+     "switches_per_year": 1.2,
+     "rule": {
+      "sharpe": 0.62,
+      "mdd": 46.55,
+      "cagr": 13.6
+     },
+     "hold": {
+      "sharpe": 0.56,
+      "mdd": 82.96,
+      "cagr": 14.5
+     },
+     "random_sharpe": 0.47,
+     "half_p": [
+      0.084,
+      0.093
+     ],
+     "halves_ok": true,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "r12": 3.9,
+    "tbill": 3.8,
+    "spx": 6.5
+   },
+   {
+    "id": "turtle",
+    "title": "신고가 돌파",
+    "who": "제시 리버모어·터틀",
+    "desc": "55거래일 최고가를 넘으면 상승 추세, 55거래일 최저가를 깨면 하락 추세로 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "하락 추세 (2026-10-30 55일 최저가 이탈)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 491,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 236,
+       "mean": 1.47,
+       "up": 61,
+       "worst": -4.9,
+       "share": 48
+      },
+      {
+       "label": "중립",
+       "n": 155,
+       "mean": 0.94,
+       "up": 61,
+       "worst": -7.4,
+       "share": 32
+      },
+      {
+       "label": "나쁨",
+       "n": 100,
+       "mean": 1.58,
+       "up": 61,
+       "worst": -9.1,
+       "share": 20
+      }
+     ],
+     "first": "1985-12",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.11,
+     "p": 0.578,
+     "p_adj": 0.5782108945527237,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 491,
+     "first": "1985-12",
+     "last": "2026-10",
+     "out_share": 20,
+     "p": 0.3333,
+     "p_raw": 0.3333333333333333,
+     "shifts": 464,
+     "better": 154,
+     "switches_per_year": 2.9,
+     "rule": {
+      "sharpe": 0.5,
+      "mdd": 62.44,
+      "cagr": 11.4
+     },
+     "hold": {
+      "sharpe": 0.55,
+      "mdd": 82.96,
+      "cagr": 14.5
+     },
+     "random_sharpe": 0.46,
+     "half_p": [
+      0.119,
+      0.782
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    }
+   },
+   {
+    "id": "all",
+    "title": "종합 판정",
+    "who": "네 규칙 다수결",
+    "desc": "해당하는 규칙 가운데 좋음이 나쁨보다 둘 이상 많으면 좋음, 나쁨이 둘 이상 많으면 나쁨, 그 밖은 중립입니다. 규칙마다 같은 한 표입니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "좋음 0 · 중립 1 · 나쁨 3",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 481,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 250,
+       "mean": 1.27,
+       "up": 61,
+       "worst": -5.3,
+       "share": 52
+      },
+      {
+       "label": "중립",
+       "n": 162,
+       "mean": 1.08,
+       "up": 60,
+       "worst": -7.2,
+       "share": 34
+      },
+      {
+       "label": "나쁨",
+       "n": 69,
+       "mean": 2.11,
+       "up": 58,
+       "worst": -8.6,
+       "share": 14
+      }
+     ],
+     "first": "1986-10",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.84,
+     "p": 0.849,
+     "p_adj": 0.8490754622688655,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 481,
+     "first": "1986-10",
+     "last": "2026-10",
+     "out_share": 14,
+     "p": 0.2835,
+     "p_raw": 0.2835164835164835,
+     "shifts": 454,
+     "better": 128,
+     "switches_per_year": 1.9,
+     "rule": {
+      "sharpe": 0.52,
+      "mdd": 70.33,
+      "cagr": 12.1
+     },
+     "hold": {
+      "sharpe": 0.56,
+      "mdd": 82.96,
+      "cagr": 14.5
+     },
+     "random_sharpe": 0.49,
+     "half_p": [
+      0.192,
+      0.577
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "net": -3,
+    "rules": 4
+   }
+  ],
+  "synthetic": false,
+  "leverage": 1,
+  "underlying": "NDX"
+ },
+ "VOO": {
+  "asof": "2026-12-07",
+  "items": [
+   {
+    "id": "oneil",
+    "title": "시장 방향",
+    "who": "윌리엄 오닐",
+    "desc": "S&P500의 분산일(거래량 실린 하락) 개수와 반등 확인일로 지금 주식시장이 상승 국면인지 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "조정 국면 · 반등 시도 10일째(반등 확인일 대기)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 918,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 395,
+       "mean": 0.91,
+       "up": 62,
+       "worst": -3.6,
+       "share": 43
+      },
+      {
+       "label": "중립",
+       "n": 128,
+       "mean": 1.21,
+       "up": 64,
+       "worst": -3.9,
+       "share": 14
+      },
+      {
+       "label": "나쁨",
+       "n": 395,
+       "mean": 0.87,
+       "up": 61,
+       "worst": -4.9,
+       "share": 43
+      }
+     ],
+     "first": "1950-05",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.03,
+     "p": 0.445,
+     "p_adj": 0.4447776111944028,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 803,
+     "first": "1959-12",
+     "last": "2026-10",
+     "out_share": 42,
+     "p": 0.3514,
+     "p_raw": 0.35135135135135137,
+     "shifts": 776,
+     "better": 272,
+     "switches_per_year": 3.9,
+     "rule": {
+      "sharpe": 0.3,
+      "mdd": 47.46,
+      "cagr": 7.3
+     },
+     "hold": {
+      "sharpe": 0.44,
+      "mdd": 55.19,
+      "cagr": 10.3
+     },
+     "random_sharpe": 0.26,
+     "half_p": [
+      0.429,
+      0.242
+     ],
+     "halves_ok": true,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "market": true,
+    "dd": 0,
+    "state": "corr"
+   },
+   {
+    "id": "faber",
+    "title": "10개월 평균선",
+    "who": "멥 페이버",
+    "desc": "월말 가격이 10개월 평균보다 위면 추세가 살아 있다고 봅니다. 큰 하락장을 피하는 규칙으로 알려졌습니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "10개월 평균보다 1.8% 아래 (월말에 확정)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 913,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 654,
+       "mean": 1.03,
+       "up": 64,
+       "worst": -3.4,
+       "share": 72
+      },
+      {
+       "label": "중립",
+       "n": 65,
+       "mean": 0.51,
+       "up": 57,
+       "worst": -5.4,
+       "share": 7
+      },
+      {
+       "label": "나쁨",
+       "n": 194,
+       "mean": 0.76,
+       "up": 57,
+       "worst": -7.1,
+       "share": 21
+      }
+     ],
+     "first": "1950-10",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.27,
+     "p": 0.256,
+     "p_adj": 0.2563718140929535,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 803,
+     "first": "1959-12",
+     "last": "2026-10",
+     "out_share": 22,
+     "p": 0.0296,
+     "p_raw": 0.029601029601029602,
+     "shifts": 776,
+     "better": 22,
+     "switches_per_year": 1.3,
+     "rule": {
+      "sharpe": 0.5,
+      "mdd": 32.88,
+      "cagr": 9.8
+     },
+     "hold": {
+      "sharpe": 0.44,
+      "mdd": 55.19,
+      "cagr": 10.3
+     },
+     "random_sharpe": 0.36,
+     "half_p": [
+      0.147,
+      0.013
+     ],
+     "halves_ok": true,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "gap_pct": -1.8
+   },
+   {
+    "id": "dual",
+    "title": "듀얼 모멘텀",
+    "who": "게리 안토나치",
+    "desc": "최근 1년 수익이 단기국채 이자보다 나은지, S&P500보다도 나은지 봅니다.",
+    "verdict": 1,
+    "label": "좋음",
+    "text": "1년 수익 +6.5% · 단기국채 3.8%",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 791,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 572,
+       "mean": 0.96,
+       "up": 64,
+       "worst": -3.6,
+       "share": 72
+      },
+      {
+       "label": "나쁨",
+       "n": 219,
+       "mean": 0.73,
+       "up": 56,
+       "worst": -6.2,
+       "share": 28
+      }
+     ],
+     "first": "1960-12",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.23,
+     "p": 0.308,
+     "p_adj": 0.30884557721139433,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 791,
+     "first": "1960-12",
+     "last": "2026-10",
+     "out_share": 28,
+     "p": 0.0431,
+     "p_raw": 0.043137254901960784,
+     "shifts": 764,
+     "better": 32,
+     "switches_per_year": 0.8,
+     "rule": {
+      "sharpe": 0.52,
+      "mdd": 33.72,
+      "cagr": 10.0
+     },
+     "hold": {
+      "sharpe": 0.45,
+      "mdd": 55.19,
+      "cagr": 10.5
+     },
+     "random_sharpe": 0.36,
+     "half_p": [
+      0.266,
+      0.016
+     ],
+     "halves_ok": true,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "r12": 6.5,
+    "tbill": 3.8,
+    "spx": null
+   },
+   {
+    "id": "turtle",
+    "title": "신고가 돌파",
+    "who": "제시 리버모어·터틀",
+    "desc": "55거래일 최고가를 넘으면 상승 추세, 55거래일 최저가를 깨면 하락 추세로 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "하락 추세 (2026-11-02 55일 최저가 이탈)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 920,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 438,
+       "mean": 0.93,
+       "up": 63,
+       "worst": -3.2,
+       "share": 48
+      },
+      {
+       "label": "중립",
+       "n": 300,
+       "mean": 0.91,
+       "up": 61,
+       "worst": -5.0,
+       "share": 33
+      },
+      {
+       "label": "나쁨",
+       "n": 182,
+       "mean": 1.01,
+       "up": 61,
+       "worst": -6.0,
+       "share": 20
+      }
+     ],
+     "first": "1950-03",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.08,
+     "p": 0.605,
+     "p_adj": 0.6046976511744128,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 803,
+     "first": "1959-12",
+     "last": "2026-10",
+     "out_share": 20,
+     "p": 0.1557,
+     "p_raw": 0.15572715572715573,
+     "shifts": 776,
+     "better": 120,
+     "switches_per_year": 2.7,
+     "rule": {
+      "sharpe": 0.41,
+      "mdd": 44.47,
+      "cagr": 9.0
+     },
+     "hold": {
+      "sharpe": 0.44,
+      "mdd": 55.19,
+      "cagr": 10.3
+     },
+     "random_sharpe": 0.35,
+     "half_p": [
+      0.125,
+      0.319
+     ],
+     "halves_ok": true,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    }
+   },
+   {
+    "id": "all",
+    "title": "종합 판정",
+    "who": "네 규칙 다수결",
+    "desc": "해당하는 규칙 가운데 좋음이 나쁨보다 둘 이상 많으면 좋음, 나쁨이 둘 이상 많으면 나쁨, 그 밖은 중립입니다. 규칙마다 같은 한 표입니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "좋음 1 · 중립 0 · 나쁨 3",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 791,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 452,
+       "mean": 0.77,
+       "up": 62,
+       "worst": -3.5,
+       "share": 57
+      },
+      {
+       "label": "중립",
+       "n": 217,
+       "mean": 1.35,
+       "up": 65,
+       "worst": -4.9,
+       "share": 27
+      },
+      {
+       "label": "나쁨",
+       "n": 122,
+       "mean": 0.55,
+       "up": 54,
+       "worst": -6.5,
+       "share": 15
+      }
+     ],
+     "first": "1960-12",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.22,
+     "p": 0.357,
+     "p_adj": 0.35782108945527236,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 791,
+     "first": "1960-12",
+     "last": "2026-10",
+     "out_share": 15,
+     "p": 0.0235,
+     "p_raw": 0.023529411764705882,
+     "shifts": 764,
+     "better": 17,
+     "switches_per_year": 1.6,
+     "rule": {
+      "sharpe": 0.51,
+      "mdd": 38.39,
+      "cagr": 10.5
+     },
+     "hold": {
+      "sharpe": 0.45,
+      "mdd": 55.19,
+      "cagr": 10.5
+     },
+     "random_sharpe": 0.38,
+     "half_p": [
+      0.111,
+      0.022
+     ],
+     "halves_ok": true,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "net": -2,
+    "rules": 4
+   }
+  ],
+  "synthetic": false,
+  "leverage": 1,
+  "underlying": "SPX"
+ },
+ "SCHD": {
+  "asof": "2026-12-07",
+  "items": [
+   {
+    "id": "oneil",
+    "title": "시장 방향",
+    "who": "윌리엄 오닐",
+    "desc": "S&P500의 분산일(거래량 실린 하락) 개수와 반등 확인일로 지금 주식시장이 상승 국면인지 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "조정 국면 · 반등 시도 10일째(반등 확인일 대기)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 405,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 156,
+       "mean": 0.49,
+       "up": 62,
+       "worst": -4.3,
+       "share": 39
+      },
+      {
+       "label": "중립",
+       "n": 57,
+       "mean": 1.67,
+       "up": 68,
+       "worst": -2.3,
+       "share": 14
+      },
+      {
+       "label": "나쁨",
+       "n": 192,
+       "mean": 0.86,
+       "up": 62,
+       "worst": -4.2,
+       "share": 47
+      }
+     ],
+     "first": "1993-02",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.37,
+     "p": 0.784,
+     "p_adj": 0.7841079460269865,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 405,
+     "first": "1993-02",
+     "last": "2026-10",
+     "out_share": 47,
+     "p": 0.409,
+     "p_raw": 0.40897097625329815,
+     "shifts": 378,
+     "better": 154,
+     "switches_per_year": 4.4,
+     "rule": {
+      "sharpe": 0.34,
+      "mdd": 49.29,
+      "cagr": 5.5
+     },
+     "hold": {
+      "sharpe": 0.55,
+      "mdd": 56.44,
+      "cagr": 9.8
+     },
+     "random_sharpe": 0.31,
+     "half_p": [
+      0.398,
+      0.367
+     ],
+     "halves_ok": true,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "market": true,
+    "dd": 0,
+    "state": "corr"
+   },
+   {
+    "id": "faber",
+    "title": "10개월 평균선",
+    "who": "멥 페이버",
+    "desc": "월말 가격이 10개월 평균보다 위면 추세가 살아 있다고 봅니다. 큰 하락장을 피하는 규칙으로 알려졌습니다.",
+    "verdict": 1,
+    "label": "좋음",
+    "text": "10개월 평균보다 6.8% 위 (월말에 확정)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 396,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 290,
+       "mean": 0.83,
+       "up": 64,
+       "worst": -3.4,
+       "share": 73
+      },
+      {
+       "label": "중립",
+       "n": 30,
+       "mean": 1.53,
+       "up": 67,
+       "worst": -3.1,
+       "share": 8
+      },
+      {
+       "label": "나쁨",
+       "n": 76,
+       "mean": 0.58,
+       "up": 57,
+       "worst": -7.1,
+       "share": 19
+      }
+     ],
+     "first": "1993-11",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.25,
+     "p": 0.421,
+     "p_adj": 0.4217891054472764,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 396,
+     "first": "1993-11",
+     "last": "2026-10",
+     "out_share": 19,
+     "p": 0.0081,
+     "p_raw": 0.008108108108108109,
+     "shifts": 369,
+     "better": 2,
+     "switches_per_year": 1.2,
+     "rule": {
+      "sharpe": 0.69,
+      "mdd": 18.75,
+      "cagr": 9.4
+     },
+     "hold": {
+      "sharpe": 0.55,
+      "mdd": 56.44,
+      "cagr": 9.9
+     },
+     "random_sharpe": 0.45,
+     "half_p": [
+      0.006,
+      0.785
+     ],
+     "halves_ok": false,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "gap_pct": 6.8
+   },
+   {
+    "id": "dual",
+    "title": "듀얼 모멘텀",
+    "who": "게리 안토나치",
+    "desc": "최근 1년 수익이 단기국채 이자보다 나은지, S&P500보다도 나은지 봅니다.",
+    "verdict": 1,
+    "label": "좋음",
+    "text": "1년 수익 +32.3% · 단기국채 3.8% · S&P500 +6.5%",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 394,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 89,
+       "mean": 0.84,
+       "up": 66,
+       "worst": -4.3,
+       "share": 23
+      },
+      {
+       "label": "중립",
+       "n": 212,
+       "mean": 0.84,
+       "up": 64,
+       "worst": -3.4,
+       "share": 54
+      },
+      {
+       "label": "나쁨",
+       "n": 93,
+       "mean": 0.81,
+       "up": 58,
+       "worst": -5.2,
+       "share": 24
+      }
+     ],
+     "first": "1994-01",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.03,
+     "p": 0.531,
+     "p_adj": 0.5312343828085957,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 394,
+     "first": "1994-01",
+     "last": "2026-10",
+     "out_share": 24,
+     "p": 0.1141,
+     "p_raw": 0.11413043478260869,
+     "shifts": 367,
+     "better": 41,
+     "switches_per_year": 1.2,
+     "rule": {
+      "sharpe": 0.57,
+      "mdd": 33.37,
+      "cagr": 8.3
+     },
+     "hold": {
+      "sharpe": 0.54,
+      "mdd": 56.44,
+      "cagr": 9.8
+     },
+     "random_sharpe": 0.42,
+     "half_p": [
+      0.029,
+      0.988
+     ],
+     "halves_ok": false,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "r12": 32.3,
+    "tbill": 3.8,
+    "spx": 6.5
+   },
+   {
+    "id": "turtle",
+    "title": "신고가 돌파",
+    "who": "제시 리버모어·터틀",
+    "desc": "55거래일 최고가를 넘으면 상승 추세, 55거래일 최저가를 깨면 하락 추세로 봅니다.",
+    "verdict": 0,
+    "label": "중립",
+    "text": "추세 없음 (2026-11-19부터) · 55일 최고가까지 +2.1%",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 403,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 187,
+       "mean": 0.74,
+       "up": 65,
+       "worst": -2.9,
+       "share": 46
+      },
+      {
+       "label": "중립",
+       "n": 141,
+       "mean": 0.7,
+       "up": 58,
+       "worst": -4.2,
+       "share": 35
+      },
+      {
+       "label": "나쁨",
+       "n": 75,
+       "mean": 1.33,
+       "up": 68,
+       "worst": -5.7,
+       "share": 19
+      }
+     ],
+     "first": "1993-04",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.6,
+     "p": 0.912,
+     "p_adj": 0.9120439780109945,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 403,
+     "first": "1993-04",
+     "last": "2026-10",
+     "out_share": 19,
+     "p": 0.5119,
+     "p_raw": 0.5119363395225465,
+     "shifts": 376,
+     "better": 192,
+     "switches_per_year": 2.8,
+     "rule": {
+      "sharpe": 0.44,
+      "mdd": 47.19,
+      "cagr": 7.1
+     },
+     "hold": {
+      "sharpe": 0.55,
+      "mdd": 56.44,
+      "cagr": 9.8
+     },
+     "random_sharpe": 0.44,
+     "half_p": [
+      0.326,
+      0.784
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    }
+   },
+   {
+    "id": "all",
+    "title": "종합 판정",
+    "who": "네 규칙 다수결",
+    "desc": "해당하는 규칙 가운데 좋음이 나쁨보다 둘 이상 많으면 좋음, 나쁨이 둘 이상 많으면 나쁨, 그 밖은 중립입니다. 규칙마다 같은 한 표입니다.",
+    "verdict": 0,
+    "label": "중립",
+    "text": "좋음 2 · 중립 1 · 나쁨 1",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 394,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 166,
+       "mean": 0.65,
+       "up": 63,
+       "worst": -3.6,
+       "share": 42
+      },
+      {
+       "label": "중립",
+       "n": 164,
+       "mean": 1.19,
+       "up": 65,
+       "worst": -3.8,
+       "share": 42
+      },
+      {
+       "label": "나쁨",
+       "n": 64,
+       "mean": 0.39,
+       "up": 58,
+       "worst": -6.8,
+       "share": 16
+      }
+     ],
+     "first": "1994-01",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.26,
+     "p": 0.412,
+     "p_adj": 0.4127936031984008,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 394,
+     "first": "1994-01",
+     "last": "2026-10",
+     "out_share": 16,
+     "p": 0.0109,
+     "p_raw": 0.010869565217391304,
+     "shifts": 367,
+     "better": 3,
+     "switches_per_year": 1.8,
+     "rule": {
+      "sharpe": 0.65,
+      "mdd": 26.13,
+      "cagr": 9.7
+     },
+     "hold": {
+      "sharpe": 0.54,
+      "mdd": 56.44,
+      "cagr": 9.8
+     },
+     "random_sharpe": 0.45,
+     "half_p": [
+      0.047,
+      0.474
+     ],
+     "halves_ok": true,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "net": 1,
+    "rules": 4
+   }
+  ],
+  "synthetic": false,
+  "leverage": 1,
+  "underlying": "SCHDU"
+ },
+ "IWM": {
+  "asof": "2026-12-07",
+  "items": [
+   {
+    "id": "oneil",
+    "title": "시장 방향",
+    "who": "윌리엄 오닐",
+    "desc": "S&P500의 분산일(거래량 실린 하락) 개수와 반등 확인일로 지금 주식시장이 상승 국면인지 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "조정 국면 · 반등 시도 10일째(반등 확인일 대기)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 470,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 188,
+       "mean": 0.94,
+       "up": 63,
+       "worst": -6.7,
+       "share": 40
+      },
+      {
+       "label": "중립",
+       "n": 66,
+       "mean": 0.77,
+       "up": 64,
+       "worst": -6.4,
+       "share": 14
+      },
+      {
+       "label": "나쁨",
+       "n": 216,
+       "mean": 0.73,
+       "up": 58,
+       "worst": -6.4,
+       "share": 46
+      }
+     ],
+     "first": "1987-09",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.21,
+     "p": 0.36,
+     "p_adj": 0.36031984007996004,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 470,
+     "first": "1987-09",
+     "last": "2026-10",
+     "out_share": 46,
+     "p": 0.3108,
+     "p_raw": 0.3108108108108108,
+     "shifts": 443,
+     "better": 137,
+     "switches_per_year": 4.6,
+     "rule": {
+      "sharpe": 0.27,
+      "mdd": 54.0,
+      "cagr": 6.1
+     },
+     "hold": {
+      "sharpe": 0.37,
+      "mdd": 58.64,
+      "cagr": 8.7
+     },
+     "random_sharpe": 0.21,
+     "half_p": [
+      0.12,
+      0.66
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "market": true,
+    "dd": 0,
+    "state": "corr"
+   },
+   {
+    "id": "faber",
+    "title": "10개월 평균선",
+    "who": "멥 페이버",
+    "desc": "월말 가격이 10개월 평균보다 위면 추세가 살아 있다고 봅니다. 큰 하락장을 피하는 규칙으로 알려졌습니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "10개월 평균보다 3.0% 아래 (월말에 확정)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 461,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 308,
+       "mean": 0.61,
+       "up": 58,
+       "worst": -5.9,
+       "share": 67
+      },
+      {
+       "label": "중립",
+       "n": 39,
+       "mean": 0.76,
+       "up": 59,
+       "worst": -6.9,
+       "share": 8
+      },
+      {
+       "label": "나쁨",
+       "n": 114,
+       "mean": 1.52,
+       "up": 68,
+       "worst": -8.5,
+       "share": 25
+      }
+     ],
+     "first": "1988-06",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.91,
+     "p": 0.955,
+     "p_adj": 0.9550224887556222,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 461,
+     "first": "1988-06",
+     "last": "2026-10",
+     "out_share": 25,
+     "p": 0.8299,
+     "p_raw": 0.8298850574712644,
+     "shifts": 434,
+     "better": 360,
+     "switches_per_year": 2.1,
+     "rule": {
+      "sharpe": 0.24,
+      "mdd": 36.99,
+      "cagr": 5.6
+     },
+     "hold": {
+      "sharpe": 0.39,
+      "mdd": 58.64,
+      "cagr": 9.3
+     },
+     "random_sharpe": 0.31,
+     "half_p": [
+      0.721,
+      0.751
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "gap_pct": -3.0
+   },
+   {
+    "id": "dual",
+    "title": "듀얼 모멘텀",
+    "who": "게리 안토나치",
+    "desc": "최근 1년 수익이 단기국채 이자보다 나은지, S&P500보다도 나은지 봅니다.",
+    "verdict": 1,
+    "label": "좋음",
+    "text": "1년 수익 +8.9% · 단기국채 3.8% · S&P500 +6.5%",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 458,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 166,
+       "mean": 0.35,
+       "up": 56,
+       "worst": -5.4,
+       "share": 36
+      },
+      {
+       "label": "중립",
+       "n": 147,
+       "mean": 1.21,
+       "up": 67,
+       "worst": -5.8,
+       "share": 32
+      },
+      {
+       "label": "나쁨",
+       "n": 145,
+       "mean": 1.09,
+       "up": 60,
+       "worst": -8.2,
+       "share": 32
+      }
+     ],
+     "first": "1988-09",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.73,
+     "p": 0.895,
+     "p_adj": 0.8950524737631185,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 458,
+     "first": "1988-09",
+     "last": "2026-10",
+     "out_share": 32,
+     "p": 0.3009,
+     "p_raw": 0.30092592592592593,
+     "shifts": 431,
+     "better": 129,
+     "switches_per_year": 1.3,
+     "rule": {
+      "sharpe": 0.35,
+      "mdd": 33.93,
+      "cagr": 7.0
+     },
+     "hold": {
+      "sharpe": 0.4,
+      "mdd": 58.64,
+      "cagr": 9.4
+     },
+     "random_sharpe": 0.3,
+     "half_p": [
+      0.31,
+      0.389
+     ],
+     "halves_ok": true,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "r12": 8.9,
+    "tbill": 3.8,
+    "spx": 6.5
+   },
+   {
+    "id": "turtle",
+    "title": "신고가 돌파",
+    "who": "제시 리버모어·터틀",
+    "desc": "55거래일 최고가를 넘으면 상승 추세, 55거래일 최저가를 깨면 하락 추세로 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "하락 추세 (2026-11-17 55일 최저가 이탈)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 468,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 201,
+       "mean": 1.08,
+       "up": 60,
+       "worst": -4.5,
+       "share": 43
+      },
+      {
+       "label": "중립",
+       "n": 166,
+       "mean": 0.7,
+       "up": 61,
+       "worst": -6.7,
+       "share": 35
+      },
+      {
+       "label": "나쁨",
+       "n": 101,
+       "mean": 0.9,
+       "up": 63,
+       "worst": -9.7,
+       "share": 22
+      }
+     ],
+     "first": "1987-11",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.17,
+     "p": 0.428,
+     "p_adj": 0.42828585707146427,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 468,
+     "first": "1987-11",
+     "last": "2026-10",
+     "out_share": 22,
+     "p": 0.2443,
+     "p_raw": 0.24434389140271492,
+     "shifts": 441,
+     "better": 107,
+     "switches_per_year": 3.0,
+     "rule": {
+      "sharpe": 0.4,
+      "mdd": 44.64,
+      "cagr": 8.2
+     },
+     "hold": {
+      "sharpe": 0.43,
+      "mdd": 58.64,
+      "cagr": 10.0
+     },
+     "random_sharpe": 0.34,
+     "half_p": [
+      0.111,
+      0.519
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    }
+   },
+   {
+    "id": "all",
+    "title": "종합 판정",
+    "who": "네 규칙 다수결",
+    "desc": "해당하는 규칙 가운데 좋음이 나쁨보다 둘 이상 많으면 좋음, 나쁨이 둘 이상 많으면 나쁨, 그 밖은 중립입니다. 규칙마다 같은 한 표입니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "좋음 1 · 중립 0 · 나쁨 3",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 458,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 188,
+       "mean": 0.81,
+       "up": 60,
+       "worst": -4.8,
+       "share": 41
+      },
+      {
+       "label": "중립",
+       "n": 183,
+       "mean": 0.69,
+       "up": 58,
+       "worst": -6.9,
+       "share": 40
+      },
+      {
+       "label": "나쁨",
+       "n": 87,
+       "mean": 1.32,
+       "up": 68,
+       "worst": -8.2,
+       "share": 19
+      }
+     ],
+     "first": "1988-09",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.52,
+     "p": 0.749,
+     "p_adj": 0.7491254372813593,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 458,
+     "first": "1988-09",
+     "last": "2026-10",
+     "out_share": 19,
+     "p": 0.5324,
+     "p_raw": 0.5324074074074074,
+     "shifts": 431,
+     "better": 229,
+     "switches_per_year": 2.4,
+     "rule": {
+      "sharpe": 0.32,
+      "mdd": 44.55,
+      "cagr": 7.0
+     },
+     "hold": {
+      "sharpe": 0.4,
+      "mdd": 58.64,
+      "cagr": 9.4
+     },
+     "random_sharpe": 0.33,
+     "half_p": [
+      0.374,
+      0.665
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "net": -2,
+    "rules": 4
+   }
+  ],
+  "synthetic": false,
+  "leverage": 1,
+  "underlying": "IWM"
+ },
+ "VEA": {
+  "asof": "2026-12-07",
+  "items": [
+   {
+    "id": "oneil",
+    "title": "시장 방향",
+    "who": "윌리엄 오닐",
+    "desc": "S&P500의 분산일(거래량 실린 하락) 개수와 반등 확인일로 지금 주식시장이 상승 국면인지 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "조정 국면 · 반등 시도 10일째(반등 확인일 대기)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 303,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 115,
+       "mean": 0.46,
+       "up": 60,
+       "worst": -5.3,
+       "share": 38
+      },
+      {
+       "label": "중립",
+       "n": 42,
+       "mean": 1.6,
+       "up": 74,
+       "worst": -3.7,
+       "share": 14
+      },
+      {
+       "label": "나쁨",
+       "n": 146,
+       "mean": 0.46,
+       "up": 55,
+       "worst": -5.9,
+       "share": 48
+      }
+     ],
+     "first": "2001-08",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.0,
+     "p": 0.511,
+     "p_adj": 0.511744127936032,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 303,
+     "first": "2001-08",
+     "last": "2026-10",
+     "out_share": 48,
+     "p": 0.2274,
+     "p_raw": 0.22743682310469315,
+     "shifts": 276,
+     "better": 62,
+     "switches_per_year": 4.6,
+     "rule": {
+      "sharpe": 0.31,
+      "mdd": 51.02,
+      "cagr": 4.9
+     },
+     "hold": {
+      "sharpe": 0.36,
+      "mdd": 60.69,
+      "cagr": 6.9
+     },
+     "random_sharpe": 0.19,
+     "half_p": [
+      0.608,
+      0.032
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "market": true,
+    "dd": 0,
+    "state": "corr"
+   },
+   {
+    "id": "faber",
+    "title": "10개월 평균선",
+    "who": "멥 페이버",
+    "desc": "월말 가격이 10개월 평균보다 위면 추세가 살아 있다고 봅니다. 큰 하락장을 피하는 규칙으로 알려졌습니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "10개월 평균보다 2.1% 아래 (월말에 확정)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 294,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 197,
+       "mean": 0.72,
+       "up": 60,
+       "worst": -3.8,
+       "share": 67
+      },
+      {
+       "label": "중립",
+       "n": 22,
+       "mean": -0.77,
+       "up": 50,
+       "worst": -8.5,
+       "share": 7
+      },
+      {
+       "label": "나쁨",
+       "n": 75,
+       "mean": 0.78,
+       "up": 59,
+       "worst": -8.5,
+       "share": 26
+      }
+     ],
+     "first": "2002-05",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.06,
+     "p": 0.592,
+     "p_adj": 0.591704147926037,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 294,
+     "first": "2002-05",
+     "last": "2026-10",
+     "out_share": 26,
+     "p": 0.1828,
+     "p_raw": 0.1828358208955224,
+     "shifts": 267,
+     "better": 48,
+     "switches_per_year": 1.5,
+     "rule": {
+      "sharpe": 0.38,
+      "mdd": 39.37,
+      "cagr": 5.7
+     },
+     "hold": {
+      "sharpe": 0.37,
+      "mdd": 60.69,
+      "cagr": 7.1
+     },
+     "random_sharpe": 0.28,
+     "half_p": [
+      0.157,
+      0.364
+     ],
+     "halves_ok": true,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "gap_pct": -2.1
+   },
+   {
+    "id": "dual",
+    "title": "듀얼 모멘텀",
+    "who": "게리 안토나치",
+    "desc": "최근 1년 수익이 단기국채 이자보다 나은지, S&P500보다도 나은지 봅니다.",
+    "verdict": 1,
+    "label": "좋음",
+    "text": "1년 수익 +12.3% · 단기국채 3.8% · S&P500 +6.5%",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 290,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 101,
+       "mean": 0.7,
+       "up": 58,
+       "worst": -3.7,
+       "share": 35
+      },
+      {
+       "label": "중립",
+       "n": 92,
+       "mean": 0.61,
+       "up": 62,
+       "worst": -4.9,
+       "share": 32
+      },
+      {
+       "label": "나쁨",
+       "n": 97,
+       "mean": 0.77,
+       "up": 59,
+       "worst": -7.6,
+       "share": 33
+      }
+     ],
+     "first": "2002-09",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.07,
+     "p": 0.585,
+     "p_adj": 0.5847076461769115,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 290,
+     "first": "2002-09",
+     "last": "2026-10",
+     "out_share": 33,
+     "p": 0.178,
+     "p_raw": 0.17803030303030304,
+     "shifts": 263,
+     "better": 46,
+     "switches_per_year": 1.3,
+     "rule": {
+      "sharpe": 0.45,
+      "mdd": 26.33,
+      "cagr": 6.1
+     },
+     "hold": {
+      "sharpe": 0.43,
+      "mdd": 60.69,
+      "cagr": 8.2
+     },
+     "random_sharpe": 0.32,
+     "half_p": [
+      0.143,
+      0.487
+     ],
+     "halves_ok": true,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "r12": 12.3,
+    "tbill": 3.8,
+    "spx": 6.5
+   },
+   {
+    "id": "turtle",
+    "title": "신고가 돌파",
+    "who": "제시 리버모어·터틀",
+    "desc": "55거래일 최고가를 넘으면 상승 추세, 55거래일 최저가를 깨면 하락 추세로 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "하락 추세 (2026-11-05 55일 최저가 이탈)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 300,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 135,
+       "mean": 0.89,
+       "up": 61,
+       "worst": -3.6,
+       "share": 45
+      },
+      {
+       "label": "중립",
+       "n": 98,
+       "mean": 0.36,
+       "up": 59,
+       "worst": -5.9,
+       "share": 33
+      },
+      {
+       "label": "나쁨",
+       "n": 67,
+       "mean": 0.53,
+       "up": 58,
+       "worst": -8.7,
+       "share": 22
+      }
+     ],
+     "first": "2001-11",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.36,
+     "p": 0.321,
+     "p_adj": 0.3213393303348326,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 300,
+     "first": "2001-11",
+     "last": "2026-10",
+     "out_share": 22,
+     "p": 0.1204,
+     "p_raw": 0.12043795620437957,
+     "shifts": 273,
+     "better": 32,
+     "switches_per_year": 3.1,
+     "rule": {
+      "sharpe": 0.42,
+      "mdd": 36.01,
+      "cagr": 6.5
+     },
+     "hold": {
+      "sharpe": 0.38,
+      "mdd": 60.69,
+      "cagr": 7.1
+     },
+     "random_sharpe": 0.27,
+     "half_p": [
+      0.081,
+      0.476
+     ],
+     "halves_ok": true,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    }
+   },
+   {
+    "id": "all",
+    "title": "종합 판정",
+    "who": "네 규칙 다수결",
+    "desc": "해당하는 규칙 가운데 좋음이 나쁨보다 둘 이상 많으면 좋음, 나쁨이 둘 이상 많으면 나쁨, 그 밖은 중립입니다. 규칙마다 같은 한 표입니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "좋음 1 · 중립 0 · 나쁨 3",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 290,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 112,
+       "mean": 0.78,
+       "up": 62,
+       "worst": -3.6,
+       "share": 39
+      },
+      {
+       "label": "중립",
+       "n": 125,
+       "mean": 0.71,
+       "up": 59,
+       "worst": -5.1,
+       "share": 43
+      },
+      {
+       "label": "나쁨",
+       "n": 53,
+       "mean": 0.49,
+       "up": 57,
+       "worst": -8.6,
+       "share": 18
+      }
+     ],
+     "first": "2002-09",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.29,
+     "p": 0.404,
+     "p_adj": 0.40429785107446276,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 290,
+     "first": "2002-09",
+     "last": "2026-10",
+     "out_share": 18,
+     "p": 0.1136,
+     "p_raw": 0.11363636363636363,
+     "shifts": 263,
+     "better": 29,
+     "switches_per_year": 2.1,
+     "rule": {
+      "sharpe": 0.46,
+      "mdd": 38.43,
+      "cagr": 7.3
+     },
+     "hold": {
+      "sharpe": 0.43,
+      "mdd": 60.69,
+      "cagr": 8.2
+     },
+     "random_sharpe": 0.35,
+     "half_p": [
+      0.16,
+      0.252
+     ],
+     "halves_ok": true,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "net": -2,
+    "rules": 4
+   }
+  ],
+  "synthetic": false,
+  "leverage": 1,
+  "underlying": "VEA"
+ },
+ "XLE": {
+  "asof": "2026-12-07",
+  "items": [
+   {
+    "id": "oneil",
+    "title": "시장 방향",
+    "who": "윌리엄 오닐",
+    "desc": "S&P500의 분산일(거래량 실린 하락) 개수와 반등 확인일로 지금 주식시장이 상승 국면인지 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "조정 국면 · 반등 시도 10일째(반등 확인일 대기)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 335,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 127,
+       "mean": 0.47,
+       "up": 50,
+       "worst": -7.3,
+       "share": 38
+      },
+      {
+       "label": "중립",
+       "n": 46,
+       "mean": 2.42,
+       "up": 61,
+       "worst": -7.4,
+       "share": 14
+      },
+      {
+       "label": "나쁨",
+       "n": 162,
+       "mean": 1.21,
+       "up": 57,
+       "worst": -6.2,
+       "share": 48
+      }
+     ],
+     "first": "1998-12",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.75,
+     "p": 0.874,
+     "p_adj": 0.8735632183908046,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 335,
+     "first": "1998-12",
+     "last": "2026-10",
+     "out_share": 48,
+     "p": 0.534,
+     "p_raw": 0.5339805825242718,
+     "shifts": 308,
+     "better": 164,
+     "switches_per_year": 4.7,
+     "rule": {
+      "sharpe": 0.22,
+      "mdd": 45.48,
+      "cagr": 4.4
+     },
+     "hold": {
+      "sharpe": 0.39,
+      "mdd": 71.26,
+      "cagr": 9.0
+     },
+     "random_sharpe": 0.22,
+     "half_p": [
+      0.872,
+      0.141
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "market": true,
+    "dd": 0,
+    "state": "corr"
+   },
+   {
+    "id": "faber",
+    "title": "10개월 평균선",
+    "who": "멥 페이버",
+    "desc": "월말 가격이 10개월 평균보다 위면 추세가 살아 있다고 봅니다. 큰 하락장을 피하는 규칙으로 알려졌습니다.",
+    "verdict": 1,
+    "label": "좋음",
+    "text": "10개월 평균보다 3.0% 위 (월말에 확정)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 326,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 205,
+       "mean": 1.08,
+       "up": 56,
+       "worst": -6.8,
+       "share": 63
+      },
+      {
+       "label": "중립",
+       "n": 25,
+       "mean": 2.57,
+       "up": 60,
+       "worst": -3.7,
+       "share": 8
+      },
+      {
+       "label": "나쁨",
+       "n": 96,
+       "mean": 0.58,
+       "up": 51,
+       "worst": -9.9,
+       "share": 29
+      }
+     ],
+     "first": "1999-09",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.5,
+     "p": 0.294,
+     "p_adj": 0.29485257371314344,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 326,
+     "first": "1999-09",
+     "last": "2026-10",
+     "out_share": 29,
+     "p": 0.0467,
+     "p_raw": 0.04666666666666667,
+     "shifts": 299,
+     "better": 13,
+     "switches_per_year": 1.3,
+     "rule": {
+      "sharpe": 0.45,
+      "mdd": 31.33,
+      "cagr": 8.9
+     },
+     "hold": {
+      "sharpe": 0.38,
+      "mdd": 71.26,
+      "cagr": 8.6
+     },
+     "random_sharpe": 0.29,
+     "half_p": [
+      0.219,
+      0.088
+     ],
+     "halves_ok": true,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "gap_pct": 3.0
+   },
+   {
+    "id": "dual",
+    "title": "듀얼 모멘텀",
+    "who": "게리 안토나치",
+    "desc": "최근 1년 수익이 단기국채 이자보다 나은지, S&P500보다도 나은지 봅니다.",
+    "verdict": 1,
+    "label": "좋음",
+    "text": "1년 수익 +39.4% · 단기국채 3.8% · S&P500 +6.5%",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 323,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 126,
+       "mean": 1.01,
+       "up": 54,
+       "worst": -7.9,
+       "share": 39
+      },
+      {
+       "label": "중립",
+       "n": 80,
+       "mean": 1.52,
+       "up": 64,
+       "worst": -5.9,
+       "share": 25
+      },
+      {
+       "label": "나쁨",
+       "n": 117,
+       "mean": 0.8,
+       "up": 50,
+       "worst": -7.7,
+       "share": 36
+      }
+     ],
+     "first": "1999-12",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.21,
+     "p": 0.421,
+     "p_adj": 0.42128935532233885,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 323,
+     "first": "1999-12",
+     "last": "2026-10",
+     "out_share": 36,
+     "p": 0.0337,
+     "p_raw": 0.03367003367003367,
+     "shifts": 296,
+     "better": 9,
+     "switches_per_year": 1.5,
+     "rule": {
+      "sharpe": 0.43,
+      "mdd": 50.13,
+      "cagr": 8.4
+     },
+     "hold": {
+      "sharpe": 0.38,
+      "mdd": 71.26,
+      "cagr": 8.8
+     },
+     "random_sharpe": 0.28,
+     "half_p": [
+      0.163,
+      0.316
+     ],
+     "halves_ok": true,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "r12": 39.4,
+    "tbill": 3.8,
+    "spx": 6.5
+   },
+   {
+    "id": "turtle",
+    "title": "신고가 돌파",
+    "who": "제시 리버모어·터틀",
+    "desc": "55거래일 최고가를 넘으면 상승 추세, 55거래일 최저가를 깨면 하락 추세로 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "하락 추세 (2026-11-18 55일 최저가 이탈)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 332,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 129,
+       "mean": 0.24,
+       "up": 50,
+       "worst": -8.4,
+       "share": 39
+      },
+      {
+       "label": "중립",
+       "n": 119,
+       "mean": 1.73,
+       "up": 60,
+       "worst": -4.9,
+       "share": 36
+      },
+      {
+       "label": "나쁨",
+       "n": 84,
+       "mean": 1.4,
+       "up": 56,
+       "worst": -8.1,
+       "share": 25
+      }
+     ],
+     "first": "1999-03",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -1.16,
+     "p": 0.94,
+     "p_adj": 0.9400299850074962,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 332,
+     "first": "1999-03",
+     "last": "2026-10",
+     "out_share": 25,
+     "p": 0.5033,
+     "p_raw": 0.5032679738562091,
+     "shifts": 305,
+     "better": 153,
+     "switches_per_year": 3.4,
+     "rule": {
+      "sharpe": 0.3,
+      "mdd": 50.22,
+      "cagr": 6.0
+     },
+     "hold": {
+      "sharpe": 0.38,
+      "mdd": 71.26,
+      "cagr": 8.9
+     },
+     "random_sharpe": 0.3,
+     "half_p": [
+      0.293,
+      0.686
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    }
+   },
+   {
+    "id": "all",
+    "title": "종합 판정",
+    "who": "네 규칙 다수결",
+    "desc": "해당하는 규칙 가운데 좋음이 나쁨보다 둘 이상 많으면 좋음, 나쁨이 둘 이상 많으면 나쁨, 그 밖은 중립입니다. 규칙마다 같은 한 표입니다.",
+    "verdict": 0,
+    "label": "중립",
+    "text": "좋음 2 · 중립 0 · 나쁨 2",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 323,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 120,
+       "mean": 0.49,
+       "up": 52,
+       "worst": -7.6,
+       "share": 37
+      },
+      {
+       "label": "중립",
+       "n": 131,
+       "mean": 1.84,
+       "up": 62,
+       "worst": -8.1,
+       "share": 41
+      },
+      {
+       "label": "나쁨",
+       "n": 72,
+       "mean": 0.59,
+       "up": 49,
+       "worst": -6.5,
+       "share": 22
+      }
+     ],
+     "first": "1999-12",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.1,
+     "p": 0.561,
+     "p_adj": 0.5612193903048476,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 323,
+     "first": "1999-12",
+     "last": "2026-10",
+     "out_share": 22,
+     "p": 0.0741,
+     "p_raw": 0.07407407407407407,
+     "shifts": 296,
+     "better": 21,
+     "switches_per_year": 2.0,
+     "rule": {
+      "sharpe": 0.41,
+      "mdd": 43.09,
+      "cagr": 8.7
+     },
+     "hold": {
+      "sharpe": 0.38,
+      "mdd": 71.26,
+      "cagr": 8.8
+     },
+     "random_sharpe": 0.31,
+     "half_p": [
+      0.237,
+      0.147
+     ],
+     "halves_ok": true,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "net": 0,
+    "rules": 4
+   }
+  ],
+  "synthetic": false,
+  "leverage": 1,
+  "underlying": "XLE"
+ },
+ "XLV": {
+  "asof": "2026-12-07",
+  "items": [
+   {
+    "id": "oneil",
+    "title": "시장 방향",
+    "who": "윌리엄 오닐",
+    "desc": "S&P500의 분산일(거래량 실린 하락) 개수와 반등 확인일로 지금 주식시장이 상승 국면인지 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "조정 국면 · 반등 시도 10일째(반등 확인일 대기)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 335,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 127,
+       "mean": 0.16,
+       "up": 58,
+       "worst": -4.5,
+       "share": 38
+      },
+      {
+       "label": "중립",
+       "n": 46,
+       "mean": 1.32,
+       "up": 61,
+       "worst": -3.5,
+       "share": 14
+      },
+      {
+       "label": "나쁨",
+       "n": 162,
+       "mean": 1.17,
+       "up": 59,
+       "worst": -4.2,
+       "share": 48
+      }
+     ],
+     "first": "1998-12",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -1.01,
+     "p": 0.976,
+     "p_adj": 0.975512243878061,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 335,
+     "first": "1998-12",
+     "last": "2026-10",
+     "out_share": 48,
+     "p": 0.8123,
+     "p_raw": 0.8122977346278317,
+     "shifts": 308,
+     "better": 250,
+     "switches_per_year": 4.7,
+     "rule": {
+      "sharpe": 0.15,
+      "mdd": 43.64,
+      "cagr": 3.1
+     },
+     "hold": {
+      "sharpe": 0.49,
+      "mdd": 39.17,
+      "cagr": 8.8
+     },
+     "random_sharpe": 0.27,
+     "half_p": [
+      0.837,
+      0.669
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "market": true,
+    "dd": 0,
+    "state": "corr"
+   },
+   {
+    "id": "faber",
+    "title": "10개월 평균선",
+    "who": "멥 페이버",
+    "desc": "월말 가격이 10개월 평균보다 위면 추세가 살아 있다고 봅니다. 큰 하락장을 피하는 규칙으로 알려졌습니다.",
+    "verdict": 1,
+    "label": "좋음",
+    "text": "10개월 평균보다 12.3% 위 (월말에 확정)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 326,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 211,
+       "mean": 0.62,
+       "up": 57,
+       "worst": -4.1,
+       "share": 65
+      },
+      {
+       "label": "중립",
+       "n": 40,
+       "mean": -0.11,
+       "up": 55,
+       "worst": -6.6,
+       "share": 12
+      },
+      {
+       "label": "나쁨",
+       "n": 75,
+       "mean": 1.86,
+       "up": 67,
+       "worst": -3.4,
+       "share": 23
+      }
+     ],
+     "first": "1999-09",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -1.24,
+     "p": 0.981,
+     "p_adj": 0.9805097451274363,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 326,
+     "first": "1999-09",
+     "last": "2026-10",
+     "out_share": 23,
+     "p": 0.9667,
+     "p_raw": 0.9666666666666667,
+     "shifts": 299,
+     "better": 289,
+     "switches_per_year": 2.2,
+     "rule": {
+      "sharpe": 0.24,
+      "mdd": 52.79,
+      "cagr": 4.3
+     },
+     "hold": {
+      "sharpe": 0.5,
+      "mdd": 39.17,
+      "cagr": 8.9
+     },
+     "random_sharpe": 0.4,
+     "half_p": [
+      0.92,
+      0.964
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "gap_pct": 12.3
+   },
+   {
+    "id": "dual",
+    "title": "듀얼 모멘텀",
+    "who": "게리 안토나치",
+    "desc": "최근 1년 수익이 단기국채 이자보다 나은지, S&P500보다도 나은지 봅니다.",
+    "verdict": 1,
+    "label": "좋음",
+    "text": "1년 수익 +22.4% · 단기국채 3.8% · S&P500 +6.5%",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 323,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 101,
+       "mean": 0.97,
+       "up": 58,
+       "worst": -3.6,
+       "share": 31
+      },
+      {
+       "label": "중립",
+       "n": 124,
+       "mean": 0.27,
+       "up": 56,
+       "worst": -4.8,
+       "share": 38
+      },
+      {
+       "label": "나쁨",
+       "n": 98,
+       "mean": 1.21,
+       "up": 62,
+       "worst": -4.6,
+       "share": 30
+      }
+     ],
+     "first": "1999-12",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.24,
+     "p": 0.708,
+     "p_adj": 0.7081459270364817,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 323,
+     "first": "1999-12",
+     "last": "2026-10",
+     "out_share": 30,
+     "p": 0.6364,
+     "p_raw": 0.6363636363636364,
+     "shifts": 296,
+     "better": 188,
+     "switches_per_year": 1.8,
+     "rule": {
+      "sharpe": 0.32,
+      "mdd": 28.4,
+      "cagr": 5.1
+     },
+     "hold": {
+      "sharpe": 0.48,
+      "mdd": 39.17,
+      "cagr": 8.5
+     },
+     "random_sharpe": 0.35,
+     "half_p": [
+      0.2,
+      0.993
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "r12": 22.4,
+    "tbill": 3.8,
+    "spx": 6.5
+   },
+   {
+    "id": "turtle",
+    "title": "신고가 돌파",
+    "who": "제시 리버모어·터틀",
+    "desc": "55거래일 최고가를 넘으면 상승 추세, 55거래일 최저가를 깨면 하락 추세로 봅니다.",
+    "verdict": 0,
+    "label": "중립",
+    "text": "추세 없음 (2026-11-19부터) · 55일 최고가까지 +2.3%",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 332,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 146,
+       "mean": 0.41,
+       "up": 58,
+       "worst": -4.2,
+       "share": 44
+      },
+      {
+       "label": "중립",
+       "n": 122,
+       "mean": 0.84,
+       "up": 58,
+       "worst": -4.4,
+       "share": 37
+      },
+      {
+       "label": "나쁨",
+       "n": 64,
+       "mean": 1.55,
+       "up": 62,
+       "worst": -5.2,
+       "share": 19
+      }
+     ],
+     "first": "1999-03",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -1.14,
+     "p": 0.975,
+     "p_adj": 0.974512743628186,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 332,
+     "first": "1999-03",
+     "last": "2026-10",
+     "out_share": 19,
+     "p": 0.902,
+     "p_raw": 0.9019607843137255,
+     "shifts": 305,
+     "better": 275,
+     "switches_per_year": 3.0,
+     "rule": {
+      "sharpe": 0.27,
+      "mdd": 42.67,
+      "cagr": 4.8
+     },
+     "hold": {
+      "sharpe": 0.48,
+      "mdd": 39.17,
+      "cagr": 8.6
+     },
+     "random_sharpe": 0.39,
+     "half_p": [
+      0.821,
+      0.886
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    }
+   },
+   {
+    "id": "all",
+    "title": "종합 판정",
+    "who": "네 규칙 다수결",
+    "desc": "해당하는 규칙 가운데 좋음이 나쁨보다 둘 이상 많으면 좋음, 나쁨이 둘 이상 많으면 나쁨, 그 밖은 중립입니다. 규칙마다 같은 한 표입니다.",
+    "verdict": 0,
+    "label": "중립",
+    "text": "좋음 2 · 중립 1 · 나쁨 1",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 323,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 126,
+       "mean": 0.15,
+       "up": 53,
+       "worst": -4.3,
+       "share": 39
+      },
+      {
+       "label": "중립",
+       "n": 135,
+       "mean": 0.95,
+       "up": 64,
+       "worst": -4.1,
+       "share": 42
+      },
+      {
+       "label": "나쁨",
+       "n": 62,
+       "mean": 1.67,
+       "up": 60,
+       "worst": -4.5,
+       "share": 19
+      }
+     ],
+     "first": "1999-12",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -1.52,
+     "p": 0.989,
+     "p_adj": 0.9890054972513743,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 323,
+     "first": "1999-12",
+     "last": "2026-10",
+     "out_share": 19,
+     "p": 0.7912,
+     "p_raw": 0.7912457912457912,
+     "shifts": 296,
+     "better": 234,
+     "switches_per_year": 2.3,
+     "rule": {
+      "sharpe": 0.32,
+      "mdd": 36.28,
+      "cagr": 5.3
+     },
+     "hold": {
+      "sharpe": 0.48,
+      "mdd": 39.17,
+      "cagr": 8.5
+     },
+     "random_sharpe": 0.39,
+     "half_p": [
+      0.711,
+      0.882
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "net": 1,
+    "rules": 4
+   }
+  ],
+  "synthetic": false,
+  "leverage": 1,
+  "underlying": "XLV"
+ },
+ "XLF": {
+  "asof": "2026-12-07",
+  "items": [
+   {
+    "id": "oneil",
+    "title": "시장 방향",
+    "who": "윌리엄 오닐",
+    "desc": "S&P500의 분산일(거래량 실린 하락) 개수와 반등 확인일로 지금 주식시장이 상승 국면인지 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "조정 국면 · 반등 시도 10일째(반등 확인일 대기)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 335,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 127,
+       "mean": -0.24,
+       "up": 55,
+       "worst": -7.4,
+       "share": 38
+      },
+      {
+       "label": "중립",
+       "n": 46,
+       "mean": 1.65,
+       "up": 65,
+       "worst": -3.7,
+       "share": 14
+      },
+      {
+       "label": "나쁨",
+       "n": 162,
+       "mean": 1.08,
+       "up": 59,
+       "worst": -6.4,
+       "share": 48
+      }
+     ],
+     "first": "1998-12",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -1.32,
+     "p": 0.957,
+     "p_adj": 0.9565217391304348,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 335,
+     "first": "1998-12",
+     "last": "2026-10",
+     "out_share": 48,
+     "p": 0.8026,
+     "p_raw": 0.8025889967637541,
+     "shifts": 308,
+     "better": 247,
+     "switches_per_year": 4.7,
+     "rule": {
+      "sharpe": 0.02,
+      "mdd": 75.22,
+      "cagr": 1.0
+     },
+     "hold": {
+      "sharpe": 0.29,
+      "mdd": 82.69,
+      "cagr": 6.0
+     },
+     "random_sharpe": 0.16,
+     "half_p": [
+      0.837,
+      0.366
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "market": true,
+    "dd": 0,
+    "state": "corr"
+   },
+   {
+    "id": "faber",
+    "title": "10개월 평균선",
+    "who": "멥 페이버",
+    "desc": "월말 가격이 10개월 평균보다 위면 추세가 살아 있다고 봅니다. 큰 하락장을 피하는 규칙으로 알려졌습니다.",
+    "verdict": 1,
+    "label": "좋음",
+    "text": "10개월 평균보다 3.6% 위 (월말에 확정)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 326,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 206,
+       "mean": 0.91,
+       "up": 60,
+       "worst": -4.7,
+       "share": 63
+      },
+      {
+       "label": "중립",
+       "n": 26,
+       "mean": -1.03,
+       "up": 42,
+       "worst": -8.7,
+       "share": 8
+      },
+      {
+       "label": "나쁨",
+       "n": 94,
+       "mean": 0.7,
+       "up": 61,
+       "worst": -10.5,
+       "share": 29
+      }
+     ],
+     "first": "1999-09",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.2,
+     "p": 0.479,
+     "p_adj": 0.47926036981509246,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 326,
+     "first": "1999-09",
+     "last": "2026-10",
+     "out_share": 29,
+     "p": 0.1833,
+     "p_raw": 0.18333333333333332,
+     "shifts": 299,
+     "better": 54,
+     "switches_per_year": 1.7,
+     "rule": {
+      "sharpe": 0.32,
+      "mdd": 32.19,
+      "cagr": 5.5
+     },
+     "hold": {
+      "sharpe": 0.31,
+      "mdd": 82.69,
+      "cagr": 6.5
+     },
+     "random_sharpe": 0.23,
+     "half_p": [
+      0.131,
+      0.781
+     ],
+     "halves_ok": false,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "gap_pct": 3.6
+   },
+   {
+    "id": "dual",
+    "title": "듀얼 모멘텀",
+    "who": "게리 안토나치",
+    "desc": "최근 1년 수익이 단기국채 이자보다 나은지, S&P500보다도 나은지 봅니다.",
+    "verdict": 0,
+    "label": "중립",
+    "text": "1년 수익 +6.5% · 단기국채 3.8% · S&P500 +6.5%",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 323,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 126,
+       "mean": 0.98,
+       "up": 60,
+       "worst": -4.7,
+       "share": 39
+      },
+      {
+       "label": "중립",
+       "n": 75,
+       "mean": -0.16,
+       "up": 56,
+       "worst": -6.3,
+       "share": 23
+      },
+      {
+       "label": "나쁨",
+       "n": 122,
+       "mean": 0.86,
+       "up": 60,
+       "worst": -9.8,
+       "share": 38
+      }
+     ],
+     "first": "1999-12",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.13,
+     "p": 0.479,
+     "p_adj": 0.47976011994003,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 323,
+     "first": "1999-12",
+     "last": "2026-10",
+     "out_share": 38,
+     "p": 0.5589,
+     "p_raw": 0.5589225589225589,
+     "shifts": 296,
+     "better": 165,
+     "switches_per_year": 1.3,
+     "rule": {
+      "sharpe": 0.19,
+      "mdd": 47.88,
+      "cagr": 3.6
+     },
+     "hold": {
+      "sharpe": 0.3,
+      "mdd": 82.69,
+      "cagr": 6.3
+     },
+     "random_sharpe": 0.2,
+     "half_p": [
+      0.2,
+      0.993
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "r12": 6.5,
+    "tbill": 3.8,
+    "spx": 6.5
+   },
+   {
+    "id": "turtle",
+    "title": "신고가 돌파",
+    "who": "제시 리버모어·터틀",
+    "desc": "55거래일 최고가를 넘으면 상승 추세, 55거래일 최저가를 깨면 하락 추세로 봅니다.",
+    "verdict": 0,
+    "label": "중립",
+    "text": "추세 없음 (2026-11-19부터) · 55일 최고가까지 +5.2%",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 332,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 129,
+       "mean": 0.23,
+       "up": 51,
+       "worst": -4.8,
+       "share": 39
+      },
+      {
+       "label": "중립",
+       "n": 134,
+       "mean": 0.89,
+       "up": 62,
+       "worst": -7.8,
+       "share": 40
+      },
+      {
+       "label": "나쁨",
+       "n": 69,
+       "mean": 0.92,
+       "up": 64,
+       "worst": -7.7,
+       "share": 21
+      }
+     ],
+     "first": "1999-03",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.69,
+     "p": 0.754,
+     "p_adj": 0.7541229385307346,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 332,
+     "first": "1999-03",
+     "last": "2026-10",
+     "out_share": 21,
+     "p": 0.4412,
+     "p_raw": 0.4411764705882353,
+     "shifts": 305,
+     "better": 134,
+     "switches_per_year": 3.0,
+     "rule": {
+      "sharpe": 0.22,
+      "mdd": 67.47,
+      "cagr": 4.4
+     },
+     "hold": {
+      "sharpe": 0.28,
+      "mdd": 82.69,
+      "cagr": 5.8
+     },
+     "random_sharpe": 0.21,
+     "half_p": [
+      0.386,
+      0.779
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    }
+   },
+   {
+    "id": "all",
+    "title": "종합 판정",
+    "who": "네 규칙 다수결",
+    "desc": "해당하는 규칙 가운데 좋음이 나쁨보다 둘 이상 많으면 좋음, 나쁨이 둘 이상 많으면 나쁨, 그 밖은 중립입니다. 규칙마다 같은 한 표입니다.",
+    "verdict": 0,
+    "label": "중립",
+    "text": "좋음 1 · 중립 2 · 나쁨 1",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 323,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 126,
+       "mean": 0.49,
+       "up": 58,
+       "worst": -4.8,
+       "share": 39
+      },
+      {
+       "label": "중립",
+       "n": 125,
+       "mean": 1.11,
+       "up": 58,
+       "worst": -6.2,
+       "share": 39
+      },
+      {
+       "label": "나쁨",
+       "n": 72,
+       "mean": 0.21,
+       "up": 61,
+       "worst": -11.3,
+       "share": 22
+      }
+     ],
+     "first": "1999-12",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.28,
+     "p": 0.467,
+     "p_adj": 0.4672663668165917,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 323,
+     "first": "1999-12",
+     "last": "2026-10",
+     "out_share": 22,
+     "p": 0.0707,
+     "p_raw": 0.0707070707070707,
+     "shifts": 296,
+     "better": 20,
+     "switches_per_year": 2.6,
+     "rule": {
+      "sharpe": 0.38,
+      "mdd": 37.1,
+      "cagr": 6.8
+     },
+     "hold": {
+      "sharpe": 0.3,
+      "mdd": 82.69,
+      "cagr": 6.3
+     },
+     "random_sharpe": 0.23,
+     "half_p": [
+      0.044,
+      0.831
+     ],
+     "halves_ok": false,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "net": 0,
+    "rules": 4
+   }
+  ],
+  "synthetic": false,
+  "leverage": 1,
+  "underlying": "XLF"
+ },
+ "SHLD": {
+  "asof": "2026-12-07",
+  "items": [
+   {
+    "id": "oneil",
+    "title": "시장 방향",
+    "who": "윌리엄 오닐",
+    "desc": "S&P500의 분산일(거래량 실린 하락) 개수와 반등 확인일로 지금 주식시장이 상승 국면인지 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "조정 국면 · 반등 시도 10일째(반등 확인일 대기)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 246,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 94,
+       "mean": 0.46,
+       "up": 60,
+       "worst": -7.4,
+       "share": 38
+      },
+      {
+       "label": "중립",
+       "n": 36,
+       "mean": 3.44,
+       "up": 72,
+       "worst": -1.6,
+       "share": 15
+      },
+      {
+       "label": "나쁨",
+       "n": 116,
+       "mean": 1.25,
+       "up": 62,
+       "worst": -5.7,
+       "share": 47
+      }
+     ],
+     "first": "2006-05",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.78,
+     "p": 0.85,
+     "p_adj": 0.8500749625187406,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 246,
+     "first": "2006-05",
+     "last": "2026-10",
+     "out_share": 47,
+     "p": 0.4273,
+     "p_raw": 0.42727272727272725,
+     "shifts": 219,
+     "better": 93,
+     "switches_per_year": 4.6,
+     "rule": {
+      "sharpe": 0.42,
+      "mdd": 51.89,
+      "cagr": 7.2
+     },
+     "hold": {
+      "sharpe": 0.62,
+      "mdd": 59.6,
+      "cagr": 13.5
+     },
+     "random_sharpe": 0.39,
+     "half_p": [
+      0.515,
+      0.289
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "market": true,
+    "dd": 0,
+    "state": "corr"
+   },
+   {
+    "id": "faber",
+    "title": "10개월 평균선",
+    "who": "멥 페이버",
+    "desc": "월말 가격이 10개월 평균보다 위면 추세가 살아 있다고 봅니다. 큰 하락장을 피하는 규칙으로 알려졌습니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "10개월 평균보다 2.4% 아래 (월말에 확정)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 237,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 168,
+       "mean": 1.43,
+       "up": 65,
+       "worst": -4.0,
+       "share": 71
+      },
+      {
+       "label": "중립",
+       "n": 17,
+       "mean": -0.08,
+       "up": 59,
+       "worst": -7.0,
+       "share": 7
+      },
+      {
+       "label": "나쁨",
+       "n": 52,
+       "mean": 1.18,
+       "up": 54,
+       "worst": -9.8,
+       "share": 22
+      }
+     ],
+     "first": "2007-02",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.25,
+     "p": 0.451,
+     "p_adj": 0.45077461269365315,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 237,
+     "first": "2007-02",
+     "last": "2026-10",
+     "out_share": 22,
+     "p": 0.0711,
+     "p_raw": 0.07109004739336493,
+     "shifts": 210,
+     "better": 14,
+     "switches_per_year": 1.5,
+     "rule": {
+      "sharpe": 0.67,
+      "mdd": 34.18,
+      "cagr": 11.2
+     },
+     "hold": {
+      "sharpe": 0.61,
+      "mdd": 59.6,
+      "cagr": 13.3
+     },
+     "random_sharpe": 0.5,
+     "half_p": [
+      0.174,
+      0.129
+     ],
+     "halves_ok": true,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "gap_pct": -2.4
+   },
+   {
+    "id": "dual",
+    "title": "듀얼 모멘텀",
+    "who": "게리 안토나치",
+    "desc": "최근 1년 수익이 단기국채 이자보다 나은지, S&P500보다도 나은지 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "1년 수익 -0.2% · 단기국채 3.8% · S&P500 +6.5%",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 234,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 132,
+       "mean": 1.18,
+       "up": 61,
+       "worst": -5.0,
+       "share": 56
+      },
+      {
+       "label": "중립",
+       "n": 56,
+       "mean": 1.1,
+       "up": 66,
+       "worst": -6.7,
+       "share": 24
+      },
+      {
+       "label": "나쁨",
+       "n": 46,
+       "mean": 1.5,
+       "up": 61,
+       "worst": -9.6,
+       "share": 20
+      }
+     ],
+     "first": "2007-05",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.32,
+     "p": 0.644,
+     "p_adj": 0.6446776611694153,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 234,
+     "first": "2007-05",
+     "last": "2026-10",
+     "out_share": 20,
+     "p": 0.1346,
+     "p_raw": 0.1346153846153846,
+     "shifts": 207,
+     "better": 27,
+     "switches_per_year": 0.9,
+     "rule": {
+      "sharpe": 0.62,
+      "mdd": 30.06,
+      "cagr": 10.7
+     },
+     "hold": {
+      "sharpe": 0.58,
+      "mdd": 59.6,
+      "cagr": 12.7
+     },
+     "random_sharpe": 0.49,
+     "half_p": [
+      0.044,
+      0.341
+     ],
+     "halves_ok": true,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "r12": -0.2,
+    "tbill": 3.8,
+    "spx": 6.5
+   },
+   {
+    "id": "turtle",
+    "title": "신고가 돌파",
+    "who": "제시 리버모어·터틀",
+    "desc": "55거래일 최고가를 넘으면 상승 추세, 55거래일 최저가를 깨면 하락 추세로 봅니다.",
+    "verdict": 0,
+    "label": "중립",
+    "text": "추세 없음 (2026-12-03부터) · 55일 최고가까지 +3.9%",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 244,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 110,
+       "mean": 1.28,
+       "up": 66,
+       "worst": -3.5,
+       "share": 45
+      },
+      {
+       "label": "중립",
+       "n": 95,
+       "mean": 1.19,
+       "up": 63,
+       "worst": -7.5,
+       "share": 39
+      },
+      {
+       "label": "나쁨",
+       "n": 39,
+       "mean": 1.56,
+       "up": 54,
+       "worst": -8.1,
+       "share": 16
+      }
+     ],
+     "first": "2006-07",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.27,
+     "p": 0.628,
+     "p_adj": 0.6281859070464768,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 244,
+     "first": "2006-07",
+     "last": "2026-10",
+     "out_share": 16,
+     "p": 0.2477,
+     "p_raw": 0.24770642201834864,
+     "shifts": 217,
+     "better": 53,
+     "switches_per_year": 2.4,
+     "rule": {
+      "sharpe": 0.61,
+      "mdd": 52.9,
+      "cagr": 11.1
+     },
+     "hold": {
+      "sharpe": 0.63,
+      "mdd": 59.6,
+      "cagr": 13.8
+     },
+     "random_sharpe": 0.55,
+     "half_p": [
+      0.406,
+      0.25
+     ],
+     "halves_ok": true,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    }
+   },
+   {
+    "id": "all",
+    "title": "종합 판정",
+    "who": "네 규칙 다수결",
+    "desc": "해당하는 규칙 가운데 좋음이 나쁨보다 둘 이상 많으면 좋음, 나쁨이 둘 이상 많으면 나쁨, 그 밖은 중립입니다. 규칙마다 같은 한 표입니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "좋음 0 · 중립 1 · 나쁨 3",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 234,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 108,
+       "mean": 1.18,
+       "up": 66,
+       "worst": -3.9,
+       "share": 46
+      },
+      {
+       "label": "중립",
+       "n": 99,
+       "mean": 1.02,
+       "up": 59,
+       "worst": -6.9,
+       "share": 42
+      },
+      {
+       "label": "나쁨",
+       "n": 27,
+       "mean": 2.14,
+       "up": 59,
+       "worst": -8.9,
+       "share": 12
+      }
+     ],
+     "first": "2007-05",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.96,
+     "p": 0.816,
+     "p_adj": 0.8160919540229885,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 234,
+     "first": "2007-05",
+     "last": "2026-10",
+     "out_share": 12,
+     "p": 0.4279,
+     "p_raw": 0.42788461538461536,
+     "shifts": 207,
+     "better": 88,
+     "switches_per_year": 1.7,
+     "rule": {
+      "sharpe": 0.53,
+      "mdd": 51.98,
+      "cagr": 10.0
+     },
+     "hold": {
+      "sharpe": 0.58,
+      "mdd": 59.6,
+      "cagr": 12.7
+     },
+     "random_sharpe": 0.52,
+     "half_p": [
+      0.527,
+      0.264
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "net": -3,
+    "rules": 4
+   }
+  ],
+  "synthetic": false,
+  "leverage": 1,
+  "underlying": "SHLD"
+ },
+ "TLT": {
+  "asof": "2026-12-07",
+  "items": [
+   {
+    "id": "oneil",
+    "title": "시장 방향",
+    "who": "윌리엄 오닐",
+    "desc": "S&P500의 분산일(거래량 실린 하락) 개수와 반등 확인일로 지금 주식시장이 상승 국면인지 봅니다.",
+    "verdict": null,
+    "label": "해당 없음",
+    "text": "주식이 아닌 종목이라 해당 없음(주식시장 전체 판정)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": null,
+    "aside": null
+   },
+   {
+    "id": "faber",
+    "title": "10개월 평균선",
+    "who": "멥 페이버",
+    "desc": "월말 가격이 10개월 평균보다 위면 추세가 살아 있다고 봅니다. 큰 하락장을 피하는 규칙으로 알려졌습니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "10개월 평균보다 1.6% 아래 (월말에 확정)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 283,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 146,
+       "mean": 0.03,
+       "up": 46,
+       "worst": -3.9,
+       "share": 52
+      },
+      {
+       "label": "중립",
+       "n": 42,
+       "mean": 0.71,
+       "up": 52,
+       "worst": -3.9,
+       "share": 15
+      },
+      {
+       "label": "나쁨",
+       "n": 95,
+       "mean": 0.35,
+       "up": 60,
+       "worst": -4.8,
+       "share": 34
+      }
+     ],
+     "first": "2003-04",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.32,
+     "p": 0.758,
+     "p_adj": 0.7581209395302348,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 283,
+     "first": "2003-04",
+     "last": "2026-10",
+     "out_share": 34,
+     "p": 0.6848,
+     "p_raw": 0.6848249027237354,
+     "shifts": 256,
+     "better": 175,
+     "switches_per_year": 2.3,
+     "rule": {
+      "sharpe": 0.03,
+      "mdd": 34.53,
+      "cagr": 1.4
+     },
+     "hold": {
+      "sharpe": 0.15,
+      "mdd": 48.35,
+      "cagr": 3.0
+     },
+     "random_sharpe": 0.07,
+     "half_p": [
+      0.713,
+      0.802
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "gap_pct": -1.6
+   },
+   {
+    "id": "dual",
+    "title": "듀얼 모멘텀",
+    "who": "게리 안토나치",
+    "desc": "최근 1년 수익이 단기국채 이자보다 나은지, S&P500보다도 나은지 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "1년 수익 -5.0% · 단기국채 3.8% · S&P500 +6.5%",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 280,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 80,
+       "mean": 0.3,
+       "up": 48,
+       "worst": -3.8,
+       "share": 29
+      },
+      {
+       "label": "중립",
+       "n": 82,
+       "mean": 0.22,
+       "up": 51,
+       "worst": -4.0,
+       "share": 29
+      },
+      {
+       "label": "나쁨",
+       "n": 118,
+       "mean": 0.25,
+       "up": 55,
+       "worst": -3.9,
+       "share": 42
+      }
+     ],
+     "first": "2003-07",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.05,
+     "p": 0.463,
+     "p_adj": 0.46326836581709147,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 280,
+     "first": "2003-07",
+     "last": "2026-10",
+     "out_share": 42,
+     "p": 0.2598,
+     "p_raw": 0.25984251968503935,
+     "shifts": 253,
+     "better": 65,
+     "switches_per_year": 1.5,
+     "rule": {
+      "sharpe": 0.15,
+      "mdd": 26.59,
+      "cagr": 2.9
+     },
+     "hold": {
+      "sharpe": 0.18,
+      "mdd": 48.35,
+      "cagr": 3.3
+     },
+     "random_sharpe": 0.07,
+     "half_p": [
+      0.5,
+      0.544
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "r12": -5.0,
+    "tbill": 3.8,
+    "spx": 6.5
+   },
+   {
+    "id": "turtle",
+    "title": "신고가 돌파",
+    "who": "제시 리버모어·터틀",
+    "desc": "55거래일 최고가를 넘으면 상승 추세, 55거래일 최저가를 깨면 하락 추세로 봅니다.",
+    "verdict": 1,
+    "label": "좋음",
+    "text": "상승 추세 (2026-11-25 55일 최고가 돌파)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 289,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 96,
+       "mean": 0.65,
+       "up": 54,
+       "worst": -3.4,
+       "share": 33
+      },
+      {
+       "label": "중립",
+       "n": 121,
+       "mean": 0.21,
+       "up": 50,
+       "worst": -4.4,
+       "share": 42
+      },
+      {
+       "label": "나쁨",
+       "n": 72,
+       "mean": -0.2,
+       "up": 51,
+       "worst": -4.6,
+       "share": 25
+      }
+     ],
+     "first": "2002-10",
+     "last": "2026-10",
+     "passed": true,
+     "diff": 0.84,
+     "p": 0.086,
+     "p_adj": 0.0864567716141929,
+     "reason": null,
+     "bh": false
+    },
+    "aside": {
+     "n": 289,
+     "first": "2002-10",
+     "last": "2026-10",
+     "out_share": 25,
+     "p": 0.1749,
+     "p_raw": 0.17490494296577946,
+     "shifts": 262,
+     "better": 45,
+     "switches_per_year": 3.2,
+     "rule": {
+      "sharpe": 0.18,
+      "mdd": 31.79,
+      "cagr": 3.3
+     },
+     "hold": {
+      "sharpe": 0.17,
+      "mdd": 48.35,
+      "cagr": 3.2
+     },
+     "random_sharpe": 0.08,
+     "half_p": [
+      0.593,
+      0.143
+     ],
+     "halves_ok": false,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    }
+   },
+   {
+    "id": "all",
+    "title": "종합 판정",
+    "who": "세 규칙 다수결",
+    "desc": "해당하는 규칙 가운데 좋음이 나쁨보다 둘 이상 많으면 좋음, 나쁨이 둘 이상 많으면 나쁨, 그 밖은 중립입니다. 규칙마다 같은 한 표입니다.",
+    "verdict": 0,
+    "label": "중립",
+    "text": "좋음 1 · 중립 0 · 나쁨 2",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 280,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 87,
+       "mean": 0.37,
+       "up": 48,
+       "worst": -3.8,
+       "share": 31
+      },
+      {
+       "label": "중립",
+       "n": 117,
+       "mean": 0.18,
+       "up": 51,
+       "worst": -3.9,
+       "share": 42
+      },
+      {
+       "label": "나쁨",
+       "n": 76,
+       "mean": 0.24,
+       "up": 57,
+       "worst": -4.3,
+       "share": 27
+      }
+     ],
+     "first": "2003-07",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.13,
+     "p": 0.437,
+     "p_adj": 0.43728135932033985,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 280,
+     "first": "2003-07",
+     "last": "2026-10",
+     "out_share": 27,
+     "p": 0.5394,
+     "p_raw": 0.5393700787401575,
+     "shifts": 253,
+     "better": 136,
+     "switches_per_year": 2.3,
+     "rule": {
+      "sharpe": 0.09,
+      "mdd": 34.18,
+      "cagr": 2.2
+     },
+     "hold": {
+      "sharpe": 0.18,
+      "mdd": 48.35,
+      "cagr": 3.3
+     },
+     "random_sharpe": 0.1,
+     "half_p": [
+      0.596,
+      0.675
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "net": -1,
+    "rules": 3
+   }
+  ],
+  "synthetic": false,
+  "leverage": 1,
+  "underlying": "TLT"
+ },
+ "GLDM": {
+  "asof": "2026-12-07",
+  "items": [
+   {
+    "id": "oneil",
+    "title": "시장 방향",
+    "who": "윌리엄 오닐",
+    "desc": "S&P500의 분산일(거래량 실린 하락) 개수와 반등 확인일로 지금 주식시장이 상승 국면인지 봅니다.",
+    "verdict": null,
+    "label": "해당 없음",
+    "text": "주식이 아닌 종목이라 해당 없음(주식시장 전체 판정)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": null,
+    "aside": null
+   },
+   {
+    "id": "faber",
+    "title": "10개월 평균선",
+    "who": "멥 페이버",
+    "desc": "월말 가격이 10개월 평균보다 위면 추세가 살아 있다고 봅니다. 큰 하락장을 피하는 규칙으로 알려졌습니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "10개월 평균보다 9.6% 아래 (월말에 확정)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 306,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 205,
+       "mean": 1.12,
+       "up": 56,
+       "worst": -4.5,
+       "share": 67
+      },
+      {
+       "label": "중립",
+       "n": 33,
+       "mean": 0.16,
+       "up": 55,
+       "worst": -4.0,
+       "share": 11
+      },
+      {
+       "label": "나쁨",
+       "n": 68,
+       "mean": 0.64,
+       "up": 54,
+       "worst": -6.9,
+       "share": 22
+      }
+     ],
+     "first": "2001-05",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.48,
+     "p": 0.269,
+     "p_adj": 0.26936531734132935,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 306,
+     "first": "2001-05",
+     "last": "2026-10",
+     "out_share": 22,
+     "p": 0.2179,
+     "p_raw": 0.21785714285714286,
+     "shifts": 279,
+     "better": 60,
+     "switches_per_year": 1.5,
+     "rule": {
+      "sharpe": 0.53,
+      "mdd": 42.97,
+      "cagr": 8.8
+     },
+     "hold": {
+      "sharpe": 0.57,
+      "mdd": 45.56,
+      "cagr": 10.5
+     },
+     "random_sharpe": 0.47,
+     "half_p": [
+      0.11,
+      0.488
+     ],
+     "halves_ok": true,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "gap_pct": -9.6
+   },
+   {
+    "id": "dual",
+    "title": "듀얼 모멘텀",
+    "who": "게리 안토나치",
+    "desc": "최근 1년 수익이 단기국채 이자보다 나은지, S&P500보다도 나은지 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "1년 수익 -10.2% · 단기국채 3.8% · S&P500 +6.5%",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 302,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 148,
+       "mean": 1.17,
+       "up": 55,
+       "worst": -5.2,
+       "share": 49
+      },
+      {
+       "label": "중립",
+       "n": 70,
+       "mean": 0.64,
+       "up": 53,
+       "worst": -4.0,
+       "share": 23
+      },
+      {
+       "label": "나쁨",
+       "n": 84,
+       "mean": 0.58,
+       "up": 56,
+       "worst": -5.2,
+       "share": 28
+      }
+     ],
+     "first": "2001-09",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.59,
+     "p": 0.215,
+     "p_adj": 0.2158920539730135,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 302,
+     "first": "2001-09",
+     "last": "2026-10",
+     "out_share": 28,
+     "p": 0.2246,
+     "p_raw": 0.2246376811594203,
+     "shifts": 275,
+     "better": 61,
+     "switches_per_year": 1.7,
+     "rule": {
+      "sharpe": 0.49,
+      "mdd": 35.04,
+      "cagr": 8.2
+     },
+     "hold": {
+      "sharpe": 0.56,
+      "mdd": 45.56,
+      "cagr": 10.2
+     },
+     "random_sharpe": 0.43,
+     "half_p": [
+      0.096,
+      0.496
+     ],
+     "halves_ok": true,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "r12": -10.2,
+    "tbill": 3.8,
+    "spx": 6.5
+   },
+   {
+    "id": "turtle",
+    "title": "신고가 돌파",
+    "who": "제시 리버모어·터틀",
+    "desc": "55거래일 최고가를 넘으면 상승 추세, 55거래일 최저가를 깨면 하락 추세로 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "하락 추세 (2026-10-22 55일 최저가 이탈)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 312,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 119,
+       "mean": 0.96,
+       "up": 53,
+       "worst": -5.3,
+       "share": 38
+      },
+      {
+       "label": "중립",
+       "n": 127,
+       "mean": 0.57,
+       "up": 54,
+       "worst": -4.5,
+       "share": 41
+      },
+      {
+       "label": "나쁨",
+       "n": 66,
+       "mean": 1.36,
+       "up": 62,
+       "worst": -3.6,
+       "share": 21
+      }
+     ],
+     "first": "2000-11",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.4,
+     "p": 0.757,
+     "p_adj": 0.7571214392803598,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 312,
+     "first": "2000-11",
+     "last": "2026-10",
+     "out_share": 21,
+     "p": 0.8566,
+     "p_raw": 0.8566433566433567,
+     "shifts": 285,
+     "better": 244,
+     "switches_per_year": 3.5,
+     "rule": {
+      "sharpe": 0.35,
+      "mdd": 45.42,
+      "cagr": 6.1
+     },
+     "hold": {
+      "sharpe": 0.56,
+      "mdd": 45.56,
+      "cagr": 10.3
+     },
+     "random_sharpe": 0.44,
+     "half_p": [
+      0.931,
+      0.485
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    }
+   },
+   {
+    "id": "all",
+    "title": "종합 판정",
+    "who": "세 규칙 다수결",
+    "desc": "해당하는 규칙 가운데 좋음이 나쁨보다 둘 이상 많으면 좋음, 나쁨이 둘 이상 많으면 나쁨, 그 밖은 중립입니다. 규칙마다 같은 한 표입니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "좋음 0 · 중립 0 · 나쁨 3",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 302,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 146,
+       "mean": 0.71,
+       "up": 51,
+       "worst": -5.3,
+       "share": 48
+      },
+      {
+       "label": "중립",
+       "n": 107,
+       "mean": 1.16,
+       "up": 59,
+       "worst": -4.0,
+       "share": 35
+      },
+      {
+       "label": "나쁨",
+       "n": 49,
+       "mean": 0.82,
+       "up": 59,
+       "worst": -5.3,
+       "share": 16
+      }
+     ],
+     "first": "2001-09",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.12,
+     "p": 0.616,
+     "p_adj": 0.616191904047976,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 302,
+     "first": "2001-09",
+     "last": "2026-10",
+     "out_share": 16,
+     "p": 0.4674,
+     "p_raw": 0.4673913043478261,
+     "shifts": 275,
+     "better": 128,
+     "switches_per_year": 1.9,
+     "rule": {
+      "sharpe": 0.48,
+      "mdd": 49.1,
+      "cagr": 8.4
+     },
+     "hold": {
+      "sharpe": 0.56,
+      "mdd": 45.56,
+      "cagr": 10.2
+     },
+     "random_sharpe": 0.48,
+     "half_p": [
+      0.24,
+      0.56
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "net": -3,
+    "rules": 3
+   }
+  ],
+  "synthetic": false,
+  "leverage": 1,
+  "underlying": "GLDM"
+ },
+ "GDE": {
+  "asof": "2026-12-07",
+  "items": [
+   {
+    "id": "oneil",
+    "title": "시장 방향",
+    "who": "윌리엄 오닐",
+    "desc": "S&P500의 분산일(거래량 실린 하락) 개수와 반등 확인일로 지금 주식시장이 상승 국면인지 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "조정 국면 · 반등 시도 10일째(반등 확인일 대기)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 315,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 119,
+       "mean": 0.81,
+       "up": 55,
+       "worst": -6.1,
+       "share": 38
+      },
+      {
+       "label": "중립",
+       "n": 43,
+       "mean": 1.73,
+       "up": 63,
+       "worst": -3.9,
+       "share": 14
+      },
+      {
+       "label": "나쁨",
+       "n": 153,
+       "mean": 1.26,
+       "up": 58,
+       "worst": -5.5,
+       "share": 49
+      }
+     ],
+     "first": "2000-08",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.45,
+     "p": 0.749,
+     "p_adj": 0.7491254372813593,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 315,
+     "first": "2000-08",
+     "last": "2026-10",
+     "out_share": 49,
+     "p": 0.4844,
+     "p_raw": 0.4844290657439446,
+     "shifts": 288,
+     "better": 139,
+     "switches_per_year": 4.7,
+     "rule": {
+      "sharpe": 0.36,
+      "mdd": 40.08,
+      "cagr": 6.3
+     },
+     "hold": {
+      "sharpe": 0.57,
+      "mdd": 52.83,
+      "cagr": 12.7
+     },
+     "random_sharpe": 0.35,
+     "half_p": [
+      0.786,
+      0.152
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "market": true,
+    "dd": 0,
+    "state": "corr"
+   },
+   {
+    "id": "faber",
+    "title": "10개월 평균선",
+    "who": "멥 페이버",
+    "desc": "월말 가격이 10개월 평균보다 위면 추세가 살아 있다고 봅니다. 큰 하락장을 피하는 규칙으로 알려졌습니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "10개월 평균보다 11.4% 아래 (월말에 확정)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 306,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 213,
+       "mean": 1.21,
+       "up": 58,
+       "worst": -5.2,
+       "share": 70
+      },
+      {
+       "label": "중립",
+       "n": 15,
+       "mean": 2.36,
+       "up": 80,
+       "worst": -2.7,
+       "share": 5
+      },
+      {
+       "label": "나쁨",
+       "n": 78,
+       "mean": 1.1,
+       "up": 55,
+       "worst": -6.8,
+       "share": 25
+      }
+     ],
+     "first": "2001-05",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.1,
+     "p": 0.477,
+     "p_adj": 0.4777611194402799,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 306,
+     "first": "2001-05",
+     "last": "2026-10",
+     "out_share": 25,
+     "p": 0.1321,
+     "p_raw": 0.13214285714285715,
+     "shifts": 279,
+     "better": 36,
+     "switches_per_year": 1.6,
+     "rule": {
+      "sharpe": 0.65,
+      "mdd": 38.93,
+      "cagr": 11.8
+     },
+     "hold": {
+      "sharpe": 0.64,
+      "mdd": 52.83,
+      "cagr": 14.2
+     },
+     "random_sharpe": 0.52,
+     "half_p": [
+      0.102,
+      0.244
+     ],
+     "halves_ok": true,
+     "hold_ok": true,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "gap_pct": -11.4
+   },
+   {
+    "id": "dual",
+    "title": "듀얼 모멘텀",
+    "who": "게리 안토나치",
+    "desc": "최근 1년 수익이 단기국채 이자보다 나은지, S&P500보다도 나은지 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "1년 수익 -8.6% · 단기국채 3.8% · S&P500 +6.5%",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 302,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 173,
+       "mean": 1.66,
+       "up": 63,
+       "worst": -5.2,
+       "share": 57
+      },
+      {
+       "label": "중립",
+       "n": 56,
+       "mean": 0.11,
+       "up": 48,
+       "worst": -4.6,
+       "share": 19
+      },
+      {
+       "label": "나쁨",
+       "n": 73,
+       "mean": 1.34,
+       "up": 59,
+       "worst": -6.4,
+       "share": 24
+      }
+     ],
+     "first": "2001-09",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.33,
+     "p": 0.339,
+     "p_adj": 0.33883058470764615,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 302,
+     "first": "2001-09",
+     "last": "2026-10",
+     "out_share": 24,
+     "p": 0.2572,
+     "p_raw": 0.2572463768115942,
+     "shifts": 275,
+     "better": 70,
+     "switches_per_year": 1.1,
+     "rule": {
+      "sharpe": 0.63,
+      "mdd": 34.61,
+      "cagr": 11.8
+     },
+     "hold": {
+      "sharpe": 0.68,
+      "mdd": 52.83,
+      "cagr": 15.0
+     },
+     "random_sharpe": 0.56,
+     "half_p": [
+      0.144,
+      0.448
+     ],
+     "halves_ok": true,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "r12": -8.6,
+    "tbill": 3.8,
+    "spx": 6.5
+   },
+   {
+    "id": "turtle",
+    "title": "신고가 돌파",
+    "who": "제시 리버모어·터틀",
+    "desc": "55거래일 최고가를 넘으면 상승 추세, 55거래일 최저가를 깨면 하락 추세로 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "하락 추세 (2026-10-22 55일 최저가 이탈)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 312,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 132,
+       "mean": 1.14,
+       "up": 58,
+       "worst": -5.1,
+       "share": 42
+      },
+      {
+       "label": "중립",
+       "n": 107,
+       "mean": 0.92,
+       "up": 58,
+       "worst": -5.7,
+       "share": 34
+      },
+      {
+       "label": "나쁨",
+       "n": 73,
+       "mean": 1.8,
+       "up": 60,
+       "worst": -6.3,
+       "share": 23
+      }
+     ],
+     "first": "2000-11",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.66,
+     "p": 0.845,
+     "p_adj": 0.8450774612693653,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 312,
+     "first": "2000-11",
+     "last": "2026-10",
+     "out_share": 23,
+     "p": 0.5979,
+     "p_raw": 0.5979020979020979,
+     "shifts": 285,
+     "better": 170,
+     "switches_per_year": 3.0,
+     "rule": {
+      "sharpe": 0.46,
+      "mdd": 47.46,
+      "cagr": 8.9
+     },
+     "hold": {
+      "sharpe": 0.61,
+      "mdd": 52.83,
+      "cagr": 13.6
+     },
+     "random_sharpe": 0.5,
+     "half_p": [
+      0.338,
+      0.808
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    }
+   },
+   {
+    "id": "all",
+    "title": "종합 판정",
+    "who": "네 규칙 다수결",
+    "desc": "해당하는 규칙 가운데 좋음이 나쁨보다 둘 이상 많으면 좋음, 나쁨이 둘 이상 많으면 나쁨, 그 밖은 중립입니다. 규칙마다 같은 한 표입니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "좋음 0 · 중립 0 · 나쁨 4",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 302,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 144,
+       "mean": 1.41,
+       "up": 62,
+       "worst": -5.0,
+       "share": 48
+      },
+      {
+       "label": "중립",
+       "n": 102,
+       "mean": 0.67,
+       "up": 52,
+       "worst": -6.1,
+       "share": 34
+      },
+      {
+       "label": "나쁨",
+       "n": 56,
+       "mean": 2.13,
+       "up": 66,
+       "worst": -5.0,
+       "share": 19
+      }
+     ],
+     "first": "2001-09",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.72,
+     "p": 0.842,
+     "p_adj": 0.8420789605197402,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 302,
+     "first": "2001-09",
+     "last": "2026-10",
+     "out_share": 19,
+     "p": 0.5072,
+     "p_raw": 0.5072463768115942,
+     "shifts": 275,
+     "better": 139,
+     "switches_per_year": 2.2,
+     "rule": {
+      "sharpe": 0.57,
+      "mdd": 34.55,
+      "cagr": 10.8
+     },
+     "hold": {
+      "sharpe": 0.68,
+      "mdd": 52.83,
+      "cagr": 15.0
+     },
+     "random_sharpe": 0.57,
+     "half_p": [
+      0.168,
+      0.792
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "net": -4,
+    "rules": 4
+   }
+  ],
+  "synthetic": false,
+  "leverage": 1,
+  "underlying": "GDEU"
+ },
+ "RSST": {
+  "asof": "2026-12-07",
+  "items": [
+   {
+    "id": "oneil",
+    "title": "시장 방향",
+    "who": "윌리엄 오닐",
+    "desc": "S&P500의 분산일(거래량 실린 하락) 개수와 반등 확인일로 지금 주식시장이 상승 국면인지 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "조정 국면 · 반등 시도 10일째(반등 확인일 대기)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 195,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 69,
+       "mean": 1.35,
+       "up": 58,
+       "worst": -5.8,
+       "share": 35
+      },
+      {
+       "label": "중립",
+       "n": 28,
+       "mean": 2.61,
+       "up": 71,
+       "worst": -4.8,
+       "share": 14
+      },
+      {
+       "label": "나쁨",
+       "n": 98,
+       "mean": 1.55,
+       "up": 60,
+       "worst": -5.9,
+       "share": 50
+      }
+     ],
+     "first": "2010-08",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.21,
+     "p": 0.581,
+     "p_adj": 0.5812093953023488,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 195,
+     "first": "2010-08",
+     "last": "2026-10",
+     "out_share": 50,
+     "p": 0.2781,
+     "p_raw": 0.2781065088757396,
+     "shifts": 168,
+     "better": 46,
+     "switches_per_year": 4.4,
+     "rule": {
+      "sharpe": 0.66,
+      "mdd": 27.89,
+      "cagr": 10.5
+     },
+     "hold": {
+      "sharpe": 0.84,
+      "mdd": 38.87,
+      "cagr": 18.6
+     },
+     "random_sharpe": 0.51,
+     "half_p": [
+      0.648,
+      0.139
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "market": true,
+    "dd": 0,
+    "state": "corr"
+   },
+   {
+    "id": "faber",
+    "title": "10개월 평균선",
+    "who": "멥 페이버",
+    "desc": "월말 가격이 10개월 평균보다 위면 추세가 살아 있다고 봅니다. 큰 하락장을 피하는 규칙으로 알려졌습니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "10개월 평균보다 2.4% 아래 (월말에 확정)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 186,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 132,
+       "mean": 1.1,
+       "up": 54,
+       "worst": -5.8,
+       "share": 71
+      },
+      {
+       "label": "중립",
+       "n": 17,
+       "mean": 2.31,
+       "up": 71,
+       "worst": -5.5,
+       "share": 9
+      },
+      {
+       "label": "나쁨",
+       "n": 37,
+       "mean": 2.66,
+       "up": 81,
+       "worst": -3.3,
+       "share": 20
+      }
+     ],
+     "first": "2011-05",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -1.56,
+     "p": 0.992,
+     "p_adj": 0.9920039980009995,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 186,
+     "first": "2011-05",
+     "last": "2026-10",
+     "out_share": 20,
+     "p": 0.9625,
+     "p_raw": 0.9625,
+     "shifts": 159,
+     "better": 153,
+     "switches_per_year": 1.8,
+     "rule": {
+      "sharpe": 0.48,
+      "mdd": 52.58,
+      "cagr": 9.5
+     },
+     "hold": {
+      "sharpe": 0.77,
+      "mdd": 38.87,
+      "cagr": 17.0
+     },
+     "random_sharpe": 0.65,
+     "half_p": [
+      0.955,
+      0.866
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "gap_pct": -2.4
+   },
+   {
+    "id": "dual",
+    "title": "듀얼 모멘텀",
+    "who": "게리 안토나치",
+    "desc": "최근 1년 수익이 단기국채 이자보다 나은지, S&P500보다도 나은지 봅니다.",
+    "verdict": 1,
+    "label": "좋음",
+    "text": "1년 수익 +14.6% · 단기국채 3.8% · S&P500 +6.5%",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 183,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 99,
+       "mean": 1.93,
+       "up": 63,
+       "worst": -7.7,
+       "share": 54
+      },
+      {
+       "label": "중립",
+       "n": 46,
+       "mean": 0.3,
+       "up": 50,
+       "worst": -6.1,
+       "share": 25
+      },
+      {
+       "label": "나쁨",
+       "n": 38,
+       "mean": 2.36,
+       "up": 74,
+       "worst": -3.3,
+       "share": 21
+      }
+     ],
+     "first": "2011-08",
+     "last": "2026-10",
+     "passed": false,
+     "diff": -0.43,
+     "p": 0.691,
+     "p_adj": 0.6906546726636682,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 183,
+     "first": "2011-08",
+     "last": "2026-10",
+     "out_share": 21,
+     "p": 0.8662,
+     "p_raw": 0.8662420382165605,
+     "shifts": 156,
+     "better": 135,
+     "switches_per_year": 1.6,
+     "rule": {
+      "sharpe": 0.56,
+      "mdd": 50.37,
+      "cagr": 11.6
+     },
+     "hold": {
+      "sharpe": 0.81,
+      "mdd": 38.87,
+      "cagr": 18.1
+     },
+     "random_sharpe": 0.69,
+     "half_p": [
+      0.708,
+      0.848
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "r12": 14.6,
+    "tbill": 3.8,
+    "spx": 6.5
+   },
+   {
+    "id": "turtle",
+    "title": "신고가 돌파",
+    "who": "제시 리버모어·터틀",
+    "desc": "55거래일 최고가를 넘으면 상승 추세, 55거래일 최저가를 깨면 하락 추세로 봅니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "하락 추세 (2026-11-02 55일 최저가 이탈)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 193,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 86,
+       "mean": 1.42,
+       "up": 57,
+       "worst": -6.4,
+       "share": 45
+      },
+      {
+       "label": "중립",
+       "n": 67,
+       "mean": 2.32,
+       "up": 66,
+       "worst": -4.3,
+       "share": 35
+      },
+      {
+       "label": "나쁨",
+       "n": 40,
+       "mean": 0.49,
+       "up": 60,
+       "worst": -8.4,
+       "share": 21
+      }
+     ],
+     "first": "2010-10",
+     "last": "2026-10",
+     "passed": false,
+     "diff": 0.93,
+     "p": 0.162,
+     "p_adj": 0.1619190404797601,
+     "reason": "'좋음'인 달의 다음 달 수익률이 '나쁨'인 달보다 뚜렷하게 높지 않음",
+     "bh": false
+    },
+    "aside": {
+     "n": 193,
+     "first": "2010-10",
+     "last": "2026-10",
+     "out_share": 21,
+     "p": 0.1976,
+     "p_raw": 0.19760479041916168,
+     "shifts": 166,
+     "better": 32,
+     "switches_per_year": 2.7,
+     "rule": {
+      "sharpe": 0.76,
+      "mdd": 29.89,
+      "cagr": 15.3
+     },
+     "hold": {
+      "sharpe": 0.79,
+      "mdd": 38.87,
+      "cagr": 17.4
+     },
+     "random_sharpe": 0.66,
+     "half_p": [
+      0.286,
+      0.268
+     ],
+     "halves_ok": true,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    }
+   },
+   {
+    "id": "all",
+    "title": "종합 판정",
+    "who": "네 규칙 다수결",
+    "desc": "해당하는 규칙 가운데 좋음이 나쁨보다 둘 이상 많으면 좋음, 나쁨이 둘 이상 많으면 나쁨, 그 밖은 중립입니다. 규칙마다 같은 한 표입니다.",
+    "verdict": -1,
+    "label": "나쁨",
+    "text": "좋음 1 · 중립 0 · 나쁨 3",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 183,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 86,
+       "mean": 1.47,
+       "up": 58,
+       "worst": -5.7,
+       "share": 47
+      },
+      {
+       "label": "중립",
+       "n": 66,
+       "mean": 1.52,
+       "up": 61,
+       "worst": -5.9,
+       "share": 36
+      },
+      {
+       "label": "나쁨",
+       "n": 31,
+       "mean": 2.2,
+       "up": 74,
+       "worst": -6.1,
+       "share": 17
+      }
+     ],
+     "first": "2011-08",
+     "last": "2026-10",
+     "passed": false,
+     "diff": null,
+     "p": null,
+     "reason": "표본 부족(좋음·나쁨 달이 모자람)"
+    },
+    "aside": {
+     "n": 183,
+     "first": "2011-08",
+     "last": "2026-10",
+     "out_share": 17,
+     "p": 0.8599,
+     "p_raw": 0.8598726114649682,
+     "shifts": 156,
+     "better": 134,
+     "switches_per_year": 2.4,
+     "rule": {
+      "sharpe": 0.62,
+      "mdd": 42.21,
+      "cagr": 12.7
+     },
+     "hold": {
+      "sharpe": 0.81,
+      "mdd": 38.87,
+      "cagr": 18.1
+     },
+     "random_sharpe": 0.69,
+     "half_p": [
+      0.738,
+      0.712
+     ],
+     "halves_ok": false,
+     "hold_ok": false,
+     "bh": false,
+     "passed": false,
+     "reason": "'나쁨'일 때 쉰 결과가, 같은 만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않음"
+    },
+    "net": -2,
+    "rules": 4
+   }
+  ],
+  "synthetic": false,
+  "leverage": 1,
+  "underlying": "RSSTU"
+ },
+ "DBMF": {
+  "asof": "2026-12-07",
+  "items": [
+   {
+    "id": "oneil",
+    "title": "시장 방향",
+    "who": "윌리엄 오닐",
+    "desc": "S&P500의 분산일(거래량 실린 하락) 개수와 반등 확인일로 지금 주식시장이 상승 국면인지 봅니다.",
+    "verdict": null,
+    "label": "해당 없음",
+    "text": "주식이 아닌 종목이라 해당 없음(주식시장 전체 판정)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": null,
+    "aside": null
+   },
+   {
+    "id": "faber",
+    "title": "10개월 평균선",
+    "who": "멥 페이버",
+    "desc": "월말 가격이 10개월 평균보다 위면 추세가 살아 있다고 봅니다. 큰 하락장을 피하는 규칙으로 알려졌습니다.",
+    "verdict": 1,
+    "label": "좋음",
+    "text": "10개월 평균보다 1.5% 위 (월말에 확정)",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 81,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 45,
+       "mean": 1.04,
+       "up": 62,
+       "worst": -3.6,
+       "share": 56
+      },
+      {
+       "label": "중립",
+       "n": 12,
+       "mean": 0.96,
+       "up": 50,
+       "worst": -2.6,
+       "share": 15
+      },
+      {
+       "label": "나쁨",
+       "n": 24,
+       "mean": 0.27,
+       "up": 58,
+       "worst": -2.7,
+       "share": 30
+      }
+     ],
+     "first": "2020-02",
+     "last": "2026-10",
+     "passed": false,
+     "diff": null,
+     "p": null,
+     "reason": "표본 부족(좋음·나쁨 달이 모자람)"
+    },
+    "aside": {
+     "n": 81,
+     "passed": false,
+     "bh": null,
+     "p": null,
+     "p_raw": null,
+     "reason": "표본 부족(달 수나 '나쁨'인 달이 모자람)"
+    },
+    "gap_pct": 1.5
+   },
+   {
+    "id": "dual",
+    "title": "듀얼 모멘텀",
+    "who": "게리 안토나치",
+    "desc": "최근 1년 수익이 단기국채 이자보다 나은지, S&P500보다도 나은지 봅니다.",
+    "verdict": 1,
+    "label": "좋음",
+    "text": "1년 수익 +16.5% · 단기국채 3.8% · S&P500 +6.5%",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 78,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 20,
+       "mean": 0.44,
+       "up": 65,
+       "worst": -3.7,
+       "share": 26
+      },
+      {
+       "label": "중립",
+       "n": 31,
+       "mean": 0.88,
+       "up": 55,
+       "worst": -2.7,
+       "share": 40
+      },
+      {
+       "label": "나쁨",
+       "n": 27,
+       "mean": 1.17,
+       "up": 63,
+       "worst": -2.0,
+       "share": 35
+      }
+     ],
+     "first": "2020-05",
+     "last": "2026-10",
+     "passed": false,
+     "diff": null,
+     "p": null,
+     "reason": "표본 부족(좋음·나쁨 달이 모자람)"
+    },
+    "aside": {
+     "n": 78,
+     "passed": false,
+     "bh": null,
+     "p": null,
+     "p_raw": null,
+     "reason": "표본 부족(달 수나 '나쁨'인 달이 모자람)"
+    },
+    "r12": 16.5,
+    "tbill": 3.8,
+    "spx": 6.5
+   },
+   {
+    "id": "turtle",
+    "title": "신고가 돌파",
+    "who": "제시 리버모어·터틀",
+    "desc": "55거래일 최고가를 넘으면 상승 추세, 55거래일 최저가를 깨면 하락 추세로 봅니다.",
+    "verdict": 0,
+    "label": "중립",
+    "text": "추세 없음 (2026-10-30부터) · 55일 최고가까지 +5.3%",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 88,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 39,
+       "mean": 0.8,
+       "up": 59,
+       "worst": -4.3,
+       "share": 44
+      },
+      {
+       "label": "중립",
+       "n": 32,
+       "mean": 1.17,
+       "up": 66,
+       "worst": -1.7,
+       "share": 36
+      },
+      {
+       "label": "나쁨",
+       "n": 17,
+       "mean": 0.22,
+       "up": 53,
+       "worst": -2.6,
+       "share": 19
+      }
+     ],
+     "first": "2019-07",
+     "last": "2026-10",
+     "passed": false,
+     "diff": null,
+     "p": null,
+     "reason": "표본 부족(좋음·나쁨 달이 모자람)"
+    },
+    "aside": {
+     "n": 88,
+     "passed": false,
+     "bh": null,
+     "p": null,
+     "p_raw": null,
+     "reason": "표본 부족(달 수나 '나쁨'인 달이 모자람)"
+    }
+   },
+   {
+    "id": "all",
+    "title": "종합 판정",
+    "who": "세 규칙 다수결",
+    "desc": "해당하는 규칙 가운데 좋음이 나쁨보다 둘 이상 많으면 좋음, 나쁨이 둘 이상 많으면 나쁨, 그 밖은 중립입니다. 규칙마다 같은 한 표입니다.",
+    "verdict": 1,
+    "label": "좋음",
+    "text": "좋음 2 · 중립 1 · 나쁨 0",
+    "validated": false,
+    "ret_ok": false,
+    "validation": {
+     "n": 78,
+     "groups": [
+      {
+       "label": "좋음",
+       "n": 31,
+       "mean": 1.12,
+       "up": 68,
+       "worst": -3.3,
+       "share": 40
+      },
+      {
+       "label": "중립",
+       "n": 30,
+       "mean": 0.39,
+       "up": 50,
+       "worst": -3.5,
+       "share": 38
+      },
+      {
+       "label": "나쁨",
+       "n": 17,
+       "mean": 1.25,
+       "up": 65,
+       "worst": -0.8,
+       "share": 22
+      }
+     ],
+     "first": "2020-05",
+     "last": "2026-10",
+     "passed": false,
+     "diff": null,
+     "p": null,
+     "reason": "표본 부족(좋음·나쁨 달이 모자람)"
+    },
+    "aside": {
+     "n": 78,
+     "passed": false,
+     "bh": null,
+     "p": null,
+     "p_raw": null,
+     "reason": "표본 부족(달 수나 '나쁨'인 달이 모자람)"
+    },
+    "net": 2,
+    "rules": 3
+   }
+  ],
+  "synthetic": false,
+  "leverage": 1,
+  "underlying": "DBMF"
+ },
+ "_summary": {
+  "aside": {
+   "tested": 88,
+   "passed": 0,
+   "bh": 0,
+   "raw10": 21
+  },
+  "ret": {
+   "tested": 87,
+   "passed": 0,
+   "raw10": 5
+  }
+ },
+ "_market": {
+  "volume_since": "1950-01-03"
+ }
+}
