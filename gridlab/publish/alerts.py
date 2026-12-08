@@ -157,6 +157,12 @@ def send(path):
         a = json.load(open(path, encoding="utf-8"))
     except Exception as e:
         print("alerts: no file", e); return
+    try:   # 이번 실행에서 알림 계산이 실패해 지난 파일이 남아 있으면 같은 알림을 다시 보내지 않는다
+        age = dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(a["generated_at"].replace("Z", "+00:00"))
+    except Exception:
+        age = None
+    if age is None or age > dt.timedelta(hours=6):
+        print("alerts: file not from this run -> skip"); return
     new = [x for x in a.get("active", []) if x.get("key") in set(a.get("new", []))]
     if not new:
         print("alerts: nothing new"); return

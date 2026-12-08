@@ -1163,7 +1163,13 @@
   function alertBlock(al) {
     if (!alertOn() || !isObj(al)) return '';
     var seen = alertSeen();
-    var list = arr(al.active).filter(function (a) { return isObj(a) && has(a.key) && seen.indexOf(alertId(a)) < 0; });
+    /* 조건이 오래 이어지면 카드가 계속 자리를 차지하지 않게, 생긴 지 7일이 지난 알림은 설정의 '최근 알림'에만 남긴다 */
+    var base = Date.parse(al.asof);
+    var list = arr(al.active).filter(function (a) {
+      if (!isObj(a) || !has(a.key) || seen.indexOf(alertId(a)) >= 0) return false;
+      var t = Date.parse(a.since);
+      return !(isFinite(base) && isFinite(t) && base - t > 7 * 86400000);
+    });
     if (!list.length) return '';
     /* 같은 종류가 여러 종목이면 카드 하나로 묶는다 (화면을 덮지 않게) */
     var names = {}, groups = [], byKind = {};
