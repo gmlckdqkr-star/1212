@@ -1,6 +1,6 @@
 # 화면 문구 규칙표. 기준은 임의 숫자가 아니라 과거 분포의 백분위다(band: low<20, mid 20~80, high 80~95, extreme >=95 또는 <=5).
 bands: {extreme_low: 5, low: 20, high: 80, extreme_high: 95}
-band_words: {extreme_low: 극단, low: 낮음, mid: 보통, high: 높음, extreme_high: 극단}
+band_words: {extreme_low: 극단 낮음, low: 낮음, mid: 보통, high: 높음, extreme_high: 극단 높음}
 cards:
   buffett:
     extreme_high: "시가총액이 경제 규모에 비해 역사적 최상단 구간입니다."
