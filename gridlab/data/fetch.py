@@ -68,6 +68,14 @@ class Status:
         self.s[key] = prev
     def save(self): json.dump(self.s, open(self.path, "w"), indent=1, ensure_ascii=False)
 
+def drop_open_bar(df, now=None):
+    """미국 장이 아직 끝나지 않은 날의 줄(장중 값)은 뺀다. 화면의 '장 마감 기준'이 항상 사실이 되게 하려는 것.
+    뉴욕 시각 16:20 전에 받은 '오늘' 줄만 해당한다(마감 직후 값이 덜 굳는 20분도 같이 뺌). 일찍 끝나는 날은 조금 늦게 반영될 뿐이다."""
+    now = now if now is not None else pd.Timestamp.now(tz="America/New_York")
+    if len(df) and str(df.index[-1])[:10] == now.strftime("%Y-%m-%d") and (now.hour, now.minute) < (16, 20):
+        return df.iloc[:-1]
+    return df
+
 def fetch_yahoo(d, st):
     import yfinance as yf
     for t in YAHOO:
@@ -82,6 +90,7 @@ def fetch_yahoo(d, st):
                     pass
                 time.sleep(3 * (k + 1))
             if df is None or len(df) < 50: raise RuntimeError("empty")
+            df = drop_open_bar(df)
             df.index.name = "Date"
             df.to_csv(os.path.join(d, f"yf_{_fname(t)}.csv"))
             st.ok(key, df.index[-1].date())
