@@ -350,12 +350,19 @@ def _big_cycles_calc(t):
     except Exception as ex:
         print(f"  big cycles {t}: {ex!r}", flush=True); return None
 
+_SUBNAME = {"H": "H 지금 저점이 대바닥 (S1 안)", "N1": "N1 저점을 조금 깨고 바닥 (S1 안)", "N2": "N2 통상 약세장, 덜 깊은 쪽 (S2 안)",
+            "N3": "N3 통상 약세장, 더 깊은 쪽 (S2 안)", "N4": "N4 깊은 침체, 덜 깊은 쪽 (S3 안)", "N5": "N5 깊은 침체, 더 깊은 쪽 (S3 안)"}
+
 def big(t, tag=""):
     g = _j(f"integrated_{t}{tag}.json")
     if g is None: return None
     if g.get("generic"): return big_generic(g) if not tag else None
     hold = g["p_hold"] / 100.0
-    sc = g["scenarios"]; ps = pct_int([x["prob"] for x in sc])
+    # 시나리오 10줄 중 S1~S4가 합 100이고, H·N1~N5는 그 세부(S1=H+N1, S2=N2+N3, S3=N4+N5)다.
+    # 합 100 맞추기는 S1~S4에만 하고, 세부는 원래 값을 반올림만 한다(두 번 나눈 100을 한꺼번에 맞추면 전부 줄어든다).
+    sc = [x for x in g["scenarios"] if x["scenario"][:2] in ("S1", "S2", "S3", "S4")]
+    sub = [x for x in g["scenarios"] if x["scenario"][:2] not in ("S1", "S2", "S3", "S4")]
+    ps = pct_int([x["prob"] for x in sc])
     out = dict(
         small_sample=True,
         p_bottom_in=dict(value=int(round(g["p_hold"]))),
@@ -366,6 +373,8 @@ def big(t, tag=""):
                  p_ge_prior=int(round(g["p_top_ge302"])), p_below_now=int(round(g["p_top_lt_now"]))),
         scenarios=[dict(name=x["scenario"], prob=ps[i], bottom_med=sig(x["bot_q50"]), bottom_when=xun(x["bot_date_q50"]),
                         top_med=sig(x["top_q50"]), top_when=xun(x["top_date_q50"])) for i, x in enumerate(sc)],
+        sub_scenarios=[dict(name=_SUBNAME.get(x["scenario"].split()[0], x["scenario"]), prob=int(round(x["prob"])), bottom_med=sig(x["bot_q50"]), bottom_when=xun(x["bot_date_q50"]),
+                            top_med=sig(x["top_q50"]), top_when=xun(x["top_date_q50"])) for x in sub],
         methods=g["method_votes"],
         confirm=[dict(level=sig(x["level"]), p_reach=int(round(x["p_reach"])), p_hold_if_reached=int(round(x["p_hold_given"]))) for x in g["trigger_up"]],
         touch_down=[dict(level=sig(x["level"]), p=int(round(x["p_le"]))) for x in g["touch_bottom"]],

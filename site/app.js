@@ -2028,6 +2028,14 @@
           '<div class="sc2">바닥 ' + fmt(s.bottom_med) + (has(s.bottom_when) ? ' (' + esc(s.bottom_when) + ')' : '') +
           ' → 고점 ' + fmt(s.top_med) + (has(s.top_when) ? ' (' + esc(s.top_when) + ')' : '') + '</div></li>';
       }).join('') + '</ul>';
+      var sub = arr(b.sub_scenarios).filter(isObj);
+      if (sub.length) {
+        h += '<details class="synthd"><summary>세부 분류 보기 (S1~S3를 더 잘게 나눈 것)</summary><ul class="scen">' + sub.map(function (s) {
+          return '<li><div class="sc1"><span>' + esc(s.name || '–') + '</span><b>' + pct(s.prob) + '</b></div>' +
+            '<div class="sc2">바닥 ' + fmt(s.bottom_med) + (has(s.bottom_when) ? ' (' + esc(s.bottom_when) + ')' : '') +
+            ' → 고점 ' + fmt(s.top_med) + (has(s.top_when) ? ' (' + esc(s.top_when) + ')' : '') + '</div></li>';
+        }).join('') + '</ul><p class="muted small">위 S1~S4 안을 다시 나눈 값이라 따로 더하면 100이 넘습니다. S1 = H + N1, S2 = N2 + N3, S3 = N4 + N5.</p></details>';
+      }
     }
     var sens = arr(b.sensitivity).filter(isObj);
     if (sens.length && b.generic) {
