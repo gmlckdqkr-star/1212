@@ -1144,7 +1144,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.23';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v23)와 같이 올린다 */
+  var APP_VER = '1.24';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v24)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls) {
     if (FOLD_ALL) return details('i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -1384,12 +1384,26 @@
   }
 
   /* ---------------- 시장 전망 (outlook.json) ---------------- */
-  var VERD = { good: 'good', same: 'mid', worse: 'warn', none: 'muted' };
-  function verdLabel(v) { return has(v && v.label) ? String(v.label).replace(/^검증:\s*/, '') : null; }
+  /* 딱지는 '이 확률이 과거에 얼마나 잘 맞았나'(검증)이지 위험이 크고 작음이 아니다.
+     위험 카드에 초록 '평소보다 나음'이 붙어 위험이 낮다는 뜻으로 읽혔다(2026-12-08 Hee) → 글귀에 '예측 검증'을 넣고 초록을 쓰지 않는다.
+     지금 확률이 평소보다 높은지 낮은지는 outLevel이 따로 적는다. */
+  var VERD = { good: 'mid', same: 'muted', worse: 'warn', none: 'muted' };
+  var VERD_TXT = { good: '예측 검증: 조금 나은 편', same: '예측 검증: 평소 빈도 수준', worse: '예측 검증: 평소 빈도 우선 참고', none: '예측 검증 없음' };
+  function verdLabel(v) { return (v && VERD_TXT[v.key]) || null; }
   function vChip(v) {
     if (!isObj(v) || !has(v.key)) return '';
-    var txt = v.key === 'worse' ? '평소 빈도 우선 참고' : v.key === 'none' ? '검증 없음' : (verdLabel(v) || (v.key === 'good' ? '평소보다 나음' : '평소와 비슷'));
-    return badge(txt, VERD[v.key] || 'muted');
+    return badge(VERD_TXT[v.key] || '예측 검증', VERD[v.key] || 'muted');
+  }
+  var OUT_BAD = { crash: 1, recession: 1 };          /* 높을수록 나쁜 쪽인 전망 */
+  function outDiff(it) { return has(it.p) && has(it.base) ? Math.round(it.p - it.base) : null; }
+  function outLevelText(it) {
+    var d = outDiff(it);
+    if (d === null) return '';
+    return Math.abs(d) < 2 ? '평소와 비슷' : '평소보다 ' + Math.abs(d) + '%p ' + (d > 0 ? '높음' : '낮음');
+  }
+  function outLevel(it) {
+    var t = outLevelText(it);
+    return t ? '<span class="olevel' + (outDiff(it) >= 2 && OUT_BAD[it.id] ? ' warn' : '') + '">' + t + '</span>' : '';
   }
   function outItems(o) { return arr(o && o.items).filter(function (it) { return isObj(it) && has(it.id); }); }
   function outSpark(it) {
@@ -1400,18 +1414,19 @@
   function outCard(it) {
     var base = has(it.base) ? it.base + '%' : '–';
     return '<a class="ocard" href="#/outlook/' + encodeURIComponent(it.id) + '" aria-label="' +
-      esc((it.name || '') + ' ' + (has(it.p) ? it.p + '%' : '자료 없음') + ', 평소 ' + base + ', 자세히 보기') + '">' +
+      esc((it.name || '') + ' ' + (has(it.p) ? it.p + '%' : '자료 없음') + ', 평소 ' + base + (outLevelText(it) ? ', ' + outLevelText(it) : '') + ', 자세히 보기') + '">' +
       '<span class="oname">' + esc(it.name || '–') + '</span>' +
       '<span class="oval">' + (has(it.p) ? fmt(it.p) + '<small>%</small>' : '–') + '</span>' +
       '<span class="oshort">' + esc(it.short || '') + '</span>' +
       '<span class="orow"><span class="obase">평소 ' + esc(base) + '</span>' + outSpark(it) + '</span>' +
+      outLevel(it) +
       '<span class="ochip">' + vChip(it.verdict) + '</span></a>';
   }
   function outlookBlock(o) {
     var items = outItems(o);
     if (!items.length) return '';
     return '<section class="card lead-sec outlook"><h2>시장 전망</h2><div class="ogrid">' + items.map(outCard).join('') + '</div>' +
-      '<p class="muted small tapnote">큰 숫자는 모형 확률, ‘평소’는 과거 아무 날이나 골랐을 때의 빈도입니다.</p></section>';
+      '<p class="muted small tapnote">큰 숫자는 모형 확률, ‘평소’는 과거 아무 날이나 골랐을 때의 빈도입니다. 맨 아래 ‘예측 검증’ 딱지는 위험이 크고 작음이 아니라, 이 확률이 과거에 얼마나 잘 맞았는지를 뜻합니다.</p></section>';
   }
 
   /* ---------------- 종목 묶음 (분야별 목차) ---------------- */
@@ -2140,7 +2155,8 @@
     h += '<section class="card ohero">' + (has(it.definition) ? '<p class="odef">' + esc(it.definition) + '</p>' : '') +
       '<div class="ovs"><div><span class="muted">모형 확률</span><b>' + (has(it.p) ? fmt(it.p) + '<small>%</small>' : '–') + '</b></div>' +
       '<div><span class="muted">평소 빈도</span><b class="obase2">' + (has(it.base) ? fmt(it.base) + '<small>%</small>' : '–') + '</b></div></div>' +
-      (has(v.key) ? '<p class="overd">' + badge(verdLabel(v) || '검증', VERD[v.key] || 'muted') + '</p>' : '') +
+      (outLevelText(it) ? '<p class="olevelp">지금 확률: ' + outLevel(it) + '</p>' : '') +
+      (has(v.key) ? '<p class="overd">' + badge(verdLabel(v) || '예측 검증', VERD[v.key] || 'muted') + '</p>' : '') +
       (has(v.text) ? '<p class="sctext">' + esc(v.text) + '</p>' : '') + '</section>';
     h += section('과거에 이렇게 예측했을 때 실제로는', safe(function () {
       var my = isObj(it.my_bin) ? it.my_bin.bin : it.my_bin;
