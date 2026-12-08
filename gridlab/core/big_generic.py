@@ -31,9 +31,31 @@ def zigzag(lo, hi, up, down):
     piv.append((mn_i, "bottom?", mn) if mode == "down" else (mx_i, "top?", mx))
     return piv
 
-def history(e, d):
+# 짧은 다리 합치기(2026-12 외부 검토 B1). 검증해서 나빠지지 않을 때만 쓰기로 했고, 채택 전까지는 0(끔).
+# 비교는 tests/b1_compare.py (결과는 정보 탭 '방법 채택'에 기록).
+MIN_LEG_DAYS = 0
+
+def merge_short(piv, min_days):
+    """확정된 다리 중 min_days 거래일보다 짧은 '되돌림'을 앞뒤 다리에 합친다.
+    X→A→B→Y에서 A→B가 짧고, A가 Y보다 덜 극단적이며 B가 X보다 덜 극단적일 때(큰 흐름 안의 작은 되돌림)만 A·B를 뺀다.
+    지금 진행 중인 마지막 극점과 그 앞 극점(현재 상태의 기준)은 건드리지 않는다."""
+    if min_days <= 0: return piv
+    piv = list(piv)
+    while True:
+        best = None
+        for j in range(1, len(piv) - 3):           # A = piv[j], B = piv[j+1], X = piv[j-1], Y = piv[j+2] (Y는 확정 극점)
+            X, A, B, Y = piv[j-1], piv[j], piv[j+1], piv[j+2]
+            days = B[0] - A[0]
+            if days >= min_days: continue
+            up = A[1].startswith("top")           # A가 고점이면 X·B는 바닥, Y는 고점
+            inner = (A[2] <= Y[2] and B[2] >= X[2]) if up else (A[2] >= Y[2] and B[2] <= X[2])
+            if inner and (best is None or days < best[0]): best = (days, j)
+        if best is None: return piv
+        j = best[1]; del piv[j:j+2]
+
+def history(e, d, min_days=None):
     lo, hi = e["Low"].values, e["High"].values; n = len(e)
-    piv = zigzag(lo, hi, 1/(1-d), d)
+    piv = merge_short(zigzag(lo, hi, 1/(1-d), d), MIN_LEG_DAYS if min_days is None else min_days)
     last, prev = piv[-1], piv[-2]
     phase = 0 if last[1] == "bottom?" else 1
     seg = slice(last[0], n)

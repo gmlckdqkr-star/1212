@@ -11,6 +11,8 @@
   4. 빈 값·비정상 값 (NaN/inf, 음수 가격, 0~100 밖 확률)
   5. 데이터 신선도 (asof가 실행일보다 5일 넘게 지나면 실패)
   6. 원인 없이 전일 대비 20%p 넘게 바뀐 확률
+  7. 대단위급 시나리오: S1~S4 합 100, S1≈H+N1·S2≈N2+N3·S3≈N4+N5, H≈대바닥 이미 형성 확률,
+     S1~S4≈앙상블 줄 (차이 각 1 이하)
      (가격이 5% 넘게 움직였거나 파동 상태가 바뀌었으면 원인 있음으로 본다)
 
 사용: python -m gridlab.publish.checks [new_dir] [site_dir]
@@ -67,6 +69,36 @@ def _check_ranks(errs, where, block):
             errs.append(f"{where}.{key}: 구간 순서 이상 {v}")
 
 
+def _check_big_scenarios(errs, where, b):
+    """대단위급 시나리오(2026-12 외부 검토 A1): S1~S4 합 100, 세부 분류와 앞뒤가 맞는지, 머리 숫자·앙상블 줄과 맞는지."""
+    if not b or not b.get("scenarios"):
+        return
+    sc = {x.get("name", "")[:2]: x.get("prob") for x in b["scenarios"]}
+    main = [sc.get(k) for k in ("S1", "S2", "S3", "S4")]
+    if None in main or len(b["scenarios"]) != 4:
+        errs.append(f"{where}: 시나리오는 S1~S4 네 줄이어야 함 ({[x.get('name') for x in b['scenarios']]})")
+        return
+    if sum(main) != 100:
+        errs.append(f"{where}: 시나리오 S1~S4 합 {sum(main)} (100이어야 함)")
+    sub = {x.get("name", "").split()[0]: x.get("prob") for x in b.get("sub_scenarios") or []}
+    if sub:
+        for s_, parts in (("S1", ("H", "N1")), ("S2", ("N2", "N3")), ("S3", ("N4", "N5"))):
+            if any(sub.get(k) is None for k in parts):
+                errs.append(f"{where}: 세부 분류 {parts} 없음"); continue
+            tot = sum(sub[k] for k in parts)
+            if abs(sc[s_] - tot) > 1:
+                errs.append(f"{where}: {s_} {sc[s_]} vs {'+'.join(parts)} {tot} (차이 1 넘음)")
+        hd = (b.get("p_bottom_in") or {}).get("value")
+        if hd is not None and sub.get("H") is not None and abs(hd - sub["H"]) > 1:
+            errs.append(f"{where}: 대바닥 이미 형성 확률 {hd} vs 세부 H {sub['H']} (차이 1 넘음)")
+    ens = [m for m in (b.get("methods") or []) if "앙상블" in str(m.get("method", ""))]
+    if ens:
+        for k, v in zip(("S1", "S2", "S3", "S4"), main):
+            e = ens[0].get(k)
+            if e is not None and abs(v - e) > 1:
+                errs.append(f"{where}: 시나리오 {k} {v} vs 앙상블 줄 {e} (차이 1 넘음)")
+
+
 def check_ticker(doc, prev_doc, now):
     errs = []
     t = doc.get("ticker", "?")
@@ -88,9 +120,11 @@ def check_ticker(doc, prev_doc, now):
     if b:
         _check_ranks(errs, f"{t} 대단위급 바닥", b.get("bottom"))
         _check_ranks(errs, f"{t} 대단위급 고점", b.get("top"))
+        _check_big_scenarios(errs, f"{t} 대단위급", b)
         for name, ps in (doc.get("presets") or {}).items():
             _check_ranks(errs, f"{t} {name} 바닥", ps.get("bottom"))
             _check_ranks(errs, f"{t} {name} 고점", ps.get("top"))
+            _check_big_scenarios(errs, f"{t} {name}", ps)
     asof = doc.get("asof")
     if asof:
         d = dt.date.fromisoformat(asof)

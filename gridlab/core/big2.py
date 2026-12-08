@@ -2,17 +2,19 @@
 import sys, pickle
 from .. import settings as S
 import numpy as np, pandas as pd
-from . import gridlib as gl, cycles as cy, post as po
+from . import gridlib as gl, cycles as cy, post as po, cycle_state as cs_
 pd.set_option("display.width", 260); pd.set_option("display.max_columns", 40)
 out = pickle.load(open(S.OUT + "/simbig_SOXL.pkl", "rb"))
+CS = cs_.get(); U_NOW = CS["soxx_close"]; E = CS["soxx_edges"]; TOP = CS["top"]
 def d(t): return po.date_of(t).strftime("%Y-%m-%d")
 k = 0
 bm = out["bmin"][k]; bt = out["bmin_t"][k]; conf = out["bconf_t"][k] > 0; tc = out["tconf_t"][k] > 0
 tm = out["tmax"][k]; tt = out["tmax_t"][k]
-Ub = 137.6*np.exp(out["Umin_bear"]); Ubt = out["Umin_bear_t"]
+Ub = U_NOW*np.exp(out["Umin_bear"]); Ubt = out["Umin_bear_t"]
 hold = (bt <= 0)
-classes = [("H 유지(24.61)", hold), ("N1 SOXX>=118", ~hold & (Ub >= 118)), ("N2 105-118", ~hold & (Ub >= 105) & (Ub < 118)), ("N3 92-105", ~hold & (Ub >= 92) & (Ub < 105)),
-           ("N4 80-92", ~hold & (Ub >= 80) & (Ub < 92)), ("N5 65-80", ~hold & (Ub >= 65) & (Ub < 80)), ("N6 <65", ~hold & (Ub < 65))]
+LB = cs_.bin_labels(CS)
+classes = [("H 유지(%.2f)" % CS["low"], hold), ("N1 " + LB[0], ~hold & (Ub >= E[0]))] + \
+          [("N%d %s" % (k+1, LB[k]), ~hold & (Ub >= E[k]) & (Ub < E[k-1])) for k in range(1, 5)] + [("N6 " + LB[5], ~hold & (Ub < E[4]))]
 print("M1 big-frame (x5/-80%%) class table. confirmed bottoms overall %.1f%%" % (conf.mean()*100))
 rows = []
 for lab, m in classes:
@@ -25,30 +27,15 @@ for lab, m in classes:
     if mt.sum() > 50:
         qt = q(tm[mt]); qtd = q(tt[mt]); qm = q(tm[mt]/bm[mt]); qdur = q((tt[mt]-bt[mt])/21.0)
         rec.update(top_q10=qt[0], top_q25=qt[1], top_q50=qt[2], top_q75=qt[3], top_q90=qt[4], topd_q25=d(qtd[1]), topd_q50=d(qtd[2]), topd_q75=d(qtd[3]), mult_q25=qm[1], mult_q50=qm[2], mult_q75=qm[3], dur_q25=qdur[1], dur_q50=qdur[2], dur_q75=qdur[3],
-                   p_top_ge302=(tm[mt] >= 302).mean()*100, soxx_top_q50=137.6*np.exp(np.median(out["tU"][k][mt])))
+                   p_top_ge302=(tm[mt] >= TOP).mean()*100, soxx_top_q50=U_NOW*np.exp(np.median(out["tU"][k][mt])))
     rows.append(rec)
 T = pd.DataFrame(rows); print(T.round(2).to_string(index=False))
 T.to_csv(S.OUT + "/big_class_table_M1.csv", index=False)
 # historical big-frame legs (SOXL actual+synthetic): x5 / -80% zigzag on intraday price
 e = cy.extended_etf("SOXL", "SEMI", 3)
 lo = e["Low"].values; hi = e["High"].values; dates = e.index
-def big_zigzag(lo, hi, up=5.0, down=0.8):
-    piv = []; mode = None; mn = lo[0]; mn_i = 0; mx = hi[0]; mx_i = 0
-    for i in range(len(lo)):
-        if mode is None:
-            if hi[i] > mx: mx, mx_i = hi[i], i
-            if lo[i] < mn: mn, mn_i = lo[i], i
-            if lo[i] <= (1-down)*mx and mx_i < i: mode = "down"; piv.append((mx_i, "top", mx)); mn, mn_i = lo[i], i
-            elif hi[i] >= up*mn and mn_i < i: mode = "up"; piv.append((mn_i, "bottom", mn)); mx, mx_i = hi[i], i
-        elif mode == "down":
-            if lo[i] < mn: mn, mn_i = lo[i], i
-            elif hi[i] >= up*mn: piv.append((mn_i, "bottom", mn)); mode = "up"; mx, mx_i = hi[i], i
-        else:
-            if hi[i] > mx: mx, mx_i = hi[i], i
-            elif lo[i] <= (1-down)*mx: piv.append((mx_i, "top", mx)); mode = "down"; mn, mn_i = lo[i], i
-    piv.append((mn_i, "bottom?", mn) if mode == "down" else (mx_i, "top?", mx))
-    return piv
-U = gl.build_underlyings()["SEMI"]["idx"]; px = U*137.60/U.iloc[-1]
+big_zigzag = cs_.big_zigzag                  # 사이클 상태와 같은 정의
+px = cs_.soxx_px()
 for up, down in ((5.0, 0.8), (4.0, 0.75)):
     piv = big_zigzag(lo, hi, up, down)
     print("\nBig-frame zigzag x%.1f / -%.0f%% on SOXL (synthetic before 2010-03):" % (up, down*100))

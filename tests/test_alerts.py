@@ -13,8 +13,8 @@ def _run(tmp_path, monkeypatch, tickers, asof="2026-12-07", crash=19):
     return A.build()
 
 
-def _t(p=None, score=5, check="좋음", ok=True):
-    return dict(ticker="AAA", name="테스트", check=check, p_bottom_q=p, score=score, score_ok=ok)
+def _t(p=None, score=5, check="좋음", ok=True, kind="own", pbig=None):
+    return dict(ticker="AAA", name="테스트", check=check, check_kind=kind, p_bottom_q=p, score=score, score_ok=ok, p_bottom_big=pbig)
 
 
 def test_dedup_and_rearm(tmp_path, monkeypatch):
@@ -38,3 +38,15 @@ def test_score_and_crash(tmp_path, monkeypatch):
     assert r["new"] == [] and len(r["active"]) == 0 and set(r["state"]) == {"cheap:AAA", "crash"}
     r = _run(tmp_path, monkeypatch, [_t(None, score=1)], crash=31)
     assert r["new"] == []
+
+
+def test_borrowed_calibration_ignored(tmp_path, monkeypatch):
+    """검토 B2: S&P500 검증을 빌려 쓰는 종목(INDA 등)은 '좋음'이어도 바닥·고점 징후 알림에서 뺀다."""
+    assert _run(tmp_path, monkeypatch, [_t(88, kind="borrow")])["new"] == []
+    assert _run(tmp_path, monkeypatch, [_t(88, kind="none")])["new"] == []
+
+
+def test_cheap_mentions_big_bottom(tmp_path, monkeypatch):
+    r = _run(tmp_path, monkeypatch, [_t(None, score=1, pbig=18)])
+    a = [x for x in r["active"] if x["key"] == "cheap:AAA"][0]
+    assert "바닥 이미 형성 확률은 18%" in a["text"]

@@ -74,6 +74,8 @@
       return na(msg);
     }
   }
+  // 발표 주기(일간·주간·월간·분기)의 정상 지연을 넘었을 때만 '몇 거래일 전 값'을 붙인다(stale_late는 계산 쪽에서 정함)
+  function isLate(c) { return c.stale_late === true || (c.stale_late == null && c.stale_days > 0); }
   function badge(text, kind) { return '<span class="badge ' + (kind || '') + '">' + esc(text) + '</span>'; }
   /* 수준 칸: 다섯 칸 중 지금 위치 한 칸만 칠한다(왼쪽 = 과거보다 낮음, 오른쪽 = 높음). 2026-12-08 Hee 요청으로 4칸 → 5칸.
      예전 4칸은 '극단'이 낮은 쪽·높은 쪽 모두 네 칸이 다 차서, 극단적으로 낮을 때도 높은 것처럼 보였다. */
@@ -114,6 +116,7 @@
     '대바닥': '대단위급 사이클의 바닥(1~5년에 한 번 나오는 큰 저점)',
     '확인선': '저점을 깨기 전에 이 가격을 회복하면 바닥 확정 확률이 이렇게 오릅니다',
     '80% 구간': '과거 검증에서 실제 값이 약 80% 들어온 범위',
+    '50% 구간': '계산된 결과의 가운데 절반이 들어가는 범위(보정은 80% 구간에만 함)',
     '백분위': '과거 기록 중 지금 값보다 낮았던 비율(높을수록 역사적으로 높은 편)',
     '괴리율': '현재가가 적정가 중간값에서 떨어진 정도',
     '위치': '가격 위치 점수. 자기 과거 가격과 견줘 1이면 싼 편, 10이면 비싼 편. 검증됨: 과거에 낮은 점수 뒤 1년 수익이 더 좋았음 · 참고만: 그렇지 않았음'
@@ -142,6 +145,7 @@
       ['괴리율', '현재가가 적정가 중간값에서 몇 % 떨어져 있는지입니다. +면 비싼 쪽, −면 싼 쪽입니다.'],
       ['가격 위치 점수(1~10)', '그 종목의 긴 과거 가격과 견줘 1이면 싼 편, 10이면 비싼 편입니다. 적정가 괴리와 3년 고점 대비 하락폭을 섞어 매깁니다.'],
       ['80% 구간', '과거 검증에서 실제 값이 약 80% 들어온 범위입니다. 실제 포함 비율이 80%에 가까울수록 잘 맞은 것입니다.'],
+      ['50% 구간', '계산된 결과를 낮은 쪽부터 줄 세웠을 때 가운데 절반(25%~75%)이 들어가는 범위입니다. 먼저 보여 주고, 더 넓은 80% 구간은 옆에 작게 적습니다. 과거 검증으로 넓이를 맞추는 보정은 80% 구간에만 했습니다.'],
       ['확률 검증 좋음·보통·주의', '앱이 낸 확률이 과거에 실제 결과와 얼마나 맞았는지 매긴 등급입니다.'],
       ['빌려 씀', '그 종목의 자료가 짧아, 같은 계열 지수로 한 검증 결과를 대신 쓴다는 표시입니다.'],
       ['레버리지 ETF', 'TQQQ·SOXL처럼 기초지수 하루 움직임의 2배·3배로 움직이는 ETF입니다. 오래 들고 있으면 단순히 지수×배수만큼 움직이지 않을 수 있습니다.']
@@ -1237,7 +1241,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.27';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v27)와 같이 올린다 */
+  var APP_VER = '1.28';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v27)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls) {
     if (FOLD_ALL) return details('i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -1309,6 +1313,7 @@
     return h;
     function seenCount() { return alertSeen().length; }
   }
+  var COLKO = { period: '기간', note: '설명', item: '항목', value: '현재 값', preset_value: '프리셋 값' };
   function table(cols, rows, opt) {
     opt = opt || {};
     rows = arr(rows).filter(isObj);
@@ -1323,7 +1328,8 @@
           if (!known[k] && extra.indexOf(k) < 0 && (typeof r[k] !== 'object' || r[k] === null)) extra.push(k);
         });
       });
-      cols = cols.concat(extra.map(function (k) { return { k: k, h: esc(k) }; }));
+      // 표 정의에 없는 키는 한글 이름 사전(COLKO)에 있는 것만 열로 붙이고, 나머지(내부 이름)는 숨긴다
+      cols = cols.concat(extra.filter(function (k) { return COLKO.hasOwnProperty(k); }).map(function (k) { return { k: k, h: COLKO[k] }; }));
     }
     var th = cols.map(function (c) { return '<th scope="col" class="' + (c.cls || '') + '">' + c.h + '</th>'; }).join('');
     var tb = rows.map(function (r) {
@@ -1391,7 +1397,7 @@
       '<span class="mrow">' + (isObj(c.reading) ? '<span class="lvl">수준 <b>' + esc(bandWord(c)) + '</b></span>' : band(c)) + spark(sparkPts(c)) + '</span>' +
       favBar(c) +
       (typeof c.chg_1m === 'number' ? '<span class="msub">1개월 ' + chg(c.chg_1m, u) + '</span>' : '') +
-      (c.stale_days > 0 ? '<span class="mstale">' + esc(c.stale_days) + '거래일 전 값</span>' : '') +
+      (isLate(c) ? '<span class="mstale">' + esc(c.stale_days) + '거래일 전 값</span>' : '') +
       '</a>';
   }
   function marketRow(c) {
@@ -1690,14 +1696,20 @@
   function range80(p) {
     return Array.isArray(p) && p.length >= 2 && has(p[0]) && has(p[1]) ? fmt(p[0]) + ' ~ ' + fmt(p[1]) : null;
   }
+  // 범위: 50% 구간을 먼저, 80% 구간은 옆에 작게 (2026-12 검토 B5-3)
+  function rangeItem(label, p50, p80) {
+    var a = range80(p50), b = range80(p80);
+    if (a) return lineItem(label + ' 50% 구간', a + (b ? ' <small class="muted">(80%: ' + b + ')</small>' : ''));
+    return lineItem(label + ' 80% 구간', b);
+  }
   function lineItem(label, val) { return has(val) ? '<div><dt>' + label + '</dt><dd>' + val + '</dd></div>' : ''; }
 
   function bottomBlock(b, kind) {
     if (!isObj(b)) return na();
     var h = rankTable('바닥', b.rank) || na('바닥 순위 자료 없음');
     var li = '';
-    li += lineItem('바닥 가격 80% 구간', range80(b.p80_price));
-    li += lineItem('새 저점이 나온다면 가격 80% 구간', range80(b.newlow_p80_price));
+    li += rangeItem('바닥 가격', b.p50_price, b.p80_price);
+    li += rangeItem('새 저점이 나온다면 가격', b.newlow_p50_price, b.newlow_p80_price);
     li += lineItem('새 저점 시점 80% 구간', has(b.newlow_p80_when) ? brk(b.newlow_p80_when) : null);
     li += lineItem('새 저점 시점 중앙', has(b.newlow_median_when) ? esc(b.newlow_median_when) : null);
     li += lineItem('바닥 확정 시점 80% 구간', has(b.confirm_p80_when) ? brk(b.confirm_p80_when) : null);
@@ -1722,7 +1734,7 @@
     if (!isObj(tp)) return na();
     var h = rankTable('고점', tp.rank) || na('고점 순위 자료 없음');
     var li = '';
-    li += lineItem('고점 가격 80% 구간', range80(tp.p80_price));
+    li += rangeItem('고점 가격', tp.p50_price, tp.p80_price);
     li += lineItem('고점 시점 80% 구간', has(tp.p80_when) ? brk(tp.p80_when) : null);
     if (has(tp.median_price) || has(tp.median_when)) {
       li += lineItem('중앙값', fmt(tp.median_price) + (has(tp.median_when) ? ' (' + esc(tp.median_when) + ')' : ''));
@@ -1804,7 +1816,7 @@
           { k: 'level', h: '확인선 가격' },
           { k: 'p_reach', h: '먼저 닿을 확률', cls: 'num', f: pct },
           { k: 'p_hold_if_reached', h: upc ? '닿으면 고점 확정 확률' : '닿으면 바닥 확정 확률', cls: 'num', f: pct }
-        ], cf);
+        ], cf) + (has(b.confirm_now) ? '<p class="muted small">지금까지의 반등 고가 ' + fmt(b.confirm_now) + '는 이미 닿아서 표에서 뺐습니다.</p>' : '');
     }
     var td = arr(b.touch_down).filter(isObj);
     if (td.length) {
@@ -2028,6 +2040,14 @@
           '<div class="sc2">바닥 ' + fmt(s.bottom_med) + (has(s.bottom_when) ? ' (' + esc(s.bottom_when) + ')' : '') +
           ' → 고점 ' + fmt(s.top_med) + (has(s.top_when) ? ' (' + esc(s.top_when) + ')' : '') + '</div></li>';
       }).join('') + '</ul>';
+      var sub = arr(b.sub_scenarios).filter(isObj);
+      if (sub.length) {
+        h += '<details class="synthd"><summary>세부 분류 보기 (S1~S3를 더 잘게 나눈 것)</summary><ul class="scen">' + sub.map(function (s) {
+          return '<li><div class="sc1"><span>' + esc(s.name || '–') + '</span><b>' + pct(s.prob) + '</b></div>' +
+            '<div class="sc2">바닥 ' + fmt(s.bottom_med) + (has(s.bottom_when) ? ' (' + esc(s.bottom_when) + ')' : '') +
+            ' → 고점 ' + fmt(s.top_med) + (has(s.top_when) ? ' (' + esc(s.top_when) + ')' : '') + '</div></li>';
+        }).join('') + '</ul><p class="muted small">위 S1~S4 안을 다시 나눈 값이라 따로 더하면 100이 넘습니다. S1 = H + N1, S2 = N2 + N3, S3 = N4 + N5.</p></details>';
+      }
     }
     var sens = arr(b.sensitivity).filter(isObj);
     if (sens.length && b.generic) {
@@ -2336,7 +2356,7 @@
     if (has(it.pctile)) meta.push('백분위 ' + fmt(it.pctile));
     var canChart = isObj(it.series) && Object.keys(it.series).some(function (k) { return tsPts(it.series[k]).length >= 2; });
     var head = '<span class="iname">' + esc(it.name || it.id || '–') + '</span>' +
-      '<span class="ival">' + fmt(it.value) + '<small>' + esc(it.unit || '') + '</small></span>' +
+      '<span class="ival">' + (Array.isArray(it.range) && it.range.length === 2 ? fmt(it.range[0]) + '~' + fmt(it.range[1]) : fmt(it.value)) + '<small>' + esc(it.unit || '') + '</small></span>' +
       '<span class="idir">' + dirArrowWord(it.direction) + '</span>' +
       '<span class="ispark">' + spark(sparkPts(it)) + '</span>' +
       '<span class="imeta">' + meta.join(' · ') + '</span>' +
@@ -2379,10 +2399,12 @@
       var rc = get(e, 'regime.recession');
       if (!isObj(rc)) return null;
       return (kv([
-        ['침체 확률 (프로빗 모형)', has(rc.probit) ? '<b class="numbig">' + pct(rc.probit) + '</b>' : null],
+        ['침체 확률 (프로빗 모형)', !has(rc.probit) ? null : rc.probit_adopted === false ?
+          pct(rc.probit) + ' <span class="muted small">참고용(검증 미통과)' + (has(rc.preset_p_rec) ? ', 계산에는 프리셋 ' + pct(rc.preset_p_rec) + ' 사용' : '') + '</span>' :
+          '<b class="numbig">' + pct(rc.probit) + '</b>' + (rc.probit_adopted === true ? ' <span class="muted small">검증 통과, 계산에 사용</span>' : '')],
         ['삼의 법칙 지표 (실업률 변화)', has(rc.sahm) ? fmt(rc.sahm) : null],
         ['10년-3개월 금리차', has(rc.curve_10y3m) ? sgn(rc.curve_10y3m) + '%p' + (rc.curve_10y3m < 0 ? ' <span class="muted small">(역전)</span>' : '') : null]
-      ]) || '') + (has(rc.sahm) && !has(rc.note) ? '<p class="muted small">삼의 법칙 지표는 0.5 이상이면 침체 신호로 봅니다.</p>' : '') + (has(rc.note) ? '<p class="muted small">' + esc(rc.note) + '</p>' : '');
+      ]) || '') + (rc.probit_adopted === false && has(rc.brier) && has(rc.brier_base) ? '<p class="muted small">이 모형은 표본 밖 검증에서 과거 평균만 쓰는 것보다 낫지 않았습니다(Brier ' + fmt(rc.brier) + ' vs ' + fmt(rc.brier_base) + ', 낮을수록 좋음). 그래서 SOXL 대단위급 계산은 미리 정한 값을 씁니다. 검증을 통과하면 자동으로 이 값이 쓰입니다.</p>' : '') + (has(rc.sahm) && !has(rc.note) ? '<p class="muted small">삼의 법칙 지표는 0.5 이상이면 침체 신호로 봅니다.</p>' : '') + (has(rc.note) ? '<p class="muted small">' + esc(rc.note) + '</p>' : '');
     }));
     h += section('달라진 점', safe(function () {
       var c = arr(e.changes).filter(function (x) { return isObj(x) ? has(x.text) : has(x); });
@@ -2756,7 +2778,7 @@
     if (has(c.note)) h += '<p class="muted small">ⓘ ' + esc(c.note) + '</p>';
     h += '<p class="muted small">' + (has(c.asof) ? esc(c.asof) + ' 기준' : '기준일 자료 없음') +
       (has(c.ref_period) ? ' · ' + esc(c.ref_period) + ' 값' : '') +
-      (c.stale_days > 0 ? ' · ' + badge(c.stale_days + '거래일 전 값', 'warn') : '') + '</p></article>';
+      (isLate(c) ? ' · ' + badge(c.stale_days + '거래일 전 값', 'warn') : '') + '</p></article>';
     return h;
   }
   async function viewMarket(focus) {
@@ -2824,8 +2846,8 @@
         var w = [];
         if (r.bad === true || r.flag) w.push(typeof r.flag === 'string' ? r.flag : '점검');
         if (typeof r.hold_pred === 'number' && typeof r.hold_real === 'number' && Math.abs(r.hold_pred - r.hold_real) >= 10) w.push('예측·실제 차이 큼');
-        if (typeof r.rank1_pred === 'number' && typeof r.rank1_hit === 'number' && Math.abs(r.rank1_pred - r.rank1_hit) >= 10) w.push('1순위 차이 큼');
-        if (typeof r.cov80 === 'number' && (r.cov80 < 70 || r.cov80 > 90)) w.push('80% 구간 벗어남');
+        if (typeof r.bottom_rank1_pred === 'number' && typeof r.bottom_rank1_hit === 'number' && Math.abs(r.bottom_rank1_pred - r.bottom_rank1_hit) >= 10) w.push('1순위 차이 큼');
+        if (typeof r.cov80_bottom === 'number' && (r.cov80_bottom < 70 || r.cov80_bottom > 90)) w.push('80% 구간 벗어남');
         if (typeof r.n === 'number' && r.n < 10) w.push('표본 적음');
         return w;
       };
@@ -2834,9 +2856,11 @@
         { k: 'lev', h: '배수', f: function (v) { return esc(v); } },
         { k: 'frame', h: '단위', f: function (v) { return esc(v); } },
         { k: 'n', h: '표본', cls: 'num' },
+        { k: 'period', h: '기간', f: function (v) { return esc(v); } },
         { k: 'hold_pred', also: ['hold_real'], h: '바닥 유지<br><small>예측/실제</small>', cls: 'num', f: function (v, r) { return pct(v) + ' / ' + pct(r.hold_real); } },
-        { k: 'rank1_pred', also: ['rank1_hit'], h: '1순위<br><small>예측/적중</small>', cls: 'num', f: function (v, r) { return pct(v) + ' / ' + pct(r.rank1_hit); } },
-        { k: 'cov80', h: '80% 구간<br><small>실제 포함</small>', cls: 'num', f: pct },
+        { k: 'bottom_rank1_pred', also: ['bottom_rank1_hit'], h: '바닥 1순위<br><small>예측/적중</small>', cls: 'num', f: function (v, r) { return pct(v) + ' / ' + pct(r.bottom_rank1_hit); } },
+        { k: 'top_rank1_pred', also: ['top_rank1_hit'], h: '고점 1순위<br><small>예측/적중</small>', cls: 'num', f: function (v, r) { return pct(v) + ' / ' + pct(r.top_rank1_hit); } },
+        { k: 'cov80_bottom', also: ['cov80_top'], h: '80% 구간 실제 포함<br><small>바닥/고점</small>', cls: 'num', f: function (v, r) { return pct(v) + ' / ' + pct(r.cov80_top); } },
         { k: '_flag', h: '점검', f: function (_, r) { var w = flag(r); return w.length ? w.map(function (x) { return badge(x, 'warn'); }).join(' ') : '<span class="muted">양호</span>'; } }
       ], b.rows, { extra: true, skip: ['bad', 'flag'], cls: 'small', rowCls: function (r) { return flag(r).length ? 'badrow' : ''; } });
       return (has(b.note) ? '<p class="muted small">' + esc(b.note) + '</p>' : '') + (t || na()) +
@@ -2847,28 +2871,35 @@
       if (!isObj(c)) return null;
       return table([
         { k: 'family', h: '종목군', f: function (v) { return esc(v); } },
-        { k: 'lev', h: '배수', f: function (v) { return esc(v); } },
+        { k: 'lev', h: '배수', f: function (v, r) { return esc(has(r.item) ? r.item : v); } },
+        { k: 'n', h: '표본', cls: 'num', f: function (v, r) { return fmt(v) + (r.small_sample ? ' ' + badge('표본 적음', 'warn') : ''); } },
         { k: 'before', h: '보정 전', cls: 'num', f: pct },
         { k: 'after', h: '보정 후', cls: 'num', f: pct },
         { k: 'real', h: '실제', cls: 'num', f: pct },
+        { k: 'logscore_before', also: ['logscore_after'], h: '로그점수<br><small>전/후</small>', cls: 'num', f: function (v, r) { return has(v) ? fmt(v) + ' / ' + fmt(r.logscore_after) : '–'; } },
         { k: 'method', h: '방법', f: function (v) { return esc(v); }, cls: 'wide' }
-      ], c.rows, { extra: true, cls: 'small' });
+      ], c.rows, { extra: true, skip: ['item', 'small_sample'], cls: 'small' });
     }));
     h += section('방법 채택', safe(function () {
       var a = ip.adoption;
       if (!isObj(a)) return null;
       return table([
         { k: 'family', h: '종목군', f: function (v) { return esc(v); } },
-        { k: 'method', h: '방법', f: function (v) { return esc(v); } },
-        { k: 'logscore', h: '로그점수', cls: 'num' },
-        { k: 'weight', h: '가중치', cls: 'num' },
-        { k: 'adopted', h: '채택', f: function (v) { return v === true ? '채택' : v === false ? '<span class="muted">제외</span>' : '–'; } }
+        { k: 'item', also: ['lev'], h: '항목', f: function (v, r) { return esc(v) + (has(r.lev) ? ' <small class="muted">' + esc(r.lev) + '</small>' : ''); }, cls: 'wide' },
+        { k: 'n', h: '표본', cls: 'num' },
+        { k: 'logscore', also: ['logscore_M1', 'logscore_M4'], h: '로그점수', cls: 'num', f: function (v, r) { return has(v) ? fmt(v) : has(r.logscore_M1) ? '경로 ' + fmt(r.logscore_M1) + '<br>과거 ' + fmt(r.logscore_M4) : '–'; } },
+        { k: 'brier', h: 'Brier', cls: 'num' },
+        { k: 'used_weight', also: ['best_weight'], h: '가중치<br><small>사용(최적)</small>', cls: 'num', f: function (v, r) { return has(v) ? fmt(v) + (has(r.best_weight) ? ' (' + fmt(r.best_weight) + ')' : '') : '–'; } },
+        { k: 'adopted', h: '채택', f: function (v) { return v === true ? '채택' : v === false ? '<span class="muted">제외</span>' : '–'; } },
+        { k: 'note', h: '설명', f: function (v) { return has(v) ? esc(v) : ''; }, cls: 'wide' }
       ], a.rows, { extra: true, cls: 'small' }) + '<p class="muted small">로그점수는 0에 가까울수록 과거 예측이 잘 맞았다는 뜻입니다.</p>';
     }));
     h += section('규칙', safe(function () {
       return table([
         { k: 'name', h: '규칙', f: function (v) { return esc(v); } },
-        { k: 'status', h: '상태', f: function (v) { return esc(v); } },
+        { k: 'adopted', also: ['status'], h: '상태', f: function (v, r) { return has(r.status) ? esc(r.status) : v === true ? '채택' : v === false ? '<span class="muted">미채택</span>' : '–'; } },
+        { k: 'value', h: '현재 값', cls: 'num', f: function (v) { return typeof v === 'number' && v <= 1 ? pct(Math.round(v * 100)) : fmt(v); } },
+        { k: 'preset_value', h: '프리셋 값', cls: 'num', f: function (v) { return typeof v === 'number' && v <= 1 ? pct(Math.round(v * 100)) : fmt(v); } },
         { k: 'oos', h: '표본외 검증', f: function (v) { return esc(v); } },
         { k: 'effect', h: '효과', f: function (v) { return esc(v); } }
       ], ip.rules, { extra: true, cls: 'small' });
