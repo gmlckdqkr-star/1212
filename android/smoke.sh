@@ -58,6 +58,11 @@ adb shell cmd jobscheduler run -f "$PKG" 1; sleep 20
 adb shell dumpsys notification --noredact | tr -d '\r' > "$OUT/notif.txt" 2>/dev/null
 NOTIF="$(grep -c "pkg=$PKG" "$OUT/notif.txt")"
 echo "띄운 알림: $NOTIF"; grep -E "android.title=|android.bigText=" "$OUT/notif.txt" | head -6
+# 같은 알림을 다시 띄우지 않는지: 한 번 더 돌려도 알림 수가 그대로여야 한다
+N1="$(grep -c "android.title=String (" "$OUT/notif.txt")"
+adb shell cmd jobscheduler run -f "$PKG" 1; sleep 20
+N2="$(adb shell dumpsys notification --noredact | tr -d '\r' | grep -c "android.title=String (")"
+echo "두 번째 확인 뒤 알림 수: $N1 -> $N2"
 LIVE="$(curl -s https://gmlckdqkr-star.github.io/1212/data/alerts.json | python3 -c "import json,sys; print(len(json.load(sys.stdin).get('active',[])))" 2>/dev/null || echo 0)"
 echo "지금 켜진 알림 수(자료 파일): $LIVE"
 
@@ -65,9 +70,10 @@ fail=0
 [ "$JOBS" -ge 1 ] || { echo "실패: 알림 확인 작업이 예약되지 않았습니다"; fail=1; }
 if [ "$LIVE" -ge 1 ]; then
   [ "$NOTIF" -ge 1 ] || { echo "실패: 켜진 알림이 있는데 휴대폰 알림이 뜨지 않았습니다"; fail=1; }
+  [ "$N2" -le "$N1" ] || { echo "실패: 같은 알림을 다시 띄웠습니다"; fail=1; }
 fi
 [ -n "$PID" ] || { echo "실패: 앱이 꺼져 있습니다"; fail=1; }
-grep -q "FATAL EXCEPTION" "$OUT/log.txt" && grep -q "$PKG" "$OUT/log.txt" && { echo "실패: 앱 오류 기록이 있습니다"; fail=1; }
+grep -A2 "FATAL EXCEPTION" "$OUT/log.txt" | grep -q "Process: $PKG" && { echo "실패: 앱 오류 기록이 있습니다"; fail=1; }   # 시험 도구(UiAutomation)가 죽은 것은 앱 오류가 아님
 grep -q "초대 코드를 넣어 주세요" "$OUT/ui1.txt" || { echo "실패: 잠금 화면 글자를 찾지 못했습니다"; fail=1; }
 if [ -n "$XY" ]; then
   grep -q "코드가 맞지 않습니다" "$OUT/ui2.txt" || { echo "실패: 틀린 코드에 대한 안내가 나오지 않았습니다"; fail=1; }
