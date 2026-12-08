@@ -1,11 +1,11 @@
-RSST simulated n=200000 H=2520 in 71.7s
+RSST simulated n=200000 H=2520 in 52.1s
   P(bottom intraday low already in [30.20]) = 34.2% | P(closing low already in [30.27]) = 39.5% | bottom confirmed within horizon: 100.0%
   P(underlying closing trough already in) = 39.5%
   new-low branch (65.8%): bottom price pct [5,10,25,50,75,90,95] = [14.78 17.66 22.55 26.56 28.76 29.69 29.96] ; date pct = ['2026-12-14', '2026-12-17', '2027-01-11', '2027-03-19', '2027-09-01', '2028-05-11', '2028-09-27']
-  bottom price (all paths) pct [5,10,25,50,75,90] = [16.4  19.75 25.01 28.83 30.2  30.2 ]
+  bottom price (all paths) pct [5,10,25,50,75,90] = [16.4  19.75 25.02 28.83 30.2  30.2 ]
   bottom confirmation date pct [10,25,50,75,90] = ['2027-01-22', '2027-02-24', '2027-05-05', '2027-09-27', '2028-06-08']
   top: recorded 100.0% (confirmed 99.9%, censored-in-progress 0.1%)
-  top price (confirmed) pct [5,10,25,50,75,90,95] = [ 25.2  30.2  37.1  43.3  57.7  85.1 115.6] ; date pct = ['2027-03-11', '2027-04-23', '2027-08-23', '2028-04-06', '2029-03-20', '2030-05-02', '2031-03-05']
+  top price (confirmed) pct [5,10,25,50,75,90,95] = [ 25.2  30.2  37.2  43.3  57.8  85.1 115.6] ; date pct = ['2027-03-11', '2027-04-23', '2027-08-23', '2028-04-06', '2029-03-20', '2030-05-02', '2031-03-05']
   top/bottom multiple pct [5,25,50,75,95] = [1.25 1.36 1.58 2.1  4.17]
   underlying at bottom (rel. now) pct [5,25,50,75,95] = [-47.6 -20.1  -8.1  -5.1  -5.1] ; U top/bottom gain pct = [ 23.  33.  55. 105. 308.]
   horizon   63 d: close pct[5,25,50,75,95]=[25.9 30.2 32.9 35.6 39.5] | min pct[5,25,50,75]=[24.  27.8 29.6 30.9] | max pct[25,50,75,95]=[33.5 35.1 37.1 40.5] | P(close>P0)=60%
