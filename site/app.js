@@ -2321,6 +2321,10 @@
         '<li>같은 기간 수익: 실제 ' + sgn(o.cum_actual) + '%, 합성 ' + sgn(o.cum_synth) + '%</li>' +
         '<li>연 변동성: 실제 ' + fmt(o.vol_actual) + '%, 합성 ' + fmt(o.vol_synth) + '%</li></ul></details>' : '');
   }
+  /* 묶음 화면 아래에 붙는 한 줄. 한 번 계산한 검증 결과(docs/country_validation_result.md의 C2)라 날짜를 적는다. 매일 다시 계산하지 않는다. */
+  var GROUP_NOTE = {
+    '나라별': '미국에 상장된 나라별 ETF 19개를 함께 보면, 2010~2025년에 가격 위치 점수가 낮았던 달(1~3) 뒤 1년 수익률이 높았던 달(8~10) 뒤보다 평균 13.7%p 높았습니다(18개가 같은 방향, 우연일 가능성 7%). 2026년 12월에 한 번 계산한 값이고, 나라 ETF 전체로 본 결과라 나라마다는 달랐습니다.'
+  };
   async function viewGroup(name) {
     var r = await Promise.all([load('tickers'), load('meta')]);
     var tk = r[0], meta = r[1];
@@ -2329,7 +2333,8 @@
     h += '<header class="thead"><h1>' + esc(name || '종목') + (list.length ? ' <span class="tname">' + list.length + '개</span>' : '') + '</h1>' +
       '<p class="muted small">자료 기준 ' + dataTime(meta, tk) + '</p></header>';
     if (!list.length) return h + na('이 묶음 자료 없음') + footer(meta);
-    h += '<section class="card lead-sec">' + gl('분기급', '대단위급', '위치') + '<div class="tlist">' + list.map(tickerBtn).join('') + '</div></section>';
+    h += '<section class="card lead-sec">' + gl('분기급', '대단위급', '위치') + '<div class="tlist">' + list.map(tickerBtn).join('') + '</div>' +
+      (GROUP_NOTE[name] ? '<p class="muted small tapnote">ⓘ ' + esc(GROUP_NOTE[name]) + '</p>' : '') + '</section>';
     h += footer(meta);
     return h;
   }
