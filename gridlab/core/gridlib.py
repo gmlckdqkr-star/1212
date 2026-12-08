@@ -6,9 +6,12 @@ warnings.filterwarnings("ignore")
 DATA = S.DATA
 ASOF = S.ASOF
 
-def load(t):
+def load(t, local_dates=False):
     df = pd.read_csv(f"{DATA}/yf_{t.replace('^','_').replace('=','_')}.csv", index_col=0)
-    df.index = pd.to_datetime(df.index, utc=True).tz_convert("America/New_York").tz_localize(None).normalize()
+    if local_dates:      # 미국 밖 거래소의 지수: 그 나라 거래일 그대로 쓴다(자정 기준 시각을 뉴욕 시각으로 바꾸면 하루 앞 날짜가 되어 일요일 날짜까지 생긴다)
+        df.index = pd.to_datetime([str(x)[:10] for x in df.index])
+    else:
+        df.index = pd.to_datetime(df.index, utc=True).tz_convert("America/New_York").tz_localize(None).normalize()
     df = df[~df.index.duplicated(keep="last")].sort_index()
     df = df.loc[:ASOF]                       # as-of discipline: never read data after the as-of date
     if "Adj Close" not in df.columns: df["Adj Close"] = df["Close"]
@@ -98,7 +101,8 @@ def build_underlyings(verbose=False):
     _cfgT = _yaml.safe_load(open(_os.path.join(S.ROOT, "config", "tickers.yaml"), encoding="utf-8"))
     _tk = list(_cfgT.keys())
     _tk = [t for t in _tk if _os.path.exists(f"{DATA}/yf_{t}.csv")]          # 자료가 없는 종목은 건너뛴다(그 종목만 계산 제외)
-    T = {t: load(t) for t in _tk + [x for x in ["^SOX","^NDX","^GSPC","QQQ","SPY","GLD","GC=F","^IRX","VYM","DVY","AQMIX","ASFYX"] + [c[0] for v in _cfgT.values() for c in pre_chain(v)]
+    _abroad = {c[0] for v in _cfgT.values() for c in pre_chain(v) if c[3]}       # 환율로 달러 환산하는 현지 지수
+    T = {t: load(t, t in _abroad) for t in _tk + [x for x in ["^SOX","^NDX","^GSPC","QQQ","SPY","GLD","GC=F","^IRX","VYM","DVY","AQMIX","ASFYX"] + [c[0] for v in _cfgT.values() for c in pre_chain(v)]
                                            if x not in _tk and _os.path.exists(f"{DATA}/yf_{x.replace('^','_').replace('=','_')}.csv")]}
     rf = (T["^IRX"]["Close"]/100.0)
     U = {}

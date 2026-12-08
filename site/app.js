@@ -1156,7 +1156,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.26';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v26)와 같이 올린다 */
+  var APP_VER = '1.27';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v27)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls) {
     if (FOLD_ALL) return details('i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -1825,6 +1825,7 @@
       var cap = [];
       if (has(v.first)) cap.push('검증 기간 ' + esc(v.first) + '~' + esc(v.last || ''));
       if (has(v.n)) cap.push(fmt(v.n) + '개월');
+      if (typeof v.p === 'number' && has(v.diff_low_high)) cap.push('낮은 점수와 높은 점수의 차이 ' + sgn(v.diff_low_high) + '%p, 우연일 가능성 ' + (v.p < 0.01 ? '1% 미만' : fmt(Math.round(v.p * 100)) + '%'));
       cap.push('색칠한 줄이 지금 점수대');
       h += '<p class="muted small">' + cap.join(' · ') + '</p>';
       if (sc.synthetic) h += '<p class="muted small">ⓘ 레버리지 ETF는 기초지수로 만든 비슷한 가격 흐름으로 검증했습니다.</p>';

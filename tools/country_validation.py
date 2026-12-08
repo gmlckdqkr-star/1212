@@ -1,4 +1,8 @@
-"""나라별 ETF 검증, 실제 자료로 한 번(docs/country_validation_plan.md의 A·B·C). 결과: probe/res_ctry2.json"""
+"""나라별 ETF 검증을 실제 자료로 돌린 도구(docs/country_validation_plan.md의 A·B·C). 2026-12-08에 GitHub 실행기에서 한 번 돌렸고 결과는 docs/country_validation_result.md.
+
+    python -m gridlab.data.fetch data_raw yahoo,fred && python tools/country_validation.py [결과.json]
+
+결과를 보고 설정을 바꿔 다시 돌려 좋은 쪽을 고르지 말 것. B는 처음 쓰던 짝 부트스트랩 p(지금은 validation.p_pairs), C1은 가짜 가격 대조 p."""
 import json, os, sys, time
 import numpy as np, pandas as pd
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT)
@@ -20,23 +24,6 @@ def fetch_panel():
             time.sleep(3 * (k + 1))
         time.sleep(0.4)
 
-def one(t):
-    from gridlab.core import score as sc, score_null as sn
-    try:
-        idx, s = sc.series_for(t); lu = np.log(idx.values); ls = np.log(s.values); pos = sc._positions(idx.index)
-        if len(pos) < sc.MIN_OBS + sc.MIN_OBS2 + 12: return t, dict(reason="과거 기록이 짧음")
-        score, f1 = sn.table_fast(lu, ls, pos); ok = np.isfinite(score) & np.isfinite(f1)
-        ref = sc.table(t).dropna(subset=["score", "fwd1"])           # 빠른 계산이 원래 계산과 같은 점수를 내는지
-        same = bool(len(ref) == ok.sum() and np.array_equal(ref["score"].values, score[ok]))
-        if ok.sum() < 120: return t, dict(n=int(ok.sum()), reason="표본 부족", same_as_table=same)
-        rho = float(pd.Series(score[ok]).corr(pd.Series(f1[ok]), method="spearman"))
-        r = sn.path_null(lu, ls, pos, reps=REPS, seed=11)
-        if r["diff"] is None: return t, dict(n=int(ok.sum()), reason="낮은 점수나 높은 점수가 12개월 미만", same_as_table=same)
-        return t, dict(n=int(ok.sum()), diff=round(r["diff"] * 100, 1), p=round(r["p"], 4), reps_ok=r["reps_ok"], spearman=round(rho, 3),
-                       passed=bool(r["diff"] > 0 and r["p"] < 0.10 and rho < 0), same_as_table=same)
-    except Exception as e:
-        return t, dict(error=repr(e)[:200])
-
 def pooled():
     from gridlab.core import gridlib as gl, score as sc, score_null as sn
     R = pd.DataFrame({t: gl.load(t)["Adj Close"].pct_change() for t in PANEL}).loc["2000-07-14":].dropna()
@@ -56,16 +43,21 @@ if __name__ == "__main__":
     U = gl.build_underlyings()
     out = dict(asof=asof, reps=REPS, pre_info={t: v for t, v in json.load(open(os.path.join(ROOT, "work", "pre_info.json"))).items() if t in SIX},
                spans={t: [str(U[cf.CFG[t]["U"]].index[0].date()), int(len(U[cf.CFG[t]["U"]]))] for t in SIX})
-    sco = sc.run()                                                        # B. 지금 기준 그대로
-    out["current"] = {t: dict(score=v.get("score"), reason=v.get("reason"), **{k: (v.get("validation") or {}).get(k) for k in ("passed", "n", "first", "last", "diff_low_high", "p", "spearman", "groups")})
-                      for t, v in sco.items()}
-    from multiprocessing import Pool
-    tickers = [t for t in cf.ORDER if os.path.exists(os.path.join(DATA, f"yf_{t}.csv"))]
-    with Pool(4) as pool:
-        pj = pool.apply_async(pooled)                                    # C2
-        out["pathnull"] = dict(pool.map(one, tickers, chunksize=1))      # C1
-        try: out["pooled"] = pj.get()
-        except Exception as e: out["pooled"] = dict(error=repr(e)[:200])
+    import multiprocessing as mp
+    pj = mp.get_context("fork").Pool(1).apply_async(pooled)               # C2: 나라 ETF 묶음(오래 걸려 따로 돌림)
+    sco = sc.run()                                                        # 점수와 검증(B의 p는 p_pairs, C1의 p는 null.p)
+    def old(v):                                                           # 처음 기준(짝 부트스트랩)으로 본 통과 여부
+        va = v.get("validation") or {}; p = va.get("p_pairs", va.get("p")); d = va.get("diff_low_high"); rho = va.get("spearman")
+        return dict(score=v.get("score"), reason=v.get("reason"), passed=None if not va else bool(d is not None and d > 0 and p is not None and p < 0.10 and rho is not None and rho < 0),
+                    p=p, **{k: va.get(k) for k in ("n", "first", "last", "diff_low_high", "spearman", "groups")})
+    out["current"] = {t: old(v) for t, v in sco.items()}
+    out["pathnull"] = {}                                                  # C1: 가짜 가격 대조(score.run이 계산해 validation.null에 넣은 값)
+    for t, v in sco.items():
+        va = v.get("validation") or {}; nu = va.get("null") or {}
+        out["pathnull"][t] = dict(n=va.get("n"), diff=va.get("diff_low_high"), p=nu.get("p"), reps_ok=nu.get("reps_ok"), spearman=va.get("spearman"),
+                                  passed=va.get("passed") if nu else None, reason=va.get("reason"))
+    try: out["pooled"] = pj.get()
+    except Exception as e: out["pooled"] = dict(error=repr(e)[:200])
     out["seconds"] = round(time.time() - t0)
-    json.dump(out, open(os.path.join(ROOT, "probe", "res_ctry2.json"), "w"), ensure_ascii=False, indent=1, default=float)
+    json.dump(out, open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "work", "country_validation.json"), "w"), ensure_ascii=False, indent=1, default=float)
     print("done", out["seconds"], "s")
