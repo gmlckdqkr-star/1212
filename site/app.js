@@ -1142,7 +1142,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.20';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v20)와 같이 올린다 */
+  var APP_VER = '1.21';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v21)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls) {
     if (FOLD_ALL) return details('i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -2623,7 +2623,10 @@
       '<p class="mchg"><span>1주 ' + chg(c.chg_1w, u) + '</span><span>1개월 ' + chg(c.chg_1m, u) + '</span>' +
       (typeof c.chg_3m === 'number' ? '<span>3개월 ' + chg(c.chg_3m, u) + '</span>' : '') +
       (typeof c.chg_1y === 'number' ? '<span>1년 ' + chg(c.chg_1y, u) + '</span>' : '') + '</p>' +
-      (has(c.pctile) ? '<p class="mpct">백분위 <b>' + fmt(c.pctile) + '</b>' + (has(c.pctile_period) ? ' <span class="muted small">(' + esc(c.pctile_period) + ' 기준)</span>' : '') + '</p>' : '') +
+      (has(c.pctile) ? '<p class="mpct">백분위 <b>' + fmt(c.pctile) + '</b>' + (c.id === 'feargreed' && c.source === 'CNN'
+        /* 공포탐욕: 위 점수(CNN)와 백분위(앱 자체 근사 점수들과 견줌)가 다른 숫자라 헷갈리지 않게 풀어 쓴다 (2026-12-08 Hee 질문) */
+        ? ' <span class="muted small">(지금 CNN ' + fmt(c.value) + '점이 ' + (isObj(c.reading) && has(c.reading.since) ? esc(c.reading.since) + '년부터 ' : '과거 ') + '앱이 계산한 근사 점수들 중 몇 % 위치인지. 점수 자체가 아님)</span>'
+        : (has(c.pctile_period) ? ' <span class="muted small">(' + esc(c.pctile_period) + ' 기준)</span>' : '')) + '</p>' : '') +
       (has(c.text) ? '<p class="mtext">' + esc(c.text) + '</p>' : '');
     var ex = kv(marketExtras(c));
     if (ex) h += ex;
