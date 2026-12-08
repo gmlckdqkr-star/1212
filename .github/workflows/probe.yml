@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
       - run: pip install -q numpy pandas requests yfinance
-      - { name: ctry1, run: python probe/p_ctry1.py, timeout-minutes: 15, continue-on-error: true }
+      - { name: ctry1b, run: python probe/p_ctry1b.py, timeout-minutes: 15, continue-on-error: true }
       - name: commit result
         if: always()
         run: |
