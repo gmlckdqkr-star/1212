@@ -807,3 +807,8 @@ h5 { font-size: 13.5px; margin: 14px 0 4px; font-weight: 600; }
 .alerts2 { display: block; margin-top: 6px; }
 .alertclose { position: absolute; top: 10px; right: 10px; min-height: 36px; padding: 4px 10px; border-radius: 18px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
 .alertfoot { margin: 0; text-align: right; }
+/* 정보 탭 용어 설명 */
+dl.glossdl { margin: 4px 0 0; }
+dl.glossdl dt { font-weight: 600; font-size: 15px; margin-top: 12px; }
+dl.glossdl dt:first-child { margin-top: 0; }
+dl.glossdl dd { margin: 3px 0 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
