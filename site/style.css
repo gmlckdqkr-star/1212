@@ -169,7 +169,7 @@ ul.plain li { margin: 4px 0; }
 .tid b { font-size: 19px; margin-right: 8px; }
 .tname { color: var(--muted); font-size: 14px; font-weight: 400; }
 .tpx { text-align: right; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.3; }
-.tpx b { font-size: 19px; }
+.tpx b { font-size: 17px; }
 .tpx .chg { font-size: 14px; color: var(--muted); }
 .tline { display: block; font-size: 14.5px; color: var(--muted); line-height: 1.45; }
 .tbadges { display: block; margin-top: 6px; }
@@ -536,8 +536,8 @@ svg.icsvg { touch-action: pan-y; cursor: crosshair; }
 .tmbar { flex: 1 1 auto; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .tmbar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
 .tmeter.top .tmbar i { background: var(--warn); }
-.tmlab { flex: 0 0 auto; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.tmlab b { color: var(--text); font-weight: 600; }
+.tmlab { flex: 0 0 auto; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tmlab b { color: var(--text); font-weight: 700; font-size: 17px; }
 
 /* 자료 기준: 경고가 없을 때는 카드 없이 한 줄 */
 .timeline { display: block; margin: 0 0 4px; padding: 0 2px; }
@@ -803,10 +803,13 @@ h5 { font-size: 13.5px; margin: 14px 0 4px; font-weight: 600; }
 .alertc.hot { border-color: var(--up); background: rgba(240, 133, 124, 0.14); }
 .alertc.bot { border-color: var(--down); background: rgba(106, 174, 245, 0.14); }
 .alertc.top { border-color: var(--warn); background: var(--warn-bg); }
-.alertgo { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--text); font: inherit; padding: 16px 16px 14px; cursor: pointer; }
-.alertt { display: block; font-size: 20px; font-weight: 700; line-height: 1.3; padding-right: 70px; }
+.alertgo { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--text); font: inherit; padding: 16px 16px 6px; cursor: pointer; }
+.alertt { display: block; font-size: 17px; font-weight: 700; line-height: 1.3; padding-right: 70px; }
 .alertx { display: block; font-size: 16px; margin-top: 6px; }
-.alerts2 { display: block; margin-top: 6px; }
+.alerts2 { display: block; margin: 4px 16px 12px; }
+.alertmore { margin: 0 16px; }
+.alertmore > summary { list-style: none; cursor: pointer; font-size: 14px; color: var(--muted); min-height: 32px; display: flex; align-items: center; }
+.alertmore .alertx { font-size: 15px; }
 .alertclose { position: absolute; top: 10px; right: 10px; min-height: 36px; padding: 4px 10px; border-radius: 18px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
 .alertfoot { margin: 0; text-align: right; }
 /* 정보 탭 용어 설명 */
@@ -814,3 +817,17 @@ dl.glossdl { margin: 4px 0 0; }
 dl.glossdl dt { font-weight: 600; font-size: 15px; margin-top: 12px; }
 dl.glossdl dt:first-child { margin-top: 0; }
 dl.glossdl dd { margin: 3px 0 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+
+/* 중요도 정리(2026-12-08): 검증이 약하거나 없는 것은 흐리게. 크기는 그대로 */
+.refonly { opacity: 0.6; }
+.refonly:active, details.refonly[open] { opacity: 1; }
+.focus .fref { margin-left: 6px; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.pchip.ref { font-weight: 500; }
+.pchip.ref b { font-weight: 600; }
+.ppill.ref { opacity: 0.75; }
+.nochg { margin: 6px 4px 14px; }
+details.possec > summary small { font-weight: 400; margin-left: 4px; }
+.mbig .mtext { font-weight: 600; margin: 6px 0 8px; }
+.alertmore > summary::-webkit-details-marker { display: none; }
+.alertmore > summary::after { content: " ▾"; }
+.alertmore[open] > summary::after { content: " ▴"; }
