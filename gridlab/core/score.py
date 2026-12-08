@@ -87,6 +87,16 @@ def _boot_p(sc, f, reps=2000, block=12, seed=5):
         ok += 1; bad += (f2[l2].mean() - f2[h2].mean()) <= 0
     return diff, (bad / ok if ok else None)
 
+def hit_rate(sc, f):
+    """과거 적중률(%): 낮은 점수(1~3)였던 달과 높은 점수(8~10)였던 달을 하나씩 짝지었을 때, 낮은 쪽의 1년 뒤 수익률이 더 높았던 짝의 비율.
+    50이면 동전 던지기와 같고(점수가 아무것도 알려 주지 못함), 50보다 낮으면 과거에는 반대였다는 뜻. 어느 한쪽이 12개월 미만이면 None.
+    통과 여부(검증됨/참고만)는 이 값으로 정하지 않는다. 효과의 크기를 한눈에 보여 주는 숫자일 뿐이다."""
+    sc = np.asarray(sc, float); f = np.asarray(f, float)
+    lo = f[sc <= 3]; hi = f[sc >= 8]
+    if len(lo) < 12 or len(hi) < 12: return None
+    d = lo[:, None] - hi[None, :]
+    return float(((d > 0).sum() + 0.5 * (d == 0).sum()) / d.size * 100)
+
 def validate(df, null=None):
     """null: 가짜 가격과 견준 결과 dict(p, reps, seed, sig). 주면 통과 여부를 그 p로 정한다(없으면 짝 부트스트랩 p)."""
     d = df.dropna(subset=["score", "fwd1"])
@@ -102,11 +112,13 @@ def validate(df, null=None):
                            mean3=None if len(g3) < 12 else round(float(g3.mean()) * 100, 1), up3=None if len(g3) < 12 else round(float((g3 > 0).mean()) * 100)))
     diff, p = _boot_p(sc, f)
     rho = float(pd.Series(sc).corr(pd.Series(f), method="spearman"))
+    hit = hit_rate(sc, f)
     p_pairs = p
     if null is not None and diff is not None: p = null.get("p")
     passed = bool(diff is not None and diff > 0 and p is not None and p < 0.10 and rho < 0)
     out = dict(passed=passed, n=int(len(d)), first=d["date"].iloc[0].strftime("%Y-%m"), last=d["date"].iloc[-1].strftime("%Y-%m"), groups=groups,
                diff_low_high=None if diff is None else round(diff * 100, 1), p=None if p is None else round(float(p), 3), spearman=round(rho, 3),
+               hit=None if hit is None else int(round(hit)),
                reason=None if passed else ("표본 부족" if diff is None else "검증 계산을 마치지 못함" if p is None else "점수대별 1년 뒤 수익률 차이가 통계적으로 뚜렷하지 않음"))
     if null is not None and diff is not None:
         out.update(p_pairs=None if p_pairs is None else round(float(p_pairs), 3), null=null)

@@ -80,3 +80,20 @@ def test_validate_decides_by_the_fake_price_comparison_when_given():
     assert sc.null_sig(old) == [old["n"], old["first"], old["last"], old["diff_low_high"]]
     short = sc.validate(df.iloc[:100], dict(p=0.01))
     assert not short["passed"] and short["reason"] == "표본 부족"
+
+
+def test_hit_rate():
+    """과거 적중률: 낮은 점수 달이 높은 점수 달보다 1년 뒤 수익이 좋았던 짝의 비율. 관계가 없으면 50, 표본이 모자라면 None."""
+    s = np.array([1] * 20 + [9] * 20 + [5] * 10, float)
+    f = np.concatenate([np.full(20, 0.3), np.full(20, -0.1), np.zeros(10)])
+    assert sc.hit_rate(s, f) == 100.0 and sc.hit_rate(s, -f) == 0.0 and sc.hit_rate(s, np.zeros(50)) == 50.0
+    assert sc.hit_rate(s[:25], f[:25]) is None                         # 높은 점수 달이 12개월 미만
+    rng = np.random.default_rng(3); sr = rng.integers(1, 11, 4000).astype(float); fr = rng.normal(0, 0.2, 4000)
+    assert abs(sc.hit_rate(sr, fr) - 50) < 3                           # 아무 관계 없는 자료는 50 근처
+    df = pd.DataFrame({"date": pd.date_range("2000-01-31", periods=200, freq="ME"), "score": np.tile(np.arange(1, 11), 20).astype(float),
+                       "fwd1": 0.30 - 0.03 * np.tile(np.arange(1, 11), 20) + rng.normal(0, 0.02, 200)})
+    df["fwd3"] = df["fwd1"] * 3
+    v = sc.validate(df, dict(p=0.02))
+    assert isinstance(v["hit"], int) and v["hit"] > 95
+    assert "hit" not in sc.validate(df.iloc[:100])                     # 표본 부족이면 값이 없다
+

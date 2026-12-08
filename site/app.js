@@ -194,6 +194,7 @@
       ['확률 보정', '계산한 확률이 실제로 일어난 빈도와 맞도록 고치는 일입니다.'],
       ['로그점수', '과거 예측이 얼마나 맞았는지 매긴 점수로, 0에 가까울수록 잘 맞았습니다.'],
       ['표본외 검증', '규칙을 만들 때 쓰지 않은 기간의 자료로 다시 시험해 본 결과입니다.'],
+      ['과거 적중률', '가격 위치 점수가 낮았던 달(1~3)과 높았던 달(8~10)을 하나씩 짝지었을 때, 낮았던 달 쪽이 1년 뒤 수익이 더 좋았던 비율입니다. 50%면 동전 던지기와 같고, 높을수록 점수가 과거에 잘 맞았습니다.'],
       ['우연일 가능성', '아무 뜻 없이 움직이는 가짜 가격에서도 그만한 차이가 나오는 비율입니다. 가격 위치 점수는 이 값이 10% 아래여야 검증됨으로 표시합니다.'],
       ['상장 전 자료 잇기', 'ETF가 생기기 전 기간을 그 나라 지수(달러로 환산)나 먼저 나온 비슷한 ETF의 실제 수익률로 이어 붙인 것입니다. 모형으로 만든 값은 쓰지 않습니다.'],
       ['가정 프리셋', '대단위급 숫자를 계산할 때 넣는 가정 묶음입니다. 고르면 이 기기에만 저장됩니다.']
@@ -1436,7 +1437,7 @@
   function tickerBtn(t) {
     if (!isObj(t) || !has(t.ticker)) return '';
     var l = isObj(t.lines) ? t.lines : {};
-    var badges = posPill(t.score, t.score_ok) + checkBadge(t.check) + (t.synth ? badge('합성 이력', 'warn') : '') + (has(t.short_years) ? badge('자료 ' + fmt(t.short_years) + '년뿐', 'warn') : '') + (t.uncertain ? badge('불확실성 큼', 'warn') : '');
+    var badges = posPill(t.score, t.score_ok, false, t.score_hit) + checkBadge(t.check) + (t.synth ? badge('합성 이력', 'warn') : '') + (has(t.short_years) ? badge('자료 ' + fmt(t.short_years) + '년뿐', 'warn') : '') + (t.uncertain ? badge('불확실성 큼', 'warn') : '');
     return '<a class="tbtn" href="#/t/' + encodeURIComponent(t.ticker) + '">' +
       '<span class="trow"><span class="tid"><b>' + esc(t.ticker) + '</b><span class="tname">' + esc(t.name || '') + '</span></span>' +
       '<span class="tpx"><b>' + fmt(t.price) + '</b>' + chg(t.chg_1d, '%') + '</span></span>' +
@@ -1868,11 +1869,13 @@
   }
 
   /* 가격 위치 점수: 1 = 자기 과거 중 싼 편, 10 = 비싼 편 (사고팔 신호 아님) */
-  function posPill(score, ok, btn) {
+  /* hit = 과거 적중률(%): 낮은 점수였던 달이 높은 점수였던 달보다 1년 뒤 수익이 좋았던 비율. 50이면 동전 던지기 */
+  function posPill(score, ok, btn, hit) {
     if (typeof score !== 'number') return '';
-    var inner = '위치 <b>' + fmt(score) + '</b>/10 <small>' + (ok ? '검증됨' : '참고만') + '</small>';
+    var ht = typeof hit === 'number' ? ' · 적중 ' + fmt(hit) + '%' : '';
+    var inner = '위치 <b>' + fmt(score) + '</b>/10 <small>' + (ok ? '검증됨' : '참고만') + ht + '</small>';
     var cls = 'ppill ' + (ok ? 'ok' : 'ref');
-    return btn ? '<button type="button" class="' + cls + '" data-act="topos" aria-label="가격 위치 ' + esc(score) + '/10, ' + (ok ? '검증됨' : '참고만') + ', 설명으로 이동">' + inner + '</button>'
+    return btn ? '<button type="button" class="' + cls + '" data-act="topos" aria-label="가격 위치 ' + esc(score) + '/10, ' + (ok ? '검증됨' : '참고만') + (ht ? ', 과거 적중률 ' + esc(hit) + '%' : '') + ', 설명으로 이동">' + inner + '</button>'
       : '<span class="' + cls + '">' + inner + '</span>';
   }
   function sgnM(v) { return typeof v !== 'number' ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v)); }
@@ -1896,6 +1899,11 @@
     var ok = !!sc.validated;
     var h = '<p class="phead"><b class="pnum">' + fmt(sc.score) + '<small>/10</small></b>' +
       (has(sc.label) ? ' <span class="plab">' + esc(sc.label) + '</span>' : '') + ' ' + (ok ? badge('검증됨', 'good') : badge('참고만', 'mid')) + '</p>';
+    var v = isObj(sc.validation) ? sc.validation : null;
+    if (v && typeof v.hit === 'number') {
+      h += '<p class="phit">과거 적중률 <b>' + fmt(v.hit) + '%</b> <span class="muted small">점수가 낮았던 달이 높았던 달보다 1년 뒤 수익이 좋았던 비율입니다. 50%면 동전 던지기와 같습니다' +
+        (v.hit < 50 ? '. 50%보다 낮으니 과거에는 오히려 반대였습니다.' : '.') + '</span></p>';
+    }
     h += posScale(sc.score);
     var pt = isObj(sc.parts) ? sc.parts : {};
     h += '<ul class="facts pparts">' +
@@ -1904,7 +1912,6 @@
       (typeof sc.pct === 'number' ? '<li>두 가지를 합쳐 다시 비교한 위치 <b>' + (sc.pct <= 50 ? '하위 ' + fmt(sc.pct) : '상위 ' + fmt(100 - sc.pct)) + '%</b> <span class="muted">→ ' + fmt(sc.score) + '점</span></li>' : '') + '</ul>';
     if (has(sc.text)) h += '<p class="sctext">' + esc(sc.text) + '</p>';
     if (SIMPLE) return h;
-    var v = isObj(sc.validation) ? sc.validation : null;
     var groups = v ? arr(v.groups).filter(isObj) : [];
     if (groups.length) {
       var pc = function (x) { return typeof x === 'number' ? sgnM(Math.abs(x) >= 100 ? Math.round(x) : x) + '%' : '–'; };
@@ -2212,7 +2219,7 @@
     var unc = (row && row.uncertain) || get(t, 'quarterly.uncertain');
     var chk = row ? checkBadge(row.check) : '';
     var psc = isObj(t.score) ? t.score : null;
-    chk = (psc ? posPill(psc.score, !!psc.validated, true) : row ? posPill(row.score, row.score_ok, true) : '') + chk;
+    chk = (psc ? posPill(psc.score, !!psc.validated, true, isObj(psc.validation) ? psc.validation.hit : null) : row ? posPill(row.score, row.score_ok, true, row.score_hit) : '') + chk;
     h += '<header class="thead"><h1>' + esc(t.ticker || sym) + ' <span class="tname">' + esc(t.name || '') + '</span></h1>' +
       '<p class="tprice"><b>' + fmt(t.price) + '</b> ' + chg(t.chg_1d, '%') + '</p>' +
       ((unc || chk) ? '<p class="tbadges">' + chk + (unc ? badge('불확실성 큼', 'warn') : '') + '</p>' : '') +

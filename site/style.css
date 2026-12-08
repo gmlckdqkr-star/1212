@@ -597,6 +597,8 @@ svg.icsvg { touch-action: pan-y; cursor: crosshair; }
 /* 위치 점수 알약 */
 .ppill { display: inline-flex; align-items: baseline; gap: 3px; font-size: 13px; line-height: 1.4; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
 .ppill b { font-size: 14px; }
+.phit { margin: 2px 0 8px; font-size: 14px; line-height: 1.5; }
+.phit b { font-size: 16px; }
 .ppill small { font-size: 11.5px; margin-left: 2px; opacity: 0.85; }
 .ppill.ok { background: var(--accent-fill); color: var(--text); border: 1px solid transparent; }
 .ppill.ref { border: 1px dashed var(--muted); color: var(--muted); background: transparent; }
