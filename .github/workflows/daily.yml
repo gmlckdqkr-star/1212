@@ -112,6 +112,11 @@ jobs:
           [ "${{ steps.run.outcome }}" = "success" ] && git add site/data
           git commit -m "data: update $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]" || exit 0
           git pull --rebase -q -X ours && git push
+      - name: send phone alerts (only newly triggered ones; dedup state is in site/data/alerts.json)
+        if: success() && steps.d.outputs.skip != 'true' && steps.run.outcome == 'success'
+        continue-on-error: true
+        env: { NTFY_TOPIC: '${{ secrets.NTFY_TOPIC }}' }
+        run: python -m gridlab.publish.alerts --send site/data/alerts.json
       - uses: actions/upload-pages-artifact@v3
         if: always()
         with: { path: site }

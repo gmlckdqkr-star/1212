@@ -117,6 +117,11 @@ def main():
     if "publish" in steps:
         from gridlab.publish import build_json
         build_json.main()
+        try:                                  # 알림 판정이 실패해도 발행은 그대로
+            from gridlab.publish import alerts
+            alerts.build()
+        except Exception as e:
+            note(f"  alerts failed, continuing without it: {e}")
     print("done", flush=True)
 
 if __name__ == "__main__":

@@ -789,3 +789,16 @@ button.cocell[aria-expanded="true"] { border-color: var(--accent); background: v
 .fxpos p { margin: 3px 0 0; }
 
 h5 { font-size: 13.5px; margin: 14px 0 4px; font-weight: 600; }
+
+/* 시장 알림: 홈 맨 위에 크게 */
+.alerts { margin: 4px 0 14px; }
+.alertc { position: relative; border-radius: var(--radius); margin: 0 0 10px; border: 2px solid var(--warn); background: var(--warn-bg); }
+.alertc.hot { border-color: var(--up); background: rgba(240, 133, 124, 0.14); }
+.alertc.bot { border-color: var(--down); background: rgba(106, 174, 245, 0.14); }
+.alertc.top { border-color: var(--warn); background: var(--warn-bg); }
+.alertgo { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--text); font: inherit; padding: 16px 16px 14px; cursor: pointer; }
+.alertt { display: block; font-size: 20px; font-weight: 700; line-height: 1.3; padding-right: 70px; }
+.alertx { display: block; font-size: 16px; margin-top: 6px; }
+.alerts2 { display: block; margin-top: 6px; }
+.alertclose { position: absolute; top: 10px; right: 10px; min-height: 36px; padding: 4px 10px; border-radius: 18px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
+.alertfoot { margin: 0; text-align: right; }

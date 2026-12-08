@@ -312,7 +312,7 @@
       '<p class="muted small">대문자·소문자와 줄표(-)는 상관없습니다. 아이폰은 홈 화면에 추가한 앱에서 처음 한 번 코드를 다시 묻습니다.</p></section>' +
       '<footer class="foot"><p>' + DISCLAIMER + '</p></footer>';
   }
-  function settingsBlock() {
+  function settingsBlock(al) {
     var code = passInfo
       ? (has(passInfo.n) ? fmt(passInfo.n) + '번 코드' : '확인됨') + ' · ' + (has(passInfo.exp) ? esc(passInfo.exp) + '까지' : '기간 없음')
       : '잠금 없음';
@@ -322,6 +322,7 @@
       '<button type="button" data-act="mode" data-v="detail" aria-pressed="' + !SIMPLE + '">자세히</button></div>' +
       '<p class="muted small">심플은 한 화면에 오늘의 한 줄 결론과 핵심 다섯 가지만 보여 줍니다. 줄을 누르면 자세히 보기로 넘어갑니다. 위쪽 단추로도 바꿀 수 있고, 선택은 이 기기에 저장됩니다.</p>' +
       kv([['초대 코드', code]])) +
+      section('시장 알림', alertSettings(al)) +
       section('앱처럼 쓰기', STANDALONE ? '<p class="muted">' + (IN_APK ? '지금 설치한 앱으로 열려 있습니다.' : '지금 홈 화면 앱으로 열려 있습니다.') + '</p>' : '<div class="hintbody">' + installSteps() + '</div>');
   }
 
@@ -1141,11 +1142,59 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
+  var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls) {
+    if (FOLD_ALL) return details('i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
     return '<section class="card ' + (extraCls || '') + (SIMPLE_HIDE[title] ? ' x-detail' : '') + '"><h2>' + title + '</h2>' + body + '</section>';
   }
   function details(key, title, body, open) {
     return '<details class="fold" data-k="' + esc(key) + '"' + (open ? ' open' : '') + '><summary><span>' + title + '</span></summary><div class="fold-body">' + body + '</div></details>';
+  }
+  /* ---------------- 시장 알림 (alerts.json) ----------------
+     조건이 새로 켜질 때만 한 번 생기고(계산 쪽에서 중복 제거), 닫은 알림은 이 기기에서 다시 뜨지 않는다.
+     같은 조건이 꺼졌다가 다시 켜지면 since 날짜가 바뀌어 새 알림으로 다시 뜬다. */
+  var LS_ALERT = 'gv_alert', LS_ALERT_SEEN = 'gv_alert_seen';
+  var ALERT_CLS = { move: 'hot', crash: 'hot', bot: 'bot', cheap: 'bot', top: 'top', dear: 'top' };
+  var ALERT_ICON = { move: '⚡', crash: '⚠', bot: '▼', cheap: '▼', top: '▲', dear: '▲' };
+  function alertOn() { return lsGet(LS_ALERT) !== 'off'; }
+  function alertSeen() { try { return JSON.parse(lsGet(LS_ALERT_SEEN) || '[]') || []; } catch (e) { return []; } }
+  function alertId(a) { return a.key + '@' + a.since; }
+  function alertBlock(al) {
+    if (!alertOn() || !isObj(al)) return '';
+    var seen = alertSeen();
+    var list = arr(al.active).filter(function (a) { return isObj(a) && has(a.key) && seen.indexOf(alertId(a)) < 0; });
+    if (!list.length) return '';
+    /* 같은 종류가 여러 종목이면 카드 하나로 묶는다 (화면을 덮지 않게) */
+    var names = {}, groups = [], byKind = {};
+    arr(al.rules).forEach(function (r) { if (isObj(r)) names[r.id] = r.name; });
+    list.forEach(function (a) {
+      if (!byKind[a.kind]) { byKind[a.kind] = []; groups.push(byKind[a.kind]); }
+      byKind[a.kind].push(a);
+    });
+    return '<section class="alerts" role="alert" aria-label="시장 알림">' + groups.map(function (g) {
+      var a = g[0], many = g.length > 1;
+      var title = many ? (names[a.kind] || a.title) + ': ' + g.map(function (x) { return String(x.key).split(':')[1]; }).join(' · ') : a.title;
+      var text = g.map(function (x) { return '<span class="alertx">' + esc(x.text) + '</span>'; }).join('');
+      return '<div class="alertc ' + (ALERT_CLS[a.kind] || 'hot') + '"><button type="button" class="alertgo" data-act="godetail" data-v="' + esc(a.href || '#/') + '">' +
+        '<span class="alertt">' + (ALERT_ICON[a.kind] || '⚠') + ' ' + esc(title) + '</span>' + text +
+        '<span class="alerts2 muted small">' + esc(a.since) + '부터 · 수리적 참고 자료이며 투자 조언이 아님</span></button>' +
+        '<button type="button" class="alertclose" data-act="alertclose" data-v="' + esc(g.map(alertId).join('|')) + '" aria-label="이 알림 닫기">닫기 ✕</button></div>';
+    }).join('') + '<p class="alertfoot"><button type="button" class="linkbtn" data-act="alert" data-v="off">시장 알림 끄기</button> <span class="muted small">· 정보 탭 설정에서 다시 켤 수 있습니다</span></p></section>';
+  }
+  function alertSettings(al) {
+    var on = alertOn();
+    var h = '<div class="seg" role="group" aria-label="시장 알림">' +
+      '<button type="button" data-act="alert" data-v="on" aria-pressed="' + on + '">켜기</button>' +
+      '<button type="button" data-act="alert" data-v="off" aria-pressed="' + !on + '">끄기</button></div>' +
+      '<p class="muted small">켜 두면 아래 조건이 새로 생길 때 홈 맨 위에 크게 띄웁니다. 같은 알림은 한 번만 뜨고, 닫으면 이 기기에서는 다시 뜨지 않습니다. 조건이 확실히 풀렸다가 다시 생기면 그때 한 번 더 뜹니다. 자료는 평일 아침(미국 장 마감 뒤)에만 새로 계산되므로 장중 실시간 알림은 아닙니다.</p>';
+    var rules = arr(al && al.rules).filter(isObj);
+    if (rules.length) h += '<ul class="plain small">' + rules.map(function (r) { return '<li><b>' + esc(r.name) + '</b>: ' + esc(r.text) + '</li>'; }).join('') + '</ul>';
+    var log = arr(al && al.log).filter(isObj).slice(0, 10);
+    h += '<p class="setlab">최근 알림</p>' + (log.length ? '<ul class="plain small">' + log.map(function (a) { return '<li>' + esc(a.since) + ' · ' + esc(a.title) + '</li>'; }).join('') + '</ul>' : '<p class="muted small">아직 없습니다.</p>');
+    if (seenCount()) h += '<p><button type="button" class="linkbtn" data-act="alertreset">닫은 알림 다시 보기</button></p>';
+    h += '<p class="setlab">폰 알림 (앱을 닫아 둬도 받기)</p><p class="muted small">무료 앱 ntfy로 받습니다. 앱을 깔고 따로 받은 구독 이름을 추가하면, 새 알림이 생긴 아침에 폰 알림이 크게(소리·팝업) 옵니다. 끄려면 ntfy 앱에서 구독을 지우거나 알림을 끄면 됩니다. 구독 이름은 공개 화면에 적지 않습니다.</p>';
+    return h;
+    function seenCount() { return alertSeen().length; }
   }
   function table(cols, rows, opt) {
     opt = opt || {};
@@ -1382,8 +1431,8 @@
      한 줄 결론은 고정 규칙: 5개 가운데 우호가 부담보다 2개 이상 많으면 '우호적인 쪽', 반대면 '부담스러운 쪽', 아니면 '엇갈림'. */
   var SIMPLE_LAB = { buffett: '가치', feargreed: '심리', netliq: '유동성', hy: '신용', vix: '변동성' };
   async function viewSimple() {
-    var r = await Promise.all([load('meta'), load('tickers'), load('market'), load('news')]);
-    var meta = r[0], tk = r[1], market = r[2], news = r[3];
+    var r = await Promise.all([load('meta'), load('tickers'), load('market'), load('news'), load('alerts')]);
+    var meta = r[0], tk = r[1], market = r[2], news = r[3], alerts = r[4];
     var cards = arr(market && market.cards).filter(isObj);
     var n = { good: 0, mid: 0, bad: 0, none: 0 };
     var WORD = { good: '우호', mid: '중립', bad: '부담' };
@@ -1400,7 +1449,7 @@
     var known = n.good + n.mid + n.bad;
     var verdict = known < 3 ? ['자료가 부족합니다', 'none'] : n.good - n.bad >= 2 ? ['우호적인 쪽', 'good'] : n.bad - n.good >= 2 ? ['부담스러운 쪽', 'bad'] : ['엇갈림', 'mid'];
     var staleH = staleHours(meta);
-    var h = '<h1 class="sr">홈</h1><section class="card onehead ' + verdict[1] + '"><p class="onekick">오늘 시장 여건</p><p class="oneverd">' + verdict[0] + '</p>' +
+    var h = '<h1 class="sr">홈</h1>' + alertBlock(alerts) + '<section class="card onehead ' + verdict[1] + '"><p class="onekick">오늘 시장 여건</p><p class="oneverd">' + verdict[0] + '</p>' +
       '<p class="muted small">핵심 지표 5개 가운데 우호 ' + n.good + ' · 중립 ' + n.mid + ' · 부담 ' + n.bad + (n.none ? ' · 판단 없음 ' + n.none : '') + '</p>' +
       (staleH != null ? '<p class="onewarn">⚠ 자료가 ' + (staleH >= 48 ? Math.floor(staleH / 24) + '일째 ' : Math.round(staleH) + '시간째 ') + '갱신되지 않았습니다.</p>' : '') + '</section>';
     h += '<section class="card onelist">' + rows;
@@ -1417,9 +1466,9 @@
   }
 
   async function viewHome() {
-    var r = await Promise.all([load('meta'), load('tickers'), load('market'), load('econ'), load('outlook'), load('news')]);
+    var r = await Promise.all([load('meta'), load('tickers'), load('market'), load('econ'), load('outlook'), load('news'), load('alerts')]);
     var meta = r[0], tk = r[1], market = r[2], econ = r[3], outlook = r[4], news = r[5];
-    var h = '<h1 class="sr">홈</h1>';
+    var h = '<h1 class="sr">홈</h1>' + alertBlock(r[6]);
     /* 1. 자료 시각과 경고 — 경고가 없으면 한 줄로만 */
     var staleH = staleHours(meta);
     var hasWarn = !meta || staleH != null || arr(meta && meta.warnings).some(function (w) { return isObj(w) && has(w.text); });
@@ -2605,9 +2654,13 @@
 
   /* ---------------- 정보 ---------------- */
   async function viewInfo() {
-    var r = await Promise.all([load('info'), load('meta')]);
+    var r = await Promise.all([load('info'), load('meta'), load('alerts')]);
     var info = r[0], meta = r[1];
-    var h = '<h1>정보</h1>' + settingsBlock();
+    FOLD_ALL = true;
+    try { return viewInfoBody(info, meta, r[2]); } finally { FOLD_ALL = false; }
+  }
+  function viewInfoBody(info, meta, al) {
+    var h = '<h1>정보</h1>' + settingsBlock(al);
     var ip = info || {};
     var sel = currentPreset(info, meta);
     h += section('가정 프리셋', safe(function () {
@@ -2850,6 +2903,21 @@
     } else if (act === 'godetail') {
       SIMPLE = false; lsSet(LS_MODE, 'detail'); syncMode();
       if (location.hash === v) route().then(function (done) { if (done) window.scrollTo(0, 0); }); else location.hash = v;
+    } else if (act === 'alertclose') {
+      var ids = String(v).split('|');
+      var sn = alertSeen().filter(function (x) { return ids.indexOf(x) < 0; }); sn = ids.concat(sn);
+      lsSet(LS_ALERT_SEEN, JSON.stringify(sn.slice(0, 200)));
+      var ac = b.closest('.alertc'), box = b.closest('.alerts');
+      if (ac) ac.remove();
+      if (box && !box.querySelector('.alertc')) box.remove();
+    } else if (act === 'alert') {
+      lsSet(LS_ALERT, v === 'off' ? 'off' : 'on');
+      toast(v === 'off' ? '시장 알림을 껐습니다' : '시장 알림을 켰습니다');
+      route();
+    } else if (act === 'alertreset') {
+      lsSet(LS_ALERT_SEEN, '[]');
+      toast('닫은 알림을 다시 보여 줍니다');
+      route();
     } else if (act === 'hintclose') {
       lsSet(LS_HINT, '1');
       var hc = b.closest('.hintcard'); if (hc) hc.remove();
