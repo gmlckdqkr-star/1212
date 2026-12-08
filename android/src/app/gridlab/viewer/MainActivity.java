@@ -64,9 +64,13 @@ public class MainActivity extends Activity {
         if (start != null) web.loadUrl(start);
         else if (saved == null || web.restoreState(saved) == null) web.loadUrl(HOME);
 
-        AlertCheck.ensureChannel(this);
-        AlertCheck.schedule(this);
-        if (AlertCheck.isOn(this)) askNotifyPermission();
+        try {   // 알림 준비가 실패해도 화면은 열려야 한다
+            AlertCheck.ensureChannel(this);
+            AlertCheck.schedule(this);
+            if (AlertCheck.isOn(this)) askNotifyPermission();
+        } catch (Exception ignored) {
+            // 알림 없이 계속
+        }
     }
 
     /** 알림에서 넘어온 앱 안 주소(#/…)만 받아 들인다. */
