@@ -19,3 +19,4 @@ res["headline"] = e["headline"]
 json.dump(res, open("probe/res_ind2.json", "w"), ensure_ascii=False, indent=1, default=str)
 print(json.dumps(res, ensure_ascii=False, indent=1, default=str)[:3000])
 # rerun 1796700705
+# rerun2
