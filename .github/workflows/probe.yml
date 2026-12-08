@@ -7,24 +7,6 @@ permissions:
   contents: write
 concurrency: { group: probe, cancel-in-progress: true }
 jobs:
-  score:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: '3.11', cache: 'pip' }
-      - run: pip install -q -r requirements.txt
-      - { name: fetch, run: 'python -m gridlab.data.fetch data_raw yahoo,fred', timeout-minutes: 20, continue-on-error: true }
-      - { name: ctry3, run: 'python tools/country_validation.py probe/res_ctry3.json 2>&1 | tail -30', timeout-minutes: 45, continue-on-error: true }
-      - name: commit result
-        if: always()
-        run: |
-          cp -f data_raw/_status.json probe/res_ctry3_status.json 2>/dev/null || true
-          git config user.name "github-actions[bot]"
-          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add probe/res_*.json || true
-          git commit -m "probe result [skip ci]" && git pull --rebase -q && git push
   full:
     runs-on: ubuntu-latest
     timeout-minutes: 110
@@ -78,11 +60,11 @@ jobs:
           except Exception as e: out["meta"] = repr(e)[:100]
           os.makedirs("probe", exist_ok=True); json.dump(out, open("probe/res_full.json", "w"), ensure_ascii=False, indent=1, default=str)
           PY
-          mkdir -p probe/full_site && cp -f work/site_new/t_EWJ.json work/site_new/t_MCHI.json work/site_new/t_INDA.json work/site_new/t_VGK.json work/site_new/t_EWY.json work/site_new/t_EWT.json work/site_new/t_VEA.json work/site_new/t_SOXL.json work/site_new/tickers.json work/site_new/info.json probe/full_site/ 2>/dev/null || true
+          mkdir -p probe/full_site && cp -f work/site_new/*.json probe/full_site/ 2>/dev/null || true
       - name: commit result
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add probe/res_*.json probe/full_site || true
-          git commit -m "probe result (full) [skip ci]" && git pull --rebase -q && git push
+          git commit -m "probe result (full) [skip ci]" && (git stash -u -q || true) && git pull --rebase -q && git push
