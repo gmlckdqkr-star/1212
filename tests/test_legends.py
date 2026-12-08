@@ -1,4 +1,5 @@
 """거인들의 판정: 규칙을 손으로 만든 가격으로 확인하고, 검증이 결과와 무관하게 정해진 기준으로만 통과시키는지 본다."""
+import json
 import numpy as np, pandas as pd
 import gridlab.core.legends as lg
 
@@ -168,3 +169,53 @@ def test_finalize_marks_only_cells_passing_all_three():
     assert it[1]["aside"]["bh"] and it[1]["aside"]["reason"] == lg.WHY_HALF and it[2]["aside"]["reason"] == lg.WHY_HOLD
     assert it[3]["aside"]["bh"] is False and it[3]["aside"]["reason"] == lg.WHY_BH
     assert [x["ret_ok"] for x in out["B"]["items"]][:2] == [True, False]     # 0.09는 예전 기준(10%)은 넘지만 10칸을 함께 보는 보정은 못 넘음
+
+
+# ---------------- 화면용 변환(build_json.legends_of) ----------------
+def _cell(p, halves=(0.1, 0.2), bh=False, hold_ok=True, passed=False):
+    return dict(n=300, first="2000-01", last="2026-11", out_share=30.0, p=p, p_raw=p, shifts=272, better=int(round(p * 273)) - 1,
+                switches_per_year=1.2, rule=dict(sharpe=0.6, mdd=40.0, cagr=9.0), hold=dict(sharpe=0.5, mdd=55.0, cagr=10.0),
+                random_sharpe=0.4, half_p=list(halves), halves_ok=max(halves) < 0.5, hold_ok=hold_ok, bh=bh, passed=passed, reason=None)
+
+
+def _item(i, verdict, aside, validated=False):
+    return dict(id=i, name=i, who=i, verdict=verdict, text="", validated=validated, ret_ok=False, validation=None, aside=aside)
+
+
+def test_screen_view_says_why_each_cell_is_reference_only(tmp_path, monkeypatch):
+    import importlib
+    monkeypatch.setenv("GRIDLAB_SITE_DATA", str(tmp_path))
+    import gridlab.publish.build_json as bj
+    bj = importlib.reload(bj)
+    monkeypatch.setattr(bj.S, "OUT", str(tmp_path))
+    short = dict(n=40, p=None, p_raw=None, reason="표본 부족")
+    doc = dict(
+        _summary=dict(aside=dict(tested=7, passed=1, bh=1, raw10=3)),
+        AAA=dict(asof="2026-12-07", synthetic=False, leverage=1, items=[
+            _item("oneil", -1, _cell(0.40, halves=(0.6, 0.7), hold_ok=False)),
+            _item("faber", 1, _cell(0.03, halves=(0.1, 0.6))),
+            _item("dual", 0, _cell(0.004, bh=True, passed=True), validated=True),
+            _item("turtle", 1, short),
+            _item("all", 1, _cell(0.05))]),
+        BBB=dict(asof="2026-12-07", synthetic=True, leverage=3, items=[
+            _item("faber", 1, _cell(0.20)), _item("dual", 1, _cell(0.30)), _item("turtle", None, short)]),
+        CCC=dict(items=None, reason="자료 없음"))
+    json.dump(doc, open(tmp_path / "legends.json", "w"))
+    v = bj.legends_of("AAA")
+    by = {i["id"]: i for i in v["items"]}
+    assert set(by) == {"oneil", "faber", "dual", "turtle"} and v["all"]["id"] == "all"          # 종합 판정은 따로
+    assert (v["good"], v["bad"], v["neutral"], v["validated"]) == (2, 1, 1, 1) and v["cells"] == dict(tested=7, passed=1)
+    o = by["oneil"]["aside"]                                                                 # 세 까닭이 모두 적힌다
+    assert o["tested"] and not o["passed"] and len(o["why"]) == 3 and "앞 절반과 뒤 절반 모두" in o["why"][1]
+    f = by["faber"]["aside"]                                                                 # 따로 보면 낮지만 여러 칸 기준은 못 넘음 + 뒤 절반
+    assert "7칸" in f["why"][0] and "뒤 절반" in f["why"][1] and len(f["why"]) == 2 and f["chance_pct"] == 3.0
+    d = by["dual"]["aside"]
+    assert d["passed"] and d["why"] is None and by["dual"]["validated"]
+    assert by["turtle"]["aside"] == dict(tested=False, passed=False, n=40, why=["과거 기록이 짧거나 '나쁨'인 달이 적어 시험하지 못했습니다."])
+    rows = {r["label"]: r for r in f["rows"]}                                                # 하락은 음수로, 그대로 옮김
+    assert rows["가장 깊은 하락"]["hold"] == -55.0 and rows["가장 깊은 하락"]["rule"] == -40.0 and rows["연 수익률"]["rule"] == 9.0
+    assert by["faber"]["across"] == dict(tested=2, low=1, passed=0) and by["dual"]["across"] == dict(tested=2, low=1, passed=1)
+    assert by["turtle"]["across"] is None                                                    # 시험한 종목이 없으면 비움
+    b = bj.legends_of("BBB")
+    assert b["all"] is None and b["synthetic"] and [i["verdict"] for i in b["items"]] == [1, 1, None] and b["good"] == 2
+    assert bj.legends_of("CCC") == dict(items=None, reason="자료 없음") and bj.legends_of("ZZZ") is None

@@ -816,3 +816,13 @@ h5 { font-size: 13.5px; margin: 14px 0 4px; font-weight: 600; }
 .lgv.good { color: var(--good); }
 .lgv.bad { color: var(--warn); }
 .lgv.mid, .lgv.none { color: var(--muted); }
+.lgrow.lgall { padding-bottom: 10px; border-bottom: 2px solid var(--line); }
+.lgrow.lgall + .lgrow { border-top: 0; }
+.lgnone { margin: 6px 0 8px; }
+.lgcard { padding: 10px 0 4px; border-top: 1px solid var(--line); }
+.lgcard:first-child { border-top: 0; padding-top: 0; }
+.lgcard h4 { margin: 0 0 4px; }
+.lgsub { margin: 10px 0 4px; }
+table.lgtab td:first-child { white-space: normal; }
+.lgcard details.fold { margin: 6px 0 4px; }
+.lgcard details.fold > summary { min-height: 40px; padding: 6px 10px; font-weight: 500; }

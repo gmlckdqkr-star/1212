@@ -489,26 +489,65 @@ def score_of(t):
     return out
 
 # ---------------- 거인들의 판정 ----------------
+def _aside_view(a, cells):
+    """쉬어 가기 검증 한 칸을 화면용으로: 숫자 표, 통과 못 한 까닭(해당하는 것 모두, 쉬운 말로)."""
+    if a is None: return None
+    if a.get("p_raw") is None:
+        return dict(tested=False, passed=False, n=a.get("n"), why=["과거 기록이 짧거나 '나쁨'인 달이 적어 시험하지 못했습니다."])
+    p = float(a["p_raw"]); why = []
+    if not a.get("bh"):
+        why.append(f"이 칸만 따로 보면 우연으로 이만큼 나올 가능성이 낮은 편이지만, {cells}칸을 한꺼번에 보면 이 정도는 우연으로도 나올 수 있어 엄격한 기준은 넘지 못했습니다."
+                   if p < 0.10 else "같은 달 수만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않았습니다.")
+    if not a.get("halves_ok"):
+        h = a.get("half_p") or [1, 1]
+        side = "앞 절반과 뒤 절반 모두" if h[0] >= 0.5 and h[1] >= 0.5 else ("앞 절반" if h[0] >= 0.5 else "뒤 절반")
+        why.append(f"기간을 앞뒤로 나누면 {side}에서는 아무 때나 쉰 것보다 낫지 않았습니다.")
+    if not a.get("hold_ok"):
+        why.append("쉬어 간 쪽의 위험 대비 수익이 그냥 계속 들고 있을 때보다 낮았습니다.")
+    return dict(tested=True, passed=bool(a.get("passed")), n=a["n"], first=a["first"], last=a["last"], out_share=a["out_share"],
+                switches_per_year=a["switches_per_year"], shifts=a["shifts"], better=a["better"], chance_pct=round(p * 100, 1),
+                half_pct=[round(float(x) * 100) for x in (a.get("half_p") or [])],
+                rows=[dict(label="연 수익률", hold=a["hold"]["cagr"], rule=a["rule"]["cagr"], kind="pct"),
+                      dict(label="가장 깊은 하락", hold=-a["hold"]["mdd"], rule=-a["rule"]["mdd"], kind="dd"),
+                      dict(label="위험 대비 수익", hold=a["hold"]["sharpe"], rule=a["rule"]["sharpe"], kind="ratio")],
+                why=None if a.get("passed") else why)
+
 def legends_of(t):
-    """gridlab/core/legends.py 결과를 화면용으로. 검증을 통과하지 못한 판정도 '참고만'으로 그대로 싣는다."""
-    s = (_j("legends.json") or {}).get(t)
+    """gridlab/core/legends.py 결과를 화면용으로. 검증을 통과하지 못한 판정도 '참고만'으로 그대로 싣는다.
+    '검증됨'은 쉬어 가기 검증(2차)의 세 조건을 모두 넘은 칸에만 붙는다. 기준은 docs/legends_validation_v2.md."""
+    L = _j("legends.json") or {}
+    s = L.get(t)
     if not s: return None
     if not s.get("items"): return dict(items=None, reason=s.get("reason"))
+    sm = L.get("_summary") or {}; cells = (sm.get("aside") or {}).get("tested") or 0
+    across = {}                                           # 규칙별로 다른 종목들에서는 어땠는지(사실 그대로)
+    for tk, v in L.items():
+        if tk.startswith("_") or not v.get("items"): continue
+        for it in v["items"]:
+            a = it.get("aside") or {}
+            if a.get("p_raw") is None: continue
+            c = across.setdefault(it["id"], dict(tested=0, low=0, passed=0))
+            c["tested"] += 1; c["low"] += a["p_raw"] < 0.10; c["passed"] += bool(a.get("passed"))
     items = []
     for it in s["items"]:
         v = it.get("validation") or None
-        x = dict(it)
-        if v is None: x["note"] = None
+        x = {k: vv for k, vv in it.items() if k != "aside"}
+        x["aside"] = _aside_view(it.get("aside"), cells)
+        x["across"] = across.get(it["id"])
+        if v is None or v.get("p") is None: x["ret_note"] = None
+        elif it.get("ret_ok"):
+            x["ret_note"] = f"'좋음'이던 달의 다음 달 평균 수익률이 '나쁨'이던 달보다 {v['diff']}%p 높았고, 여러 칸을 함께 보는 기준도 넘었습니다."
         elif v.get("passed"):
-            x["note"] = (f"과거 {v['n']}개월({v['first']}~{v['last']}) 검증: '좋음'이던 달의 다음 달 평균 수익률이 '나쁨'이던 달보다 {v['diff']}%p 높았습니다.")
+            x["ret_note"] = (f"'좋음'이던 달의 다음 달 평균 수익률이 '나쁨'이던 달보다 {v['diff']}%p 높았습니다. 다만 여러 칸을 함께 보면 우연으로도 나올 수 있는 수준이라 "
+                             "'검증됨'으로 치지 않습니다.")
         else:
-            x["note"] = ("과거 검증에서 '좋음'이던 달의 다음 달 수익률이 '나쁨'이던 달보다 뚜렷하게 높지 않았습니다"
-                         + (f"({v['reason']})" if v.get("reason") and "표본" in v["reason"] else "") + ". 참고만 하세요.")
+            x["ret_note"] = "'좋음'이던 달의 다음 달 수익률이 '나쁨'이던 달보다 뚜렷하게 높지 않았습니다."
         items.append(x)
-    vals = [i["verdict"] for i in items if i.get("verdict") is not None]
-    return dict(asof=s.get("asof"), items=items, synthetic=bool(s.get("synthetic")), leverage=s.get("leverage"),
+    rules = [i for i in items if i.get("id") != "all"]; allv = next((i for i in items if i.get("id") == "all"), None)
+    vals = [i["verdict"] for i in rules if i.get("verdict") is not None]
+    return dict(asof=s.get("asof"), items=rules, all=allv, synthetic=bool(s.get("synthetic")), leverage=s.get("leverage"),
                 good=sum(1 for v in vals if v == 1), bad=sum(1 for v in vals if v == -1), neutral=sum(1 for v in vals if v == 0),
-                validated=sum(1 for i in items if i.get("validated")))
+                validated=sum(1 for i in rules if i.get("validated")), cells=dict(tested=cells, passed=(sm.get("aside") or {}).get("passed") or 0))
 
 def publish_macro(asof):
     m = _j("macro_market.json")
