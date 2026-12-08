@@ -1,7 +1,40 @@
-03:37:09   backtest reused from cache (weekly refresh)
-03:37:13   start grid_fair 
-03:37:14   grid_fair  -> ok (1s)
-03:37:14   start run_sim SOXL 200000
-03:37:14   start run_sim USD 200000
-03:37:14   start run_sim SOXX 200000
-03:37:14   start run_sim TQQQ 200000
+04:24:00   big_generic VEA -> ok (73s)
+04:24:00   start big_generic SHLD
+04:24:04   big_generic XLE -> ok (72s)
+04:24:04   start big_generic TLT
+04:24:05   big_generic XLV -> ok (72s)
+04:24:05   start big_generic GLDM
+04:24:14   big_generic XLF -> ok (75s)
+04:24:14   start big_generic GDE
+04:25:13   big_generic SHLD -> ok (73s)
+04:25:13   start big_generic RSST
+04:25:15   big_generic TLT -> ok (72s)
+04:25:15   start big_generic DBMF
+04:25:17   big_generic GLDM -> ok (72s)
+04:25:19   big_generic GDE -> ok (66s)
+04:25:54   big_generic RSST -> ok (41s)
+04:25:55   big_generic DBMF -> ok (40s)
+04:25:55   start finalize SOXL USD SOXX TQQQ QLD QQQM VOO SCHD IWM VEA XLE XLV XLF SHLD TLT GLDM GDE RSST DBMF
+04:26:23   finalize SOXL USD SOXX TQQQ QLD QQQM VOO SCHD IWM VEA XLE XLV XLF SHLD TLT GLDM GDE RSST DBMF -> ok (27s)
+04:26:23   start touch_tables 
+04:26:25   touch_tables  -> ok (2s)
+04:26:25   start sensitivity 
+04:30:07   sensitivity  -> ok (222s)
+04:30:07   start build_report 
+04:30:08   build_report  -> ok (1s)
+04:30:08   start big2 
+04:30:09   big2  -> ok (1s)
+04:30:09   start big3 
+04:30:10   big3  -> ok (1s)
+04:30:10   start components 
+04:30:10   components  -> ok (1s)
+04:30:10   start sent_events 
+04:30:11   sent_events  -> ok (1s)
+04:30:11   start integrate 
+04:30:17   integrate  -> ok (7s)
+04:30:17   start presets 
+04:30:24   presets  -> ok (6s)
+04:30:24   start outlook 
+04:30:48   outlook  -> ok (24s)
+04:30:48   start score 
+04:30:52   score  -> ok (4s)
