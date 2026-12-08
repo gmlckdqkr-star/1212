@@ -558,6 +558,10 @@ svg.icsvg { touch-action: pan-y; cursor: crosshair; }
 .orow { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 2px; }
 .obase { font-size: 13.5px; color: var(--muted); white-space: nowrap; }
 .orow .spark { width: 60px; height: 22px; }
+.olevel { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--text); }
+.olevel.warn { color: var(--warn); }
+.olevelp { margin: 2px 0 6px; font-size: 14.5px; }
+.olevelp .olevel { display: inline; font-size: inherit; }
 .ochip { margin-top: 4px; min-height: 22px; }
 .ochip .badge { font-size: 12px; padding: 1px 7px; white-space: normal; }
 .badge.muted { color: var(--muted); }
