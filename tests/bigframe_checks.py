@@ -99,7 +99,9 @@ def test_scale(base, scaled, f=0.9):
     for k in pa:
         exp = f*float(pa[k]); got = float(pb.get(k, np.nan))
         r = (0.05 if k.startswith("top") or "top_q" in k else 0.005)*(1 + f) + 1e-9   # 결과 파일 반올림(고점 소수 첫째, 바닥 둘째 자리)이 두 번 들어간다
-        ok = abs(got - exp) <= r
+        # + 상대 0.01%: 경로 안에서 값이 딱 같아지는 경우(예: 하루 저가가 종가와 같게 잘린 날)는 0.9를 곱하면 부동소수 반올림에 따라
+        #   비교 결과가 갈릴 수 있다. 20만 경로 중 몇 개라 확률은 0.01%p, 가격 분위수는 0.01% 안팎만 움직인다(고정 가격이면 수 % 어긋난다).
+        ok = abs(got - exp) <= r + 1e-4*abs(exp)
         chk("가 척도", k + " ×0.9", ok, got, round(exp, 4), f"{(got/exp-1)*100 if exp else 0:.2f}%")
     cs_a, cs_b = base.get("cycle_state"), scaled.get("cycle_state")
     for k in [] if cs_a is None else ("low", "top", "rebound_high", "soxl_close", "soxx_close"):
