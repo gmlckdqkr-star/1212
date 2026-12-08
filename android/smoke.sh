@@ -44,7 +44,9 @@ if [ -n "$XY" ]; then
 fi
 
 adb logcat -d > "$OUT/logcat_all.txt" 2>/dev/null
-grep -E "AndroidRuntime|FATAL EXCEPTION|chromium" "$OUT/logcat_all.txt" | tail -80 > "$OUT/log.txt"; rm -f "$OUT/logcat_all.txt"
+grep -E "AndroidRuntime|FATAL EXCEPTION|chromium" "$OUT/logcat_all.txt" | tail -80 > "$OUT/log.txt"
+grep -A20 "FATAL EXCEPTION" "$OUT/logcat_all.txt" | head -40   # 앱이 죽었으면 원인을 실행 기록에 바로 보이게
+rm -f "$OUT/logcat_all.txt"
 PID="$(adb shell pidof "$PKG" | tr -d '\r')"
 FOCUS="$(adb shell dumpsys window | grep -E 'mCurrentFocus' | tr -d '\r')"
 echo "pid=$PID"; echo "$FOCUS"
