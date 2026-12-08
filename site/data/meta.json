@@ -1,14 +1,13 @@
 {
  "asof": "2026-12-07",
- "generated_at": "2026-12-07T16:02:30Z",
+ "generated_at": "2026-12-08T03:00:35Z",
  "data_time_note": "2026-12-07(월) 미국 장 마감 기준",
- "warnings": [
-  {
-   "level": "warn",
-   "text": "ECB(유로존 통화량·물가): 실패: M3 → 마지막 정상값 사용"
-  }
+ "warnings": [],
+ "changes_today": [
+  "SCHD 분기급 바닥 확률 87% → 79% (가격 35.7 → 35.5)",
+  "XLE 분기급 바닥 확률 48% → 41% (가격 63.2 → 62.5)",
+  "XLF 분기급 바닥 확률 56% → 50% (가격 56.5 → 56.2)"
  ],
- "changes_today": [],
  "ok": true,
  "preset": "neutral",
  "disclaimer": "수리적 참고 자료이며 투자 조언이 아님"
