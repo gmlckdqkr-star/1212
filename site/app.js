@@ -1144,7 +1144,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.23';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v23)와 같이 올린다 */
+  var APP_VER = '1.24';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v24)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls) {
     if (FOLD_ALL) return details('i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -1812,6 +1812,51 @@
     return h;
   }
 
+  /* 거인들의 판정: 이름난 투자자 네 사람의 규칙을 그대로 숫자로 옮긴 것(gridlab/core/legends.py). 검증을 못 넘은 칸은 '참고만'. */
+  var LG_TONE = { 1: 'good', 0: 'mid', '-1': 'bad' };
+  function legendsBlock(lg) {
+    if (!isObj(lg)) return null;
+    var items = arr(lg.items).filter(isObj);
+    if (!items.length) return '<p class="muted">' + esc(has(lg.reason) ? lg.reason : '자료 없음') + '</p>';
+    var h = '<p class="muted small">좋음 ' + fmt(lg.good || 0) + ' · 중립 ' + fmt(lg.neutral || 0) + ' · 나쁨 ' + fmt(lg.bad || 0) +
+      ' <span>(과거 검증 통과 ' + fmt(lg.validated || 0) + '/' + items.length + ')</span></p>';
+    h += '<ul class="plain lglist">' + items.map(function (it) {
+      var v = typeof it.verdict === 'number' ? it.verdict : null;
+      var tone = v == null ? 'none' : LG_TONE[String(v)];
+      var tag = v == null ? '' : ' ' + (it.validated ? badge('검증됨', 'good') : badge('참고만', 'mid'));
+      return '<li class="lgrow"><span class="onedot ' + tone + '" aria-hidden="true"></span><div class="lgbody">' +
+        '<p class="lghead"><b>' + esc(it.title || '') + '</b> <span class="muted small">' + esc(it.who || '') + '</span></p>' +
+        '<p class="lgverd"><b class="lgv ' + tone + '">' + esc(it.label || '–') + '</b>' + tag + '</p>' +
+        (has(it.text) ? '<p class="small">' + esc(it.text) + '</p>' : '') + '</div></li>';
+    }).join('') + '</ul>';
+    if (SIMPLE) return h;
+    var pc = function (x) { return typeof x === 'number' ? sgnM(x) + '%' : '–'; };
+    var body = items.map(function (it) {
+      var va = isObj(it.validation) ? it.validation : null;
+      var t = '<h4>' + esc(it.title || '') + ' <span class="muted small">' + esc(it.who || '') + '</span></h4>' +
+        (has(it.desc) ? '<p class="small">' + esc(it.desc) + '</p>' : '');
+      if (!va) return t + (has(it.text) ? '<p class="muted small">' + esc(it.text) + '</p>' : '');
+      var rows = arr(va.groups).filter(isObj);
+      t += table([
+        { k: 'label', h: '판정', f: function (x) { return has(x) ? esc(x) : '–'; } },
+        { k: 'n', h: '횟수<small>(월)</small>', cls: 'num' },
+        { k: 'mean', h: '다음 달 평균', cls: 'num', f: pc },
+        { k: 'up', h: '오른 비율', cls: 'num', f: function (x) { return pct(x); } },
+        { k: 'worst', h: '나쁜 경우<small>(하위 10%)</small>', cls: 'num', f: pc }
+      ], rows, { cls: 'small ptable', rowCls: function (r) { return r.label === it.label ? 'nowrow' : ''; } }) || '';
+      if (has(it.note)) t += '<p class="small">' + esc(it.note) + '</p>';
+      if (has(va.first)) t += '<p class="muted small">검증 기간 ' + esc(va.first) + '~' + esc(va.last || '') + ' · 색칠한 줄이 지금 판정</p>';
+      return t;
+    }).join('');
+    body += '<p class="muted small">매달 마지막 거래일의 판정과 그다음 한 달(21거래일) 수익률을 짝지어 봤습니다. 통과 기준은 결과를 보기 전에 정했습니다: ' +
+      '‘좋음’인 달의 평균이 ‘나쁨’인 달보다 높고, 우연일 가능성(부트스트랩) 10% 미만.' +
+      (lg.synthetic ? ' 레버리지 ETF는 기초지수로 만든 비슷한 가격 흐름으로 검증했습니다.' : '') + '</p>';
+    h += details('lgval', '규칙 설명과 과거 검증', body);
+    h += '<p class="muted small">이름난 투자자들이 알려 준 규칙을 그대로 숫자로 옮긴 것입니다. 그 사람들이 지금 이 종목을 이렇게 본다는 뜻은 아닙니다. ' +
+      '오닐은 S&P500 지수, 나머지는 이 종목의 기초지수(배당 포함) 기준입니다.</p>';
+    return h;
+  }
+
   /* 과거 검증 성적표 */
   var GRADE = { '좋음': 'good', '보통': 'mid', '주의': 'warn' };
   function scorePill(sc) {
@@ -2104,6 +2149,7 @@
     h += '<div id="frametop">' + fb.top + '</div>';
     h += '<section class="card" id="pricesec"><h2>가격 차트</h2>' + safe(function () { return priceChart(t); }, '가격 차트 자료 없음') + '</section>';
     if (psc) h += '<section class="card possec" id="pos"><h2>가격 위치 점수</h2>' + safe(function () { return posBlock(psc); }) + '</section>';
+    if (isObj(t.legends)) h += '<section class="card lgsec" id="legends"><h2>거인들의 판정</h2>' + safe(function () { return legendsBlock(t.legends); }) + '</section>';
     h += '<div id="frame">' + fb.rest + '</div>';
     h += '<div id="folds">' + (SIMPLE ? '' : foldsBlock(t, info, meta)) + '</div>' + simpleNote();
     h += footer(meta);

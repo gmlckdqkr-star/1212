@@ -488,6 +488,28 @@ def score_of(t):
                        + (f"({v['reason']})." if v.get("reason") else ".") + " 사고팔 근거로 쓰지 마세요.")
     return out
 
+# ---------------- 거인들의 판정 ----------------
+def legends_of(t):
+    """gridlab/core/legends.py 결과를 화면용으로. 검증을 통과하지 못한 판정도 '참고만'으로 그대로 싣는다."""
+    s = (_j("legends.json") or {}).get(t)
+    if not s: return None
+    if not s.get("items"): return dict(items=None, reason=s.get("reason"))
+    items = []
+    for it in s["items"]:
+        v = it.get("validation") or None
+        x = dict(it)
+        if v is None: x["note"] = None
+        elif v.get("passed"):
+            x["note"] = (f"과거 {v['n']}개월({v['first']}~{v['last']}) 검증: '좋음'이던 달의 다음 달 평균 수익률이 '나쁨'이던 달보다 {v['diff']}%p 높았습니다.")
+        else:
+            x["note"] = ("과거 검증에서 '좋음'이던 달의 다음 달 수익률이 '나쁨'이던 달보다 뚜렷하게 높지 않았습니다"
+                         + (f"({v['reason']})" if v.get("reason") and "표본" in v["reason"] else "") + ". 참고만 하세요.")
+        items.append(x)
+    vals = [i["verdict"] for i in items if i.get("verdict") is not None]
+    return dict(asof=s.get("asof"), items=items, synthetic=bool(s.get("synthetic")), leverage=s.get("leverage"),
+                good=sum(1 for v in vals if v == 1), bad=sum(1 for v in vals if v == -1), neutral=sum(1 for v in vals if v == 0),
+                validated=sum(1 for i in items if i.get("validated")))
+
 def publish_macro(asof):
     m = _j("macro_market.json")
     if m: json.dump(m, open(os.path.join(SITE_DATA, "market.json"), "w"), ensure_ascii=False, separators=(",", ":"), default=float)
@@ -570,7 +592,7 @@ def main():
                      next_top=nb or f"다음 분기급 고점 중앙 {q['top']['median_price']} ({q['top']['median_when']})")
         qp = q.get("p_bottom_in") or {}
         doc = dict(ticker=t, name=NAMES[t], asof=asof, price=sig(price), chg_1d=round((price / prev - 1) * 100, 1), lines=lines,
-                   quarterly=q, big=b, chart=chart(t, q, b), scorecard=scorecard(t), score=score_of(t), history=_history(t), disclaimer=DISCLAIMER)
+                   quarterly=q, big=b, chart=chart(t, q, b), scorecard=scorecard(t), score=score_of(t), legends=legends_of(t), history=_history(t), disclaimer=DISCLAIMER)
         if b:
             ps = {"neutral": b}
             for k, tag in (("optimistic", "_opt"), ("pessimistic", "_pes"), ("rule", "_rule")):
