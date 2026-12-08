@@ -489,24 +489,37 @@ def score_of(t):
     return out
 
 # ---------------- 거인들의 판정 ----------------
+def _next_month(ym):
+    """'1995-02' → '1995-03'. 판정한 달의 다음 달이 실제로 들고 있거나 쉰 달이다."""
+    try: y, m = int(ym[:4]), int(ym[5:7])
+    except (TypeError, ValueError): return ym
+    return f"{y + m // 12}-{m % 12 + 1:02d}"
+
 def _aside_view(a, cells):
     """쉬어 가기 검증 한 칸을 화면용으로: 숫자 표, 통과 못 한 까닭(해당하는 것 모두, 쉬운 말로)."""
     if a is None: return None
     if a.get("p_raw") is None:
-        return dict(tested=False, passed=False, n=a.get("n"), why=["과거 기록이 짧거나 '나쁨'인 달이 적어 시험하지 못했습니다."])
+        return dict(tested=False, passed=False, n=a.get("n"), why=["과거 기록이 짧거나, '나쁨'인 달이나 그렇지 않은 달이 너무 적어 시험하지 못했습니다."])
     p = float(a["p_raw"]); why = []
     if not a.get("bh"):
-        why.append(f"이 칸만 따로 보면 우연으로 이만큼 나올 가능성이 낮은 편이지만, {cells}칸을 한꺼번에 보면 이 정도는 우연으로도 나올 수 있어 엄격한 기준은 넘지 못했습니다."
-                   if p < 0.10 else "같은 달 수만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않았습니다.")
+        if a.get("better") == 0:                         # 한 칸이 받을 수 있는 가장 좋은 결과인데도 여러 칸 기준은 못 넘는 경우를 숨기지 않는다
+            why.append(f"아무 때나 쉰 경우 가운데 이보다 좋은 것이 하나도 없어, 한 칸이 받을 수 있는 가장 좋은 결과였습니다. 그래도 {cells}칸을 한꺼번에 보는 기준은 "
+                       "한 칸만 뛰어나서는 넘을 수 없고 여러 칸이 함께 뚜렷해야 넘습니다.")
+        elif p < 0.10:
+            why.append(f"이 칸만 따로 보면 우연으로 이만큼 나올 가능성이 낮은 편이지만, {cells}칸을 한꺼번에 보면 이 정도는 우연으로도 나올 수 있어 엄격한 기준은 넘지 못했습니다.")
+        else:
+            why.append("같은 달 수만큼 아무 때나 쉰 경우와 뚜렷이 구별되지 않았습니다.")
     if not a.get("halves_ok"):
         h = a.get("half_p") or [1, 1]
         side = "앞 절반과 뒤 절반 모두" if h[0] >= 0.5 and h[1] >= 0.5 else ("앞 절반" if h[0] >= 0.5 else "뒤 절반")
-        why.append(f"기간을 앞뒤로 나누면 {side}에서는 아무 때나 쉰 것보다 낫지 않았습니다.")
+        why.append(f"기간을 앞뒤로 나누면 {side}에서 아무 때나 쉰 것보다 낫다고 볼 수 없었습니다.")
     if not a.get("hold_ok"):
         why.append("쉬어 간 쪽의 위험 대비 수익이 그냥 계속 들고 있을 때보다 낮았습니다.")
-    return dict(tested=True, passed=bool(a.get("passed")), n=a["n"], first=a["first"], last=a["last"], out_share=a["out_share"],
+    # 연 수익률(쌓인 결과)과 위험 대비 수익(달마다 평균)이 서로 다른 쪽을 가리키면 화면에서 한 줄로 풀어 준다
+    mixed = (a["rule"]["cagr"] - a["hold"]["cagr"]) * (a["rule"]["sharpe"] - a["hold"]["sharpe"]) < 0
+    return dict(tested=True, passed=bool(a.get("passed")), n=a["n"], first=_next_month(a["first"]), last=_next_month(a["last"]), out_share=a["out_share"],
                 switches_per_year=a["switches_per_year"], shifts=a["shifts"], better=a["better"], chance_pct=round(p * 100, 1),
-                half_pct=[round(float(x) * 100) for x in (a.get("half_p") or [])],
+                half_pct=[int(float(x) * 100 + 0.5) for x in (a.get("half_p") or [])], mixed=bool(mixed),
                 rows=[dict(label="연 수익률", hold=a["hold"]["cagr"], rule=a["rule"]["cagr"], kind="pct"),
                       dict(label="가장 깊은 하락", hold=-a["hold"]["mdd"], rule=-a["rule"]["mdd"], kind="dd"),
                       dict(label="위험 대비 수익", hold=a["hold"]["sharpe"], rule=a["rule"]["sharpe"], kind="ratio")],
@@ -514,7 +527,7 @@ def _aside_view(a, cells):
 
 def legends_of(t):
     """gridlab/core/legends.py 결과를 화면용으로. 검증을 통과하지 못한 판정도 '참고만'으로 그대로 싣는다.
-    '검증됨'은 쉬어 가기 검증(2차)의 세 조건을 모두 넘은 칸에만 붙는다. 기준은 docs/legends_validation_v2.md."""
+    '검증 통과' 표시는 쉬어 가기 검증(2차)의 세 조건을 모두 넘은 칸에만 붙는다. 기준은 docs/legends_validation_v2.md."""
     L = _j("legends.json") or {}
     s = L.get(t)
     if not s: return None
@@ -534,12 +547,13 @@ def legends_of(t):
         x = {k: vv for k, vv in it.items() if k != "aside"}
         x["aside"] = _aside_view(it.get("aside"), cells)
         x["across"] = across.get(it["id"])
-        if v is None or v.get("p") is None: x["ret_note"] = None
+        if v is None: x["ret_note"] = None
+        elif v.get("p") is None: x["ret_note"] = "달 수가 적어 판정별 차이가 뚜렷한지 따질 수 없었습니다. 숫자는 참고로만 보세요."
         elif it.get("ret_ok"):
             x["ret_note"] = f"'좋음'이던 달의 다음 달 평균 수익률이 '나쁨'이던 달보다 {v['diff']}%p 높았고, 여러 칸을 함께 보는 기준도 넘었습니다."
         elif v.get("passed"):
             x["ret_note"] = (f"'좋음'이던 달의 다음 달 평균 수익률이 '나쁨'이던 달보다 {v['diff']}%p 높았습니다. 다만 여러 칸을 함께 보면 우연으로도 나올 수 있는 수준이라 "
-                             "'검증됨'으로 치지 않습니다.")
+                             "뚜렷하다고 치지 않습니다.")
         else:
             x["ret_note"] = "'좋음'이던 달의 다음 달 수익률이 '나쁨'이던 달보다 뚜렷하게 높지 않았습니다."
         items.append(x)
@@ -548,6 +562,12 @@ def legends_of(t):
     return dict(asof=s.get("asof"), items=rules, all=allv, synthetic=bool(s.get("synthetic")), leverage=s.get("leverage"),
                 good=sum(1 for v in vals if v == 1), bad=sum(1 for v in vals if v == -1), neutral=sum(1 for v in vals if v == 0),
                 validated=sum(1 for i in rules if i.get("validated")), cells=dict(tested=cells, passed=(sm.get("aside") or {}).get("passed") or 0))
+
+def _legends_safe(t):
+    """덧붙이는 칸 하나가 잘못돼도 종목 화면 전체가 멈추지 않게 한다(그 칸만 빠짐)."""
+    try: return legends_of(t)
+    except Exception as ex:
+        print("legends_of failed", t, repr(ex)[:200]); return None
 
 def publish_macro(asof):
     m = _j("macro_market.json")
@@ -631,7 +651,7 @@ def main():
                      next_top=nb or f"다음 분기급 고점 중앙 {q['top']['median_price']} ({q['top']['median_when']})")
         qp = q.get("p_bottom_in") or {}
         doc = dict(ticker=t, name=NAMES[t], asof=asof, price=sig(price), chg_1d=round((price / prev - 1) * 100, 1), lines=lines,
-                   quarterly=q, big=b, chart=chart(t, q, b), scorecard=scorecard(t), score=score_of(t), legends=legends_of(t), history=_history(t), disclaimer=DISCLAIMER)
+                   quarterly=q, big=b, chart=chart(t, q, b), scorecard=scorecard(t), score=score_of(t), legends=_legends_safe(t), history=_history(t), disclaimer=DISCLAIMER)
         if b:
             ps = {"neutral": b}
             for k, tag in (("optimistic", "_opt"), ("pessimistic", "_pes"), ("rule", "_rule")):

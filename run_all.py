@@ -110,7 +110,7 @@ def main():
         except SystemExit as e:
             note(f"  big frame failed, continuing without it: {e}")
             with open(os.path.join(os.environ["GRIDLAB_OUT"], "big_failed.txt"), "a") as fh: fh.write(f"SOXL: {e}\n")
-    for m in ("outlook", "score", "legends"):          # 실패해도 나머지는 발행한다(화면에 '자료 없음')
+    for m in ("outlook", "score", "legends"):          # 실패해도 나머지는 발행한다(화면에서는 그 칸이 빠진다)
         if m in steps:
             try: sh(m, log=f"{logs}/{m}.txt")
             except SystemExit as e: note(f"  {m} failed, continuing without it: {e}")

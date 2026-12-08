@@ -36,7 +36,9 @@
   - 최대 낙폭·연 수익률은 화면에 보여 주기만 하고 통과 판정에는 쓰지 않는다. (처음에는 최대 낙폭으로 판정하려 했으나, 아무 구조 없는 가짜 가격에서도
     '내린 뒤에 쉬는' 규칙은 낙폭이 저절로 줄어 통과가 지나치게 잦았다. 실제 자료를 보기 전에 가짜 자료 시험에서 확인하고 바꿨다.)
   종합 판정(2026-12-08 추가): 그 종목에 해당하는 규칙들의 (좋음 수 − 나쁨 수)가 +2 이상이면 좋음, −2 이하면 나쁨, 그 밖은 중립. 가중치·맞춤 없음.
-  1차 검증(다음 달 수익)의 '검증됨' 표시도 같은 10% 여러 칸 보정을 넘은 칸에만 붙인다(더 엄격해지는 쪽으로만 바꿈)."""
+  1차 검증(다음 달 수익)은 같은 10% 여러 칸 보정까지 넘은 칸만 '뚜렷함'으로 적는다(ret_ok). 화면 줄의 통과 표시는 2차 검증만 따른다.
+  2026-12-08 실제 결과를 본 뒤 고친 것(검증 계산과 무관, docs 8절에 적음): 오닐 줄의 '지금' 판정을 종목 날짜에 맞춤, 결과 파일을 한 번에 바꿔 쓰기,
+  실패했을 때 화면에 나가는 글."""
 import os, json
 import numpy as np, pandas as pd
 from .. import settings as S
@@ -318,7 +320,7 @@ def compute(t):
     else:
         m = market(); mm = m.reindex(dates, method="ffill")
         vv = mm["v"].values.astype(float); daily["oneil"] = vv
-        last = m.iloc[-1]
+        last = mm.iloc[-1]                             # 종목의 마지막 날짜에 맞춘 판정(종합 판정이 세는 값과 같게)
         if last["st"] == "up":
             txt = f"확인된 상승 · 최근 25거래일 분산일 {int(last['dd'])}개" + (" (압박받는 상승)" if 4 <= last["dd"] <= 5 else "")
         else:
@@ -369,7 +371,9 @@ def run():
     for t in cf.ORDER:
         if not os.path.exists(f"{S.DATA}/yf_{t}.csv"): continue
         try: out[t] = compute(t)
-        except Exception as ex: out[t] = dict(items=None, reason="계산 실패: " + repr(ex)[:80])
+        except Exception as ex:
+            print("legends failed", t, repr(ex)[:200])    # 자세한 까닭은 실행 기록에만
+            out[t] = dict(items=None, reason="이번 계산에서 판정을 만들지 못했습니다")
     finalize(out)
     cells = [it for t, v in out.items() if not t.startswith("_") and v.get("items") for it in v["items"]]
     A = lambda it: it.get("aside") or {}; V = lambda it: it.get("validation") or {}
@@ -380,7 +384,9 @@ def run():
                  raw10=sum(1 for it in cells if V(it).get("passed"))))
     try: market(); out["_market"] = dict(volume_since=_MKT.get("vol_since"))
     except Exception: pass
-    json.dump(out, open(os.path.join(S.OUT, "legends.json"), "w"), ensure_ascii=False, indent=1, default=float)
+    f = os.path.join(S.OUT, "legends.json")               # 쓰다 만 파일을 다음 단계가 읽지 않게 한 번에 바꿔 놓는다
+    with open(f + ".tmp", "w") as fh: json.dump(out, fh, ensure_ascii=False, indent=1, default=float)
+    os.replace(f + ".tmp", f)
     return out
 
 if __name__ == "__main__":

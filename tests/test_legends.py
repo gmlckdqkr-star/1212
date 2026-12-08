@@ -172,9 +172,9 @@ def test_finalize_marks_only_cells_passing_all_three():
 
 
 # ---------------- 화면용 변환(build_json.legends_of) ----------------
-def _cell(p, halves=(0.1, 0.2), bh=False, hold_ok=True, passed=False):
-    return dict(n=300, first="2000-01", last="2026-11", out_share=30.0, p=p, p_raw=p, shifts=272, better=int(round(p * 273)) - 1,
-                switches_per_year=1.2, rule=dict(sharpe=0.6, mdd=40.0, cagr=9.0), hold=dict(sharpe=0.5, mdd=55.0, cagr=10.0),
+def _cell(p, halves=(0.1, 0.2), bh=False, hold_ok=True, passed=False, rule_sharpe=0.6):
+    return dict(n=300, first="2000-01", last="2026-12", out_share=30.0, p=p, p_raw=p, shifts=272, better=int(round(p * 273)) - 1,
+                switches_per_year=1.2, rule=dict(sharpe=rule_sharpe, mdd=40.0, cagr=9.0), hold=dict(sharpe=0.5, mdd=55.0, cagr=10.0),
                 random_sharpe=0.4, half_p=list(halves), halves_ok=max(halves) < 0.5, hold_ok=hold_ok, bh=bh, passed=passed, reason=None)
 
 
@@ -192,13 +192,13 @@ def test_screen_view_says_why_each_cell_is_reference_only(tmp_path, monkeypatch)
     doc = dict(
         _summary=dict(aside=dict(tested=7, passed=1, bh=1, raw10=3)),
         AAA=dict(asof="2026-12-07", synthetic=False, leverage=1, items=[
-            _item("oneil", -1, _cell(0.40, halves=(0.6, 0.7), hold_ok=False)),
-            _item("faber", 1, _cell(0.03, halves=(0.1, 0.6))),
+            _item("oneil", -1, _cell(0.40, halves=(0.6, 0.7), hold_ok=False, rule_sharpe=0.4)),
+            _item("faber", 1, _cell(0.03, halves=(0.245, 0.6))),
             _item("dual", 0, _cell(0.004, bh=True, passed=True), validated=True),
             _item("turtle", 1, short),
             _item("all", 1, _cell(0.05))]),
         BBB=dict(asof="2026-12-07", synthetic=True, leverage=3, items=[
-            _item("faber", 1, _cell(0.20)), _item("dual", 1, _cell(0.30)), _item("turtle", None, short)]),
+            _item("faber", 1, _cell(1 / 273, halves=(0.004, 0.005))), _item("dual", 1, _cell(0.30)), _item("turtle", None, short)]),
         CCC=dict(items=None, reason="자료 없음"))
     json.dump(doc, open(tmp_path / "legends.json", "w"))
     v = bj.legends_of("AAA")
@@ -208,14 +208,20 @@ def test_screen_view_says_why_each_cell_is_reference_only(tmp_path, monkeypatch)
     o = by["oneil"]["aside"]                                                                 # 세 까닭이 모두 적힌다
     assert o["tested"] and not o["passed"] and len(o["why"]) == 3 and "앞 절반과 뒤 절반 모두" in o["why"][1]
     f = by["faber"]["aside"]                                                                 # 따로 보면 낮지만 여러 칸 기준은 못 넘음 + 뒤 절반
-    assert "7칸" in f["why"][0] and "뒤 절반" in f["why"][1] and len(f["why"]) == 2 and f["chance_pct"] == 3.0
+    assert "7칸" in f["why"][0] and "뒤 절반에서" in f["why"][1] and len(f["why"]) == 2 and f["chance_pct"] == 3.0
+    assert f["half_pct"] == [25, 60] and (f["first"], f["last"]) == ("2000-02", "2027-01")    # 반올림은 사사오입, 기간은 실제로 들고 있던 달
+    assert f["mixed"] and not o["mixed"]        # 연 수익률은 낮은데 위험 대비 수익은 높음 → 화면에서 한 줄로 풀어 줌
     d = by["dual"]["aside"]
     assert d["passed"] and d["why"] is None and by["dual"]["validated"]
-    assert by["turtle"]["aside"] == dict(tested=False, passed=False, n=40, why=["과거 기록이 짧거나 '나쁨'인 달이 적어 시험하지 못했습니다."])
+    assert by["turtle"]["aside"] == dict(tested=False, passed=False, n=40, why=["과거 기록이 짧거나, '나쁨'인 달이나 그렇지 않은 달이 너무 적어 시험하지 못했습니다."])
     rows = {r["label"]: r for r in f["rows"]}                                                # 하락은 음수로, 그대로 옮김
     assert rows["가장 깊은 하락"]["hold"] == -55.0 and rows["가장 깊은 하락"]["rule"] == -40.0 and rows["연 수익률"]["rule"] == 9.0
-    assert by["faber"]["across"] == dict(tested=2, low=1, passed=0) and by["dual"]["across"] == dict(tested=2, low=1, passed=1)
+    assert by["faber"]["across"] == dict(tested=2, low=2, passed=0) and by["dual"]["across"] == dict(tested=2, low=1, passed=1)
     assert by["turtle"]["across"] is None                                                    # 시험한 종목이 없으면 비움
     b = bj.legends_of("BBB")
     assert b["all"] is None and b["synthetic"] and [i["verdict"] for i in b["items"]] == [1, 1, None] and b["good"] == 2
+    bf = b["items"][0]["aside"]                 # 더 좋은 경우가 하나도 없었는데도 여러 칸 기준은 못 넘은 칸: 그 사정을 그대로 적는다
+    assert bf["better"] == 0 and "한 칸만 뛰어나서는 넘을 수 없고" in bf["why"][0] and len(bf["why"]) == 1 and bf["half_pct"] == [0, 1]
     assert bj.legends_of("CCC") == dict(items=None, reason="자료 없음") and bj.legends_of("ZZZ") is None
+    monkeypatch.setattr(bj, "legends_of", lambda t: 1 / 0)                                     # 이 칸이 잘못돼도 발행은 멈추지 않는다
+    assert bj._legends_safe("AAA") is None

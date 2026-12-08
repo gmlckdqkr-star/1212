@@ -1812,27 +1812,29 @@
     return h;
   }
 
-  /* 거인들의 판정: 이름난 투자자 네 사람의 규칙을 그대로 숫자로 옮긴 것(gridlab/core/legends.py).
-     '검증됨'은 미리 정한 '쉬어 가기' 검증(docs/legends_validation_v2.md)을 넘은 판정에만 붙고, 나머지는 '참고만'이다. */
+  /* 거인들의 판정: 이름난 투자자 네 사람의 규칙을 널리 알려진 형태로 단순하게 옮긴 것(gridlab/core/legends.py).
+     '검증 통과'는 미리 정한 '쉬어 가기' 검증(docs/legends_validation_v2.md)을 넘은 판정에만 붙고, 나머지는 '참고만'이다. */
   var LG_TONE = { 1: 'good', 0: 'mid', '-1': 'bad' };
-  function lgDD(v) {      /* 가장 깊은 하락: 99% 넘는 구간은 한 자리 더 보여 준다(레버리지 종목) */
+  function lgDD(v) {      /* 가장 깊은 하락: 95% 넘는 구간은 한 자리 더 보여 준다(레버리지 종목) */
     if (typeof v !== 'number') return '–';
     var a = Math.abs(v);
-    return a >= 99.9 ? '−99.9% 넘음' : '−' + (a >= 99 ? a.toFixed(1) : String(Math.round(a))) + '%';
+    return a >= 99.95 ? '−99.9% 넘음' : '−' + (a >= 95 ? a.toFixed(1) : String(Math.round(a))) + '%';
   }
   function lgCell(x, kind) {
     if (typeof x !== 'number') return '–';
     return kind === 'dd' ? lgDD(x) : kind === 'ratio' ? x.toFixed(2) : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(1) + '%';
   }
   function lgPct(x) { return typeof x !== 'number' ? '–' : x < 1 ? '1% 미만' : '약 ' + fmt(x) + '%'; }
-  function lgRow(it, extraCls) {
+  function lgRow(it, extraCls, proxy) {      /* proxy: 레버리지 종목이라 숫자가 기초지수 것임을 줄마다 밝힌다 */
     var v = typeof it.verdict === 'number' ? it.verdict : null;
     var tone = v == null ? 'none' : LG_TONE[String(v)];
-    var tag = v == null ? '' : ' ' + (it.validated ? badge('검증됨', 'good') : badge('참고만', 'mid'));
+    var tag = v == null ? '' : ' ' + (it.validated ? badge('검증 통과', 'good') : badge('참고만', 'mid'));
+    var tx = has(it.text) ? String(it.text).replace(/(^|[\s(·])-(?=\d)/g, '$1−') : '';
+    if (tx && proxy && v != null && !it.market && it.id !== 'all') tx = '기초지수 기준 · ' + tx;
     return '<li class="lgrow ' + (extraCls || '') + '"><span class="onedot ' + tone + '" aria-hidden="true"></span><div class="lgbody">' +
       '<p class="lghead"><b>' + esc(it.title || '') + '</b> <span class="muted small">' + esc(it.who || '') + '</span></p>' +
       '<p class="lgverd"><b class="lgv ' + tone + '">' + esc(it.label || '–') + '</b>' + tag + '</p>' +
-      (has(it.text) ? '<p class="small">' + esc(it.text) + '</p>' : '') + '</div></li>';
+      (tx ? '<p class="small">' + esc(tx) + '</p>' : '') + '</div></li>';
   }
   function lgAside(it) {      /* '나쁨'일 때 쉬었다면: 숫자 표 + 우연과 견준 순위 + 통과 못 한 까닭 */
     var a = isObj(it.aside) ? it.aside : null;
@@ -1845,11 +1847,13 @@
       { k: 'hold', h: '그냥 보유', cls: 'num', f: function (x, r) { return lgCell(x, r.kind); } },
       { k: 'rule', h: '쉬어 감', cls: 'num', f: function (x, r) { return lgCell(x, r.kind); } }
     ], a.rows, { cls: 'small ptable lgtab' }) || '';
+    if (a.mixed) h += '<p class="muted small">연 수익률은 오르내림이 다 쌓인 결과이고, 위험 대비 수익은 달마다의 평균 수익을 출렁임으로 나눈 값입니다. ' +
+      '출렁임이 아주 큰 종목은 쉬는 것만으로 쌓인 수익이 달라져 두 숫자가 서로 다른 쪽을 가리킬 수 있습니다. 통과 여부는 위험 대비 수익으로 봅니다.</p>';
     var hp = arr(a.half_pct);
     h += '<p class="small">같은 달 수만큼 아무 때나 쉰 ' + fmt(a.shifts) + '가지 가운데 <b>' + fmt(a.better) + '가지</b>가 이보다 위험 대비 수익이 좋았습니다' +
       '(우연으로 이만큼 나올 가능성 ' + lgPct(a.chance_pct) + ').' +
-      (hp.length === 2 ? ' 기간을 반으로 나눠 따로 보면 앞 절반 ' + lgPct(hp[0]) + ', 뒤 절반 ' + lgPct(hp[1]) + '.' : '') + '</p>';
-    h += a.passed ? '<p class="small"><b>검증됨</b> · 미리 정한 세 조건을 모두 넘었습니다.</p>'
+      (hp.length === 2 ? ' 기간을 반으로 나눠 따로 보면 우연으로 나올 가능성은 앞 절반 ' + lgPct(hp[0]) + ', 뒤 절반 ' + lgPct(hp[1]) + '입니다(둘 다 50%보다 낮아야 통과).' : '') + '</p>';
+    h += a.passed ? '<p class="small"><b>검증 통과</b> · 미리 정한 세 조건을 모두 넘었습니다. 달마다 다시 시험하므로 우연히 넘은 것일 수 있고, ‘좋음’일 때 오른다는 뜻은 아닙니다.</p>'
       : '<p class="small"><b>참고만인 까닭</b> · ' + esc(arr(a.why).join(' ')) + '</p>';
     var ac = isObj(it.across) ? it.across : null;
     if (ac && ac.tested > 1) {
@@ -1864,12 +1868,16 @@
     if (!items.length) return '<p class="muted">' + esc(has(lg.reason) ? lg.reason : '자료 없음') + '</p>';
     var all = isObj(lg.all) && typeof lg.all.verdict === 'number' ? lg.all : null;
     var nOk = items.filter(function (it) { return it.validated; }).length + (all && all.validated ? 1 : 0);
-    var h = '<ul class="plain lglist">' + (all ? lgRow(all, 'lgall') : '') + items.map(function (it) { return lgRow(it); }).join('') + '</ul>';
-    h += nOk ? '<p class="small">‘검증됨’은 과거에 그 판정이 ‘나쁨’일 때 쉬었다면 위험 대비 수익이 뚜렷이 좋았던 판정입니다. ‘참고만’은 그 기준을 넘지 못한 판정입니다.</p>'
+    var h = '<ul class="plain lglist">' + (all ? lgRow(all, 'lgall') : '') + items.map(function (it) { return lgRow(it, '', !!lg.synthetic); }).join('') + '</ul>';
+    h += nOk ? '<p class="small">‘검증 통과’는 과거에 그 판정이 ‘나쁨’일 때 쉬었다면, 아무 때나 쉰 것보다 위험 대비 수익이 뚜렷이 좋았고 계속 들고 있을 때보다 낮지 않았다는 뜻입니다. ' +
+      '‘좋음’일 때 오른다는 뜻이 아니고, 달마다 다시 시험하므로 우연히 넘은 것일 수도 있습니다. <b>사고팔 근거가 아니라 참고로만 보세요.</b></p>'
       : '<p class="small lgnone"><b>과거 검증의 엄격한 기준을 넘은 판정은 없습니다.</b> 사고팔 근거가 아니라 참고로만 보세요.</p>';
     if (SIMPLE) return h;
-    var pc = function (x) { return typeof x === 'number' ? sgnM(x) + '%' : '–'; };
-    var body = (all ? [all] : []).concat(items).map(function (it) {
+    var pc = function (x) { return lgCell(x, 'pct'); };
+    var body = '<p class="muted small">아래 숫자는 긴 과거를 보려고, 종목이 상장되기 전 기간을 기초지수나 비슷한 자산으로 이어 붙인 가격 흐름으로 계산했습니다' +
+      (lg.synthetic ? '(레버리지 ETF는 기초지수의 하루 수익률에 배수를 곱해 만든 흐름)' : '') + '. 그때 이 종목을 실제로 살 수 있었다는 뜻은 아닙니다. ' +
+      '규칙마다 필요한 과거 길이가 달라 시작 달이 조금씩 다르고, 그래서 ‘그냥 보유’ 숫자도 규칙마다 조금 다릅니다.</p>';
+    body += (all ? [all] : []).concat(items).map(function (it) {
       var va = isObj(it.validation) ? it.validation : null;
       var t = '<div class="lgcard"><h4>' + esc(it.title || '') + ' <span class="muted small">' + esc(it.who || '') + '</span></h4>' +
         (has(it.desc) ? '<p class="small">' + esc(it.desc) + '</p>' : '');
@@ -1894,12 +1902,13 @@
     body += '<p class="muted small"><b>검증 방법.</b> 매달 마지막 거래일의 판정이 ‘나쁨’이면 다음 한 달은 단기국채로 쉬고, 아니면 그 종목을 들고 있었다고 놓습니다' +
       '(판정 다음 날 갈아타고, 갈아탈 때마다 비용 0.2%). 쉰 달 수는 같고 시점만 어긋나게 한 경우들과 위험 대비 수익(달마다 국채를 뺀 수익의 평균 ÷ 출렁임)을 견줍니다. ' +
       '그 가운데 이보다 좋았던 경우가 적을수록 우연이 아닐 가능성이 큽니다. ' +
-      '‘검증됨’ 조건은 결과를 보기 전에 정했습니다: ① 시험한 ' + (has(cells.tested) ? fmt(cells.tested) : '모든 ') + '칸을 한꺼번에 놓고도 우연으로 보기 어려울 것, ' +
+      '‘검증 통과’ 조건은 결과를 보기 전에 정했습니다: ① 시험한 ' + (has(cells.tested) ? fmt(cells.tested) : '모든 ') + '칸을 한꺼번에 놓고도 우연으로 보기 어려울 것, ' +
       '② 기간을 앞뒤 절반으로 나눠도 양쪽에서 나을 것, ③ 그냥 들고 있을 때보다 위험 대비 수익이 낮지 않을 것. ' +
-      '규칙의 숫자를 과거에 맞춰 고치면 통과는 시킬 수 있지만 앞으로는 맞지 않으므로 그렇게 하지 않았습니다. 검증은 달마다 새 자료로 다시 합니다. ' +
-      '세금과 환전 비용은 넣지 않았습니다.' + (lg.synthetic ? ' 레버리지 ETF는 기초지수로 만든 비슷한 가격 흐름으로 계산했습니다.' : '') + '</p>';
+      '①은 한 칸만 뛰어나서는 넘을 수 없고, 여러 칸이 함께 뚜렷해야 넘을 수 있는 기준입니다. ' +
+      '규칙의 숫자를 과거에 맞춰 고치면 통과는 시킬 수 있지만 앞으로는 맞지 않으므로 그렇게 하지 않았습니다. 검증은 새 자료가 쌓이면 같은 기준으로 다시 합니다' +
+      '(다 지난 달만 쓰므로 대개 한 달에 한 번 바뀝니다). 세금과 환전 비용은 넣지 않았습니다.</p>';
     h += details('lgval', '규칙 설명과 과거 검증', body);
-    h += '<p class="muted small">이름난 투자자들이 알려 준 규칙을 그대로 숫자로 옮긴 것입니다. 그 사람들이 지금 이 종목을 이렇게 본다는 뜻은 아닙니다. ' +
+    h += '<p class="muted small">이름난 투자자들이 알려 준 규칙을 널리 알려진 형태로 단순하게 옮긴 것입니다. 그 사람들이 지금 이 종목을 이렇게 본다는 뜻은 아닙니다. ' +
       '오닐은 S&P500 지수, 나머지는 이 종목의 기초지수(배당 포함) 기준입니다.</p>';
     return h;
   }
