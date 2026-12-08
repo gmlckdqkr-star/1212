@@ -24,7 +24,9 @@ YAHOO = ETFS + [x for x in ["^SOX", "^NDX", "^GSPC", "QQQ", "SPY", "GLD", "EFA",
 FRED = ["GDP", "NCBEILQ027S", "BAMLH0A0HYM2", "BAA10Y", "DGS10", "T10Y2Y", "T10Y3M", "DGS2", "DFII10", "DFEDTARU", "MORTGAGE30US", "USREC",
         "UNRATE", "NFCI", "A191RL1Q225SBEA", "GDPNOW", "INDPRO", "RSAFS", "CFNAI", "UMCSENT", "CPIAUCSL", "CPILFESL", "PCEPI", "PCEPILFE",
         "T10YIE", "DCOILWTICO", "PAYEMS", "ICSA", "JTSJOL", "SAHMREALTIME", "M2SL", "WM2NS", "WALCL", "WRESBAL", "RRPONTSYD", "WTREGEN",
-        "STLFSI4", "DRTSCILM", "DTWEXBGS", "BAA", "GS10", "DEXUSEU", "DEXJPUS", "DEXCHUS", "DEXKOUS", "DEXUSUK", "DTB3"]
+        "STLFSI4", "DRTSCILM", "DTWEXBGS", "BAA", "GS10", "DEXUSEU", "DEXJPUS", "DEXCHUS", "DEXKOUS", "DEXUSUK", "DTB3",
+        # 2026-12-08: 주택착공·건축허가, ISM 대신 필라델피아 연준 제조업지수, 기간을 늘리기 위한 옛 계열(유가 월평균 1946~, 기준금리 목표 1982~2008, 소매판매 1947~2001)
+        "HOUST", "PERMIT", "GACDFSA066MSFRBPHI", "WTISPLC", "DFEDTAR", "RETAIL"]
 COMPANIES = _yaml.safe_load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "config", "companies.yaml"), encoding="utf-8")) or {}
 YAHOO += [x for x in COMPANIES if x not in YAHOO]
 # SEC는 자동 요청에 프로그램 이름을 요구한다. 개인 연락처는 넣지 않는다(2026-12 GitHub 실행기에서 이 이름으로 200 확인).
@@ -175,8 +177,16 @@ def fetch_bis(d, st):
 def fetch_cnn(d, st):
     # 정상 응답일 때만 쓴다. 막히면 우회하지 않고 자체 계산판을 쓴다.
     try:
-        r = _get("https://production.dataviz.cnn.io/index/fearandgreed/graphdata", headers=UA_BROWSER, tries=2)
-        j = r.json(); assert "fear_and_greed" in j
+        # 시작일을 주면 그날부터의 과거를 준다. 2026-12-08 확인: 2021-01-01은 되고 2020년 이전은 빈 응답 → 되는 가장 이른 날부터 차례로 시도.
+        j = None
+        for st_ in ("/2020-07-01", "/2020-10-01", "/2021-01-01", ""):
+            try:
+                r = _get("https://production.dataviz.cnn.io/index/fearandgreed/graphdata" + st_, headers=UA_BROWSER, tries=1 if st_ else 2)
+                j = r.json(); assert "fear_and_greed" in j
+                break
+            except Exception:
+                j = None
+        if j is None: raise RuntimeError("no data")
         json.dump(j, open(os.path.join(d, "cnn_fg.json"), "w")); st.ok("cnn_fg", j["fear_and_greed"].get("timestamp", "")[:10])
     except Exception as e:
         st.fail("cnn_fg", e)

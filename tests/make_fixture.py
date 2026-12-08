@@ -22,7 +22,10 @@ def make(d, ref_data=None, end="2026-12-04", seed=0):
             "RRPONTSYD": ("2003-02-07", "B", 50, 5), "WTREGEN": ("2002-12-18", "W-WED", 5e5, 1e4), "STLFSI4": ("1993-12-31", "W-FRI", 0, 0.1),
             "DRTSCILM": ("1990-04-01", "QS", 5, 5), "DTWEXBGS": ("2006-01-02", "B", 100, 0.3), "DEXUSEU": ("1999-01-04", "B", 1.1, 0.005),
             "DEXJPUS": ("1971-01-04", "B", 150, 0.5), "DEXCHUS": ("1981-01-02", "B", 7, 0.01), "DEXKOUS": ("1981-04-13", "B", 1200, 3),
-            "DEXUSUK": ("1971-01-04", "B", 1.3, 0.005), "DTB3": ("1954-01-04", "B", 3, 0.02)}
+            "DEXUSUK": ("1971-01-04", "B", 1.3, 0.005), "DTB3": ("1954-01-04", "B", 3, 0.02),
+            "HOUST": ("1959-01-01", "MS", 1400, 40), "PERMIT": ("1960-01-01", "MS", 1400, 40), "GACDFSA066MSFRBPHI": ("1968-05-01", "MS", 5, 6),
+            "WTISPLC": ("1946-01-01", "MS", 20, 0.8), "DFEDTAR": ("1982-09-27", "B", 6, 0.01), "RETAIL": ("1947-01-01", "MS", 1e4, 200, 300),
+            "BAA": ("1919-01-01", "MS", 7, 0.1), "GS10": ("1953-04-01", "MS", 5, 0.1)}
     for k, v in spec.items(): fred(k, *v)
     # USREC: 0/1 with a few recessions
     idx = pd.date_range("1854-12-01", end - pd.DateOffset(months=1), freq="MS"); r = np.zeros(len(idx))

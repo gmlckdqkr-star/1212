@@ -23,6 +23,34 @@ def _netliq():
     rr = r.reindex(df.index.union(r.index)).ffill().reindex(df.index) / 1000.0
     return (df["w"] - df["t"] - rr.fillna(0)).dropna()
 
+def _old(e):
+    """옛 계열: FRED 번호 하나, 또는 'A-B'(두 계열의 차)."""
+    if "-" in e:
+        a, b = e.split("-"); x, y = fred(a), fred(b)
+        return None if x is None or y is None else (x - y).dropna()
+    return fred(e)
+
+def _extend(raw, it):
+    """기간 늘리기(실제 자료끼리만): 같은 뜻의 옛 계열을 지금 계열 앞에 잇는다.
+    concat = 단위가 같아 그대로 잇기, ratio = 겹치는 기간의 월평균 비율(중앙값)로 수준을 맞춰 잇기(상관 0.98 미만이면 잇지 않음)."""
+    e = it.get("ext")
+    if not e or raw is None or len(raw) < 3: return raw, None
+    old = _old(e["id"])
+    if old is None or len(old) < 24: return raw, None
+    old = old[old.index < raw.index[0]] if e.get("how") == "concat" else old
+    info = dict(src=e.get("name", e["id"]))
+    if e.get("how") == "ratio":
+        n = raw.resample("ME").mean(); o = old.resample("ME").mean()
+        both = pd.DataFrame({"n": n, "o": o}).dropna()
+        if len(both) < 60: return raw, None
+        k = float((both["n"] / both["o"]).median()); c = float(both["n"].corr(both["o"]))
+        if c < 0.98: return raw, None
+        old = old[old.index < raw.index[0]] * k
+        info.update(overlap=int(len(both)), corr=round(c, 3))
+    if len(old) < 12: return raw, None
+    info["since"] = int(old.index[0].year); info["joined"] = raw.index[0].strftime("%Y-%m")
+    return pd.concat([old, raw]).sort_index(), info
+
 def _ref(d, freq):
     d = pd.Timestamp(d)
     if freq == "Q": return f"{d.year}년 {(d.month - 1) // 3 + 1}분기"
@@ -37,8 +65,12 @@ def items():
         rows = []
         for it in g["items"]:
             try:
-                s = _netliq() if it.get("derived") else _transform(fred(it["id"]), it)
+                raw = None if it.get("derived") else fred(it["id"])
+                ext, xinfo = _extend(raw, it)
+                s = _netliq() if it.get("derived") else _transform(raw, it)
                 if s is None or len(s) < 3: rows.append(dict(id=it["id"], name=it["name"], missing=True)); continue
+                sx = s if xinfo is None else _transform(ext, it)          # 긴 계열: 백분위와 '전체' 차트에만 쓴다
+                if xinfo is not None and (sx is None or len(sx) <= len(s)): sx, xinfo = s, None
                 v = float(s.iloc[-1]); prev = float(s.iloc[-2])
                 d = s.diff().dropna(); z = float((v - prev) / d.std()) if len(d) > 10 and d.std() > 0 else 0.0
                 k = 3 if it["freq"] in ("M", "Q") else (4 if it["freq"] == "W" else 21)
@@ -50,10 +82,21 @@ def items():
                     yoy = None if len(s) <= per else round(v - float(s.iloc[-1 - per]), 2)
                 elif it["freq"] == "D":
                     y1 = s.loc[: s.index[-1] - pd.DateOffset(years=1)]; yoy = None if len(y1) == 0 else round(v - float(y1.iloc[-1]), 2)
+                if xinfo is None:
+                    pc = pctile(s, v); pack = _series_pack(s); pfrom = str(s.index[0].year)
+                else:          # 일별 자료와 옛 월간 자료가 섞이면 일별이 백분위를 독차지하므로, 백분위·전체 차트는 월말 값으로 본다
+                    mx = sx.resample("ME").last().dropna()
+                    pc = pctile(mx, v); pack = _series_pack(s); pfrom = str(sx.index[0].year)
+                    pack["all"] = L.series_pack(pd.concat([mx.iloc[:-1], s.iloc[-1:]]) if s.index[-1] > mx.index[-1] else mx)["all"]
                 row = dict(id=it["id"], name=it["name"], value=round(v, 2), unit=it["unit"], prev=round(prev, 2), change=round(v - prev, 2),
-                           change_1y=yoy, pctile=None if pctile(s, v) is None else int(round(pctile(s, v))), pctile_from=str(s.index[0].year),
+                           change_1y=yoy, pctile=None if pc is None else int(round(pc)), pctile_from=pfrom,
                            direction=dirn, ref_period=_ref(s.index[-1], it["freq"]), obs_date=s.index[-1].strftime("%Y-%m-%d"), z=round(z, 2),
-                           series=_series_pack(s))
+                           series=pack)
+                notes = [it["note"]] if it.get("note") else []
+                if xinfo is not None:
+                    notes.append(f"{xinfo['joined'][:4]}년 이전 자료는 {xinfo['src']}입니다({xinfo['since']}년부터 이어 붙임). 백분위는 이어 붙인 전체 기간의 월말 값으로 계산합니다."
+                                 + (f" 겹치는 {xinfo['overlap']}개월에서 두 자료는 거의 같게 움직였습니다(상관 {xinfo['corr']:.3f})." if "corr" in xinfo else ""))
+                if notes: row["note"] = " ".join(notes)
                 rows.append(row); flat[it["id"]] = (row, s, it)
             except Exception as e:
                 rows.append(dict(id=it["id"], name=it["name"], missing=True, error=type(e).__name__))
