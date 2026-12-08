@@ -2206,28 +2206,33 @@
     var yrs = typeof o.n_days === 'number' ? Math.round(o.n_days / 252 * 10) / 10 : null;
     return '<ul class="plain">' +
       '<li>견준 기간: 상장 뒤 ' + (yrs !== null ? '약 ' + fmt(yrs) + '년' : '') + ' (' + esc(o.start || '') + '부터)</li>' +
-      '<li>주간 수익률 상관 ' + fmt(o.corr_w) + ' (1에 가까울수록 같이 움직임)</li>' +
+      corrLine(o) +
       '<li>연 오차 약 ' + fmt(o.te_ann) + '%p</li>' +
       '<li>같은 기간 수익: 실제 ' + sgn(o.cum_actual) + '%, 연결한 자료 ' + sgn(o.cum_synth) + '%</li>' +
       '<li>연 변동성: 실제 ' + fmt(o.vol_actual) + '%, 연결한 자료 ' + fmt(o.vol_synth) + '%</li></ul>';
   }
+  /* 현지 지수를 달러로 바꿔 이은 자료는 날짜가 하루 가까이 어긋나서 주간이 아니라 월간 상관으로 잰다(corr_m) */
+  function corrLine(o) {
+    return typeof o.corr_m === 'number' ? '<li>월간 수익률 상관 ' + fmt(o.corr_m) + ' (1에 가까울수록 같이 움직임)</li>'
+      : '<li>주간 수익률 상관 ' + fmt(o.corr_w) + ' (1에 가까울수록 같이 움직임)</li>';
+  }
   /* 같은(비슷한) 지수를 따르는 긴 이력의 ETF로 연결한 종목: 조용한 한 줄 + 접힌 비교 */
   function linkText(hh) {
     var o = isObj(hh.overlap) ? hh.overlap : null;
-    var weak = !!o && ((typeof o.corr_w === 'number' && o.corr_w < 0.95) || (typeof o.cum_actual === 'number' && typeof o.cum_synth === 'number' && Math.abs(o.cum_actual - o.cum_synth) > 30));
+    var weak = !!o && ((typeof o.corr_w === 'number' && o.corr_w < 0.95) || (typeof o.corr_m === 'number' && o.corr_m < 0.95) || (typeof o.cum_actual === 'number' && typeof o.cum_synth === 'number' && Math.abs(o.cum_actual - o.cum_synth) > 30));
     return 'ⓘ 상장' + (has(hh.listed) ? '(' + esc(String(hh.listed).slice(0, 7)) + ')' : '') + ' 전 기간은 ' + esc(hh.parts || hh.link) + '로 연결했습니다.' +
       (weak ? ' 겹치는 기간에 차이가 있었으니 상장 전 기간은 참고로만 보세요.' : '') +
       (o ? '<details class="synthd"><summary>실제와 얼마나 비슷했나</summary>' + overlapList(o) + '</details>' : '');
   }
   function synthText(hh) {
     var o = isObj(hh.overlap) ? hh.overlap : null;
-    var weak = !!o && ((typeof o.corr_w === 'number' && o.corr_w < 0.85) || (typeof o.cum_actual === 'number' && typeof o.cum_synth === 'number' && Math.abs(o.cum_actual - o.cum_synth) > 30));
+    var weak = !!o && ((typeof o.corr_w === 'number' && o.corr_w < 0.85) || (typeof o.corr_m === 'number' && o.corr_m < 0.90) || (typeof o.cum_actual === 'number' && typeof o.cum_synth === 'number' && Math.abs(o.cum_actual - o.cum_synth) > 30));
     var yrs = o && typeof o.n_days === 'number' ? Math.round(o.n_days / 252 * 10) / 10 : null;
     return '상장' + (has(hh.listed) ? '(' + esc(String(hh.listed).slice(0, 7)) + ')' : '') + ' 전 기간은 ' + esc(hh.parts || '다른 자료') + '의 실제 수익률로 이어 붙였습니다(' + esc(hh.since) + '년부터). ' +
       (weak ? '겹치는 기간에 실제와 차이가 컸습니다. 상장 전 기간은 대략적인 참고로만 보세요.' : '실제와 똑같지 않으니 숫자보다 범위를 보세요.') +
       (o ? '<details class="synthd"><summary>실제와 얼마나 비슷했나</summary><ul class="plain">' +
         '<li>견준 기간: 상장 뒤 ' + (yrs !== null ? '약 ' + fmt(yrs) + '년' : '') + ' (' + esc(o.start || '') + '부터)</li>' +
-        '<li>주간 수익률 상관 ' + fmt(o.corr_w) + ' (1에 가까울수록 같이 움직임)</li>' +
+        corrLine(o) +
         '<li>연 오차 약 ' + fmt(o.te_ann) + '%p</li>' +
         '<li>같은 기간 수익: 실제 ' + sgn(o.cum_actual) + '%, 합성 ' + sgn(o.cum_synth) + '%</li>' +
         '<li>연 변동성: 실제 ' + fmt(o.vol_actual) + '%, 합성 ' + fmt(o.vol_synth) + '%</li></ul></details>' : '');

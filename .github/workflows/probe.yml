@@ -7,19 +7,88 @@ permissions:
   contents: write
 concurrency: { group: probe, cancel-in-progress: true }
 jobs:
-  probe:
+  score:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: '3.11' }
-      - run: pip install -q numpy pandas requests yfinance
-      - { name: ctry1b, run: python probe/p_ctry1b.py, timeout-minutes: 15, continue-on-error: true }
+        with: { python-version: '3.11', cache: 'pip' }
+      - run: pip install -q -r requirements.txt
+      - { name: fetch, run: 'python -m gridlab.data.fetch data_raw yahoo,fred', timeout-minutes: 20, continue-on-error: true }
+      - { name: ctry2, run: 'python probe/p_ctry2.py 2>&1 | tail -30', timeout-minutes: 45, continue-on-error: true }
+      - name: commit result
+        if: always()
+        run: |
+          cp -f data_raw/_status.json probe/res_ctry2_status.json 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add probe/res_*.json || true
+          git commit -m "probe result [skip ci]" && git pull --rebase -q && git push
+  full:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11', cache: 'pip' }
+      - run: pip install -q -r requirements.txt
+      - id: d
+        run: echo "week=$(date +%G-W%V)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        with: { path: data_raw, key: 'raw-probe-${{ github.run_id }}', restore-keys: 'raw-' }
+      - id: bt
+        uses: actions/cache/restore@v4
+        with:
+          key: 'bt-${{ steps.d.outputs.week }}-v2'
+          path: |
+            work/bt_*
+            work/btarr_*
+            work/analog_*
+            work/backtest_*
+            work/calibration.json
+      - { name: fetch, run: 'python -m gridlab.data.fetch data_raw', timeout-minutes: 25, continue-on-error: true }
+      - name: compute
+        id: run
+        timeout-minutes: 80
+        continue-on-error: true
+        env: { GRIDLAB_SITE_DATA: work/site_new }
+        run: |
+          mkdir -p work/site_new && cp -f site/data/*.json work/site_new/ 2>/dev/null || true
+          python run_all.py --no-fetch --paths 200000 --jobs 4 ${{ steps.bt.outputs.cache-hit == 'true' && '--skip-backtest' || '' }} 2>&1 | tail -60
+      - name: checks
+        id: chk
+        continue-on-error: true
+        run: python -m gridlab.publish.checks work/site_new site/data 2>&1 | tail -40 | tee work/checks_out.txt
+      - name: summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os, glob
+          out = dict(run="${{ steps.run.outcome }}", checks="${{ steps.chk.outcome }}", bt_cache="${{ steps.bt.outputs.cache-hit }}")
+          for f in ("work/logs/progress.txt", "work/checks_out.txt", "work/big_failed.txt", "work/ticker_failed.txt"):
+              out[os.path.basename(f)] = open(f).read()[-3000:] if os.path.exists(f) else None
+          keep = {}
+          for t in ["EWJ", "MCHI", "INDA", "VGK", "EWY", "EWT", "IWM", "VEA", "SOXL", "VOO"]:
+              for d, tag in (("site/data", "before"), ("work/site_new", "after")):
+                  try:
+                      j = json.load(open(f"{d}/t_{t}.json")); q = j.get("quarterly") or {}; b = j.get("big") or {}; s = j.get("score") or {}
+                      keep.setdefault(t, {})[tag] = dict(asof=j.get("asof"), price=j.get("price"), history=j.get("history"), lines=j.get("lines"),
+                          q={k: q.get(k) for k in ("phase", "p_bottom", "p_top", "bottom_prob", "top_prob", "state") if k in q}, q_keys=list(q.keys())[:40],
+                          big={k: b.get(k) for k in ("phase", "p_bottom", "p_top") if k in b}, big_keys=list(b.keys())[:40],
+                          score={k: s.get(k) for k in ("score", "pct", "parts", "validated", "text")}, val={k: (s.get("validation") or {}).get(k) for k in ("passed", "n", "first", "last", "diff_low_high", "p", "spearman")})
+                  except Exception as e:
+                      keep.setdefault(t, {})[tag] = repr(e)[:100]
+          out["tickers"] = keep
+          try: out["tickers_json_after"] = [{k: r.get(k) for k in ("ticker", "score", "score_ok", "synth", "short_years", "q_phase", "big_phase", "p_bottom", "p_top")} for r in json.load(open("work/site_new/tickers.json"))["tickers"]]
+          except Exception as e: out["tickers_json_after"] = repr(e)[:100]
+          os.makedirs("probe", exist_ok=True); json.dump(out, open("probe/res_full.json", "w"), ensure_ascii=False, indent=1, default=str)
+          PY
+          mkdir -p probe/full_site && cp -f work/site_new/t_EWJ.json work/site_new/t_MCHI.json work/site_new/t_INDA.json work/site_new/t_VGK.json work/site_new/t_EWY.json work/site_new/t_EWT.json work/site_new/tickers.json probe/full_site/ 2>/dev/null || true
       - name: commit result
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add probe/res_*.json || true
-          git commit -m "probe result [skip ci]" && git pull --rebase -q && git push
+          git add probe/res_*.json probe/full_site || true
+          git commit -m "probe result (full) [skip ci]" && git pull --rebase -q && git push

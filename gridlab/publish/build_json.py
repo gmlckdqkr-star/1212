@@ -147,14 +147,24 @@ def _history(t):
         for c in ch:                              # 가장 옛 자료까지 이어진 길이
             try: z = _raw(c[0]); e = z if z.index[0] < e.index[0] else e
             except Exception: pass
-        yrs = (S.ASOF - e.index[0]).days / 365.25
-        out = dict(since=int(e.index[0].year), years=int(yrs), short=bool(yrs < 15))
+        first = e.index[0]
+        pi = (_j("pre_info.json") or {}).get(t) or []           # 실제로 이어 붙인 구간(gridlib이 적어 둠). 달러로 바꾼 지수는 환율 자료가 있는 날부터만 쓰인다
+        if pi and any(x.get("fx") or x.get("overlap") for x in pi):
+            first = min(pd.Timestamp(x["start"]) for x in pi)
+        yrs = (S.ASOF - first).days / 365.25
+        out = dict(since=int(first.year), years=int(yrs), short=bool(yrs < 15))
+        def near():
+            """가장 가까운(바로 앞) 이은 자료가 겹치는 기간에 실제와 얼마나 같았나."""
+            c = ch[0]
+            if c[3] or c[1] == "match":                          # 달러로 바꾼 현지 지수: 날짜가 어긋나므로 월간으로 잰 값
+                return next((x.get("overlap") for x in pi if x.get("src") == c[0]), None)
+            return _overlap(tr(own), pre_returns(_raw(c[0]), c[1], c[2]))
         if v.get("link"):
             out.update(linked(own))
         elif ch and (S.ASOF - own.index[0]).days / 365.25 < 15:          # 자기 자료가 짧아 대부분이 이어 붙인 자료인 종목
-            z = _raw(ch[0][0])
-            out.update(synthetic=True, listed=str(own.index[0].date()), parts=v.get("pre_name", ch[0][0]),
-                       overlap=_overlap(tr(own), pre_returns(z, ch[0][1], ch[0][2])))
+            out.update(synthetic=True, listed=str(own.index[0].date()), parts=v.get("pre_name", ch[0][0]), overlap=near())
+        elif ch and v.get("pre_name"):                                   # 자기 자료도 길지만 그 앞을 다른 자료로 이은 종목: 조용한 한 줄로 알림
+            out.update(link=ch[0][0], listed=str(own.index[0].date()), parts=v["pre_name"], overlap=near())
         return out
     except Exception:
         return None

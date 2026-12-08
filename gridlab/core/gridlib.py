@@ -34,15 +34,62 @@ def _frame(r, intr):
     return out.dropna(subset=["r"])
 
 def pre_chain(v):
-    """설정의 pre를 [(티커, 연 가산율, 방식)] 목록으로. 방식 "tr" = 배당 포함 수익률(쌍둥이 ETF), "px" = 가격 수익률 + 연 가산율."""
+    """설정의 pre를 [(티커, 연 가산율, 방식, 환율)] 목록으로. 방식 "tr" = 배당 포함 수익률(쌍둥이 ETF), "px" = 가격 수익률 + 연 가산율.
+    연 가산율이 "match"면 겹치는 기간에 바로 뒤 자료와 연평균 수익률이 같아지는 값을 쓴다(match_add).
+    환율 = FRED 계열 이름(달러당 현지 통화). 있으면 현지 통화 지수를 달러로 바꿔서 쓴다."""
     p = v.get("pre") if isinstance(v, dict) else None
     if not p: return []
     if isinstance(p[0], str): p = [p]
-    return [(str(c[0]), float(c[1]) if len(c) > 1 else 0.0, str(c[2]) if len(c) > 2 else "px") for c in p]
+    return [(str(c[0]), ("match" if len(c) > 1 and c[1] == "match" else float(c[1]) if len(c) > 1 else 0.0), str(c[2]) if len(c) > 2 else "px",
+             str(c[3]) if len(c) > 3 and c[3] else None) for c in p]
 
 def pre_returns(df, add, mode):
     col = "Adj Close" if mode == "tr" and "Adj Close" in df.columns else "Close"
     return df[col].pct_change() + float(add) / 252
+
+MATCH_CAP = 0.03
+def fx_series(sid):
+    """FRED 환율 일별 계열(달러당 현지 통화). 파일이 없으면 None."""
+    f = f"{DATA}/fred_{sid}.csv"
+    if not os.path.exists(f): return None
+    x = pd.read_csv(f)
+    s = pd.Series(pd.to_numeric(x["value"], errors="coerce").values, index=pd.to_datetime(x["date"])).dropna()
+    return s[s > 0].sort_index().loc[:ASOF]
+
+def pre_level(df, mode, fx=None):
+    """이을 자료의 가격 계열. fx(달러당 현지 통화)가 있으면 그날(없으면 직전 고시일) 환율로 나눠 달러 기준으로 바꾼다. 환율 자료가 없으면 None."""
+    col = "Adj Close" if mode == "tr" and "Adj Close" in df.columns else "Close"
+    c = df[col].dropna(); c = c[c > 0]
+    if fx:
+        f = fx_series(fx)
+        if f is None or not len(f): return None
+        c = (c / f.reindex(c.index.union(f.index)).ffill().reindex(c.index)).dropna()
+    return c
+
+def _month_logs(a, b):
+    """두 일별 수익률 계열(달력이 달라도 됨)을 겹치는 기간의 월말 로그 수준으로 맞춘다. 끝나지 않은 마지막 달은 뺀다."""
+    A = np.log1p(a.dropna()).cumsum(); B = np.log1p(b.dropna()).cumsum()
+    if not len(A) or not len(B): return pd.DataFrame({"a": [], "b": []})
+    st = max(A.index[0], B.index[0]); en = min(A.index[-1], B.index[-1]); A = A.loc[st:en]; B = B.loc[st:en]
+    me = lambda x: x.groupby([x.index.year, x.index.month]).last()
+    return pd.concat([me(A), me(B)], axis=1, keys=["a", "b"]).dropna().iloc[:-1]
+
+def match_add(newer_r, proxy_r, cap=MATCH_CAP):
+    """겹치는 기간(월말 기준)에 이을 자료의 연평균 로그 수익률이 바로 뒤 자료와 같아지게 하는 연 보정. ±cap으로 자른다. 겹침이 3년 미만이면 0."""
+    m = _month_logs(newer_r, proxy_r)
+    if len(m) < 37: return 0.0
+    yrs = (len(m) - 1) / 12.0
+    return float(np.clip(((m["a"].iloc[-1] - m["a"].iloc[0]) - (m["b"].iloc[-1] - m["b"].iloc[0])) / yrs, -cap, cap))
+
+def overlap_monthly(newer_r, proxy_r):
+    """달력이 다른 두 자료(미국 상장 ETF와 현지 지수)가 겹치는 기간에 얼마나 같았나. 날짜가 어긋나도 되도록 월말 기준으로 잰다."""
+    m = _month_logs(newer_r, proxy_r)
+    if len(m) < 25: return None
+    r = m.diff().dropna()
+    cum = lambda c: round(float(np.expm1(m[c].iloc[-1] - m[c].iloc[0]) * 100), 1)
+    vol = lambda c: round(float(r[c].std() * np.sqrt(12) * 100), 1)
+    return dict(start=str(m.index[0][0]) + "-" + str(m.index[0][1]).zfill(2), n_days=int(round(len(r) * 21)), n_months=int(len(r)), corr_m=round(float(r["a"].corr(r["b"])), 3),
+                te_ann=round(float((r["a"] - r["b"]).std() * np.sqrt(12) * 100), 1), cum_actual=cum("a"), cum_synth=cum("b"), vol_actual=vol("a"), vol_synth=vol("b"))
 
 _cache = {}
 def build_underlyings(verbose=False):
@@ -152,14 +199,32 @@ def build_underlyings(verbose=False):
         except Exception:
             pass
     # --- 자기 자신을 기초지수로 쓰는 종목(self: true): ETF 총수익 계열, 상장 전은 pre 지수 가격수익률 + 연 가산율
+    pre_info = {}
     for tk, v in _cfgT.items():
         if not v.get("self") or tk not in T: continue
         a = _frame(T[tk]["Adj Close"].pct_change(), _intraday(T[tk]))
-        for ptk, add, mode in pre_chain(v):                    # 차례로 더 옛 구간을 잇는다
+        for ptk, add, mode, fx in pre_chain(v):                # 차례로 더 옛 구간을 잇는다
             if ptk not in T: continue
             pz = T[ptk]
-            a = _splice(a, _frame(pre_returns(pz, add, mode), _intraday(pz)))
+            if fx or add == "match":                           # 달러로 바꾼 현지 지수, 또는 겹치는 기간에 맞춘 연 보정
+                lv = pre_level(pz, mode, fx)
+                if lv is None or len(lv) < 500: continue
+                r = lv.pct_change(); r = r[r.abs() < 0.5]
+                addv = match_add(a["r"], r) if add == "match" else float(add)
+                ov = overlap_monthly(a["r"], r + addv / 252)
+                b = _frame(r + addv / 252, _intraday(pz))
+            else:
+                addv = float(add); ov = None
+                b = _frame(pre_returns(pz, add, mode), _intraday(pz))
+            if len(b) and b.index[0] < a.index[0]:
+                pre_info.setdefault(tk, []).append(dict(src=ptk, fx=fx, mode=mode, add=round(addv, 4), start=str(b.index[0].date()), until=str(a.index[0].date()), overlap=ov))
+            a = _splice(a, b)
         U[v["U"]] = a
+    try:
+        fp = _os.path.join(S.OUT, "pre_info.json"); tmp = fp + f".{_os.getpid()}.tmp"
+        json.dump(pre_info, open(tmp, "w"), ensure_ascii=False); _os.replace(tmp, fp)
+    except Exception:
+        pass
     info = dict(beta_usd_semi=beta_us, schd_vym_spy=c1.tolist(), schd_dvy_spy=c2.tolist(), schd_spy=c3, gde_coef=cg.tolist(),
                 gde_r2=float(1 - ((x["g"] - X@cg).var()/x["g"].var())), schd_r2=float(1-((y["s"]-(y["vym"]*c1[0]+y["spy"]*c1[1])).var()/y["s"].var())))
     for k in U:
