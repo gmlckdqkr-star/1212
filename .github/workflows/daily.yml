@@ -70,7 +70,7 @@ jobs:
         if: steps.d.outputs.skip != 'true'
         uses: actions/cache/restore@v4
         with:
-          key: 'bt-${{ steps.d.outputs.week }}-v2'
+          key: 'bt-${{ steps.d.outputs.week }}-v3'
           path: |
             work/bt_*
             work/btarr_*
@@ -106,7 +106,7 @@ jobs:
         if: steps.d.outputs.skip != 'true' && steps.bt.outputs.cache-hit != 'true' && steps.run.outcome == 'success'
         uses: actions/cache/save@v4
         with:
-          key: 'bt-${{ steps.d.outputs.week }}-v2'
+          key: 'bt-${{ steps.d.outputs.week }}-v3'
           path: |
             work/bt_*
             work/btarr_*

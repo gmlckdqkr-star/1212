@@ -32,6 +32,7 @@ jobs:
         env: { GRIDLAB_SITE_DATA: work/site_new }
         run: |
           mkdir -p work/site_new && cp -f site/data/*.json work/site_new/ 2>/dev/null || true
+          cp -f trial/country/bt_*_F_part0.csv work/ 2>/dev/null || true     # 나라·업종 순차 백테스트(probe-country 결과)
           python run_all.py --no-fetch --paths 200000 --jobs 4 --skip-backtest
       - name: checks + track on a copy
         if: always()

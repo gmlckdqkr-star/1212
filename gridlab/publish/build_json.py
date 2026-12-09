@@ -62,6 +62,7 @@ def _qlev(d, lev):
 def _cal_interval(d, fam, kind):
     """보정된 80% 구간(과거 순차 예측에서 실제 약 80%가 들어오도록 폭 조정). 보정 정보 없으면 10~90분위."""
     cal = _j("calibration.json") or {}
+    fam = fam if fam in ("SEMI", "NDX", "SPX") or fam is None else "SPX"     # 나라·업종 자체 검증 계열: 80% 구간 폭 조정은 S&P500 것을 그대로 빌림(바닥 확률만 자체 검증)
     it = (cal.get("intervals") or {}).get(fam, {}).get(kind)
     if not it: return [sig(d["0.1"]), sig(d["0.9"])], None
     lo, hi = it["levels"]
@@ -216,14 +217,18 @@ def q_skill(t):
     sk = _j("bottom_skill.json")
     if not sk or not sk.get("groups"): return dict(status="pending", passed=False, base=None)
     from ..core import config as cf
+    from ..calib import bottom_skill as bsk
     lev = int(cf.LEVN.get(t, 1)); need = ["L3"] if lev >= 3 else (["L1", "L3"] if lev == 2 else ["L1"])
-    gs = [sk["groups"].get(g) for g in need]
+    grp = "COUNTRY" if FAM[t] in bsk.COUNTRY else "SECTOR" if FAM[t] in bsk.SECTOR else None     # 나라·업종: 자기 자료 묶음(docs/country_bottom_plan.md)
+    gs = [sk["groups"].get(grp)] if grp else [sk["groups"].get(g) for g in need]
+    if grp: need = ["L1"]
     if any(g is None for g in gs): return dict(status="pending", passed=False, base=None)
     fr = [f for f in sk.get("families", []) if f["fam"] == FAM[t] and f["lev"] in need]
     passed = all(g["passed"] for g in gs); Sm = min(g["S"] for g in gs)
     pairs = [g.get("pairs") for g in gs if g.get("pairs") is not None]
     return dict(status="passed" if passed else "failed", passed=passed, weak=bool(passed and Sm < 0.10), S=round(Sm, 3),
-                better_pct=round(Sm * 100), pairs=min(pairs) if pairs else None, n=min(g["n"] for g in gs), groups=need,
+                better_pct=round(Sm * 100), pairs=min(pairs) if pairs else None, n=min(g["n"] for g in gs), groups=[grp] if grp else need,
+                note=next((g.get("note") for g in gs if g.get("note")), None),
                 base=round(sum(f["real"] for f in fr) / len(fr)) if fr else None, n_family=min(f["n"] for f in fr) if fr else None,
                 borrow=kind.startswith("borrow"))
 
@@ -235,6 +240,20 @@ def scorecard(t):
         return dict(kind="none", title="자체 과거 검증 없음",
                     text="비슷하게 움직이는 지수의 긴 과거 기록이 없어 확률을 검증할 수 없습니다. 그래서 확률은 맨 위에 크게 두지 않고 참고로만 흐리게 보여 줍니다.")
     fam = kind.replace("borrow_", ""); bs = _csv("backtest_summary.csv")
+    if fam not in ("SEMI", "NDX", "SPX"):          # 나라·업종 자체 검증(docs/country_bottom_plan.md): bottom_skill.json의 그 종목 줄로 성적표
+        sk = q_skill(t); fr = [f for f in ((_j("bottom_skill.json") or {}).get("families") or []) if f["fam"] == fam]
+        if not fr or sk["status"] == "pending": return dict(kind="pending", title="검증 결과 준비 중", text="이 종목 자료로 한 과거 검증이 아직 끝나지 않았습니다.", skill=sk)
+        f = fr[0]; grade = {"passed": "겨우 통과" if sk.get("weak") else "통과", "failed": "미통과"}.get(sk["status"], "준비 중")
+        grp = "나라" if sk["groups"] == ["COUNTRY"] else "업종"
+        lead = (f"이 종목 자신의 긴 자료로 과거 비슷한 하락 {f['n']}번을 시험했습니다({f['first'][:4]}~{f['last'][:4]}). "
+                + (f"{grp}별 묶음 전체({sk['n']}번)로 보면 이 확률은 늘 과거 평균만 말하는 것보다 약 {sk['better_pct']}% 더 잘 맞았습니다"
+                   f"(가려낸 비율 {sk['pairs']}%). " + ("차이가 작아 크게 믿을 숫자는 아닙니다. " if sk.get("weak") else "")
+                   if sk["passed"] else
+                   f"{grp}별 묶음 전체({sk['n']}번)로 보면 이 확률은 늘 과거 평균만 말하는 것보다 낫지 않았습니다"
+                   + (f"({sk['note']})" if sk.get("note") else f"(가려낸 비율 {sk['pairs']}%)") + f". 그래서 큰 숫자 대신 이 종목의 과거 평균({round(f['real'])}%)을 보여 줍니다. "))
+        return dict(kind="own", family=NAMES.get(t, t), grade=grade, skill=sk, n=f["n"], period=[f["first"][:4], f["last"][:4]],
+                    hold_pred=round(f["mean_model"]), hold_real=round(f["real"]), title=f"이 종목 자료로 과거 {f['n']}번의 하락 파동을 검증",
+                    text=lead + f"평균으로는 {round(f['mean_model'])}%로 냈고 실제로 바닥이었던 비율은 {round(f['real'])}%였습니다. 80% 가격 구간의 폭 조정은 S&P500 검증 것을 빌려 씁니다.")
     if bs is None: return dict(kind="pending", title="검증 결과 준비 중", text="주간 과거 검증이 아직 끝나지 않았습니다.")
     from ..core import config as cf
     lev = int(cf.LEVN.get(t, 1)); x = bs[bs["underlying"] == fam]
