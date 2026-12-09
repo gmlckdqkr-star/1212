@@ -1,15 +1,15 @@
-TLT simulated n=200000 H=2520 in 86.2s
+TLT simulated n=200000 H=2520 in 49.6s
   P(bottom intraday low already in [76.43]) = 37.6% | P(closing low already in [77.11]) = 34.9% | bottom confirmed within horizon: 100.0%
-  P(underlying closing trough already in) = 42.3%
+  P(underlying closing trough already in) = 42.4%
   new-low branch (62.4%): bottom price pct [5,10,25,50,75,90,95] = [43.02 48.65 58.39 67.71 73.01 75.24 75.86] ; date pct = ['2027-01-22', '2027-02-17', '2027-04-30', '2027-10-12', '2028-07-07', '2029-05-08', '2029-12-31']
-  bottom price (all paths) pct [5,10,25,50,75,90] = [46.73 53.19 64.68 73.82 76.43 76.43]
+  bottom price (all paths) pct [5,10,25,50,75,90] = [46.74 53.19 64.68 73.82 76.43 76.43]
   bottom confirmation date pct [10,25,50,75,90] = ['2027-02-19', '2027-04-19', '2027-08-31', '2028-05-23', '2029-04-20']
   top: recorded 100.0% (confirmed 99.5%, censored-in-progress 0.5%)
   top price (confirmed) pct [5,10,25,50,75,90,95] = [ 58.7  67.1  81.3  90.7 102.7 120.5 135.5] ; date pct = ['2027-04-12', '2027-06-10', '2027-11-18', '2028-09-06', '2029-11-06', '2031-04-17', '2032-05-04']
   top/bottom multiple pct [5,25,50,75,95] = [1.14 1.18 1.26 1.42 1.85]
   underlying at bottom (rel. now) pct [5,25,50,75,95] = [-35.4 -15.3  -6.1  -4.5  -4.5] ; U top/bottom gain pct = [ 15.  21.  32.  54. 118.]
   horizon   63 d: close pct[5,25,50,75,95]=[71.8 76.7 80.  83.4 88.7] | min pct[5,25,50,75]=[70.5 74.7 77.1 78.9] | max pct[25,50,75,95]=[81.6 83.3 85.8 90.5] | P(close>P0)=47%
-  horizon  126 d: close pct[5,25,50,75,95]=[67.5 74.6 79.7 84.8 93. ] | min pct[5,25,50,75]=[65.8 72.  75.6 78.2] | max pct[25,50,75,95]=[82.1 84.6 88.3 95.6] | P(close>P0)=46%
+  horizon  126 d: close pct[5,25,50,75,95]=[67.5 74.6 79.7 84.8 93. ] | min pct[5,25,50,75]=[65.9 72.  75.6 78.2] | max pct[25,50,75,95]=[82.1 84.6 88.3 95.6] | P(close>P0)=46%
   horizon  252 d: close pct[5,25,50,75,95]=[ 60.5  71.3  79.1  87.2 100.4] | min pct[5,25,50,75]=[58.6 67.8 73.3 77.3] | max pct[25,50,75,95]=[ 82.8  86.4  92.4 104.3] | P(close>P0)=46%
   horizon  504 d: close pct[5,25,50,75,95]=[ 52.3  66.8  78.1  90.3 111.1] | min pct[5,25,50,75]=[49.3 61.9 70.  75.9] | max pct[25,50,75,95]=[ 83.6  89.1  98.6 118.2] | P(close>P0)=45%
   horizon  756 d: close pct[5,25,50,75,95]=[ 48.3  64.   76.9  91.8 117.8] | min pct[5,25,50,75]=[44.7 57.9 67.3 74.8] | max pct[25,50,75,95]=[ 84.2  91.2 103.2 127.9] | P(close>P0)=43%
