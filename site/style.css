@@ -838,3 +838,10 @@ details.possec > summary small { font-weight: 400; margin-left: 4px; }
 .card details.fold.sub, details.fold.sub { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; margin: 8px 0 2px; }
 details.fold.sub > summary { min-height: 40px; padding: 4px 0; font-size: 14px; font-weight: 500; color: var(--muted); }
 details.fold.sub > .fold-body { padding: 0 0 6px; }
+
+/* 머리글 스피커(브리핑 읽어 주기): 누르면 멈춤 네모로 바뀐다 */
+.spkbtn { display: inline-flex; align-items: center; justify-content: center; color: var(--text); padding: 0; }
+.spkbtn .spk-off { display: none; }
+.spkbtn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.spkbtn[aria-pressed="true"] .spk-on { display: none; }
+.spkbtn[aria-pressed="true"] .spk-off { display: inline; }

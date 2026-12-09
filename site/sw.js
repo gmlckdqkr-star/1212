@@ -22,7 +22,7 @@ self.addEventListener('activate', (e) => {
 
 /* access.json(초대 코드 목록)도 항상 새로 받아야 코드 끄기·만료가 바로 반영된다 */
 function isData(url) {
-  return /\/data\/[^/]+\.json$/.test(url.pathname) || /\/access\.json$/.test(url.pathname);
+  return /\/data\/[^/]+\.json$/.test(url.pathname) || /\/access\.json$/.test(url.pathname) || /\/voice\/[^/]+\.json$/.test(url.pathname);
 }
 
 async function networkFirst(req) {
@@ -68,6 +68,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  /* 녹음 목소리 파일(voice/*.mp3)은 부분 받기(Range)를 쓰므로 서비스 워커가 끼어들지 않는다 */
+  if (/\/voice\/[^/]+\.(mp3|m4a|ogg|wav)$/.test(url.pathname)) return;
   if (isData(url)) {
     e.respondWith(networkFirst(req));
   } else {

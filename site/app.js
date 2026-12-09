@@ -133,6 +133,7 @@
       ['통념', '과거 자료로는 방향이 뚜렷하지 않거나 시기마다 반대여서, 흔히 알려진 해석을 대신 따랐다는 표시입니다.'],
       ['색', '초록은 시장에 우호적, 주황은 부담이라는 뜻입니다. 빨강 ▲·파랑 ▼는 가격이 오르고 내린 방향일 뿐 좋고 나쁨이 아닙니다. 지표 카드의 오르내림은 회색으로 적습니다.'],
       ['자료 짧음', '자료가 30년이 안 돼, 과거 자료로 정한 좋은 쪽·나쁜 쪽이 우연일 수 있다는 표시입니다.'],
+      ['스피커 버튼', '맨 위 스피커를 누르면 알림, 검증이 좋은 종목의 바닥·고점 확률, 어제와 달라진 점, 시장 전망, 핵심 지표 여건을 짧게 읽어 줍니다. 검증을 넘지 못한 숫자는 읽지 않습니다. 다시 누르면 멈춥니다.'],
       ['엇갈림', '심플 보기의 한 줄 결론입니다. 우호와 부담의 개수 차이가 2개 미만이라 한쪽으로 기울지 않았다는 뜻입니다.'],
       ['참고만', '미리 정한 과거 검증 기준을 넘지 못한 숫자입니다. 숨기지는 않지만 판단 근거로는 약합니다.'],
       ['전년비 · 연율 · %p', '전년비는 1년 전과 견준 변화율, 연율은 한 분기 변화를 1년치로 늘려 본 값입니다. %p는 퍼센트끼리의 차이로, 3%에서 4%가 되면 1%p 오른 것입니다.']
@@ -1603,8 +1604,7 @@
         '<span class="onenm">' + esc(c ? String(c.name || id).replace(/\(.*$/, '') : id) + '</span>' +
         '<b class="oneword ' + cls + '">' + (WORD[cls] || (c ? '방향 없음' : '자료 없음')) + '</b></button>';
     }).join('');
-    var known = n.good + n.mid + n.bad;
-    var verdict = known < 3 ? ['자료가 부족합니다', 'none'] : n.good - n.bad >= 2 ? ['우호적인 쪽', 'good'] : n.bad - n.good >= 2 ? ['부담스러운 쪽', 'bad'] : ['엇갈림', 'mid'];
+    var verdict = simpleVerdict(n);
     var staleH = staleHours(meta);
     var h = '<h1 class="sr">홈</h1>' + alertBlock(alerts) + '<section class="card onehead ' + verdict[1] + '"><p class="onekick">오늘 시장 여건</p><p class="oneverd">' + verdict[0] + '</p>' +
       '<p class="muted small">핵심 지표 5개 가운데 우호 ' + n.good + ' · 중립 ' + n.mid + ' · 부담 ' + n.bad + (n.none ? ' · 판단 없음 ' + n.none : '') + '</p>' +
@@ -3047,6 +3047,203 @@
       window.scrollTo(0, 0);
     }
   }
+
+  /* ---------------- 브리핑 읽어 주기 (머리글 스피커 버튼) ----------------
+     주요 사항을 30초 안팎으로 소리 내어 읽는다(2026-12-09 Hee 요청). 읽는 순서는 화면 중요도 규칙과 같다:
+     자료 기준 → 알림 → 검증 '좋음' 종목의 바닥·고점 확률 → 어제와 달라진 점 → 시장 전망(예측 검증이 나은 카드만)
+     → 핵심 지표 여건 → 맺음말. 검증 미통과 숫자(가격 위치 '참고만', 확률 검증 '주의'·없음, 침체 확률 등)는 읽지 않는다.
+     목소리는 세 갈래이고 앞에 있는 것을 먼저 쓴다.
+       1) 녹음 목소리: voice/voice.json 이 있으면 씀(나중에 수노 등으로 만든 목소리를 넣는 자리).
+          { "intro": "voice/intro.mp3" }                         → 인사말 녹음을 먼저 틀고, 나머지는 휴대폰 목소리로
+          { "daily": { "asof": "2026-12-08", "url": "voice/2026-12-08.mp3" } } → 그날 자료로 만든 녹음이면 통째로 틀기
+       2) 갤럭시 앱: 앱 안 화면은 브라우저 음성 기능이 없어 앱의 휴대폰 목소리(GridApp.speak)를 쓴다.
+       3) 브라우저(크롬·사파리): speechSynthesis, 한국어 목소리. */
+  var SPK = { on: false, gen: 0, audio: null, poll: 0 };
+  function spkBtn() { return document.getElementById('speak'); }
+  function spkUi(on) {
+    SPK.on = on;
+    var b = spkBtn();
+    if (!b) return;
+    b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-label', on ? '읽기 멈추기' : '주요 사항 읽어 주기');
+    b.title = on ? '읽기 멈추기' : '주요 사항 읽어 주기';
+  }
+  function say(v) { return fmt(v) + '퍼센트'; }
+  function spkDate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || ''));
+    return m ? Number(m[2]) + '월 ' + Number(m[3]) + '일' : null;
+  }
+  /* 핵심 지표 5개(심플 보기와 같은 것)의 우호·중립·부담 개수와 한 줄 결론 */
+  function simpleTally(cards) {
+    var n = { good: 0, mid: 0, bad: 0, none: 0 };
+    SIMPLE_IND.forEach(function (id) {
+      var c = arr(cards).filter(function (x) { return isObj(x) && x.id === id; })[0];
+      var rd = c && isObj(c.reading) ? c.reading : null;
+      n[rd && typeof rd.fav === 'number' ? (TONE[rd.tone] || 'mid') : 'none']++;
+    });
+    return n;
+  }
+  function simpleVerdict(n) {
+    return n.good + n.mid + n.bad < 3 ? ['자료가 부족합니다', 'none'] : n.good - n.bad >= 2 ? ['우호적인 쪽', 'good'] : n.bad - n.good >= 2 ? ['부담스러운 쪽', 'bad'] : ['엇갈림', 'mid'];
+  }
+  /* 'EWY 분기급 바닥 확률 22% → 39% (가격 144.0 → 147.0)' → '한국 바닥 확률, 22에서 39퍼센트로 올랐습니다' */
+  function sayChange(s, nameOf) {
+    s = String(s).replace(/\s*\([^)]*\)/g, '').replace(/^([A-Z][A-Z0-9]{1,5})\b/, function (t) { return nameOf[t] || t; }).replace(/분기급\s*/, '');
+    var m = /^(.*?)\s*(\d+(?:\.\d+)?)%\s*→\s*(\d+(?:\.\d+)?)%\s*$/.exec(s);
+    if (m) return m[1] + ', ' + m[2] + '에서 ' + m[3] + '퍼센트로 ' + (Number(m[3]) >= Number(m[2]) ? '올랐습니다.' : '내렸습니다.');
+    return s.replace(/\s*→\s*/g, '에서 ').replace(/%/g, '퍼센트') + '.';
+  }
+  async function briefLines() {
+    var r = await Promise.all([load('meta'), load('tickers'), load('market'), load('outlook'), load('alerts')]);
+    var meta = r[0], tk = r[1], market = r[2], outlook = r[3], al = r[4];
+    var list = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker); });
+    var nameOf = {};
+    list.forEach(function (t) { nameOf[t.ticker] = has(t.name) ? String(t.name) : t.ticker; });
+    var L = [];
+    var d = spkDate(meta && meta.asof);
+    L.push('CH바닥탐지 브리핑입니다.' + (d ? ' ' + d + ' 장 마감 자료 기준입니다.' : ''));
+    var staleH = staleHours(meta);
+    if (staleH != null) L.push('주의. 자료가 ' + (staleH >= 48 ? Math.floor(staleH / 24) + '일째' : Math.round(staleH) + '시간째') + ' 갱신되지 않았습니다.');
+
+    /* 알림: 홈 카드와 같이 7일 안에 생긴 것만, 같은 종류는 한 문장으로. 닫은 알림도 브리핑에서는 읽는다. */
+    if (alertOn() && isObj(al)) {
+      var base = Date.parse(al.asof), names = {}, kinds = [], byKind = {};
+      arr(al.rules).forEach(function (x) { if (isObj(x)) names[x.id] = x.name; });
+      arr(al.active).forEach(function (a) {
+        if (!isObj(a) || !has(a.key)) return;
+        var t = Date.parse(a.since);
+        if (isFinite(base) && isFinite(t) && base - t > 7 * 86400000) return;
+        if (!byKind[a.kind]) { byKind[a.kind] = []; kinds.push(a.kind); }
+        byKind[a.kind].push(a);
+      });
+      kinds.forEach(function (k) {
+        var g = byKind[k];
+        var who = g.map(function (a) { var s = String(a.key).split(':')[1]; return s ? (nameOf[s] || s) : ''; }).filter(Boolean);
+        var s = who.length ? '알림. ' + (names[k] || g[0].title) + ': ' + who.join(', ') + '.'
+          : '알림. ' + String(g[0].title || names[k] || '').replace(/^([A-Z][A-Z0-9]{1,5})\b/, function (t) { return nameOf[t] || t; }) + '.';
+        if (k === 'cheap') s += ' 싸다는 것과 바닥이 났다는 것은 다릅니다.';
+        L.push(s.replace(/%/g, '퍼센트'));
+      });
+    }
+
+    /* 검증 '좋음' 종목만: 분기급 바닥·고점이 이미 형성됐을 확률이 높은 순 세 곳 */
+    var good = list.filter(function (t) { return t.check === '좋음' && qProb(t); });
+    [['bot', '바닥'], ['top', '고점']].forEach(function (k) {
+      var top3 = good.filter(function (t) { return qProb(t).kind === k[0]; }).sort(function (a, b) { return qProb(b).v - qProb(a).v; }).slice(0, 3);
+      if (top3.length) L.push('과거 검증이 좋은 종목 가운데 분기급 ' + k[1] + '이 이미 형성됐을 확률이 높은 곳은 ' +
+        top3.map(function (t) { return nameOf[t.ticker] + ' ' + say(qProb(t).v); }).join(', ') + '입니다.');
+    });
+
+    /* 어제와 달라진 점: 세 가지까지 */
+    var ch = arr(meta && meta.changes_today).filter(has);
+    if (ch.length) L.push('어제와 달라진 점. ' + ch.slice(0, 3).map(function (x) { return sayChange(x, nameOf); }).join(' ') + (ch.length > 3 ? ' 그 밖에 ' + (ch.length - 3) + '가지가 더 있습니다.' : ''));
+
+    /* 시장 전망: 예측 검증이 '조금 나은 편'인 카드만, 평소 빈도와 견줘서 */
+    var outs = outItems(outlook).filter(function (it) { return isObj(it.verdict) && it.verdict.key === 'good' && has(it.p); });
+    if (outs.length) L.push('S&P500 1년 전망. ' + outs.map(function (it) {
+      var diff = outDiff(it);
+      return String(it.name || it.id) + ' ' + say(it.p) + (has(it.base) ? (diff > 0 ? ', 평소 ' + say(it.base) + '보다 높습니다' : diff < 0 ? ', 평소 ' + say(it.base) + '보다 낮습니다' : ', 평소와 비슷합니다') : '');
+    }).join('. ') + '.');
+
+    /* 핵심 지표 5개 여건 */
+    var n = simpleTally(market && market.cards), v = simpleVerdict(n);
+    var KN = ['없음', '하나', '둘', '셋', '넷', '다섯'];   /* '1'을 '일'로 읽지 않게 */
+    if (v[1] !== 'none') L.push('핵심 지표 다섯 개는 우호 ' + KN[n.good] + ', 중립 ' + KN[n.mid] + ', 부담 ' + KN[n.bad] + (v[1] === 'mid' ? '로 엇갈립니다.' : '로 ' + v[0] + '입니다.'));
+
+    L.push('수리적 참고 자료이며 투자 조언이 아닙니다.');
+    return L;
+  }
+  function spkStop() {
+    SPK.gen++;
+    clearInterval(SPK.poll);
+    if (SPK.audio) { try { SPK.audio.pause(); } catch (e) { /* 무시 */ } SPK.audio = null; }
+    if (window.GridApp && window.GridApp.stopSpeak) { try { window.GridApp.stopSpeak(); } catch (e) { /* 무시 */ } }
+    if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) { /* 무시 */ } }
+    spkUi(false);
+  }
+  /* 갤럭시 앱이 다 읽었거나 읽지 못했을 때 부른다: 'done' | 'nokorean' | 'error' */
+  window.gvSpeakEnd = function (code) {
+    if (!SPK.on) return;
+    spkUi(false);
+    if (code === 'nokorean') toast('휴대폰에 한국어 음성이 없습니다. 설정 > 일반 > 글자 읽어주기에서 받아 주세요');
+    else if (code === 'error') toast('읽어 주기를 시작하지 못했습니다');
+  };
+  function webVoice() {
+    var vs = [];
+    try { vs = window.speechSynthesis.getVoices() || []; } catch (e) { /* 무시 */ }
+    var ko = vs.filter(function (v) { return /^ko/i.test(v.lang || ''); });
+    return ko.filter(function (v) { return /google|samsung|yuna|sora/i.test(v.name || ''); })[0] || ko[0] || null;
+  }
+  function speakTts(lines, gen) {
+    if (gen !== SPK.gen) return;
+    if (window.GridApp && window.GridApp.speak) {          /* 갤럭시 앱 */
+      try { window.GridApp.speak(lines.join('\n')); return; } catch (e) { /* 아래로 */ }
+    }
+    var ss = window.speechSynthesis;
+    if (!ss || !window.SpeechSynthesisUtterance || IN_APK) {
+      spkUi(false);
+      toast(IN_APK ? '이 앱 버전은 소리를 낼 수 없습니다. 앱을 새로 받거나 크롬에서 열어 주세요' : '이 브라우저는 읽어 주기를 지원하지 않습니다');
+      return;
+    }
+    var voice = webVoice();
+    ss.cancel();
+    lines.forEach(function (s, i) {                       /* 문장마다 따로: 긴 글은 안드로이드 크롬에서 중간에 끊긴다 */
+      var u = new SpeechSynthesisUtterance(s);
+      u.lang = 'ko-KR'; u.rate = 1.05;
+      if (voice) u.voice = voice;
+      if (i === lines.length - 1) u.onend = function () { if (gen === SPK.gen) spkUi(false); };
+      u.onerror = function (e) { if (gen === SPK.gen && e && e.error !== 'interrupted' && e.error !== 'canceled') { spkUi(false); toast('읽어 주기를 시작하지 못했습니다'); } };
+      ss.speak(u);
+    });
+    /* 끝 신호가 오지 않는 기기가 있어, 말이 멈췄는지 따로 살핀다 */
+    var quiet = 0;
+    clearInterval(SPK.poll);
+    SPK.poll = setInterval(function () {
+      if (gen !== SPK.gen) { clearInterval(SPK.poll); return; }
+      quiet = ss.speaking || ss.pending ? 0 : quiet + 1;
+      if (quiet >= 3) { clearInterval(SPK.poll); spkUi(false); }
+    }, 1000);
+  }
+  function playClip(url, gen) {
+    return new Promise(function (res) {
+      if (gen !== SPK.gen) return res(false);
+      var a = new Audio(url);
+      SPK.audio = a;
+      a.onended = function () { res(true); };
+      a.onerror = function () { res(false); };
+      var p = a.play();
+      if (p && p.catch) p.catch(function () { res(false); });
+    });
+  }
+  function loadVoice() {
+    if (!SPK.voice) {
+      SPK.voice = fetch('voice/voice.json', { cache: 'no-cache' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { return isObj(j) ? j : null; }, function () { return null; });
+    }
+    return SPK.voice;
+  }
+  async function spkStart() {
+    if (lock) { toast('초대 코드를 먼저 넣어 주세요'); return; }
+    var gen = ++SPK.gen;
+    spkUi(true);
+    toast('주요 사항을 읽어 드립니다. 다시 누르면 멈춥니다');
+    if (window.speechSynthesis && !IN_APK) { try { window.speechSynthesis.getVoices(); } catch (e) { /* 목소리 목록 미리 깨우기 */ } }
+    var r = await Promise.all([briefLines().catch(function () { return null; }), loadVoice(), load('meta')]);
+    if (gen !== SPK.gen) return;
+    var lines = r[0], vc = r[1], meta = r[2];
+    if (!lines || !lines.length) { spkUi(false); toast('읽을 자료를 받지 못했습니다'); return; }
+    if (vc && isObj(vc.daily) && has(vc.daily.url) && meta && vc.daily.asof === meta.asof) {
+      if (await playClip(String(vc.daily.url), gen)) { if (gen === SPK.gen) spkUi(false); return; }
+    } else if (vc && has(vc.intro)) {
+      if (await playClip(String(vc.intro), gen)) lines = lines.slice(1);   /* 녹음 인사말이 첫 문장을 대신한다 */
+    }
+    speakTts(lines, gen);
+  }
+  document.getElementById('speak').addEventListener('click', function () {
+    if (SPK.on) spkStop(); else spkStart();
+  });
+  /* 다른 앱으로 넘어가도 끊지 않는다. 화면을 닫으면 브라우저가 알아서 멈춘다. */
 
   /* ---------------- 이벤트 ---------------- */
   function toast(msg) {

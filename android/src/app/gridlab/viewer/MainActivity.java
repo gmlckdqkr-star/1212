@@ -9,7 +9,11 @@ import android.webkit.JavascriptInterface;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.view.ViewGroup;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceError;
@@ -17,11 +21,13 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import java.util.Locale;
 
 /**
  * 웹 화면을 그대로 감싸는 앱 틀.
  * 화면과 자료는 모두 아래 주소에서 불러오므로, 웹이 바뀌면 앱도 같이 바뀐다.
  * 이 앱은 휴대폰 안의 어떤 정보도 읽지 않는다. 인터넷과, 시장 알림을 띄우는 알림 권한만 쓴다.
+ * 머리글 스피커(브리핑 읽어 주기)는 앱 안 화면에 브라우저 음성 기능이 없어 휴대폰의 글자 읽어주기(TTS)로 읽는다.
  */
 public class MainActivity extends Activity {
     private static final String HOST = "gmlckdqkr-star.github.io";
@@ -39,6 +45,12 @@ public class MainActivity extends Activity {
     private boolean offline = false;      // 지금 "연결 안 됨" 화면을 보여 주는 중인지
     private boolean loadFailed = false;   // 방금 불러오기가 실패했는지
     private long pausedAt = 0L;
+
+    /** 브리핑 읽어 주기: 휴대폰의 글자 읽어주기 엔진. 처음 누를 때 깨운다. */
+    private TextToSpeech tts;
+    private int ttsState = 0;             // 0 아직, 1 준비 중, 2 준비됨, -1 실패, -2 한국어 음성 없음
+    private String ttsPending = null;     // 준비되는 동안 들어온 글
+    private static final String LAST_ID = "gv-last";
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -120,6 +132,20 @@ public class MainActivity extends Activity {
             return notifyState();
         }
 
+        /** 화면이 만든 브리핑 글(문장마다 줄바꿈)을 읽는다. 끝나면 화면의 gvSpeakEnd('done')를 부른다. */
+        @JavascriptInterface
+        public void speak(final String text) {
+            runOnUiThread(new Runnable() { @Override public void run() { speakNow(text); } });
+        }
+
+        @JavascriptInterface
+        public void stopSpeak() {
+            runOnUiThread(new Runnable() { @Override public void run() {
+                ttsPending = null;
+                if (tts != null) tts.stop();
+            } });
+        }
+
         @JavascriptInterface
         public void openNotifySettings() {
             runOnUiThread(new Runnable() { @Override public void run() {
@@ -131,6 +157,69 @@ public class MainActivity extends Activity {
                     // 설정 화면을 열 수 없으면 아무 일도 하지 않는다.
                 }
             } });
+        }
+    }
+
+    private void speakEnd(final String code) {
+        runOnUiThread(new Runnable() { @Override public void run() {
+            if (web != null) web.evaluateJavascript("window.gvSpeakEnd&&window.gvSpeakEnd('" + code + "')", null);
+        } });
+    }
+
+    private void speakNow(String text) {
+        if (text == null || text.trim().isEmpty()) { speakEnd("done"); return; }
+        if (ttsState == -1) { speakEnd("error"); return; }
+        if (ttsState == -2) { speakEnd("nokorean"); return; }
+        if (ttsState != 2) {
+            ttsPending = text;
+            if (tts == null) startTts();
+            return;
+        }
+        tts.stop();
+        String[] lines = text.split("\n");
+        int last = -1;
+        for (int i = 0; i < lines.length; i++) if (!lines[i].trim().isEmpty()) last = i;
+        if (last < 0) { speakEnd("done"); return; }
+        boolean first = true;
+        for (int i = 0; i <= last; i++) {
+            String line = lines[i].trim();
+            if (line.isEmpty()) continue;
+            int r = tts.speak(line, first ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, i == last ? LAST_ID : "gv-" + i);
+            first = false;
+            if (r != TextToSpeech.SUCCESS) { tts.stop(); speakEnd("error"); return; }
+        }
+    }
+
+    private void ttsReady(int status) {
+        if (tts == null) return;
+        if (status != TextToSpeech.SUCCESS) { ttsState = -1; ttsPending = null; speakEnd("error"); return; }
+        int lang = tts.setLanguage(Locale.KOREAN);
+        if (lang == TextToSpeech.LANG_MISSING_DATA || lang == TextToSpeech.LANG_NOT_SUPPORTED) {
+            ttsState = -2; ttsPending = null; speakEnd("nokorean"); return;
+        }
+        tts.setSpeechRate(1.05f);
+        tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+            @Override public void onStart(String id) { }
+            @Override public void onDone(String id) { if (LAST_ID.equals(id)) speakEnd("done"); }
+            @Override public void onError(String id) { speakEnd("error"); }
+        });
+        ttsState = 2;
+        String p = ttsPending;
+        ttsPending = null;
+        if (p != null) speakNow(p);
+    }
+
+    private void startTts() {
+        ttsState = 1;
+        try {
+            tts = new TextToSpeech(getApplicationContext(), new TextToSpeech.OnInitListener() {
+                @Override public void onInit(final int status) {
+                    // 엔진에 따라 만들기 도중에 바로 불리기도 해서, 한 박자 늦춰 처리한다
+                    new Handler(Looper.getMainLooper()).post(new Runnable() { @Override public void run() { ttsReady(status); } });
+                }
+            });
+        } catch (Exception e) {
+            tts = null; ttsState = -1; ttsPending = null; speakEnd("error");
         }
     }
 
@@ -239,6 +328,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (tts != null) {
+            try { tts.stop(); tts.shutdown(); } catch (Exception ignored) { }
+            tts = null;
+        }
         if (web != null) {
             web.destroy();
             web = null;
