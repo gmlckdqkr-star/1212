@@ -13,6 +13,9 @@ import yaml
 TICKERS = list(yaml.safe_load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "config", "tickers.yaml"), encoding="utf-8")).keys())
 # walk-forward backtests: family, theta, bounce level x0, bust drift, number of parts (as in the 2026-12 analysis)
 BACKTESTS = [("SEMI", 0.25, 0.38, -0.50, 2), ("NDX", 0.20, 0.32, -0.35, 2), ("SPX", 0.15, 0.33, -0.25, 3)]
+# 나라·업종 바닥 확률 자체 검증(docs/country_bottom_plan.md): 자기 계열로 1배만, x0 = 0.33, theta·bust는 tickers.yaml 그대로
+_TKY = yaml.safe_load(open(os.path.join(ROOT, "config", "tickers.yaml"), encoding="utf-8"))
+BACKTESTS_OWN = [(t, _TKY[t]["theta"], 0.33, _TKY[t]["bust"]) for t in ("EWJ", "EWY", "EWT", "INDA", "MCHI", "VGK", "XLE", "XLF", "XLV") if t in _TKY]
 STEPS = ["fetch", "macro", "grid", "sims", "backtest", "analogs", "btsum", "calib", "finalize", "touch", "sensitivity", "report", "big", "outlook", "score", "publish"]
 
 PROGRESS = None
@@ -87,6 +90,8 @@ def main():
         if "backtest" in steps:
             for fam, th, x0, bust, k in BACKTESTS:
                 calls += [(("backtest", fam, th, x0, bust, p, k, "_F", 0.15, 0.5, 0.15), f"{logs}/bt_{fam}_{p}.txt") for p in range(k)]
+            calls += [(("backtest", t, th, x0, bust, 0, 1, "_F", 0.15, 0.5, 0.15, "L1"), f"{logs}/bt_{t}_0.txt") for t, th, x0, bust in BACKTESTS_OWN
+                      if os.path.exists(os.path.join(a.data, f"yf_{t}.csv"))]
         if "big" in steps:
             calls += [(("run_big",), f"{logs}/run_big.txt")]
             calls += [(("big_generic", tk), f"{logs}/big_{tk}.txt") for tk in TICKERS if tk != "SOXL"]
@@ -115,6 +120,8 @@ def main():
             try: sh(m, log=f"{logs}/{m}.txt")
             except SystemExit as e: note(f"  {m} failed, continuing without it: {e}")
     if "publish" in steps:
+        from gridlab.calib import bottom_skill      # 바닥 확률 구별력 검증(docs/bottom_skill_plan.md) → work/bottom_skill.json
+        bottom_skill.build()
         from gridlab.publish import build_json
         build_json.main()
         try:                                  # 알림 판정이 실패해도 발행은 그대로

@@ -3,7 +3,7 @@
 # bust: 붕괴 분기 연 로그추세, step/ratio: 순위표 가격대 간격, big_d: 대단위급 하락폭 d (상승 기준 1/(1-d)배)
 # self: true = 그 ETF 자신의 총수익 계열을 기초지수로 사용. pre: [티커, 연 가산율] = 상장 전 구간을 이 지수로 이어 붙임(배당 등 가산)
 # bundle: 홈 화면에서 한 번 더 묶어 보여 줄 이름(원래 묶음과 별개).
-# calib: 보정에 쓸 검증 계열. SEMI·NDX·SPX는 자체 순차 검증, borrow_SPX는 S&P500 계열 검증값 차용, none은 보정 없이 경로모형 그대로
+# calib: 바닥 확률 검증 계열. SEMI·NDX·SPX는 자체 순차 검증, 종목 이름(EWJ 등 나라·업종 9개)은 자기 자료 순차 검증(docs/country_bottom_plan.md), borrow_SPX는 S&P500 계열 검증값 차용, none은 검증 없음
 # pre를 [[티커, 연 가산율, "tr"], ...]처럼 여러 개 적으면 차례로 더 옛 구간을 잇는다("tr" = 그 ETF의 배당 포함 수익률을 그대로 씀).
 # pre: [[지수, "match", "px", 환율]] = 현지 통화 지수를 환율로 나눠 달러 기준으로 바꿔 잇는다(나라별 ETF).
 # link: 같은(비슷한) 지수를 따르는 긴 이력의 ETF. 화면에 "상장 전 기간은 …로 연결"이라고 알리고 겹치는 기간의 차이를 보여 준다.
@@ -22,15 +22,15 @@ VEA: {group: "소형주·해외", calib: borrow_SPX, name: "선진국(미국 제
 # 상장 전 구간은 실제 자료로 잇는다(docs/country_validation_plan.md): 더 오래된 미국 상장 ETF·펀드의 배당 포함 수익률, 그 전은 그 나라 대표 지수를 달러로 바꾼 것.
 # pre의 넷째 칸 = FRED 환율(달러당 현지 통화). 둘째 칸 "match" = 겹치는 기간에 ETF와 연평균 수익률이 같아지도록 맞춘 연 보정(배당·보수 차이, ±3%p 안).
 # theta·bust·step·ratio·big_d는 변동성이 비슷한 기존 종목을 따름: 일본·유럽 ≈ VEA, 인도 ≈ IWM, 한국·대만·중국 ≈ XLE. big_d는 각 나라의 과거 큰 하락(일본 1990~2012, 유럽 2008, 중국 2021~22)을 보고 한 단계씩 넓힘.
-EWJ: {group: "나라별", calib: borrow_SPX, name: "일본", L: 1, U: EWJ, self: true, pre: [["^N225", "match", "px", "DEXJPUS"]], pre_name: "닛케이225 지수(달러로 환산)", theta: 0.15, lev: one, bust: -0.25, step: 0.04, ratio: 1.075, big_d: 0.25}
-MCHI: {group: "나라별", calib: borrow_SPX, name: "중국", L: 1, U: MCHI, self: true, pre: [["FXI", 0.0, "tr"], ["^HSCE", "match", "px", "DEXHKUS"]], pre_name: "미국 상장 중국 ETF(FXI), 그 전은 홍콩 상장 중국기업 지수(달러로 환산)", theta: 0.20, lev: one, bust: -0.40, step: 0.06, ratio: 1.11, big_d: 0.40}
-INDA: {group: "나라별", calib: borrow_SPX, name: "인도", L: 1, U: INDA, self: true, pre: [["EPI", 0.0, "tr"], ["^BSESN", "match", "px", "DEXINUS"]], pre_name: "미국 상장 인도 ETF(EPI), 그 전은 센섹스 지수(달러로 환산)", theta: 0.175, lev: one, bust: -0.30, step: 0.05, ratio: 1.09, big_d: 0.30}
-VGK: {group: "나라별", calib: borrow_SPX, name: "유럽", L: 1, U: VGK, self: true, pre: [["VEURX", 0.0, "tr"]], link: "VEURX", pre_name: "같은 펀드의 일반 펀드 판(VEURX)", theta: 0.15, lev: one, bust: -0.28, step: 0.04, ratio: 1.075, big_d: 0.25}
-EWY: {group: "나라별", calib: borrow_SPX, name: "한국", L: 1, U: EWY, self: true, pre: [["^KS11", "match", "px", "DEXKOUS"]], pre_name: "코스피 지수(달러로 환산)", theta: 0.20, lev: one, bust: -0.35, step: 0.06, ratio: 1.11, big_d: 0.35}
-EWT: {group: "나라별", calib: borrow_SPX, name: "대만", L: 1, U: EWT, self: true, pre: [["^TWII", "match", "px", "DEXTAUS"]], pre_name: "대만 가권지수(달러로 환산)", theta: 0.20, lev: one, bust: -0.35, step: 0.06, ratio: 1.11, big_d: 0.35}
-XLE: {group: "업종", calib: borrow_SPX, name: "에너지", L: 1, U: XLE, self: true, theta: 0.20, lev: one, bust: -0.35, step: 0.06, ratio: 1.11, big_d: 0.35}
-XLV: {group: "업종", calib: borrow_SPX, name: "헬스케어", L: 1, U: XLV, self: true, theta: 0.125, lev: one, bust: -0.20, step: 0.035, ratio: 1.065, big_d: 0.20}
-XLF: {group: "업종", calib: borrow_SPX, name: "금융", L: 1, U: XLF, self: true, theta: 0.175, lev: one, bust: -0.35, step: 0.05, ratio: 1.09, big_d: 0.30}
+EWJ: {group: "나라별", calib: EWJ, name: "일본", L: 1, U: EWJ, self: true, pre: [["^N225", "match", "px", "DEXJPUS"]], pre_name: "닛케이225 지수(달러로 환산)", theta: 0.15, lev: one, bust: -0.25, step: 0.04, ratio: 1.075, big_d: 0.25}
+MCHI: {group: "나라별", calib: MCHI, name: "중국", L: 1, U: MCHI, self: true, pre: [["FXI", 0.0, "tr"], ["^HSCE", "match", "px", "DEXHKUS"]], pre_name: "미국 상장 중국 ETF(FXI), 그 전은 홍콩 상장 중국기업 지수(달러로 환산)", theta: 0.20, lev: one, bust: -0.40, step: 0.06, ratio: 1.11, big_d: 0.40}
+INDA: {group: "나라별", calib: INDA, name: "인도", L: 1, U: INDA, self: true, pre: [["EPI", 0.0, "tr"], ["^BSESN", "match", "px", "DEXINUS"]], pre_name: "미국 상장 인도 ETF(EPI), 그 전은 센섹스 지수(달러로 환산)", theta: 0.175, lev: one, bust: -0.30, step: 0.05, ratio: 1.09, big_d: 0.30}
+VGK: {group: "나라별", calib: VGK, name: "유럽", L: 1, U: VGK, self: true, pre: [["VEURX", 0.0, "tr"]], link: "VEURX", pre_name: "같은 펀드의 일반 펀드 판(VEURX)", theta: 0.15, lev: one, bust: -0.28, step: 0.04, ratio: 1.075, big_d: 0.25}
+EWY: {group: "나라별", calib: EWY, name: "한국", L: 1, U: EWY, self: true, pre: [["^KS11", "match", "px", "DEXKOUS"]], pre_name: "코스피 지수(달러로 환산)", theta: 0.20, lev: one, bust: -0.35, step: 0.06, ratio: 1.11, big_d: 0.35}
+EWT: {group: "나라별", calib: EWT, name: "대만", L: 1, U: EWT, self: true, pre: [["^TWII", "match", "px", "DEXTAUS"]], pre_name: "대만 가권지수(달러로 환산)", theta: 0.20, lev: one, bust: -0.35, step: 0.06, ratio: 1.11, big_d: 0.35}
+XLE: {group: "업종", calib: XLE, name: "에너지", L: 1, U: XLE, self: true, theta: 0.20, lev: one, bust: -0.35, step: 0.06, ratio: 1.11, big_d: 0.35}
+XLV: {group: "업종", calib: XLV, name: "헬스케어", L: 1, U: XLV, self: true, theta: 0.125, lev: one, bust: -0.20, step: 0.035, ratio: 1.065, big_d: 0.20}
+XLF: {group: "업종", calib: XLF, name: "금융", L: 1, U: XLF, self: true, theta: 0.175, lev: one, bust: -0.35, step: 0.05, ratio: 1.09, big_d: 0.30}
 SHLD: {group: "업종", calib: borrow_SPX, name: "방산", L: 1, U: SHLD, self: true, pre: ["ITA", 0.01], pre_name: "미국 항공·방산 ETF(ITA)", theta: 0.175, lev: one, bust: -0.30, step: 0.05, ratio: 1.09, big_d: 0.30}
 TLT: {group: "채권·금", calib: none, name: "미국 장기국채", L: 1, U: TLT, self: true, theta: 0.125, lev: one, bust: -0.15, step: 0.03, ratio: 1.06, big_d: 0.20}
 GLDM: {group: "채권·금", calib: none, name: "금", L: 1, U: GLDM, self: true, pre: [["GLD", 0.0, "tr"], ["GC=F", 0.0]], link: "GLD", pre_name: "같은 금 현물을 담는 GLD", theta: 0.125, lev: one, bust: -0.18, step: 0.035, ratio: 1.07, big_d: 0.20}

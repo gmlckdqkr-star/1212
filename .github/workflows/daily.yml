@@ -70,7 +70,7 @@ jobs:
         if: steps.d.outputs.skip != 'true'
         uses: actions/cache/restore@v4
         with:
-          key: 'bt-${{ steps.d.outputs.week }}-v2'
+          key: 'bt-${{ steps.d.outputs.week }}-v3'
           path: |
             work/bt_*
             work/btarr_*
@@ -94,6 +94,10 @@ jobs:
       - name: checks before publishing
         if: steps.d.outputs.skip != 'true' && steps.run.outcome == 'success'
         run: python -m gridlab.publish.checks work/site_new site/data
+      - name: forward record (실전 기록장, gridlab/publish/track.py)
+        if: steps.d.outputs.skip != 'true' && steps.run.outcome == 'success'
+        continue-on-error: true
+        run: python -m gridlab.publish.track site/data data_raw
       - name: save raw data
         if: always() && steps.d.outputs.skip != 'true'
         uses: actions/cache/save@v4
@@ -102,7 +106,7 @@ jobs:
         if: steps.d.outputs.skip != 'true' && steps.bt.outputs.cache-hit != 'true' && steps.run.outcome == 'success'
         uses: actions/cache/save@v4
         with:
-          key: 'bt-${{ steps.d.outputs.week }}-v2'
+          key: 'bt-${{ steps.d.outputs.week }}-v3'
           path: |
             work/bt_*
             work/btarr_*
@@ -118,7 +122,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add run_log
-          [ "${{ steps.run.outcome }}" = "success" ] && git add site/data
+          [ "${{ steps.run.outcome }}" = "success" ] && git add site/data && git add track 2>/dev/null || true
           git commit -m "data: update $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]" || exit 0
           git pull --rebase -q -X ours && git push
       - name: send phone alerts (only newly triggered ones; dedup state is in site/data/alerts.json)

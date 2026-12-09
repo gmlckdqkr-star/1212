@@ -72,7 +72,7 @@ def pit(sim, real, rng):
     lo = (sim < real).mean(); hi = (sim <= real).mean()
     return lo + (hi - lo)*rng.random()
 
-def run_instances(Uname, theta, x0, bust, n=20000, H=2520, min_hist=900, L=3.0, part=None, nparts=1, w_bust=cf.W_BUST, p_arith=0.5, w_boom=0.0):
+def run_instances(Uname, theta, x0, bust, n=20000, H=2520, min_hist=900, L=3.0, part=None, nparts=1, w_bust=cf.W_BUST, p_arith=0.5, w_boom=0.0, levs=("L3", "L1")):
     U = gl.build_underlyings()[Uname]; rf = gl.rf_series()
     idx = U["idx"]; dates = idx.index
     S = synth_lev(U, rf, L=L)
@@ -87,7 +87,7 @@ def run_instances(Uname, theta, x0, bust, n=20000, H=2520, min_hist=900, L=3.0, 
         Ud = U.iloc[:i+1]
         g = cg.fit_cgarch(Ud["logr"], variant="beta-t", rho_max=0.9975)
         pool = gl.build_pool(Ud, g)
-        for lev_b, etf, a0, tagL in ((L, S, float(S["a"].iloc[i]), "L3"), (1.0, None, 0.0, "L1")):
+        for lev_b, etf, a0, tagL in [c for c in ((L, S, float(S["a"].iloc[i]), "L3"), (1.0, None, 0.0, "L1")) if c[3] in levs]:   # 나라·업종은 1배(L1)만
             if etf is None:
                 e = pd.DataFrame({"Close": idx, "Low": idx*np.exp(U["lo"].where(U["valid"], np.minimum(U["logr"],0)) - U["logr"]), "High": idx*np.exp(U["hi"].where(U["valid"], np.maximum(U["logr"],0)) - U["logr"])})
             else: e = etf
@@ -149,7 +149,8 @@ if __name__ == "__main__":
     w_bust = float(sys.argv[8]) if len(sys.argv) > 8 else cf.W_BUST
     p_arith = float(sys.argv[9]) if len(sys.argv) > 9 else 0.5
     w_boom = float(sys.argv[10]) if len(sys.argv) > 10 else 0.0
-    df, ARR = run_instances(Uname, theta, x0, bust, part=part, nparts=nparts, w_bust=w_bust, p_arith=p_arith, w_boom=w_boom)
+    levs = tuple(sys.argv[11].split(",")) if len(sys.argv) > 11 else ("L3", "L1")
+    df, ARR = run_instances(Uname, theta, x0, bust, part=part, nparts=nparts, w_bust=w_bust, p_arith=p_arith, w_boom=w_boom, levs=levs)
     df.to_csv(f"{S.OUT}/bt_{Uname}{tag}_part{part}.csv", index=False)
     pickle.dump(ARR, open(f"{S.OUT}/btarr_{Uname}{tag}_part{part}.pkl", "wb"), protocol=4)
     print("saved", len(df))
