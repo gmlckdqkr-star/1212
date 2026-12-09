@@ -86,7 +86,7 @@ def summary_text(econ, market, tickers, presets):
     if market:
         L.append("■ 시장 지표: " + ", ".join(f"{c['name']} {c['value']}{c['unit']}({c.get('band')})" for c in market.get("cards", [])))
     if tickers:
-        L.append("■ 종목별 바닥 확률(분기급 / 대단위급): " + ", ".join(f"{t['ticker']} {t.get('p_bottom_q')}%/{t.get('p_bottom_big') if t.get('p_bottom_big') is not None else '-'}%" for t in tickers))
+        L.append("■ 종목별 바닥 확률(분기급 / 대단위급): " + ", ".join(f"{t['ticker']} {(str(t['p_bottom_q']) + '%') if t.get('p_bottom_q') is not None else ('평균 ' + str(t['p_base_q']) + '%' if t.get('p_base_q') is not None else '-')}/{str(t['p_bottom_big']) + '%' if t.get('p_bottom_big') is not None else '-'}" for t in tickers))
     if presets:
         n = presets["presets"].get("neutral", {}); L.append(f"■ 현재 중립 가정: 반도체 펀더멘털 깊이 F={n.get('F')}, 침체·신용사건 확률 {n.get('p_rec')}, 저점 유지 비중 {n.get('hold_share_of_top_bin')}")
     L += ["", "■ 점검할 질문 (뉴스로만 알 수 있는 것)",

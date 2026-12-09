@@ -115,6 +115,8 @@ def main():
             try: sh(m, log=f"{logs}/{m}.txt")
             except SystemExit as e: note(f"  {m} failed, continuing without it: {e}")
     if "publish" in steps:
+        from gridlab.calib import bottom_skill      # 바닥 확률 구별력 검증(docs/bottom_skill_plan.md) → work/bottom_skill.json
+        bottom_skill.build()
         from gridlab.publish import build_json
         build_json.main()
         try:                                  # 알림 판정이 실패해도 발행은 그대로

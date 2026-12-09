@@ -1,0 +1,185 @@
+"""실전 기록장 (2026-12-09, Hee 요청 B).
+
+매일 발행한 숫자를 한 줄씩 track/forecasts.csv에 남기고, 결과가 확정되면 채점해 site/data/track.json에 싣는다.
+기록은 GitHub 실행기가 커밋하므로 나중에 고칠 수 없다(git 기록이 증거). 과거 검증(백테스트)과 달리
+'그날 실제로 화면에 낸 숫자'만 채점한다.
+
+기록하는 것 (kind)
+  bottom  분기급 하락 중의 바닥 확률(계산값 value, 화면 표시 여부 shown, 과거 평균 base). 기준 ref = 직전 저점(종목 가격).
+          깨짐(0): 기록일 뒤 종목 일중 저가가 직전 저점 아래로 내려감. 지켜짐(1): 그 전에 분기급 상승 파동으로 바뀜(바닥 확정).
+  top     분기급 상승 중의 고점 확률. ref = 이번 상승 최고가. 깨짐(0): 일중 고가가 그 위로. 지켜짐(1): 그 전에 하락 파동으로 바뀜.
+  score   가격 위치 점수(1~10, validated). 252거래일 뒤 종가 수익률(%)을 결과로 적는다.
+  crash / surge  S&P500 1년 안 −20% / +30% 확률. SPY 일중 저가·고가로 252거래일 안에 닿았는지(닿으면 바로 1, 안 닿고 지나면 0).
+          (전망 계산은 배당 포함 지수 기준이라 SPY 가격으로 채점하면 조금 박하다)
+
+같은 기준일에 여러 번 계산하면 마지막 값으로 바꾼다. 같은 하락(같은 직전 저점)을 매일 기록하므로, 채점 요약은
+하락 하나를 한 번으로 센다(그 하락에서 처음 기록한 날의 값).
+
+사용: python -m gridlab.publish.track site/data data_raw
+"""
+import csv, json, os, sys
+import numpy as np, pandas as pd
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+LOG = os.path.join(ROOT, "track", "forecasts.csv")
+COLS = ["asof", "ticker", "kind", "value", "shown", "base", "ref", "ref_date", "validated", "y", "resolved"]
+H = 252
+
+
+def _prices(data, t):
+    f = os.path.join(data, f"yf_{t}.csv")
+    if not os.path.exists(f): return None
+    df = pd.read_csv(f, index_col=0)
+    df.index = pd.to_datetime([str(x)[:10] for x in df.index])
+    return df[~df.index.duplicated(keep="last")].sort_index()
+
+
+def today_rows(site):
+    tk = json.load(open(os.path.join(site, "tickers.json")))
+    asof = tk["asof"]; rows = []
+    for x in tk.get("tickers", []):
+        t = x["ticker"]; f = os.path.join(site, f"t_{t}.json")
+        q = (json.load(open(f)).get("quarterly") or {}) if os.path.exists(f) else {}
+        st = q.get("state") or {}
+        if q.get("phase") == "up":
+            p = q.get("p_top_in") or {}
+            if p.get("value") is not None:
+                rows.append(dict(asof=asof, ticker=t, kind="top", value=p["value"], shown=int(not p.get("demoted")), base="",
+                                 ref=st.get("run_high"), ref_date=st.get("run_high_date") or "", validated=""))
+        elif q:
+            p = q.get("p_bottom_in") or {}
+            if p.get("value") is not None and st.get("prior_low") is not None:
+                rows.append(dict(asof=asof, ticker=t, kind="bottom", value=p["value"], shown=int(not p.get("demoted")), base=p.get("base") if p.get("base") is not None else "",
+                                 ref=st["prior_low"], ref_date=st.get("prior_low_date") or "", validated=""))
+        if x.get("score") is not None:
+            rows.append(dict(asof=asof, ticker=t, kind="score", value=x["score"], shown=1, base="", ref=x.get("price"), ref_date=asof, validated=int(bool(x.get("score_ok")))))
+    of = os.path.join(site, "outlook.json")
+    if os.path.exists(of):
+        o = json.load(open(of))
+        for it in o.get("items", []):
+            if it.get("id") in ("crash", "surge") and it.get("p") is not None:
+                rows.append(dict(asof=it.get("asof") or asof, ticker="SPY", kind=it["id"], value=it["p"], shown=1, base=it.get("base", ""), ref="", ref_date="", validated=""))
+    for r in rows: r.update(y="", resolved="")
+    return asof, rows
+
+
+def load_log():
+    if not os.path.exists(LOG): return pd.DataFrame(columns=COLS)
+    return pd.read_csv(LOG, dtype=str, keep_default_na=False)
+
+
+def save_log(d):
+    os.makedirs(os.path.dirname(LOG), exist_ok=True)
+    d = d[COLS].sort_values(["asof", "kind", "ticker"], kind="stable")
+    d.to_csv(LOG, index=False, quoting=csv.QUOTE_MINIMAL)
+
+
+def _exact_ref(rows, data):
+    """화면 값은 세 자리로 반올림돼 있으니, 기준가는 원자료의 그날 일중 저가(바닥)·고가(고점)로 바꾼다."""
+    for r in rows:
+        if r["kind"] not in ("bottom", "top") or not r["ref_date"]: continue
+        e = _prices(data, r["ticker"])
+        if e is None: continue
+        k = pd.Timestamp(r["ref_date"])
+        if k in e.index:
+            v = float(e.loc[k, "Low" if r["kind"] == "bottom" else "High"])
+            if np.isfinite(v) and abs(v / float(r["ref"]) - 1) < 0.01: r["ref"] = round(v, 4)
+    return rows
+
+
+def record(site, data):
+    asof, rows = today_rows(site)
+    rows = _exact_ref(rows, data)
+    d = load_log()
+    new = pd.DataFrame(rows, columns=COLS).astype(str).replace({"None": "", "nan": ""})
+    keep = d[~((d["asof"] == asof) & d["kind"].isin(["bottom", "top", "score"]))] if len(d) else d
+    keep = keep[~(keep["asof"].isin(new.loc[new["kind"].isin(["crash", "surge"]), "asof"]) & keep["kind"].isin(["crash", "surge"]))] if len(keep) else keep
+    return pd.concat([keep, new], ignore_index=True)
+
+
+def resolve(d, data):
+    """아직 결과가 없는 줄을 원자료 가격으로 채점한다(이미 채점한 줄은 그대로 둔다)."""
+    cache = {}
+    def px(t):
+        if t not in cache: cache[t] = _prices(data, t)
+        return cache[t]
+    phase = {}                                   # 종목별 기록일 → 그날 파동(bottom/top)
+    for _, r in d[d["kind"].isin(["bottom", "top"])].iterrows(): phase.setdefault(r["ticker"], {})[r["asof"]] = r["kind"]
+    out = d.copy()
+    for i, r in d.iterrows():
+        if r["y"] != "": continue
+        e = px(r["ticker"])
+        if e is None: continue
+        a = pd.Timestamp(r["asof"]); fut = e.loc[e.index > a]
+        if r["kind"] in ("bottom", "top"):
+            ref = float(r["ref"]); flip = "top" if r["kind"] == "bottom" else "bottom"
+            later = sorted(k for k, v in phase.get(r["ticker"], {}).items() if k > r["asof"] and v == flip)
+            brk = fut.index[(fut["Low"] < ref * (1 - 1e-6)) if r["kind"] == "bottom" else (fut["High"] > ref * (1 + 1e-6))]
+            b0 = brk[0] if len(brk) else None; f0 = pd.Timestamp(later[0]) if later else None
+            if b0 is not None and (f0 is None or b0 <= f0): out.loc[i, ["y", "resolved"]] = ["0", str(b0.date())]
+            elif f0 is not None: out.loc[i, ["y", "resolved"]] = ["1", str(f0.date())]
+        elif r["kind"] == "score":
+            if len(fut) >= H:
+                c0 = float(e.loc[:a, "Close"].iloc[-1]); c1 = float(fut["Close"].iloc[H - 1])
+                out.loc[i, ["y", "resolved"]] = [f"{(c1 / c0 - 1) * 100:.1f}", str(fut.index[H - 1].date())]
+        elif r["kind"] in ("crash", "surge"):
+            c0 = float(e.loc[:a, "Close"].iloc[-1]); w = fut.iloc[:H]
+            hit = w.index[(w["Low"] <= c0 * 0.8) if r["kind"] == "crash" else (w["High"] >= c0 * 1.3)]
+            if len(hit): out.loc[i, ["y", "resolved"]] = ["1", str(hit[0].date())]
+            elif len(fut) >= H: out.loc[i, ["y", "resolved"]] = ["0", str(fut.index[H - 1].date())]
+    return out
+
+
+def _f(x):
+    try: return float(x)
+    except (TypeError, ValueError): return None
+
+
+def summary(d):
+    s = dict(since=min(d["asof"]) if len(d) else None, last=max(d["asof"]) if len(d) else None,
+             days=int(d.loc[d["kind"] == "score", "asof"].nunique()) if len(d) else 0, items=[])
+    if not len(d): return s
+    for kind, name in (("bottom", "바닥 확률"), ("top", "고점 확률")):
+        x = d[d["kind"] == kind]
+        if not len(x): continue
+        ep = x.sort_values("asof").groupby(["ticker", "ref_date"], as_index=False).first()      # 하락(상승) 하나 = 처음 기록한 날
+        done = ep[ep["y"] != ""]
+        it = dict(kind=kind, name=name, records=int(len(x)), episodes=int(len(ep)), resolved=int(len(done)))
+        if len(done):
+            v = done["value"].map(_f) / 100; y = done["y"].map(_f); b = done["base"].map(_f)
+            it["held_pct"] = round(float(y.mean()) * 100); it["mean_pred"] = round(float(v.mean()) * 100)
+            it["bins"] = [dict(label=lb, n=int(m.sum()), held=round(float(y[m].mean()) * 100) if m.sum() else None)
+                          for lb, m in (("40% 미만", v < 0.4), ("40~60%", (v >= 0.4) & (v < 0.6)), ("60% 이상", v >= 0.6))]
+            if b.notna().sum() >= 1:
+                mb = b.notna(); bm = float(((v[mb] - y[mb]) ** 2).mean()); bb = float(((b[mb] / 100 - y[mb]) ** 2).mean())
+                it["vs_base"] = dict(n=int(mb.sum()), better_pct=round((1 - bm / bb) * 100) if bb > 0 else None)
+        s["items"].append(it)
+    x = d[(d["kind"] == "score") & (d["y"] != "")]
+    it = dict(kind="score", name="가격 위치 점수", records=int((d["kind"] == "score").sum()), resolved=int(len(x)))
+    if len(x):
+        sc = x["value"].map(_f); y = x["y"].map(_f); ok = x["validated"] == "1"
+        for nm, m in (("low_ok", ok & (sc <= 3)), ("high_ok", ok & (sc >= 8)), ("low_all", sc <= 3), ("high_all", sc >= 8)):
+            it[nm] = dict(n=int(m.sum()), mean1=round(float(y[m].mean()), 1) if m.sum() else None)
+    s["items"].append(it)
+    for kind, name in (("crash", "급락 위험(1년 안 −20%)"), ("surge", "급등(1년 안 +30%)")):
+        x = d[d["kind"] == kind]
+        if not len(x): continue
+        done = x[x["y"] != ""]
+        it = dict(kind=kind, name=name, records=int(len(x)), resolved=int(len(done)))
+        if len(done):
+            it["mean_pred"] = round(float(done["value"].map(_f).mean())); it["real_pct"] = round(float(done["y"].map(_f).mean()) * 100)
+        s["items"].append(it)
+    return s
+
+
+def main(site="site/data", data="data_raw"):
+    d = record(site, data)
+    d = resolve(d, data)
+    save_log(d)
+    s = summary(d)
+    json.dump(s, open(os.path.join(site, "track.json"), "w"), ensure_ascii=False, indent=1)
+    print("track:", s.get("since"), "~", s.get("last"), "|", [(i["kind"], i.get("records"), i.get("resolved")) for i in s["items"]])
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:3])

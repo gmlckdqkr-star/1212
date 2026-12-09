@@ -151,7 +151,9 @@
       ['가격 위치 점수(1~10)', '그 종목의 긴 과거 가격과 견줘 1이면 싼 편, 10이면 비싼 편입니다. 기초지수가 자기 추세보다 얼마나 위·아래인지와 3년 고점 대비 하락폭을 섞어 매깁니다. 그래서 \'적정가와 괴리율\' 칸의 숫자와는 다릅니다.'],
       ['80% 구간', '과거 검증에서 실제 값이 약 80% 들어온 범위입니다. 실제 포함 비율이 80%에 가까울수록 잘 맞은 것입니다.'],
       ['50% 구간', '계산된 결과를 낮은 쪽부터 줄 세웠을 때 가운데 절반(25%~75%)이 들어가는 범위입니다. 먼저 보여 주고, 더 넓은 80% 구간은 옆에 작게 적습니다. 과거 검증으로 넓이를 맞추는 보정은 80% 구간에만 했습니다.'],
-      ['확률 검증 좋음·보통·주의', '앱이 낸 확률이 과거에 실제 결과와 얼마나 맞았는지 매긴 등급입니다.'],
+      ['확률 검증 통과·겨우 통과·미통과', '바닥 확률이 과거 비슷한 하락에서, 늘 과거 평균만 말하는 것보다 더 잘 맞았는지 본 등급입니다(구별력 검증, 기준은 결과를 보기 전에 정함). 통과하지 못한 종목은 큰 숫자 대신 과거 평균을 보여 줍니다.'],
+      ['과거 평균(저점이 지켜진 비율)', '과거 비슷한 하락(저점에서 처음 반등했을 때)에서 그 저점이 끝내 바닥으로 남은 비율입니다. 지금 상황을 따로 따지지 않은 평균이라, 확률 계산이 평균보다 낫지 않은 종목에 대신 보여 줍니다.'],
+      ['실전 기록장', '앱이 매일 낸 숫자를 그날그날 기록해 두고, 결과가 나오면 자동으로 채점한 성적입니다. 과거 자료로 다시 계산한 검증과 달리 실제로 낸 숫자만 채점하고, 기록은 나중에 고칠 수 없습니다.'],
       ['빌려 씀', '그 종목의 자료가 짧아, 같은 계열 지수로 한 검증 결과를 대신 쓴다는 표시입니다.'],
       ['레버리지 ETF', 'TQQQ·SOXL처럼 기초지수 하루 움직임의 2배·3배로 움직이는 ETF입니다. 오래 들고 있으면 단순히 지수×배수만큼 움직이지 않을 수 있습니다.']
     ]],
@@ -1251,7 +1253,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.34';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v34)와 같이 올린다 */
+  var APP_VER = '1.35';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v34)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls) {
     if (FOLD_ALL) return details('i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -1433,10 +1435,11 @@
       '<span class="mrv">' + fmt(c.value) + '<small>' + esc(c.unit || '') + '</small></span>' +
       '<span class="mrb">' + (isObj(c.reading) ? '<b class="favword ' + (typeof c.reading.fav === 'number' ? (TONE[c.reading.tone] || 'mid') : 'none') + '">' + (typeof c.reading.fav === 'number' ? esc(c.reading.tone) : '방향 없음') + '</b>' : esc(bandWord(c))) + '</span></a>';
   }
-  var CHECK = { '좋음': ['확률 검증 좋음', 'good'], '보통': ['확률 검증 보통', 'mid'], '주의': ['확률 검증 주의', 'warn'], 'none': ['확률 검증 없음', 'muted'], 'pending': ['확률 검증 준비 중', 'muted'] };
-  function checkBadge(v) {
+  /* 2026-12-09: '좋음' = 자기 자료로 구별력 검증 통과(늘 과거 평균만 말하는 것보다 나음). 빌림·미통과·없음은 흐리게(docs/bottom_skill_plan.md) */
+  var CHECK = { '좋음': ['확률 검증 통과', 'good'], '빌림': ['확률 검증 빌려 씀', 'muted'], '미통과': ['확률 검증 미통과', 'warn'], '보통': ['확률 검증 보통', 'mid'], '주의': ['확률 검증 주의', 'warn'], 'none': ['확률 검증 없음', 'muted'], 'pending': ['확률 검증 준비 중', 'muted'] };
+  function checkBadge(v, weak) {
     if (!has(v)) return '';
-    var c = CHECK[v] || ['검증 ' + v, 'muted'];
+    var c = v === '좋음' && weak ? ['확률 검증 겨우 통과', 'mid'] : (CHECK[v] || ['검증 ' + v, 'muted']);
     return badge(c[0], c[1]);
   }
   /* 분기급 확률: 하락 파동이면 '바닥이 이미 형성됐을 확률', 상승 파동이면 '고점이 이미 형성됐을 확률' */
@@ -1461,7 +1464,7 @@
   function tickerBtn(t) {
     if (!isObj(t) || !has(t.ticker)) return '';
     var l = isObj(t.lines) ? t.lines : {};
-    var badges = checkBadge(t.check) + posPill(t.score, t.score_ok, false, t.score_hit) + (t.synth ? badge('합성 이력', 'warn') : '') + (has(t.short_years) ? badge('자료 ' + fmt(t.short_years) + '년뿐', 'warn') : '') + (t.uncertain ? badge('불확실성 큼', 'warn') : '');
+    var badges = checkBadge(t.check, t.check_weak) + posPill(t.score, t.score_ok, false, t.score_hit) + (t.synth ? badge('합성 이력', 'warn') : '') + (has(t.short_years) ? badge('자료 ' + fmt(t.short_years) + '년뿐', 'warn') : '') + (t.uncertain ? badge('불확실성 큼', 'warn') : '');
     return '<a class="tbtn" href="#/t/' + encodeURIComponent(t.ticker) + '">' +
       '<span class="trow"><span class="tid"><b>' + esc(t.ticker) + '</b><span class="tname">' + esc(t.name || '') + '</span></span>' +
       '<span class="tpx"><b>' + fmt(t.price) + '</b>' + chg(t.chg_1d, '%') + '</span></span>' +
@@ -1485,7 +1488,6 @@
   /* 맨 위 '지금 눈여겨볼 것': 분기급 확률이 높은 종목과 극단 구간 지표 */
   function focusBlock(tk, market) {
     var list = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker) && qProb(t); });
-    if (!list.length) return null;
     var byKind = function (k) {
       return list.filter(function (t) { return qProb(t).kind === k; })
         .sort(function (a, b) { return qProb(b).v - qProb(a).v; }).slice(0, 3);
@@ -1493,11 +1495,21 @@
     var row = function (t) {
       var p = qProb(t), w = Math.max(0, Math.min(100, p.v));
       return '<li' + (t.check === '좋음' ? '' : ' class="refonly"') + '><a href="#/t/' + encodeURIComponent(t.ticker) + '">' +
-        '<span class="fnm"><b>' + esc(t.ticker) + '</b> <span class="muted">' + esc(t.name || '') + '</span>' + (t.check === '좋음' ? '' : '<small class="fref">검증 ' + (t.check === '주의' ? '주의' : '없음') + '</small>') + '</span>' +
+        '<span class="fnm"><b>' + esc(t.ticker) + '</b> <span class="muted">' + esc(t.name || '') + '</span>' + (t.check === '좋음' ? '' : '<small class="fref">' + (t.check === '빌림' ? '빌린 검증' : t.check === '미통과' ? '검증 미통과' : '검증 없음') + '</small>') + '</span>' +
         '<span class="fbar ' + p.kind + '"><i style="width:' + w + '%"></i></span>' +
         '<b class="fpc">' + fmt(p.v) + '%</b></a></li>';
     };
     var h = '', bot = byKind('bot'), top = byKind('top');
+    /* 2026-12-09(C): 가장 엄하게 검증된 가격 위치 점수(가짜 가격 시험 통과)의 낮은·높은 쪽을 먼저 */
+    var all = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker) && t.score_ok && typeof t.score === 'number'; });
+    var posRow = function (t) {
+      return '<li><a href="#/t/' + encodeURIComponent(t.ticker) + '"><span class="fnm"><b>' + esc(t.ticker) + '</b> <span class="muted">' + esc(t.name || '') + '</span></span>' +
+        '<b class="fpc">' + fmt(t.score) + '/10</b>' + (typeof t.score_hit === 'number' ? '<small class="muted"> 적중 ' + fmt(t.score_hit) + '%</small>' : '') + '</a></li>';
+    };
+    var lowP = all.filter(function (t) { return t.score <= 3; }).sort(function (a, b) { return a.score - b.score; });
+    var highP = all.filter(function (t) { return t.score >= 8; }).sort(function (a, b) { return b.score - a.score; });
+    if (lowP.length) h += '<p class="fcap">검증된 가격 위치가 <b>낮은 편</b>(긴 과거와 견줘 싼 쪽)</p><ol class="flist">' + lowP.map(posRow).join('') + '</ol>';
+    if (highP.length) h += '<p class="fcap">검증된 가격 위치가 <b>높은 편</b>(비싼 쪽)</p><ol class="flist">' + highP.map(posRow).join('') + '</ol>';
     if (bot.length) h += '<p class="fcap">분기급 <b>바닥이 이미 형성됐을</b> 확률이 높은 순</p><ol class="flist">' + bot.map(row).join('') + '</ol>';
     if (top.length) h += '<p class="fcap">분기급 <b>고점이 이미 형성됐을</b> 확률이 높은 순</p><ol class="flist">' + top.map(row).join('') + '</ol>';
     var ext = sortCards(market && market.cards).filter(function (c) { return /extreme/.test(String(bandKey(c) || '')); });
@@ -1975,7 +1987,7 @@
   }
 
   /* 과거 검증 성적표 */
-  var GRADE = { '좋음': 'good', '보통': 'mid', '주의': 'warn' };
+  var GRADE = { '통과': 'good', '겨우 통과': 'mid', '미통과': 'warn', '준비 중': 'muted', '좋음': 'good', '보통': 'mid', '주의': 'warn' };
   function scorePill(sc) {
     if (!isObj(sc)) return '';
     var txt = has(sc.grade) && (sc.kind === 'own' || sc.kind === 'borrow') ? '과거 검증 ' + sc.grade + (sc.kind === 'borrow' ? ' (빌려 씀)' : '')
@@ -2025,7 +2037,8 @@
     var pb = isObj(up ? q.p_top_in : q.p_bottom_in) ? (up ? q.p_top_in : q.p_bottom_in) : {};
     var h = '';
     h += kv([
-      [(up ? '고점' : '바닥') + ' 확률 (최종)', has(pb.value) ? pct(pb.value) : null],
+      [(up ? '고점' : '바닥') + ' 확률 (최종' + (pb.demoted ? ', 검증 미통과라 참고만' : '') + ')', has(pb.value) ? pct(pb.value) : null],
+      ['· 과거 비슷한 하락에서 저점이 지켜진 비율', has(pb.base) ? pct(pb.base) : null],
       ['· 경로 시뮬레이션', has(pb.path_model) ? pct(pb.path_model) : (pb.hasOwnProperty('path_model') ? '–' : null)],
       ['· 과거 같은 반등 국면의 실제 빈도', has(pb.history) ? pct(pb.history) : (pb.hasOwnProperty('history') ? '자료 부족' : null)],
       ['· 종가 기준', has(pb.close_basis) ? pct(pb.close_basis) : null]
@@ -2136,6 +2149,8 @@
   function heroBlock(fd, kind, sc, pos) {
     var up = fd.phase === 'up';
     var p = up ? get(fd, 'p_top_in.value') : get(fd, 'p_bottom_in.value');
+    var pin = isObj(up ? fd.p_top_in : fd.p_bottom_in) ? (up ? fd.p_top_in : fd.p_bottom_in) : {};
+    var demoted = kind === 'q' && pin.demoted === true, base = demoted && has(pin.base) ? pin.base : null;
     var st = isObj(fd.state) ? fd.state : {};
     var forced = kind === 'q' && st.forced === true;
     var tag = null;
@@ -2144,10 +2159,20 @@
     var badges = '';
     if (fd.small_sample) badges += badge('검증 표본 적음', 'warn');
     if (fd.uncertain) badges += badge('불확실성 큼', 'warn');
-    var h = '<div class="hero">' + (tag ? '<p class="phase ' + (up ? 'pup' : 'pdown') + '">' + tag + '</p>' : '') +
-      '<p class="hero-label">' + (up ? '고점이 이미 형성됐을 확률' : '바닥이 이미 형성됐을 확률') +
-      (kind === 'big' ? ' <span class="muted">(' + (up ? '대고점' : '대바닥') + ' 기준)</span>' : '') + '</p>' +
-      '<p class="hero-num">' + (has(p) ? pct(p) : '–') + '</p>' + (badges ? '<p class="badges">' + badges + '</p>' : '') + '</div>';
+    var h;
+    if (demoted) {
+      /* 구별력 검증 미통과·검증 없음(2026-12-09): 큰 숫자는 과거 평균, 계산값은 작게 '참고만' */
+      h = '<div class="hero">' + (tag ? '<p class="phase ' + (up ? 'pup' : 'pdown') + '">' + tag + '</p>' : '') +
+        (base != null ? '<p class="hero-label">과거 비슷한 하락에서 저점이 지켜진 비율</p><p class="hero-num">' + pct(base) + '</p><p class="badges">' + badge('과거 평균', 'muted') + '</p>'
+          : '<p class="hero-label">' + (up ? '고점' : '바닥') + ' 확률은 검증되지 않아 참고만</p>') +
+        '<p class="muted small center refonly">지금 상황에 맞춘 계산값 ' + (has(p) ? pct(p) : '–') + ' · ' +
+        (base != null ? '과거에 늘 평균만 말하는 것보다 낫지 않아 크게 보이지 않습니다' : up ? '상승 중 고점 확률은 과거 검증을 거친 적이 없습니다' : '검증할 긴 과거 자료가 없습니다') + '</p></div>';
+    } else {
+      h = '<div class="hero' + (kind === 'big' ? ' refonly' : '') + '">' + (tag ? '<p class="phase ' + (up ? 'pup' : 'pdown') + '">' + tag + '</p>' : '') +
+        '<p class="hero-label">' + (up ? '고점이 이미 형성됐을 확률' : '바닥이 이미 형성됐을 확률') +
+        (kind === 'big' ? ' <span class="muted">(' + (up ? '대고점' : '대바닥') + ' 기준 · 참고만)</span>' : '') + '</p>' +
+        '<p class="hero-num">' + (has(p) ? pct(p) : '–') + '</p>' + (badges ? '<p class="badges">' + badges + '</p>' : '') + '</div>';
+    }
     if (kind === 'big' && isObj(fd.extreme) && has(fd.extreme.price)) {
       h += '<p class="state">' + (up ? '지금까지 최고 ' : '지금까지 최저 ') + fmt(fd.extreme.price) + (has(fd.extreme.date) ? ' (' + esc(fd.extreme.date) + ')' : '') + '</p>';
       if (has(fd.d)) h += '<p class="muted small center">기준: ' + (up ? '고점에서 ' + Math.round(fd.d * 100) + '% 떨어지면 대고점 확정'
@@ -2171,7 +2196,7 @@
       h += '<p class="muted small center">' + (up ? '이번 상승의 최고가가 고점으로 굳었을 가능성입니다.'
         : '직전 저점' + (has(st.prior_low) ? '(' + fmt(st.prior_low) + ')' : '') + '이 이번 하락의 바닥으로 굳었을 가능성입니다.') +
         ' 몇 주에서 몇 달짜리 파동을 보는 숫자입니다. 가격이 싼지 비싼지는 가격 위치가 따로 보여 줍니다.</p>';
-      if (has(p) && scn != null && p >= 60 && (up ? scn <= 4 : scn >= 7)) {
+      if (!demoted && has(p) && scn != null && p >= 60 && (up ? scn <= 4 : scn >= 7)) {
         h += '<p class="small center">' + (up
           ? '가격 위치는 낮은 편(' + fmt(scn) + '/10)인데 고점 확률이 높게 나옵니다. 낮은 수준에서 생긴 반등이 끝났을 가능성이 높다는 뜻이라 서로 어긋나지 않습니다.'
           : '가격 위치는 높은 편(' + fmt(scn) + '/10)인데 바닥 확률도 높게 나옵니다. 비싼 수준에서 생긴 작은 조정이 끝났을 가능성이 높다는 뜻이라 서로 어긋나지 않습니다.') + '</p>';
@@ -2250,7 +2275,7 @@
       return h;
     }
     var unc = (row && row.uncertain) || get(t, 'quarterly.uncertain');
-    var chk = row ? checkBadge(row.check) : '';
+    var chk = row ? checkBadge(row.check, row.check_weak) : '';
     var psc = isObj(t.score) ? t.score : null;
     chk = chk + (psc ? posPill(psc.score, !!psc.validated, true, isObj(psc.validation) ? psc.validation.hit : null) : row ? posPill(row.score, row.score_ok, true, row.score_hit) : '');
     h += '<header class="thead"><h1>' + esc(t.ticker || sym) + ' <span class="tname">' + esc(t.name || '') + '</span></h1>' +
@@ -2272,13 +2297,15 @@
     var seenSnap = Object.assign({}, seen);
     tickerCtx = { t: t, info: info, meta: meta, seen: seenSnap };
     var fb = frameBlock(t, info, meta);
+    /* 2026-12-09(C): 검증된 가격 위치 점수가 가장 엄하게 검증된 숫자라 맨 위로. 참고만이면 예전처럼 아래에 접어 둔다 */
+    if (psc && psc.validated) h += '<section class="card possec" id="pos"><h2>가격 위치 점수 <small class="muted">검증됨</small></h2>' + safe(function () { return posBlock(psc); }) + '</section>';
     h += '<div id="frametop">' + fb.top + '</div>';
     h += '<section class="card" id="pricesec"><h2>가격 차트</h2>' + safe(function () { return priceChart(t); }, '가격 차트 자료 없음') + '</section>';
     h += '<div id="frame">' + fb.rest + '</div>';
     /* 가격 위치 점수는 바닥·고점 확률 뒤에 둔다. 검증을 통과하지 못한 종목은 접어서 흐리게(2026-12-08 Hee: 중요도 순) */
     if (psc) {
       var hitv = isObj(psc.validation) && typeof psc.validation.hit === 'number' ? psc.validation.hit : null;
-      h += psc.validated ? '<section class="card possec" id="pos"><h2>가격 위치 점수</h2>' + safe(function () { return posBlock(psc); }) + '</section>'
+      h += psc.validated ? ''
         : '<details class="fold possec refonly" id="pos" data-k="pos"><summary><span>가격 위치 점수 <small class="muted">' + (typeof psc.score === 'number' ? fmt(psc.score) + '/10 · ' : '') + '참고만' + (hitv != null ? ' · 과거 적중 ' + fmt(hitv) + '%' : '') + '</small></span></summary><div class="fold-body">' + safe(function () { return posBlock(psc); }) + '</div></details>';
     }
     h += '<div id="folds">' + (SIMPLE ? '' : foldsBlock(t, info, meta)) + '</div>' + simpleNote();
@@ -2906,14 +2933,32 @@
 
   /* ---------------- 정보 ---------------- */
   async function viewInfo() {
-    var r = await Promise.all([load('info'), load('meta'), load('alerts')]);
+    var r = await Promise.all([load('info'), load('meta'), load('alerts'), load('track')]);
     var info = r[0], meta = r[1];
     FOLD_ALL = true;
-    try { return viewInfoBody(info, meta, r[2]); } finally { FOLD_ALL = false; }
+    try { return viewInfoBody(info, meta, r[2], r[3]); } finally { FOLD_ALL = false; }
   }
-  function viewInfoBody(info, meta, al) {
+  function trackBlock(tr) {
+    if (!isObj(tr) || !has(tr.since)) return null;
+    var h = '<p>' + esc(tr.since) + '부터 매일 기록 중' + (has(tr.days) ? ' (' + fmt(tr.days) + '일)' : '') + '. 결과가 나온 것부터 자동으로 채점합니다.</p>';
+    var rows = arr(tr.items).filter(isObj).map(function (it) {
+      var res;
+      if (!it.resolved) res = '아직 결과 없음';
+      else if (it.kind === 'score') {
+        var lo = it.low_ok || {}, hi = it.high_ok || {};
+        res = '1년 뒤: 낮은 점수 ' + (has(lo.mean1) ? sgn(lo.mean1) + '%' : '–') + ' (' + fmt(lo.n || 0) + '건), 높은 점수 ' + (has(hi.mean1) ? sgn(hi.mean1) + '%' : '–') + ' (' + fmt(hi.n || 0) + '건)';
+      } else if (it.kind === 'bottom' || it.kind === 'top') {
+        res = '확정 ' + fmt(it.resolved) + '번: 평균 ' + fmt(it.mean_pred) + '%로 냈고 실제 ' + fmt(it.held_pct) + '%' + (isObj(it.vs_base) && has(it.vs_base.better_pct) ? ', 과거 평균보다 ' + (it.vs_base.better_pct >= 0 ? fmt(it.vs_base.better_pct) + '% 나음' : fmt(-it.vs_base.better_pct) + '% 못함') : '');
+      } else res = '확정 ' + fmt(it.resolved) + '번: 평균 ' + fmt(it.mean_pred) + '%로 냈고 실제 ' + fmt(it.real_pct) + '%';
+      return [esc(it.name || it.kind), fmt(it.records) + (has(it.episodes) ? ' (하락 ' + fmt(it.episodes) + '번)' : ''), esc(res)];
+    });
+    if (rows.length) h += '<div class="tw"><table><thead><tr><th scope="col">숫자</th><th scope="col" class="num">기록</th><th scope="col">채점</th></tr></thead><tbody>' + rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td class="num">' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    return h + '<p class="muted small">바닥 확률은 하락 하나를 한 번으로 셉니다(그 하락에서 처음 기록한 날의 값). 가격 위치는 1년, 급락·급등은 1년이 지나야 결과가 나옵니다. 기록 원본: 저장소의 track/forecasts.csv</p>';
+  }
+  function viewInfoBody(info, meta, al, tr) {
     var h = '<h1>정보 <small class="appver">v' + APP_VER + '</small></h1>' + settingsBlock(al);
     h += section('용어 설명', glossaryBlock());
+    h += section('실전 기록장', safe(function () { return trackBlock(tr); }));
     var ip = info || {};
     var sel = currentPreset(info, meta);
     h += section('가정 프리셋', safe(function () {
