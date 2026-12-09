@@ -1,31 +1,40 @@
-06:58:36   backtest reused from cache (weekly refresh)
-06:58:40   start grid_fair 
-06:58:42   grid_fair  -> ok (1s)
-06:58:42   start run_sim SOXL 200000
-06:58:42   start run_sim USD 200000
-06:58:42   start run_sim SOXX 200000
-06:58:42   start run_sim TQQQ 200000
-06:59:39   run_sim SOXL 200000 -> ok (57s)
-06:59:39   start run_sim QLD 200000
-06:59:40   run_sim USD 200000 -> ok (58s)
-06:59:40   start run_sim QQQM 200000
-06:59:40   run_sim SOXX 200000 -> ok (58s)
-06:59:40   start run_sim VOO 200000
-06:59:40   run_sim TQQQ 200000 -> ok (58s)
-06:59:40   start run_sim SCHD 200000
-07:00:41   run_sim QLD 200000 -> ok (62s)
-07:00:41   start run_sim IWM 200000
-07:00:41   run_sim SCHD 200000 -> ok (61s)
-07:00:41   start run_sim VEA 200000
-07:00:42   run_sim QQQM 200000 -> ok (62s)
-07:00:42   start run_sim EWJ 200000
-07:00:50   run_sim VOO 200000 -> ok (70s)
-07:00:50   start run_sim MCHI 200000
-07:01:40   run_sim EWJ 200000 -> ok (58s)
-07:01:40   start run_sim INDA 200000
-07:01:42   run_sim VEA 200000 -> ok (60s)
-07:01:42   start run_sim VGK 200000
-07:01:45   run_sim MCHI 200000 -> ok (54s)
-07:01:45   start run_sim EWY 200000
-07:01:47   run_sim IWM 200000 -> ok (66s)
-07:01:47   start run_sim EWT 200000
+17:01:13   run_sim XLV 200000 -> ok (60s)
+17:01:13   start run_sim TLT 200000
+17:01:13   run_sim XLE 200000 -> ok (62s)
+17:01:13   start run_sim GLDM 200000
+17:01:18   run_sim SHLD 200000 -> ok (62s)
+17:01:18   start run_sim GDE 200000
+17:01:18   run_sim XLF 200000 -> ok (65s)
+17:01:18   start run_sim RSST 200000
+17:02:16   run_sim TLT 200000 -> ok (63s)
+17:02:16   start run_sim DBMF 200000
+17:02:17   run_sim GDE 200000 -> ok (59s)
+17:02:17   start backtest SEMI 0.25 0.38 -0.5 0 2 _F 0.15 0.5 0.15
+17:02:17   run_sim GLDM 200000 -> ok (64s)
+17:02:17   start backtest SEMI 0.25 0.38 -0.5 1 2 _F 0.15 0.5 0.15
+17:02:20   run_sim RSST 200000 -> ok (62s)
+17:02:20   start backtest NDX 0.2 0.32 -0.35 0 2 _F 0.15 0.5 0.15
+17:03:08   run_sim DBMF 200000 -> ok (52s)
+17:03:08   start backtest NDX 0.2 0.32 -0.35 1 2 _F 0.15 0.5 0.15
+17:05:49   backtest SEMI 0.25 0.38 -0.5 1 2 _F 0.15 0.5 0.15 -> ok (212s)
+17:05:49   start backtest SPX 0.15 0.33 -0.25 0 3 _F 0.15 0.5 0.15
+17:06:05   backtest NDX 0.2 0.32 -0.35 0 2 _F 0.15 0.5 0.15 -> ok (226s)
+17:06:05   start backtest SPX 0.15 0.33 -0.25 1 3 _F 0.15 0.5 0.15
+17:06:09   backtest SEMI 0.25 0.38 -0.5 0 2 _F 0.15 0.5 0.15 -> ok (231s)
+17:06:09   start backtest SPX 0.15 0.33 -0.25 2 3 _F 0.15 0.5 0.15
+17:06:55   backtest NDX 0.2 0.32 -0.35 1 2 _F 0.15 0.5 0.15 -> ok (226s)
+17:06:55   start backtest EWJ 0.15 0.33 -0.25 0 1 _F 0.15 0.5 0.15 L1
+17:10:08   backtest SPX 0.15 0.33 -0.25 0 3 _F 0.15 0.5 0.15 -> ok (259s)
+17:10:08   start backtest EWY 0.2 0.33 -0.35 0 1 _F 0.15 0.5 0.15 L1
+17:10:29   backtest SPX 0.15 0.33 -0.25 1 3 _F 0.15 0.5 0.15 -> ok (264s)
+17:10:29   start backtest EWT 0.2 0.33 -0.35 0 1 _F 0.15 0.5 0.15 L1
+17:10:30   backtest SPX 0.15 0.33 -0.25 2 3 _F 0.15 0.5 0.15 -> ok (262s)
+17:10:30   start backtest INDA 0.175 0.33 -0.3 0 1 _F 0.15 0.5 0.15 L1
+17:14:03   backtest EWT 0.2 0.33 -0.35 0 1 _F 0.15 0.5 0.15 L1 -> ok (213s)
+17:14:03   start backtest MCHI 0.2 0.33 -0.4 0 1 _F 0.15 0.5 0.15 L1
+17:14:36   backtest INDA 0.175 0.33 -0.3 0 1 _F 0.15 0.5 0.15 L1 -> ok (245s)
+17:14:36   start backtest VGK 0.15 0.33 -0.28 0 1 _F 0.15 0.5 0.15 L1
+17:15:45   backtest EWY 0.2 0.33 -0.35 0 1 _F 0.15 0.5 0.15 L1 -> ok (337s)
+17:15:45   start backtest XLE 0.2 0.33 -0.35 0 1 _F 0.15 0.5 0.15 L1
+17:17:43   backtest EWJ 0.15 0.33 -0.25 0 1 _F 0.15 0.5 0.15 L1 -> ok (648s)
+17:17:43   start backtest XLF 0.175 0.33 -0.35 0 1 _F 0.15 0.5 0.15 L1
