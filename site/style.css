@@ -831,3 +831,10 @@ details.possec > summary small { font-weight: 400; margin-left: 4px; }
 .alertmore > summary::-webkit-details-marker { display: none; }
 .alertmore > summary::after { content: " ▾"; }
 .alertmore[open] > summary::after { content: " ▴"; }
+
+/* 머리글 스피커(브리핑 읽어 주기): 누르면 멈춤 네모로 바뀐다 */
+.spkbtn { display: inline-flex; align-items: center; justify-content: center; color: var(--text); padding: 0; }
+.spkbtn .spk-off { display: none; }
+.spkbtn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.spkbtn[aria-pressed="true"] .spk-on { display: none; }
+.spkbtn[aria-pressed="true"] .spk-off { display: inline; }
