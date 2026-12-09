@@ -51,8 +51,19 @@ def reading(cid, x, p_now, target=None, target_name="S&P500"):
             zones = [z(lo, "낮은 구간"), z(mid, "가운데"), z(hi, "높은 구간")]
             pb = _boot(lo, hi, f)
             out.update(zones=zones, all_mean=round(float(f.mean()) * 100, 1), n=int(len(d)), since=str(d.index[0].year), p=None if pb is None else round(float(pb), 3))
-            if pb is not None and pb < 0.05: out.update(good="low", basis="data")
-            elif pb is not None and pb > 0.95: out.update(good="high", basis="data")
+            # 앞 절반·뒤 절반 기간을 따로 봐도 방향이 같아야 '자료'로 정한다(2026-12-09 점검: 공포탐욕은 1992~2009년엔 높을수록,
+            # 2010년 뒤엔 낮을수록 1년 뒤 성적이 좋아 시기마다 반대였는데 '높을수록 우호적'으로만 적혔다). 구간은 전체 기준 그대로 쓴다.
+            half = len(d) // 2; halves = []
+            for a, b in ((0, half), (half, len(d))):
+                l2, h2 = lo[a:b], hi[a:b]
+                if l2.sum() >= 12 and h2.sum() >= 12:
+                    halves.append(dict(since=str(d.index[a].year), until=str(d.index[b - 1].year),
+                                       low=round(float(f[a:b][l2].mean()) * 100, 1), high=round(float(f[a:b][h2].mean()) * 100, 1)))
+            out["halves"] = halves
+            agree = lambda sign: len(halves) == 2 and all((h["low"] - h["high"]) * sign > 0 for h in halves)
+            if pb is not None and pb < 0.05 and agree(1): out.update(good="low", basis="data")
+            elif pb is not None and pb > 0.95 and agree(-1): out.update(good="high", basis="data")
+            elif pb is not None and (pb < 0.05 or pb > 0.95): out["split"] = True          # 전체로는 뚜렷했지만 시기마다 방향이 달랐음
     except Exception:
         pass
     if out["basis"] == "data" and out.get("n", 0) < 360: out["basis"] = "data_short"      # 30년 미만: 우연일 가능성을 표시
@@ -65,7 +76,17 @@ def reading(cid, x, p_now, target=None, target_name="S&P500"):
     if out["basis"] in ("data", "data_short"):
         out["note"] = (f"{WORD[out['good']]} 우호적 {ev}" + (" 통념과는 반대입니다." if conv and conv != out["good"] else "")
                        + (f" 자료가 {out['n'] // 12}년치뿐이라 우연일 수 있습니다." if out["basis"] == "data_short" else ""))
+    elif out["basis"] == "convention" and out.get("split"):
+        hv = out["halves"]
+        out["note"] = (f"통념상 {WORD[out['good']]} 우호적. 과거 자료는 시기마다 방향이 반대였습니다"
+                       + " (" + ", ".join(f"{h['since']}~{h['until']}년: 낮은 구간 {h['low']:+.1f}% · 높은 구간 {h['high']:+.1f}%" for h in hv) + ")"
+                       + f". 숫자는 그 구간일 때 {target_name} 1년 뒤 평균입니다.")
     elif out["basis"] == "convention": out["note"] = f"통념상 {WORD[out['good']]} 우호적. 다만 과거 자료에서는 차이가 뚜렷하지 않았습니다 {ev}" if zs else f"통념상 {WORD[out['good']]} 우호적 (검증할 과거 자료가 짧음)"
+    elif out.get("split"):
+        hv = out["halves"]
+        out["note"] = ("과거 자료는 시기마다 방향이 반대였습니다"
+                       + " (" + ", ".join(f"{h['since']}~{h['until']}년: 낮은 구간 {h['low']:+.1f}% · 높은 구간 {h['high']:+.1f}%" for h in hv) + ")"
+                       + f". 숫자는 그 구간일 때 {target_name} 1년 뒤 평균입니다.")
     else: out["note"] = "높낮이와 그 뒤 수익률 사이에 뚜렷한 관계가 없었습니다 " + ev if zs else "방향을 판단할 과거 자료가 부족합니다"
     return out
 
@@ -302,8 +323,7 @@ def build():
             if x is None: continue
             if c["id"] in LAG:          # 발표가 늦는 월간 자료는 실제로 알 수 있었던 달로 늦춘다
                 x = x.resample("ME").last().shift(LAG[c["id"]])
-            pn = c.get("pctile")
-            if c["id"] == "feargreed": pn = c.get("value")          # 공포탐욕은 점수 자체가 0~100
+            pn = c.get("pctile")          # 우호 막대 위치도 구간(하위·가운데·상위 1/3)과 같은 백분위로 잰다(공포탐욕도 CNN 점수가 아니라 백분위, 2026-12-09)
             tg = (_target("^SOX"), "반도체지수(SOX)") if c["id"] == "semis" else (None, "S&P500")
             c["reading"] = reading(c["id"], x, pn, target=tg[0], target_name=tg[1])
         except Exception as e:

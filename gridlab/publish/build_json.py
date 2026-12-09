@@ -590,7 +590,7 @@ def main():
             bl = f"대단위급 상승 중, 고점 형성 확률 {b['p_top_in']['value']}% (검증 표본 적음)"
         elif b:
             nb = f"다음 대고점 중앙 {b['top']['median_price']} ({b['top']['median_when']}), 50% 구간 {b['top']['p50_price'][0]}~{b['top']['p50_price'][1]} (80% {b['top']['p80_price'][0]}~{b['top']['p80_price'][1]})"
-            bl = f"대단위급 바닥 확률 {b['p_bottom_in']['value']}% (검증 표본 적음)"
+            bl = f"대단위급 하락 중, 바닥 확률 {b['p_bottom_in']['value']}% (검증 표본 적음)"          # 상승 쪽 글과 같은 꼴로(2026-12-09)
         if q.get("phase") == "up": ql = f"분기급 상승 중, 고점 형성 확률 {q['p_top_in']['value']}%"
         elif q["state"].get("forced"): ql = f"고점 대비 {q['state']['from_peak_pct']}% 조정 중, 바닥 확률 {q['p_bottom_in']['value']}%"
         else: ql = f"분기급 하락 중, 바닥 확률 {q['p_bottom_in']['value']}%"
