@@ -1,7 +1,7 @@
 QLD simulated n=200000 H=2520 in 55.7s
   P(bottom intraday low already in [62.50]) = 31.8% | P(closing low already in [63.52]) = 33.8% | bottom confirmed within horizon: 100.0%
   P(underlying closing trough already in) = 38.6%
-  new-low branch (68.2%): bottom price pct [5,10,25,50,75,90,95] = [ 9.24 14.25 27.74 44.13 54.76 59.66 61.12] ; date pct = ['2026-12-16', '2026-12-23', '2027-01-19', '2027-03-24', '2027-10-22', '2028-09-08', '2029-02-23']
+  new-low branch (68.2%): bottom price pct [5,10,25,50,75,90,95] = [ 9.24 14.25 27.73 44.12 54.76 59.66 61.12] ; date pct = ['2026-12-16', '2026-12-23', '2027-01-19', '2027-03-24', '2027-10-22', '2028-09-08', '2029-02-23']
   bottom price (all paths) pct [5,10,25,50,75,90] = [11.64 18.59 36.37 54.17 62.5  62.5 ]
   bottom confirmation date pct [10,25,50,75,90] = ['2027-01-21', '2027-02-22', '2027-05-06', '2027-11-09', '2028-11-14']
   top: recorded 100.0% (confirmed 98.2%, censored-in-progress 1.8%)
