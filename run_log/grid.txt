@@ -18,9 +18,9 @@
    fair comps: {'추세회귀(전체기간)': 66.2, '추세회귀(최근15년)': 56.31, '체류중앙값(1년)': 86.52, '체류중앙값(3년)': 65.93, '200일 로그평균': 85.7, '52주 기하중간': 86.27}
    FAIR low/mid/high = 66.00 / 75.95 / 86.13 | gap vs mid -2.0% | vol band(200d±1sd) 78.61~93.42 | trend z full 0.44 (growth 8.4%/yr, sd 0.27), z 15y 1.17 (growth 6.5%/yr) | own: SMA200 86.02 SMA50 78.18 52w 67.78~109.74
 === GDE: grid levels 821 (0.25% log step) | price 47.62
-   dwell[all] median 26.97 mode 18.40 value-area70 16.84~53.79 | touch-mode 52.85
-   dwell[5y] median 26.97 mode 18.40 value-area70 16.84~53.79 | touch-mode 52.85
-   dwell[3y] median 37.87 mode 57.61 value-area70 25.30~56.68 | touch-mode 52.85
+   dwell[all] median 26.97 mode 18.40 value-area70 16.84~53.79 | touch-mode 52.72
+   dwell[5y] median 26.97 mode 18.40 value-area70 16.84~53.79 | touch-mode 52.72
+   dwell[3y] median 37.87 mode 57.61 value-area70 25.30~56.68 | touch-mode 52.72
    dwell[1y] median 56.05 mode 57.61 value-area70 52.20~60.03 | touch-mode 53.39
    fair comps: {'추세회귀(전체기간)': 35.0, '추세회귀(최근15년)': 37.47, '체류중앙값(1년)': 56.1, '체류중앙값(3년)': 37.96, '200일 로그평균': 55.35, '52주 기하중간': 53.01}
    FAIR low/mid/high = 37.59 / 45.48 / 54.77 | gap vs mid +4.7% | vol band(200d±1sd) 51.48~59.51 | trend z full 1.41 (growth 12.8%/yr, sd 0.22), z 15y 1.03 (growth 14.1%/yr) | own: SMA200 55.50 SMA50 51.62 52w 42.46~67.88

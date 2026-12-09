@@ -1,8 +1,8 @@
-EWT simulated n=200000 H=2520 in 69.6s
+EWT simulated n=200000 H=2520 in 77.1s
   P(bottom intraday low already in [84.21]) = 22.4% | P(closing low already in [84.87]) = 28.0% | bottom confirmed within horizon: 100.0%
   P(underlying closing trough already in) = 28.1%
-  new-low branch (77.6%): bottom price pct [5,10,25,50,75,90,95] = [36.04 44.97 59.35 72.45 79.91 82.7  83.45] ; date pct = ['2026-12-09', '2026-12-09', '2026-12-11', '2026-12-22', '2027-01-25', '2027-03-31', '2027-06-14']
-  bottom price (all paths) pct [5,10,25,50,75,90] = [39.08 48.6  63.94 77.36 83.7  84.21]
+  new-low branch (77.6%): bottom price pct [5,10,25,50,75,90,95] = [36.05 44.98 59.36 72.45 79.91 82.69 83.45] ; date pct = ['2026-12-09', '2026-12-09', '2026-12-11', '2026-12-22', '2027-01-25', '2027-03-31', '2027-06-14']
+  bottom price (all paths) pct [5,10,25,50,75,90] = [39.08 48.6  63.94 77.36 83.69 84.21]
   bottom confirmation date pct [10,25,50,75,90] = ['2026-12-11', '2026-12-16', '2026-12-31', '2027-02-09', '2027-04-23']
   top: recorded 100.0% (confirmed 100.0%, censored-in-progress 0.0%)
   top price (confirmed) pct [5,10,25,50,75,90,95] = [ 61.1  76.   96.5 107.9 130.7 170.7 212.4] ; date pct = ['2026-12-16', '2026-12-23', '2027-01-15', '2027-03-09', '2027-06-21', '2028-01-12', '2028-09-18']
