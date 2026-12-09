@@ -1248,7 +1248,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.32';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v32)와 같이 올린다 */
+  var APP_VER = '1.33';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v33)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls) {
     if (FOLD_ALL) return details('i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -3174,15 +3174,38 @@
     var ko = vs.filter(function (v) { return /^ko/i.test(v.lang || ''); });
     return ko.filter(function (v) { return /google|samsung|yuna|sora/i.test(v.name || ''); })[0] || ko[0] || null;
   }
+  /* 갤럭시 앱에서 소리를 못 낼 때: 까닭과 바로 할 일을 화면 맨 위에 띄운다(토스트는 금방 사라져서).
+     '크롬에서 열어 듣기'는 주소 끝 / 를 뺀 주소라 예전 앱도 앱 밖(크롬)으로 넘긴다(앱은 /1212/ 로 시작하는 주소만 안에서 연다). */
+  function spkHelp(kind) {
+    var old = document.getElementById('spkhelp');
+    if (old) old.remove();
+    var tt = document.getElementById('toast');
+    if (tt) tt.hidden = true;
+    var code = lsGet('gv_code');
+    var chrome = location.origin + location.pathname.replace(/\/(index\.html)?$/, '') + (code ? '#c=' + encodeURIComponent(code) : '');
+    var why = kind === 'old'
+      ? '지금 휴대폰에 깔린 CH바닥탐지 앱이 <b>예전 판</b>이라 소리를 낼 수 없습니다. 새 앱은 서명이 달라 덮어 깔리지 않으니, <b>앱을 먼저 지운 뒤</b> 새 앱 파일을 깔아 주세요(초대 코드는 다시 넣어야 합니다).'
+      : '휴대폰 읽어주기 기능을 부르지 못했습니다.';
+    var d = document.createElement('div');
+    d.id = 'spkhelp';
+    d.className = 'banner warn spkhelp';
+    d.setAttribute('role', 'alert');
+    d.innerHTML = '<p>🔈 ' + why + '</p><p class="hintrow"><a class="hintbtn main" href="' + esc(chrome) + '">크롬에서 열어 바로 듣기</a>' +
+      (kind === 'old' ? '<a class="hintbtn" href="' + APK_URL + '">새 앱 파일 받기</a>' : '') +
+      '<button type="button" class="hintbtn" data-act="spkhelpclose">닫기</button></p>';
+    app.insertBefore(d, app.firstChild);
+    window.scrollTo(0, 0);
+  }
   function speakTts(lines, gen) {
     if (gen !== SPK.gen) return;
     if (window.GridApp && window.GridApp.speak) {          /* 갤럭시 앱 */
-      try { window.GridApp.speak(lines.join('\n')); return; } catch (e) { /* 아래로 */ }
+      try { window.GridApp.speak(lines.join('\n')); return; } catch (e) { spkUi(false); spkHelp('fail'); return; }
     }
     var ss = window.speechSynthesis;
-    if (!ss || !window.SpeechSynthesisUtterance || IN_APK) {
+    if (IN_APK) { spkUi(false); spkHelp('old'); return; }  /* 예전 앱: 앱 안 화면에는 브라우저 음성 기능이 없다 */
+    if (!ss || !window.SpeechSynthesisUtterance) {
       spkUi(false);
-      toast(IN_APK ? '이 앱 버전은 소리를 낼 수 없습니다. 앱을 새로 받거나 크롬에서 열어 주세요' : '이 브라우저는 읽어 주기를 지원하지 않습니다');
+      toast('이 브라우저는 읽어 주기를 지원하지 않습니다');
       return;
     }
     var voice = webVoice();
@@ -3322,6 +3345,9 @@
       if (sc) window.scrollTo({ top: sc.getBoundingClientRect().top + window.pageYOffset - 64, behavior: 'smooth' });
     } else if (act === 'mode') {
       setMode(v);
+    } else if (act === 'spkhelpclose') {
+      var sh = document.getElementById('spkhelp');
+      if (sh) sh.remove();
     } else if (act === 'godetail') {
       SIMPLE = false; lsSet(LS_MODE, 'detail'); syncMode();
       if (location.hash === v) route().then(function (done) { if (done) window.scrollTo(0, 0); }); else location.hash = v;
