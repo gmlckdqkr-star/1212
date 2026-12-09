@@ -8,8 +8,12 @@
 import glob, json, os, sys
 import numpy as np, pandas as pd
 
-FAMS = ["SEMI", "NDX", "SPX"]
-X0 = {"SEMI": 0.38, "NDX": 0.32, "SPX": 0.33}
+COUNTRY = ["EWJ", "EWY", "EWT", "INDA", "MCHI", "VGK"]      # 나라·업종 자체 검증(docs/country_bottom_plan.md): 1배만, 경로모형 그대로
+SECTOR = ["XLE", "XLF", "XLV"]
+FAMS = ["SEMI", "NDX", "SPX"] + COUNTRY + SECTOR
+X0 = {"SEMI": 0.38, "NDX": 0.32, "SPX": 0.33, **{f: 0.33 for f in COUNTRY + SECTOR}}
+GROUPS = {"L1": [(f, "L1") for f in ("SEMI", "NDX", "SPX")], "L3": [(f, "L3") for f in ("SEMI", "NDX", "SPX")],
+          "COUNTRY": [(f, "L1") for f in COUNTRY], "SECTOR": [(f, "L1") for f in SECTOR]}
 GAP_DAYS = 365
 MIN_PRIOR = 8
 N_SHUF = 1000
@@ -87,36 +91,38 @@ def judge(g, rng=None, n_shuf=N_SHUF):
 
 def run(work, out=None):
     cal = json.load(open(os.path.join(work, "calibration.json"))) if os.path.exists(os.path.join(work, "calibration.json")) else {}
-    D = load(work); res = dict(plan="docs/bottom_skill_plan.md", groups={}, families=[])
-    for lev in ("L1", "L3"):
+    D = load(work); res = dict(plan="docs/bottom_skill_plan.md", plan_country="docs/country_bottom_plan.md", groups={}, families=[])
+    for gname, members in GROUPS.items():
         parts = []
-        for fam in FAMS:
-            d = D[(D["lev"] == lev) & (D["fam"] == fam)]
+        for fam, lev in members:
+            d = D[(D["lev"] == lev) & (D["fam"] == fam)] if len(D) else D
             if d.empty: continue
-            chosen = ((cal.get("hold") or {}).get(f"{fam}_{lev}") or {}).get("chosen", RAW)
+            chosen = ((cal.get("hold") or {}).get(f"{fam}_{lev}") or {}).get("chosen", RAW) if fam in ("SEMI", "NDX", "SPX") else RAW
             w = walk(d, chosen); parts.append(w)
             hind = np.full(len(w), w["y"].mean())
-            res["families"].append(dict(fam=fam, lev=lev, n=int(len(w)), chosen=chosen, first=str(w["t0"].min().date()), last=str(w["t0"].max().date()),
+            res["families"].append(dict(group=gname, fam=fam, lev=lev, n=int(len(w)), chosen=chosen, first=str(w["t0"].min().date()), last=str(w["t0"].max().date()),
                                         real=round(100 * w["y"].mean(), 1), mean_model=round(100 * w["model"].mean(), 1),
                                         S=round(_S(w["y"].values, w["model"].values, w["base"].values), 4),
                                         S_raw=round(_S(w["y"].values, w["p"].values, w["base"].values), 4),
                                         S_vs_hindsight=round(_S(w["y"].values, w["model"].values, hind), 4),
-                                        pairs=_pairs(w.assign(model=w["model"])),
+                                        pairs=_pairs(w),
                                         bins=[dict(lo=lo, hi=hi, n=int(m.sum()), pred=round(100 * w["model"][m].mean(), 1), real=round(100 * w["y"][m].mean(), 1))
                                               for lo, hi in ((0, .3), (.3, .45), (.45, .6), (.6, 1.01)) for m in [(w["model"] >= lo) & (w["model"] < hi)] if m.sum()]))
         if not parts: continue
         g = pd.concat(parts).reset_index(drop=True)
         r = judge(g); r["pairs"] = _pairs(g); r["S_raw"] = round(_S(g["y"].values, g["p"].values, g["base"].values), 4)
         r["S_vs_hindsight"] = round(_S(g["y"].values, g["model"].values, g.groupby("fam")["y"].transform("mean").values), 4)
-        res["groups"][lev] = r
-        res.setdefault("rows", []).extend(g.assign(t0=g["t0"].dt.strftime("%Y-%m-%d"))[["fam", "lev", "t0", "x", "p", "model", "base", "y"]].round(4).to_dict("records"))
+        r["members"] = sorted(g["fam"].unique().tolist())
+        if r["n"] < 30: r.update(passed=False, note="표본 부족(30개 미만)")      # docs/country_bottom_plan.md
+        res["groups"][gname] = r
+        res.setdefault("rows", []).extend(g.assign(group=gname, t0=g["t0"].dt.strftime("%Y-%m-%d"))[["group", "fam", "lev", "t0", "x", "p", "model", "base", "y"]].round(4).to_dict("records"))
     if out: json.dump(res, open(out, "w"), ensure_ascii=False, indent=1)
     return res
 
 
-def sim(reps=500, seed=7):
+def sim(reps=500, seed=7, sizes=None):
     """같은 모양의 가짜 자료로 시험을 점검. 화면 방식 = 경로모형 그대로로 둔다(맞춤 없음)."""
-    rng = np.random.default_rng(seed); sizes = {"SEMI": 32, "NDX": 36, "SPX": 48}
+    rng = np.random.default_rng(seed); sizes = sizes or {"SEMI": 32, "NDX": 36, "SPX": 48}
     def make(info):
         parts = []
         for fam, n in sizes.items():
@@ -148,8 +154,9 @@ def build():
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "sim":
-        print(json.dumps(sim(int(sys.argv[2]) if len(sys.argv) > 2 else 300), ensure_ascii=False))
+    if sys.argv[1] == "sim":       # sim [반복수] [이름=개수,이름=개수 ...]
+        sz = dict((k, int(v)) for k, v in (x.split("=") for x in sys.argv[3].split(","))) if len(sys.argv) > 3 else None
+        print(json.dumps(sim(int(sys.argv[2]) if len(sys.argv) > 2 else 300, sizes=sz), ensure_ascii=False))
     else:
         r = run(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
         print(json.dumps({k: v for k, v in r.items() if k != "rows"}, ensure_ascii=False, indent=1))

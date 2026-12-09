@@ -1,0 +1,66 @@
+# 임시: 나라·업종 바닥 확률 자체 검증(docs/country_bottom_plan.md)을 실제 자료로 한 번 돌린다. PR 합치기 전에 지운다.
+name: probe-country
+on:
+  push:
+    branches: [claude/project-thread-kvn1lp]
+    paths: ['trial/country_go.txt']
+permissions:
+  contents: write
+concurrency: { group: probe-country-kvn1lp, cancel-in-progress: true }
+jobs:
+  bt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11', cache: 'pip' }
+      - run: pip install -q -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: { path: data_raw, key: 'raw-none', restore-keys: 'raw-' }
+      - uses: actions/cache/restore@v4
+        with:
+          key: 'bt-none'
+          restore-keys: 'bt-'
+          path: |
+            work/bt_*
+            work/btarr_*
+            work/analog_*
+            work/backtest_*
+            work/calibration.json
+      - name: backtests (country, sector; L1 only)
+        env: { GRIDLAB_DATA: data_raw, GRIDLAB_OUT: work }
+        run: |
+          set -o pipefail
+          export GRIDLAB_ASOF=$(python -c "import pandas as pd;print(str(pd.read_csv('data_raw/yf_SPY.csv',index_col=0).index[-1])[:10])")
+          mkdir -p trial/country work/logs
+          python - <<'PY' > /tmp/cmds.txt
+          import yaml
+          T = yaml.safe_load(open("config/tickers.yaml", encoding="utf-8"))
+          for t in ["EWJ","EWY","EWT","INDA","MCHI","VGK","XLE","XLF","XLV"]:
+              v = T[t]; print(f"{t} {v['theta']} 0.33 {v['bust']}")
+          PY
+          cat /tmp/cmds.txt
+          cat /tmp/cmds.txt | xargs -P 4 -L 1 sh -c 'python -m gridlab.core.backtest $0 $1 $2 $3 0 1 _F 0.15 0.5 0.15 L1 > work/logs/bt_$0.txt 2>&1; echo "$0 exit $?"'
+          for f in work/logs/bt_*.txt; do echo "== $f"; tail -3 $f; done | tee trial/country/bt_tails.txt
+      - name: skill test
+        if: always()
+        env: { GRIDLAB_DATA: data_raw, GRIDLAB_OUT: work }
+        run: |
+          python - <<'PY' | tee trial/country/skill.txt
+          import json, glob, pandas as pd
+          from gridlab.calib import bottom_skill as bs
+          D = bs.load("work"); cnt = D.groupby(["fam","lev"]).size().to_dict(); print("counts", cnt)
+          for g in ("COUNTRY", "SECTOR"):
+              sz = {f: int(cnt.get((f, "L1"), 0)) for f, _ in bs.GROUPS[g] if cnt.get((f, "L1"), 0) > 0}
+              if sz: print(g, "sim", sz, bs.sim(300, sizes=sz))
+          r = bs.run("work", "trial/country/res_country.json")
+          print(json.dumps({k: v for k, v in r.items() if k != "rows"}, ensure_ascii=False, indent=1))
+          PY
+          cp -f work/bt_E*_F_part0.csv work/bt_I*_F_part0.csv work/bt_M*_F_part0.csv work/bt_V*_F_part0.csv work/bt_X*_F_part0.csv trial/country/ 2>/dev/null || true
+      - name: commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add trial/country && git commit -m "country probe result [skip ci]" && git pull --rebase -q && git push
