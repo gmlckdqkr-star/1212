@@ -63,6 +63,8 @@
     if (typeof v !== 'number') return '<span class="muted">–</span>';
     return '<span class="chg' + (v > 0 ? ' up' : v < 0 ? ' down' : '') + '">' + arrow(v) + ' ' + fmt(Math.abs(v)) + (unit || '') + ' ' + dirWord(v) + '</span>';
   }
+  /* 지표의 오르내림은 회색으로: 빨강·파랑이 좋고 나쁨처럼 읽히지 않게(좋고 나쁨은 우호·부담 색만 쓴다, 2026-12-09) */
+  function chgN(v, unit) { return '<span class="chg">' + (typeof v !== 'number' ? '–' : v === 0 ? '변동 없음' : arrow(v) + ' ' + fmt(Math.abs(v)) + (unit || '')) + '</span>'; }
   function chgUnit(u) { return u === '%' ? '%p' : (u || ''); }
   function na(msg) { return '<p class="na">' + esc(msg || '자료 없음') + '</p>'; }
   function safe(fn, msg) {
@@ -94,7 +96,7 @@
     if (!k) return '<span class="muted">–</span>';
     var n = BAND_KEYS.indexOf(k), cells = '';
     for (var i = 0; i < 5; i++) cells += '<i class="' + (i === n ? 'on b' + i : '') + '"></i>';
-    return '<span class="band" title="다섯 칸: 왼쪽부터 극단 낮음·낮음·보통·높음·극단 높음"><span class="meter" aria-hidden="true">' + cells + '</span><span>' + esc(BAND_WORD[k]) + '</span></span>';
+    return '<span class="band" title="수준 다섯 칸: 왼쪽부터 극단 낮음·낮음·보통·높음·극단 높음 (좋고 나쁨이 아님)"><small class="muted">수준</small><span class="meter" aria-hidden="true">' + cells + '</span><span>' + esc(BAND_WORD[k]) + '</span></span>';
   }
   function bandWord(c) { var k = bandKey(c); return k ? BAND_WORD[k] : (isObj(c) && has(c.band) ? String(c.band) : '–'); }
   function dirArrowWord(w) {
@@ -127,9 +129,10 @@
     ['표시 읽는 법', [
       ['백분위', '과거 기록 가운데 지금 값보다 낮았던 비율입니다. 90이면 과거의 90%보다 높은, 역사적으로 높은 편이라는 뜻입니다.'],
       ['수준 5칸', '왼쪽부터 극단 낮음(하위 5%)·낮음(5~20%)·보통·높음(80~95%)·극단 높음(상위 5%)이고, 지금 위치 한 칸만 칠합니다. 공포탐욕지수만 CNN 구간(25·45·55·75)을 씁니다.'],
-      ['우호 · 중립 · 부담', '그 지표가 지금 주식시장에 좋은 쪽인지 나쁜 쪽인지입니다. 과거 같은 구간에서 1년 뒤 S&P500 수익률이 근거이고, 막대는 오른쪽일수록 우호적입니다.'],
-      ['통념', '과거 자료로는 방향이 뚜렷하지 않아, 흔히 알려진 해석을 대신 따랐다는 표시입니다.'],
-      ['자료 짧음', '자료가 30년이 안 돼 좋은 쪽·나쁜 쪽을 정하지 않았다는 표시입니다.'],
+      ['우호 · 중립 · 부담', '그 지표가 지금 주식시장에 좋은 쪽인지 나쁜 쪽인지입니다. 과거에 같은 구간(낮은·가운데·높은 3분의 1)이었을 때 1년 뒤 S&P500(반도체 매출은 반도체지수) 수익률이 근거이고, 과거 기간을 반으로 나눠 봐도 같은 방향일 때만 자료로 정합니다. 막대는 오른쪽일수록 우호적이며, 위의 수준 5칸과는 다른 눈금입니다.'],
+      ['통념', '과거 자료로는 방향이 뚜렷하지 않거나 시기마다 반대여서, 흔히 알려진 해석을 대신 따랐다는 표시입니다.'],
+      ['색', '초록은 시장에 우호적, 주황은 부담이라는 뜻입니다. 빨강 ▲·파랑 ▼는 가격이 오르고 내린 방향일 뿐 좋고 나쁨이 아닙니다. 지표 카드의 오르내림은 회색으로 적습니다.'],
+      ['자료 짧음', '자료가 30년이 안 돼, 과거 자료로 정한 좋은 쪽·나쁜 쪽이 우연일 수 있다는 표시입니다.'],
       ['스피커 버튼', '맨 위 스피커를 누르면 알림, 검증이 좋은 종목의 바닥·고점 확률, 어제와 달라진 점, 시장 전망, 핵심 지표 여건을 짧게 읽어 줍니다. 검증을 넘지 못한 숫자는 읽지 않습니다. 다시 누르면 멈춥니다.'],
       ['엇갈림', '심플 보기의 한 줄 결론입니다. 우호와 부담의 개수 차이가 2개 미만이라 한쪽으로 기울지 않았다는 뜻입니다.'],
       ['참고만', '미리 정한 과거 검증 기준을 넘지 못한 숫자입니다. 숨기지는 않지만 판단 근거로는 약합니다.'],
@@ -144,7 +147,7 @@
       ['확인선', '저점을 깨기 전에 이 가격을 되찾으면 바닥이 굳었을 확률이 더 올라가는 기준 가격입니다.'],
       ['적정가', '이 앱의 계산으로 본 보통 수준의 가격대(중간값과 범위)입니다. 목표 주가가 아닙니다.'],
       ['괴리율', '현재가가 적정가 중간값에서 몇 % 떨어져 있는지입니다. +면 비싼 쪽, −면 싼 쪽입니다.'],
-      ['가격 위치 점수(1~10)', '그 종목의 긴 과거 가격과 견줘 1이면 싼 편, 10이면 비싼 편입니다. 적정가 괴리와 3년 고점 대비 하락폭을 섞어 매깁니다.'],
+      ['가격 위치 점수(1~10)', '그 종목의 긴 과거 가격과 견줘 1이면 싼 편, 10이면 비싼 편입니다. 기초지수가 자기 추세보다 얼마나 위·아래인지와 3년 고점 대비 하락폭을 섞어 매깁니다. 그래서 \'적정가와 괴리율\' 칸의 숫자와는 다릅니다.'],
       ['80% 구간', '과거 검증에서 실제 값이 약 80% 들어온 범위입니다. 실제 포함 비율이 80%에 가까울수록 잘 맞은 것입니다.'],
       ['50% 구간', '계산된 결과를 낮은 쪽부터 줄 세웠을 때 가운데 절반(25%~75%)이 들어가는 범위입니다. 먼저 보여 주고, 더 넓은 80% 구간은 옆에 작게 적습니다. 과거 검증으로 넓이를 맞추는 보정은 80% 구간에만 했습니다.'],
       ['확률 검증 좋음·보통·주의', '앱이 낸 확률이 과거에 실제 결과와 얼마나 맞았는지 매긴 등급입니다.'],
@@ -1245,11 +1248,15 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.31';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v30)와 같이 올린다 */
+  var APP_VER = '1.32';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v32)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls) {
     if (FOLD_ALL) return details('i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
     return '<section class="card ' + (extraCls || '') + (SIMPLE_HIDE[title] ? ' x-detail' : '') + '"><h2>' + title + '</h2>' + body + '</section>';
+  }
+  /* 카드 안의 작은 접힘(자세한 숫자·근거). 큰 칸 제목처럼 보이지 않게 작고 흐린 글씨 */
+  function subFold(key, title, body) {
+    return '<details class="fold sub" data-k="' + esc(key) + '"><summary><span>' + title + '</span></summary><div class="fold-body">' + body + '</div></details>';
   }
   function details(key, title, body, open) {
     return '<details class="fold" data-k="' + esc(key) + '"' + (open ? ' open' : '') + '><summary><span>' + title + '</span></summary><div class="fold-body">' + body + '</div></details>';
@@ -1385,14 +1392,25 @@
     var cls = hasFav ? (TONE[r.tone] || 'mid') : 'none';
     var conv = r.basis === 'convention' || r.basis === 'data_short';
     var tag = r.basis === 'convention' ? '통념' : r.basis === 'data_short' ? '자료 짧음' : '';
-    var word = hasFav ? esc(r.tone || '') : '방향 없음';
-    var bar = '<span class="favtrack' + (conv ? ' conv' : '') + '" aria-hidden="true">' +
-      (hasFav ? '<i class="' + cls + '" style="left:' + Math.max(0, Math.min(100, r.fav)) + '%"></i>' : '') + '</span>';
-    var lab = '<b class="favword ' + cls + '">' + word + '</b>' + (tag && hasFav ? '<small class="favtag">' + tag + '</small>' : '');
-    if (!full) return '<span class="fav" title="' + esc(r.note || '') + '">' + bar + lab + '</span>';
-    return '<div class="favfull"><div class="favends"><span>부담</span><span>시장에 우호적</span></div>' +
-      '<div class="fav">' + bar + lab + '</div>' +
-      (has(r.note) ? '<p class="favnote">' + esc(r.note) + '</p>' : '') + '</div>';
+    var lab = '<b class="favword ' + cls + '">' + (hasFav ? esc(r.tone || '') : '방향 없음') + '</b>' + (tag && hasFav ? '<small class="favtag">' + tag + '</small>' : '');
+    /* 방향이 없으면 빈 막대를 그리지 않는다(2026-12-09 단순하게) */
+    var bar = hasFav ? '<span class="favtrack' + (conv ? ' conv' : '') + '" aria-hidden="true"><i class="' + cls + '" style="left:' + Math.max(0, Math.min(100, r.fav)) + '%"></i></span>' : '';
+    if (!full) return '<span class="fav' + (hasFav ? '' : ' nofav') + '" title="' + esc(r.note || '') + '">' + bar + lab + '</span>';
+    /* 자료로 정한 방향이면, 지금 값이 과거 어느 구간(3분의 1)인지와 그 구간의 1년 뒤 평균을 한 줄로 이어 준다.
+       통념·방향 없음은 이 줄 대신 왜 그런지(r.note)를 바로 보인다. 숫자가 '우호/부담' 글과 어긋나 보이지 않게(2026-12-09 Hee 질문). */
+    var zs = arr(r.zones), p = c.pctile, now = '';
+    if ((r.basis === 'data' || r.basis === 'data_short') && zs.length === 3 && typeof p === 'number') {
+      var zi = p < 100 / 3 ? 0 : p > 200 / 3 ? 2 : 1, z = zs[zi];
+      if (isObj(z) && typeof z.mean === 'number') now = '<p class="favnote">지금은 과거 기록의 ' + (p <= 50 ? '하위 ' + fmt(p) : '상위 ' + fmt(100 - p)) + '%로 <b>' + esc(z.label) + '</b>입니다. 과거 이 구간일 때 ' + esc(r.target || 'S&P500') + ' 1년 뒤 평균 <b>' + sgn(z.mean) + '%</b>' + (typeof r.all_mean === 'number' ? ' (전체 평균 ' + sgn(r.all_mean) + '%)' : '') + '.</p>';
+    }
+    if (!now) {          // 통념·방향 없음: 한 줄로 줄이고, 숫자가 든 긴 글은 접힌 '근거'에
+      var dw = r.good === 'low' ? '낮을수록' : r.good === 'high' ? '높을수록' : '';
+      now = r.basis === 'convention' && dw ? '통념상 ' + dw + ' 우호적입니다. 과거 자료로는 ' + (r.split ? '시기마다 방향이 반대였습니다.' : r.unverified ? '앞·뒤 기간으로 나눠 확인하지 못했습니다.' : '차이가 뚜렷하지 않았습니다.')
+        : r.basis === 'none' && has(r.zones) ? '높낮이와 1년 뒤 수익률 사이에 뚜렷한 관계가 없었습니다.' : (has(r.note) ? esc(r.note) : '');
+      now = now ? '<p class="favnote">' + now + '</p>' : '';
+    }
+    return '<div class="favfull">' + (hasFav ? '<div class="favends"><span>부담</span><span>시장에 우호적</span></div>' : '') +
+      '<div class="fav">' + bar + lab + '</div>' + now + '</div>';
   }
   function marketMini(c) {
     if (!isObj(c)) return '';
@@ -1402,7 +1420,7 @@
       '<span class="mval">' + fmt(c.value) + '<small>' + esc(c.unit || '') + '</small></span>' +
       '<span class="mrow">' + (isObj(c.reading) ? '<span class="lvl">수준 <b>' + esc(bandWord(c)) + '</b></span>' : band(c)) + spark(sparkPts(c)) + '</span>' +
       favBar(c) +
-      (typeof c.chg_1m === 'number' ? '<span class="msub">1개월 ' + chg(c.chg_1m, u) + '</span>' : '') +
+      (typeof c.chg_1m === 'number' ? '<span class="msub">1개월 ' + chgN(c.chg_1m, u) + '</span>' : '') +
       (isLate(c) ? '<span class="mstale">' + esc(c.stale_days) + '거래일 전 값</span>' : '') +
       '</a>';
   }
@@ -1663,7 +1681,7 @@
     var sp = splitCore(market && market.cards);
     h += '<section class="card lead-sec"><h2>핵심 지표</h2>' + safe(function () {
       if (!sp.core.length) return null;
-      return '<div class="mgrid">' + (SIMPLE ? simpleCards(sp.core.concat(sp.rest)).slice(0, 4) : sp.core).map(marketMini).join('') + '</div><p class="muted small tapnote">막대는 모두 같은 방향입니다. 오른쪽일수록 시장에 우호적, 왼쪽일수록 부담입니다. 과거에 그 구간일 때 1년 뒤 수익률이 근거이고, 근거가 약하면 ‘통념’이나 ‘자료 짧음’이라고 표시합니다. 카드를 누르면 추이 차트가 열립니다.</p>';
+      return '<div class="mgrid">' + (SIMPLE ? simpleCards(sp.core.concat(sp.rest)).slice(0, 4) : sp.core).map(marketMini).join('') + '</div><p class="muted small tapnote">막대는 오른쪽일수록 시장에 우호적(초록), 왼쪽일수록 부담(주황)입니다. ‘통념’은 과거 자료로 확인되지 않았다는 표시입니다.</p>';
     }) + '</section>';
 
     /* 4. 그 밖의 것 */
@@ -1719,13 +1737,15 @@
     li += lineItem('새 저점 시점 80% 구간', has(b.newlow_p80_when) ? brk(b.newlow_p80_when) : null);
     li += lineItem('새 저점 시점 중앙', has(b.newlow_median_when) ? esc(b.newlow_median_when) : null);
     li += lineItem('바닥 확정 시점 80% 구간', has(b.confirm_p80_when) ? brk(b.confirm_p80_when) : null);
-    if (li) h += '<dl class="kv facts">' + li + '</dl>';
-    h += byDate(b.by_date, kind === 'big' ? '대바닥' : '바닥');
+    /* 순위 표만 펼쳐 두고, 가격·시점 범위 숫자는 접는다(2026-12-09 단순하게) */
+    var more = li ? '<dl class="kv facts">' + li + '</dl>' : '';
+    more += byDate(b.by_date, kind === 'big' ? '대바닥' : '바닥');
     if (has(b.p80_when)) {
       li = lineItem((kind === 'big' ? '대바닥' : '바닥') + ' 시점 80% 구간', brk(b.p80_when));
       if (has(b.median_price)) li += lineItem('중앙값', fmt(b.median_price) + (has(b.median_when) ? ' (' + esc(b.median_when) + ')' : ''));
-      h += '<dl class="kv facts">' + li + '</dl>';
+      more += '<dl class="kv facts">' + li + '</dl>';
     }
+    if (more) h += subFold('bmore', '가격·시점 범위 자세히', more);
     return h;
   }
   function byDate(rows, word) {
@@ -1748,8 +1768,8 @@
     if (has(tp.p_above_prior_top)) li += lineItem('직전 고점' + (has(tp.prior_top) ? ' ' + fmt(tp.prior_top) : '') + '을 넘을 확률', pct(tp.p_above_prior_top));
     if (has(tp.p_ge_prior)) li += lineItem('직전 대고점 이상일 확률', pct(tp.p_ge_prior));
     if (has(tp.p_below_now)) li += lineItem('다음 고점이 지금 가격보다 낮을 확률', pct(tp.p_below_now));
-    if (li) h += '<dl class="kv facts">' + li + '</dl>';
-    h += byDate(tp.by_date, '대고점');
+    var more = (li ? '<dl class="kv facts">' + li + '</dl>' : '') + byDate(tp.by_date, '대고점');
+    if (more) h += subFold('tmore', '가격·시점 범위 자세히', more);
     return h;
   }
 
@@ -1910,7 +1930,8 @@
     h += posScale(sc.score);
     var pt = isObj(sc.parts) ? sc.parts : {};
     h += '<ul class="facts pparts">' +
-      '<li>적정가 대비 <b>' + (typeof pt.gap_pct === 'number' ? sgnM(pt.gap_pct) + '%' : '–') + '</b>' + rankWord(pt.gap_rank) + '</li>' +
+      /* 이 점수의 '적정가'는 기초지수의 추세(여러 평균의 가운데)라서, 위 '적정가와 괴리율' 칸(그 종목 가격, 8가지 방법)과 숫자가 다르다(2026-12-09 점검) */
+      '<li>기초지수 추세 대비 <b>' + (typeof pt.gap_pct === 'number' ? sgnM(pt.gap_pct) + '%' : '–') + '</b>' + rankWord(pt.gap_rank) + '</li>' +
       '<li>3년 고점 대비 <b>' + (typeof pt.dd_pct === 'number' ? sgnM(pt.dd_pct) + '%' : '–') + '</b>' + rankWord(pt.dd_rank) + '</li>' +
       (typeof sc.pct === 'number' ? '<li>두 가지를 합쳐 다시 비교한 위치 <b>' + (sc.pct <= 50 ? '하위 ' + fmt(sc.pct) : '상위 ' + fmt(100 - sc.pct)) + '%</b> <span class="muted">→ ' + fmt(sc.score) + '점</span></li>' : '') + '</ul>';
     if (has(sc.text)) h += '<p class="sctext">' + esc(sc.text) + '</p>';
@@ -1976,12 +1997,13 @@
         return '<tr><th scope="row">' + esc(r[0]) + '</th><td class="num">' + pct(r[1]) + '</td><td class="num"><b>' + pct(r[2]) + '</b></td>' +
           '<td class="num">' + (gap == null ? '–' : '<span class="gap ' + (gap <= 5 ? 'good' : gap <= 10 ? 'mid' : 'warn') + '">' + gap + '%p</span>') + '</td></tr>';
       }).join('');
-      h += '<div class="tw"><table class="score"><thead><tr><th scope="col"></th><th scope="col" class="num">예측<small>(구간은 목표)</small></th><th scope="col" class="num">실제</th><th scope="col" class="num">차이</th></tr></thead><tbody>' + body + '</tbody></table></div>';
+      var tbl = '<div class="tw"><table class="score"><thead><tr><th scope="col"></th><th scope="col" class="num">예측<small>(구간은 목표)</small></th><th scope="col" class="num">실제</th><th scope="col" class="num">차이</th></tr></thead><tbody>' + body + '</tbody></table></div>';
       var foot = [];
       if (has(sc.n)) foot.push('표본 ' + fmt(sc.n) + '번');
       if (Array.isArray(sc.period) && has(sc.period[0])) foot.push(esc(sc.period[0]) + '~' + esc(sc.period[1] || '') + '년');
       if (has(sc.family) && sc.kind === 'borrow') foot.push(esc(sc.family) + ' 계열 값');
-      if (foot.length) h += '<p class="muted small">' + foot.join(' · ') + ' · 차이가 작을수록 잘 맞은 것입니다.</p>';
+      if (foot.length) tbl += '<p class="muted small">' + foot.join(' · ') + ' · 차이가 작을수록 잘 맞은 것입니다.</p>';
+      h += subFold('sctbl', '예측과 실제 견준 표', tbl);          // 등급과 한 줄 풀이만 펼쳐 둔다(2026-12-09 단순하게)
     }
     if (has(sc.note)) h += '<p class="muted small">' + esc(sc.note) + '</p>';
     if (isObj(q) && q.phase === 'up') h += '<p class="muted small">ⓘ 지금은 분기급 상승 파동이라, 위의 고점 확률은 이 검증을 거치지 않은 값입니다.</p>';
@@ -2235,7 +2257,7 @@
       '<li>' + (has(l.quarterly) ? esc(l.quarterly) : '분기급 자료 없음') + '</li>' +
       '<li>' + (has(l.big) ? esc(l.big) : '대단위급 계산 준비 중') + '</li>' +
       '<li>' + (has(l.next_top) ? esc(l.next_top) : '다음 고점 자료 없음') + '</li></ol>' +
-      gl('분기급', '대단위급', '80% 구간') + '</section>';
+      gl('분기급', '대단위급') + '</section>';
     h += '<div class="seg" role="group" aria-label="파동 단위 선택">' +
       '<button type="button" data-act="frame" data-v="q" aria-pressed="' + (state.frame === 'q') + '">분기급</button>' +
       '<button type="button" data-act="frame" data-v="big" aria-pressed="' + (state.frame === 'big') + '">대단위급</button></div>';
@@ -2586,9 +2608,9 @@
     h += section('물가 (CPI 전년비)', safe(function () {
       return table([
         { k: 'area', h: '지역', f: function (v) { return esc(v); } },
-        { k: 'yoy', h: '전년비', cls: 'num', f: function (v) { return has(v) ? fmt(v) + '%' : ''; } },
+        { k: 'yoy', h: '전년비', cls: 'num', f: function (v, x) { return has(v) ? fmt(v) + '%' : '<span class="muted">' + esc(has(x.note) ? x.note : '자료 없음') + '</span>'; } },
         { k: 'ref', h: '기준월', cls: 'num', f: function (v) { return has(v) ? fmt(v) : ''; } },
-        { k: 'series', h: '자료', f: function (v) { return typeof v === 'string' ? esc(v) : ''; } }
+        { k: 'source', h: '자료', f: function (v) { return has(v) ? '<small class="muted">' + esc(v) + '</small>' : ''; } }
       ], it.cpi);
     }));
     if (has(it.relation_note)) h += '<p class="muted note">' + esc(it.relation_note) + '</p>';
@@ -2797,16 +2819,20 @@
         : '<div class="mmain">' + main + '</div>') +
       (has(c.text) ? '<p class="mtext">' + esc(c.text) + '</p>' : '') +
       favBar(c, true) +
-      '<p class="mchg"><span>1주 ' + chg(c.chg_1w, u) + '</span><span>1개월 ' + chg(c.chg_1m, u) + '</span>' +
-      (typeof c.chg_3m === 'number' ? '<span>3개월 ' + chg(c.chg_3m, u) + '</span>' : '') +
-      (typeof c.chg_1y === 'number' ? '<span>1년 ' + chg(c.chg_1y, u) + '</span>' : '') + '</p>' +
-      (has(c.pctile) ? '<p class="mpct">백분위 <b>' + fmt(c.pctile) + '</b>' + (c.id === 'feargreed' && c.source === 'CNN'
+      '<p class="mchg"><span>1주 ' + chgN(c.chg_1w, u) + '</span><span>1개월 ' + chgN(c.chg_1m, u) + '</span>' +
+      (typeof c.chg_3m === 'number' ? '<span>3개월 ' + chgN(c.chg_3m, u) + '</span>' : '') +
+      (typeof c.chg_1y === 'number' ? '<span>1년 ' + chgN(c.chg_1y, u) + '</span>' : '') + '</p>';
+    /* 백분위 풀이·출처·교차 확인·계산 메모·근거 글은 접어 둔다(2026-12-09 Hee: 점점 복잡해짐 → 단순하게) */
+    var more = '';
+    var rd = isObj(c.reading) ? c.reading : null;
+    if (rd && has(rd.note)) more += '<p class="favnote">' + esc(rd.note) + '</p>';
+    if (has(c.pctile)) more += '<p class="mpct">백분위 <b>' + fmt(c.pctile) + '</b>' + (c.id === 'feargreed' && c.source === 'CNN'
         /* 공포탐욕: 위 점수(CNN)와 백분위(앱 자체 근사 점수들과 견줌)가 다른 숫자라 헷갈리지 않게 풀어 쓴다 (2026-12-08 Hee 질문) */
-        ? ' <span class="muted small">(지금 CNN ' + fmt(c.value) + '점이 ' + (isObj(c.reading) && has(c.reading.since) ? esc(c.reading.since) + '년부터 ' : '과거 ') + '앱이 계산한 근사 점수들 중 몇 % 위치인지. 점수 자체가 아님)</span>'
-        : (has(c.pctile_period) ? ' <span class="muted small">(' + esc(c.pctile_period) + ' 기준)</span>' : '')) + '</p>' : '');
-    var ex = kv(marketExtras(c));
-    if (ex) h += ex;
-    if (has(c.note)) h += '<p class="muted small">ⓘ ' + esc(c.note) + '</p>';
+        ? ' <span class="muted small">(지금 CNN ' + fmt(c.value) + '점이 ' + (rd && has(rd.since) ? esc(rd.since) + '년부터 ' : '과거 ') + '앱이 계산한 근사 점수들 중 몇 % 위치인지. 점수 자체가 아님)</span>'
+        : (has(c.pctile_period) ? ' <span class="muted small">(' + esc(c.pctile_period) + ' 기준)</span>' : '')) + '</p>';
+    more += kv(marketExtras(c)) || '';
+    if (has(c.note)) more += '<p class="muted small">ⓘ ' + esc(c.note) + '</p>';
+    if (more) h += subFold('m-more-' + esc(c.id || i), '근거·백분위·출처', more);
     h += '<p class="muted small">' + (has(c.asof) ? esc(c.asof) + ' 기준' : '기준일 자료 없음') +
       (has(c.ref_period) ? ' · ' + esc(c.ref_period) + ' 값' : '') +
       (isLate(c) ? ' · ' + badge(c.stale_days + '거래일 전 값', 'warn') : '') + '</p></article>';
@@ -2822,7 +2848,6 @@
     if (!all.length) h += section('시장 지표', na());
     else {
       h += '<p class="muted small">자료 기준 ' + dataTime(meta, m) + ' · 카드의 숫자나 작은 선을 누르면 기간별 추이 차트가 열립니다.</p>';
-      h += gl('백분위');
       var card = function (c, i) {
         var open = has(focus) && String(c.id) === focus;
         if (open) scrollTarget = 'm-' + c.id;
