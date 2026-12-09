@@ -1503,8 +1503,7 @@
     /* 2026-12-09(C): 가장 엄하게 검증된 가격 위치 점수(가짜 가격 시험 통과)의 낮은·높은 쪽을 먼저 */
     var all = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker) && t.score_ok && typeof t.score === 'number'; });
     var posRow = function (t) {
-      return '<li><a href="#/t/' + encodeURIComponent(t.ticker) + '"><span class="fnm"><b>' + esc(t.ticker) + '</b> <span class="muted">' + esc(t.name || '') + '</span></span>' +
-        '<b class="fpc">' + fmt(t.score) + '/10</b>' + (typeof t.score_hit === 'number' ? '<small class="muted"> 적중 ' + fmt(t.score_hit) + '%</small>' : '') + '</a></li>';
+      return '<li><a href="#/t/' + encodeURIComponent(t.ticker) + '"><span class="fnm"><b>' + esc(t.ticker) + '</b> <span class="muted">' + esc(t.name || '') + '</span></span><b class="fpc">' + fmt(t.score) + '/10</b></a></li>';
     };
     var lowP = all.filter(function (t) { return t.score <= 3; }).sort(function (a, b) { return a.score - b.score; });
     var highP = all.filter(function (t) { return t.score >= 8; }).sort(function (a, b) { return b.score - a.score; });
@@ -2193,7 +2192,8 @@
       if (has(st.direction)) h += '<p class="muted small center">' + esc(st.direction) + '</p>';
       /* 이 확률(몇 주~몇 달 파동)과 가격 위치(긴 과거와 견준 수준)는 보는 기간이 다르다는 점을 밝힌다 */
       var scn = isObj(pos) && typeof pos.score === 'number' ? pos.score : null;
-      h += '<p class="muted small center">' + (up ? '이번 상승의 최고가가 고점으로 굳었을 가능성입니다.'
+      h += '<p class="muted small center">' + (demoted && base != null ? '과거 비슷한 하락(저점에서 처음 반등했을 때)에서 그 저점이 끝내 바닥으로 남은 비율입니다. 지금 이 종목 상황을 따로 따진 숫자는 아닙니다.'
+        : up ? '이번 상승의 최고가가 고점으로 굳었을 가능성입니다.'
         : '직전 저점' + (has(st.prior_low) ? '(' + fmt(st.prior_low) + ')' : '') + '이 이번 하락의 바닥으로 굳었을 가능성입니다.') +
         ' 몇 주에서 몇 달짜리 파동을 보는 숫자입니다. 가격이 싼지 비싼지는 가격 위치가 따로 보여 줍니다.</p>';
       if (!demoted && has(p) && scn != null && p >= 60 && (up ? scn <= 4 : scn >= 7)) {
