@@ -1,7 +1,7 @@
-SHLD simulated n=200000 H=2520 in 58.1s
+SHLD simulated n=200000 H=2520 in 56.1s
   P(bottom intraday low already in [55.13]) = 70.8% | P(closing low already in [55.34]) = 72.2% | bottom confirmed within horizon: 100.0%
   P(underlying closing trough already in) = 72.4%
-  new-low branch (29.2%): bottom price pct [5,10,25,50,75,90,95] = [24.39 28.68 36.82 45.94 51.52 53.87 54.53] ; date pct = ['2027-01-07', '2027-01-21', '2027-03-04', '2027-07-12', '2028-05-02', '2028-12-05', '2029-05-15']
+  new-low branch (29.2%): bottom price pct [5,10,25,50,75,90,95] = [24.39 28.68 36.82 45.94 51.53 53.87 54.53] ; date pct = ['2027-01-07', '2027-01-21', '2027-03-04', '2027-07-12', '2028-05-02', '2028-12-05', '2029-05-15']
   bottom price (all paths) pct [5,10,25,50,75,90] = [32.97 40.68 53.25 55.13 55.13 55.13]
   bottom confirmation date pct [10,25,50,75,90] = ['2026-12-22', '2027-01-05', '2027-02-10', '2027-06-21', '2028-06-28']
   top: recorded 100.0% (confirmed 98.9%, censored-in-progress 1.1%)
