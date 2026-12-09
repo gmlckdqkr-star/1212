@@ -113,6 +113,7 @@
 
   /* ---------------- 용어 풀이 (화면당 처음 한 번) ---------------- */
   var GLOSS = {
+    '세계 위험 신호': '시장을 흔들었던 일(유가·곡물값 급등, 금리차 역전 등)이 숫자로 드러났는지 보는 켜짐/꺼짐 신호',
     '분기급': '몇 주~몇 달짜리 파동의 저점·고점',
     '대단위급': '1~5년짜리 대사이클의 저점·고점(대바닥·대고점)',
     '대바닥': '대단위급 사이클의 바닥(1~5년에 한 번 나오는 큰 저점)',
@@ -175,6 +176,8 @@
       ['삼의 법칙', '실업률 3개월 평균이 지난 12개월 최저보다 0.5%p 이상 오르면 경기침체가 시작됐다고 보는 신호입니다.'],
       ['침체 확률(프로빗 모형)', '금리차·회사채 스프레드·실업률 변화·금융여건으로 12개월 안에 경기침체일 확률을 추정한 값입니다.'],
       ['10년-3개월 금리차', '10년 국채 금리에서 3개월 국채 금리를 뺀 값입니다. 마이너스(장단기 역전)가 되면 과거에 침체가 뒤따른 경우가 많았습니다.'],
+      ['세계 위험 신호', '유가·곡물값 급등, 금리차 역전처럼 시장을 흔들었던 일이 숫자로 드러났는지 보는 켜짐/꺼짐 신호입니다. 과거에 켜졌을 때 1년 안에 S&P500이 20% 이상 떨어진 비율을 평소와 견줍니다. 미리 정한 기준을 통과한 것만 위에 보입니다.'],
+      ['역전 뒤 풀림', '장단기 금리차가 마이너스(역전)였다가 다시 플러스로 돌아온 상태입니다. 흔히 이때가 더 위험하다고 합니다. 이 앱의 검증 결과는 경제 탭 ‘세계 위험 신호’에 있습니다.'],
       ['GDP · GDPNow', 'GDP는 나라 경제 전체가 만든 가치입니다. GDPNow는 애틀랜타 연준이 공식 발표 전에 이번 분기 GDP를 미리 추정한 값입니다.'],
       ['CPI · PCE · 근원', '둘 다 소비자 물가입니다. PCE는 연준이 목표(2%)로 삼는 물가이고, 근원은 값이 크게 출렁이는 식품·에너지를 뺀 것입니다.'],
       ['기대인플레이션', '시장이 예상하는 앞으로 10년 동안의 평균 물가상승률입니다.'],
@@ -1248,7 +1251,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.33';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v33)와 같이 올린다 */
+  var APP_VER = '1.34';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v34)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls) {
     if (FOLD_ALL) return details('i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -1589,8 +1592,8 @@
      한 줄 결론은 고정 규칙: 5개 가운데 우호가 부담보다 2개 이상 많으면 '우호적인 쪽', 반대면 '부담스러운 쪽', 아니면 '엇갈림'. */
   var SIMPLE_LAB = { buffett: '가치', feargreed: '심리', netliq: '유동성', hy: '신용', vix: '변동성' };
   async function viewSimple() {
-    var r = await Promise.all([load('meta'), load('tickers'), load('market'), load('news'), load('alerts')]);
-    var meta = r[0], tk = r[1], market = r[2], news = r[3], alerts = r[4];
+    var r = await Promise.all([load('meta'), load('tickers'), load('market'), load('news'), load('alerts'), load('econ')]);
+    var meta = r[0], tk = r[1], market = r[2], news = r[3], alerts = r[4], grOn = grOnNow(isObj(r[5]) && r[5].global_risk);
     var cards = arr(market && market.cards).filter(isObj);
     var n = { good: 0, mid: 0, bad: 0, none: 0 };
     var WORD = { good: '우호', mid: '중립', bad: '부담' };
@@ -1616,6 +1619,7 @@
     var best = pick('bot') || pick('top');
     h += '<button type="button" class="onerow" data-act="godetail" data-v="' + (best ? '#/t/' + encodeURIComponent(best.ticker) : '#/') + '"><i class="onedot none" aria-hidden="true"></i><span class="onelab">종목</span>' +
       '<span class="onenm">' + (best ? esc(best.ticker) + ' ' + qProb(best).word + ' 확률' : '종목 보기') + '</span><b class="oneword">' + (best ? fmt(qProb(best).v) + '%' : '›') + '</b></button>';
+    if (grOn.length) h += '<button type="button" class="onerow" data-act="godetail" data-v="#/econ"><i class="onedot bad" aria-hidden="true"></i><span class="onelab">위험</span><span class="onenm">' + esc(grOn.map(function (it) { return it.name; }).join(', ')) + ' 켜짐</span><b class="oneword">›</b></button>';
     var nd = isObj(news) ? arr(news.days).filter(isObj)[0] : null;
     if (nd && nd.big) h += '<button type="button" class="onerow" data-act="godetail" data-v="#/news"><i class="onedot bad" aria-hidden="true"></i><span class="onelab">뉴스</span><span class="onenm">' + esc(String(nd.date || '').slice(5)) + ' 시장이 크게 움직임</span><b class="oneword">›</b></button>';
     h += '</section><p class="onehint muted small">줄을 누르면 자세히 보기로 넘어갑니다.</p>';
@@ -1657,6 +1661,10 @@
        검증이 약하거나 없는 것은 아래로, 흐리게(.refonly). 크기는 키우지 않는다. */
     /* 1. 지금 눈여겨볼 것 — 바닥·고점 확률 (25종목 중 대부분 과거 검증 '좋음') */
     var fb = focusBlock(tk, market);
+    var grOn = grOnNow(isObj(econ) && econ.global_risk);          /* 검증 통과한 세계 위험 신호가 켜져 있을 때만 한 줄 */
+    if (grOn.length) fb = (fb || '') + '<p class="fext"><span class="muted">세계 위험 신호 켜짐</span> ' + grOn.map(function (it) {
+      return '<a href="#/econ">' + esc(it.name || it.id) + '</a>' + (has(it.rate_on) && has(it.base) ? ' <span class="muted small">과거 1년 안 급락 ' + fmt(it.rate_on) + '% (평소 ' + fmt(it.base) + '%)</span>' : '');
+    }).join('<span class="sep">·</span>') + '</p>';
     if (fb) h += '<section class="card lead-sec focus"><h2>지금 눈여겨볼 것</h2>' + fb + '</section>';
 
     /* 2. 어제와 달라진 점 — 있을 때만 위에, 없으면 맨 아래 한 줄 */
@@ -2422,6 +2430,35 @@
     return (indChart(it) || na('추이 자료 없음')) + (has(it.note) ? '<p class="muted small">ⓘ ' + esc(it.note) + '</p>' : '');
   }
 
+  /* ---------------- 세계 위험 신호 (econ.json global_risk, docs/global_risk_plan.md) ----------------
+     기준은 결과를 보기 전에 정했다. 통과한 신호만 위에, 못 한 신호는 접어서 흐리게(참고만). 사건 자체는 미리 알 수 없다. */
+  var GR_WHY = { sample: '자료·횟수 부족', null: '우연과 구별되지 않음', halves: '시기마다 달랐음', size: '차이가 작음' };
+  function grWhy(it) {
+    var c = isObj(it.checks) ? it.checks : null;
+    if (!c) return '자료 없음';
+    var k = ['sample', 'null', 'halves', 'size'].filter(function (x) { return c[x] === false; })[0];
+    return k ? GR_WHY[k] : '';
+  }
+  function grOnNow(g) {
+    return arr(isObj(g) && g.items).filter(function (it) { return isObj(it) && it.passed === true && it.on === true; });
+  }
+  function grRow(it) {
+    var st = it.on === true ? badge('켜짐', 'warn') : it.on === false ? badge('꺼짐', 'muted') : badge('자료 없음', 'muted');
+    var past = has(it.rate_on) && has(it.base) ? '과거 켜졌을 때 1년 안에 S&P500 20% 이상 하락 <b>' + fmt(it.rate_on) + '%</b> <span class="muted">(평소 ' + fmt(it.base) + '%' + (has(it.since) ? ', ' + esc(it.since) + '년~' : '') + ')</span>' : '';
+    return '<li class="grrow"><p class="grhead"><b>' + esc(it.name || it.id) + '</b> ' + st + '</p>' +
+      (has(it.now) ? '<p class="muted small">' + esc(it.now) + '</p>' : '') +
+      (past ? '<p class="small">' + past + (it.passed ? '' : ' <span class="muted">· 검증 미통과: ' + esc(grWhy(it)) + '</span>') + '</p>' : '') + '</li>';
+  }
+  function globalRiskBlock(g) {
+    var items = arr(isObj(g) && g.items).filter(isObj);
+    if (!items.length) return '';
+    var ok = items.filter(function (it) { return it.passed === true; }), ref = items.filter(function (it) { return it.passed !== true; });
+    var h = gl('세계 위험 신호');
+    h += ok.length ? '<ul class="plain grlist">' + ok.map(grRow).join('') + '</ul>' : '<p class="muted">과거 검증을 통과한 신호가 없습니다.</p>';
+    if (ref.length) h += '<details class="fold sub refonly" data-k="grref"><summary><span>검증을 통과하지 못한 신호 ' + ref.length + '개 (참고만)</span></summary><div class="fold-body"><ul class="plain grlist">' + ref.map(grRow).join('') + '</ul></div></details>';
+    h += '<p class="muted small">전쟁·파산 같은 사건 자체는 미리 알 수 없습니다. 사건이 유가·곡물값·금리 같은 숫자로 드러난 뒤에 켜지는 신호입니다. 통과 기준은 결과를 보기 전에 정했고, 켜졌다고 꼭 떨어지는 것은 아닙니다.</p>';
+    return section('세계 위험 신호', h);
+  }
   function econSnapshot(e, meta) {
     var h = '';
     h += section('한 줄 요약', safe(function () {
@@ -2450,6 +2487,7 @@
       if (!c.length) return Array.isArray(e.changes) ? '<p class="muted">크게 달라진 지표가 없습니다.</p>' : null;
       return '<ul class="plain">' + c.map(function (x) { return '<li>' + esc(isObj(x) ? x.text : x) + '</li>'; }).join('') + '</ul>';
     }));
+    h += safe(function () { return globalRiskBlock(e.global_risk); }) || '';
     var groups = arr(e.groups).filter(isObj);
     econCtx = { items: {} };
     h += '<section class="card x-detail"><h2>지표 묶음</h2>' + (groups.length ? gl('백분위') + '<p class="muted small">화살표(▲▼)는 석 달 전(주간 자료는 4주 전, 일간 자료는 약 한 달 전)과 견준 방향이고, ‘변화’는 바로 앞 값과의 차이입니다. 그래서 둘의 방향이 다를 수 있습니다.</p>' + groups.map(function (g, gi) {
@@ -3094,8 +3132,8 @@
     return s.replace(/\s*→\s*/g, '에서 ').replace(/%/g, '퍼센트') + '.';
   }
   async function briefLines() {
-    var r = await Promise.all([load('meta'), load('tickers'), load('market'), load('outlook'), load('alerts')]);
-    var meta = r[0], tk = r[1], market = r[2], outlook = r[3], al = r[4];
+    var r = await Promise.all([load('meta'), load('tickers'), load('market'), load('outlook'), load('alerts'), load('econ')]);
+    var meta = r[0], tk = r[1], market = r[2], outlook = r[3], al = r[4], grOn = grOnNow(isObj(r[5]) && r[5].global_risk);
     var list = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker); });
     var nameOf = {};
     list.forEach(function (t) { nameOf[t.ticker] = has(t.name) ? String(t.name) : t.ticker; });
@@ -3137,6 +3175,9 @@
     /* 어제와 달라진 점: 세 가지까지 */
     var ch = arr(meta && meta.changes_today).filter(has);
     if (ch.length) L.push('어제와 달라진 점. ' + ch.slice(0, 3).map(function (x) { return sayChange(x, nameOf); }).join(' ') + (ch.length > 3 ? ' 그 밖에 ' + (ch.length - 3) + '가지가 더 있습니다.' : ''));
+    if (grOn.length) L.push('세계 위험 신호. ' + grOn.map(function (it) {          /* 검증 통과한 신호가 켜져 있을 때만 읽는다 */
+      return it.name.replace(/\(.*$/, '') + ' 신호가 켜져 있습니다.' + (has(it.rate_on) && has(it.base) ? ' 과거 이 신호가 켜졌을 때 1년 안에 S&P500이 20퍼센트 이상 떨어진 비율은 ' + it.rate_on + '퍼센트로, 평소 ' + it.base + '퍼센트보다 높았습니다.' : '');
+    }).join(' '));
 
     /* 시장 전망: 예측 검증이 '조금 나은 편'인 카드만, 평소 빈도와 견줘서 */
     var outs = outItems(outlook).filter(function (it) { return isObj(it.verdict) && it.verdict.key === 'good' && has(it.p); });

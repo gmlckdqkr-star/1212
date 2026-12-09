@@ -518,14 +518,15 @@ def score_of(t):
 def publish_macro(asof):
     m = _j("macro_market.json")
     if m: json.dump(m, open(os.path.join(SITE_DATA, "market.json"), "w"), ensure_ascii=False, separators=(",", ":"), default=float)
-    e = _j("macro_econ.json"); i = _j("macro_intl.json")
+    e = _j("macro_econ.json"); i = _j("macro_intl.json"); g = _j("macro_global.json")
     if e:
         if i: e["intl"] = i
+        if g: e["global_risk"] = g          # 세계 위험 신호(docs/global_risk_plan.md)
         json.dump(e, open(os.path.join(SITE_DATA, "econ.json"), "w"), ensure_ascii=False, separators=(",", ":"), default=float)
 
 SRC_NAMES = {"yahoo": "야후 파이낸스(가격·VIX·윌셔5000)", "nasdaq": "Nasdaq.com(종가 교차검증)", "fred": "FRED(미국 경제지표)", "oecd_money": "OECD 통화량",
              "oecd_cpi": "OECD 물가", "ecb": "ECB(유로존 통화량·물가)", "bis": "BIS 정책금리", "reer": "BIS 실질실효환율", "cnn_fg": "CNN 공포탐욕", "wsts": "WSTS 반도체 매출", "cal": "연준·BEA 일정",
-             "news": "뉴스 제목(구글 뉴스 검색·연준·MarketWatch)", "edgar": "미국 SEC 공시(기업 재무)"}
+             "news": "뉴스 제목(구글 뉴스 검색·연준·MarketWatch)", "gpr": "지정학 위험 지수(Caldara·Iacoviello)", "edgar": "미국 SEC 공시(기업 재무)"}
 
 def sources_status():
     st = {}

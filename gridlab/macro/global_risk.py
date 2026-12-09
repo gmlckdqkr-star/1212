@@ -12,7 +12,10 @@ FAKE_N = 200; FAKE_SEED = 7
 
 # ---------------- 자료 ----------------
 def _m(s):
-    return None if s is None or len(s) == 0 else s.resample("ME").mean().dropna()
+    """월평균. 끝나지 않은 달(일간 자료의 이번 달)은 뺀다: 검증은 다 끝난 달의 평균을 한 달 늦춰 썼으므로 화면의 '지금'도 마지막으로 끝난 달로 본다."""
+    if s is None or len(s) == 0: return None
+    m = s.resample("ME").mean().dropna()
+    return m[m.index <= S.ASOF]
 
 def _splice(new, old, min_corr=0.95):
     """새 월평균 계열 앞에 옛 월평균 계열을 잇는다(겹치는 기간 상관 0.95 이상일 때만, 값은 그대로)."""

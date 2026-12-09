@@ -845,3 +845,8 @@ details.fold.sub > .fold-body { padding: 0 0 6px; }
 .spkbtn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .spkbtn[aria-pressed="true"] .spk-on { display: none; }
 .spkbtn[aria-pressed="true"] .spk-off { display: inline; }
+/* 세계 위험 신호 (경제 탭) */
+.grlist .grrow { padding: 8px 0; border-bottom: 1px solid var(--line, rgba(127,127,127,.15)); }
+.grlist .grrow:last-child { border-bottom: 0; }
+.grlist .grrow p { margin: 2px 0; }
+.grhead .badge { margin-left: 4px; }
