@@ -1404,7 +1404,7 @@
     }
     if (!now) {          // 통념·방향 없음: 한 줄로 줄이고, 숫자가 든 긴 글은 접힌 '근거'에
       var dw = r.good === 'low' ? '낮을수록' : r.good === 'high' ? '높을수록' : '';
-      now = r.basis === 'convention' && dw ? '통념상 ' + dw + ' 우호적입니다. 과거 자료로는 ' + (r.split ? '시기마다 방향이 반대였습니다.' : '차이가 뚜렷하지 않았습니다.')
+      now = r.basis === 'convention' && dw ? '통념상 ' + dw + ' 우호적입니다. 과거 자료로는 ' + (r.split ? '시기마다 방향이 반대였습니다.' : r.unverified ? '앞·뒤 기간으로 나눠 확인하지 못했습니다.' : '차이가 뚜렷하지 않았습니다.')
         : r.basis === 'none' && has(r.zones) ? '높낮이와 1년 뒤 수익률 사이에 뚜렷한 관계가 없었습니다.' : (has(r.note) ? esc(r.note) : '');
       now = now ? '<p class="favnote">' + now + '</p>' : '';
     }

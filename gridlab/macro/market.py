@@ -63,7 +63,8 @@ def reading(cid, x, p_now, target=None, target_name="S&P500"):
             agree = lambda sign: len(halves) == 2 and all((h["low"] - h["high"]) * sign > 0 for h in halves)
             if pb is not None and pb < 0.05 and agree(1): out.update(good="low", basis="data")
             elif pb is not None and pb > 0.95 and agree(-1): out.update(good="high", basis="data")
-            elif pb is not None and (pb < 0.05 or pb > 0.95): out["split"] = True          # 전체로는 뚜렷했지만 시기마다 방향이 달랐음
+            elif pb is not None and (pb < 0.05 or pb > 0.95):          # 전체로는 뚜렷했지만 앞·뒤 절반이 엇갈렸거나(split), 한쪽 절반에 구간 자료가 모자라 확인 못 함(unverified)
+                out["split" if len(halves) == 2 else "unverified"] = True
     except Exception:
         pass
     if out["basis"] == "data" and out.get("n", 0) < 360: out["basis"] = "data_short"      # 30년 미만: 우연일 가능성을 표시
@@ -81,6 +82,9 @@ def reading(cid, x, p_now, target=None, target_name="S&P500"):
         out["note"] = (f"통념상 {WORD[out['good']]} 우호적. 과거 자료는 시기마다 방향이 반대였습니다"
                        + " (" + ", ".join(f"{h['since']}~{h['until']}년: 낮은 구간 {h['low']:+.1f}% · 높은 구간 {h['high']:+.1f}%" for h in hv) + ")"
                        + f". 숫자는 그 구간일 때 {target_name} 1년 뒤 평균입니다.")
+    elif out.get("unverified"):
+        out["note"] = ((f"통념상 {WORD[out['good']]} 우호적. " if out["basis"] == "convention" else "")
+                       + f"과거 자료는 기간 전체로는 차이가 있었지만, 앞·뒤 기간으로 나눠 확인할 수 없어 방향을 정하지 않았습니다 {ev}")
     elif out["basis"] == "convention": out["note"] = f"통념상 {WORD[out['good']]} 우호적. 다만 과거 자료에서는 차이가 뚜렷하지 않았습니다 {ev}" if zs else f"통념상 {WORD[out['good']]} 우호적 (검증할 과거 자료가 짧음)"
     elif out.get("split"):
         hv = out["halves"]
