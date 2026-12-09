@@ -33,7 +33,9 @@ FRED = ["GDP", "NCBEILQ027S", "BAMLH0A0HYM2", "BAA10Y", "DGS10", "T10Y2Y", "T10Y
         "T10YIE", "DCOILWTICO", "PAYEMS", "ICSA", "JTSJOL", "SAHMREALTIME", "M2SL", "WM2NS", "WALCL", "WRESBAL", "RRPONTSYD", "WTREGEN",
         "STLFSI4", "DRTSCILM", "DTWEXBGS", "BAA", "GS10", "DEXUSEU", "DEXJPUS", "DEXCHUS", "DEXKOUS", "DEXUSUK", "DTB3",
         # 2026-12-08: 주택착공·건축허가, ISM 대신 필라델피아 연준 제조업지수, 기간을 늘리기 위한 옛 계열(유가 월평균 1946~, 기준금리 목표 1982~2008, 소매판매 1947~2001)
-        "HOUST", "PERMIT", "GACDFSA066MSFRBPHI", "WTISPLC", "DFEDTAR", "RETAIL"]
+        "HOUST", "PERMIT", "GACDFSA066MSFRBPHI", "WTISPLC", "DFEDTAR", "RETAIL",
+        # 2026-12-09 세계 위험 신호: 옛 3개월·2년 금리(금리차 잇기), 생산자물가 곡물·비료 원료
+        "TB3MS", "GS2", "WPU012", "WPU0652"]
 FRED += [x for x in dict.fromkeys(PRE_FX) if x not in FRED]
 COMPANIES = _yaml.safe_load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "config", "companies.yaml"), encoding="utf-8")) or {}
 YAHOO += [x for x in COMPANIES if x not in YAHOO]
@@ -220,6 +222,16 @@ def fetch_wsts(d, st):
     except Exception as e:
         st.fail("wsts", e)
 
+def fetch_gpr(d, st):
+    """지정학 위험 지수(Caldara·Iacoviello, 월간). 긴 판 GPRH는 1900년부터."""
+    try:
+        r = _get("https://www.matteoiacoviello.com/gpr_files/data_gpr_export.xls", headers=UA_PLAIN, timeout=(8, 60))
+        open(os.path.join(d, "gpr.xls"), "wb").write(r.content)
+        x = pd.read_excel(os.path.join(d, "gpr.xls"))
+        st.ok("gpr", str(x.iloc[:, 0].dropna().iloc[-1])[:10])
+    except Exception as e:
+        st.fail("gpr", e)
+
 def fetch_calendars(d, st):
     for nm, url in (("fomc", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"), ("bea", "https://www.bea.gov/news/schedule")):
         try:
@@ -276,7 +288,7 @@ def fetch_edgar(d, st):
 
 def fetch_all(d, parts=None):
     os.makedirs(d, exist_ok=True); st = Status(d)
-    jobs = dict(yahoo=fetch_yahoo, nasdaq=fetch_nasdaq, fred=fetch_fred, oecd=fetch_oecd, ecb=fetch_ecb, bis=fetch_bis, cnn=fetch_cnn, wsts=fetch_wsts, cal=fetch_calendars, news=fetch_news, edgar=fetch_edgar)
+    jobs = dict(yahoo=fetch_yahoo, nasdaq=fetch_nasdaq, fred=fetch_fred, oecd=fetch_oecd, ecb=fetch_ecb, bis=fetch_bis, cnn=fetch_cnn, wsts=fetch_wsts, gpr=fetch_gpr, cal=fetch_calendars, news=fetch_news, edgar=fetch_edgar)
     for k, f in jobs.items():
         if parts and k not in parts: continue
         t = time.time(); f(d, st); st.save()
