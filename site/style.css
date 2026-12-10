@@ -869,3 +869,16 @@ details.fold.sub > .fold-body { padding: 0 0 6px; }
 .bcol .badges { margin: 6px 0 0; }
 .bsum { margin: 10px 0 0; }
 .dethead { text-align: center; font-weight: 700; margin: 0 0 6px; }
+
+/* 2026-12-10: 2×2 고정 칸(줄: 고점·바닥, 열: 분기급·대단위급) */
+.fgrid { display: grid; grid-template-columns: 34px 1fr 1fr; column-gap: 8px; row-gap: 6px; align-items: center; }
+.fgrid .bname { text-align: center; margin: 0; }
+.grow { margin: 0; font-weight: 700; font-size: 14px; color: var(--muted); writing-mode: horizontal-tb; }
+.gcell { text-align: center; }
+.gcell .phase { margin: 0 auto; }
+.gcell.cur, .gcell.nxt { background: var(--card2); border-radius: 10px; padding: 8px 4px; min-height: 86px; display: flex; flex-direction: column; justify-content: center; }
+.gcell .bnum { font-size: 30px; }
+.brng { font-size: 17px; font-weight: 700; margin: 2px 0; }
+.gcell .blab { font-size: 13px; }
+.gcell .blab.small { font-size: 12px; }
+.gcell .badges { margin: 4px 0 0; }
