@@ -709,6 +709,24 @@ body.simple { padding-bottom: calc(env(safe-area-inset-bottom) + 12px); }
 .oneword.good { color: var(--good); }
 .oneword.bad { color: var(--warn); }
 .onehint { text-align: center; margin: 10px 0 0; }
+/* 심플 '그래서 지금은': 검증된 결론 목록 (크기는 키우지 않고 순서로 강조) */
+.concard { padding-top: 12px; }
+.concard .onekick { margin: 0 0 4px; font-size: 14px; color: var(--muted); }
+.conmk { margin: 0 0 6px; font-size: 15px; }
+.conmk b.warn { color: var(--warn); }
+.connone { margin: 4px 0; font-size: 17px; font-weight: 600; }
+.conlist { list-style: none; margin: 0; padding: 0; }
+.conrow { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 10px 2px; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.conlist li:first-child .conrow { border-top: 0; }
+.conbig { flex: 0 0 76px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.conbig b { font-size: 24px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+.conbig small { margin-top: 2px; font-size: 11px; line-height: 1.25; color: var(--muted); }
+.conbig.good b { color: var(--good); }
+.conbig.bad b { color: var(--warn); }
+.contxt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.contit { font-size: 15.5px; font-weight: 600; line-height: 1.35; }
+.conmean { font-size: 14px; line-height: 1.45; }
+.consub { font-size: 12.5px; line-height: 1.4; color: var(--muted); }
 
 /* 앱처럼 쓰기 안내 */
 .hintcard { border-color: var(--accent); }

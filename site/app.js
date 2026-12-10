@@ -1264,7 +1264,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.42';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v42)와 같이 올린다 */
+  var APP_VER = '1.43';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v43)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls, id) {
     if (FOLD_ALL) return details(id || 'i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -1738,11 +1738,153 @@
      맨 위 한 줄 결론 + 핵심 지표 5줄 + 종목 한 줄. 차트·표·설명은 없다. 줄을 누르면 자세히 보기의 그 화면으로 넘어간다.
      한 줄 결론은 고정 규칙: 5개 가운데 우호가 부담보다 2개 이상 많으면 '우호적인 쪽', 반대면 '부담스러운 쪽', 아니면 '엇갈림'. */
   var SIMPLE_LAB = { buffett: '가치', feargreed: '심리', netliq: '유동성', hy: '신용', vix: '변동성' };
+
+  /* ---------------- 심플 보기 '그래서 지금은' (2026-12-10 Hee: "심플 누르면 그래서 지금 어떡하라고, 결론이 나오면 좋겠어") ----------------
+     검증을 통과한 숫자 가운데 지금 평소와 뚜렷하게 다른 것만, 강한 순으로 한 줄씩. 큰 숫자는 늘 실제로 잰 비율·확률이고 무엇의 %인지 이름을 붙인다.
+     가격 위치 점수(1~10)는 확률이 아니므로, 그 종목이 과거 같은 점수 구간이었을 때 1년 뒤 오른 비율(score.validation.groups up1)을 쓴다.
+     순서: 1단 엄한 검증(가짜 자료 시험)을 통과한 것: 가격 위치 '검증됨', 세계 위험 신호, 심리 쏠림 신호
+           2단 S&P500 급락·급등 전망(예측 검증 '조금 나은 편', 차이가 작음)
+           3단 분기급 바닥·고점 확률(자기 자료 검증 '좋음', 대부분 겨우 통과)
+           같은 단 안에서는 평소와의 차이(%p)가 큰 순. 들어가는 문턱은 '지금 상황 한눈에'(sitMarket·sitTicker)와 같다.
+     사고팔 지시가 아니라 '과거에 이럴 때 어땠나'를 결론으로 말한다. 합친 판단은 검증하지 않았다는 것도 밝힌다. */
+  var CON_MAX = 6;
+  function conBucket(sc, s) {
+    var gs = arr(isObj(sc) && isObj(sc.validation) && sc.validation.groups).filter(function (g) { return isObj(g) && typeof g.up1 === 'number' && g.n > 0; });
+    var g = gs.filter(function (g) { var m = String(g.label).match(/(\d+)\D+(\d+)/); return m && s >= +m[1] && s <= +m[2]; })[0];
+    if (!g) return null;
+    var N = 0, S = 0;
+    gs.forEach(function (x) { N += x.n; S += x.up1 * x.n; });
+    return { up: g.up1, n: g.n, avg: Math.round(S / N) };
+  }
+  function conPos(list, tf) {
+    var rows = [];
+    list.forEach(function (t) {
+      if (!t.score_ok || typeof t.score !== 'number' || (t.score > 3 && t.score < 8)) return;
+      var d = tf[t.ticker], sc = isObj(d) ? d.score : null, b = conBucket(sc, t.score);
+      if (!b) return;
+      var cheap = t.score <= 3, lift = cheap ? b.up - b.avg : b.avg - b.up;
+      if (lift < 3) return;                        /* 그 점수 구간이 평소와 거의 같았으면 뚜렷하지 않음 */
+      rows.push({ t: t, b: b, cheap: cheap, lift: lift, lev: typeof sc.leverage === 'number' ? sc.leverage : 1 });
+    });
+    /* 같은 묶음·같은 쪽(예: 반도체 1·2·3배)은 한 줄로. 배율이 가장 낮은 것을 대표로, 나머지는 '같은 흐름' */
+    var by = {}, order = [];
+    rows.forEach(function (r) { var k = (r.t.group || r.t.ticker) + (r.cheap ? '+c' : '+d'); if (!by[k]) { by[k] = []; order.push(k); } by[k].push(r); });
+    return order.map(function (k) {
+      var g = by[k].sort(function (a, b) { return a.lev - b.lev || b.lift - a.lift; }), r = g[0], t = r.t;
+      var side = r.cheap ? (t.score <= 1 ? '아주 싼 쪽' : '싼 쪽') : (t.score >= 10 ? '아주 비싼 쪽' : '비싼 쪽');
+      var sub = '평소 ' + r.b.avg + '% · 과거 이 점수였던 달 ' + r.b.n + '번' + (typeof t.score_hit === 'number' ? ' · 점수 적중 ' + t.score_hit + '%' : '');
+      var mean = r.cheap ? '과거엔 이 점수일 때 1년 뒤 오른 경우가 평소보다 많았습니다.' : '과거엔 이 점수일 때 1년 뒤 오른 경우가 평소보다 적었습니다.';
+      if (t.check === '좋음' && typeof t.p_bottom_q === 'number') {
+        if (t.p_bottom_q < SIT_LO) mean += ' 다만 몇 달 흐름으로는 아직 떨어지는 중일 수 있습니다(분기급 바닥 확률 ' + t.p_bottom_q + '%).';
+        else if (t.p_bottom_q >= SIT_HI) mean += ' 몇 달 흐름의 바닥도 이미 났을 가능성이 높습니다(분기급 바닥 확률 ' + t.p_bottom_q + '%).';
+      }
+      var sib = g.slice(1).map(function (x) { return x.t.ticker + (x.lev > 1 ? '(' + x.lev + '배)' : '') + ' ' + x.b.up + '%'; });
+      return { tier: 1, lift: r.lift, tk: [t.ticker].concat(g.slice(1).map(function (x) { return x.t.ticker; })), cls: r.cheap ? 'good' : 'bad',
+        big: r.b.up + '%', lab: '과거 1년 뒤 오른 비율', title: t.ticker + ' ' + (t.name || '') + ': 길게 보면 ' + side + ' (가격 위치 ' + t.score + '/10)',
+        sub: sub + (sib.length ? ' · 같은 흐름: ' + sib.join(', ') : ''), mean: mean, href: '#/t/' + encodeURIComponent(t.ticker) + '@pos' };
+    });
+  }
+  function conMarket(outlook, econ, market) {
+    var rows = [];
+    grOnNow(isObj(econ) && econ.global_risk).forEach(function (it) {
+      if (!has(it.rate_on) || !has(it.base)) return;
+      rows.push({ tier: 1, lift: it.rate_on - it.base, cls: 'bad', big: fmt(it.rate_on) + '%', lab: '과거 켜졌을 때 1년 안 큰 하락 비율',
+        title: String(it.name || it.id).replace(/\(.*$/, '').trim() + ' 신호 켜짐',
+        sub: '평소 ' + fmt(it.base) + '% · 과거 켜진 달 ' + fmt(it.n_on) + '번' + (has(it.since) ? '(' + it.since + '년~)' : ''),
+        mean: '과거 이 신호가 켜지면 1년 안에 S&P500이 20% 넘게 떨어진 경우가 평소보다 잦았습니다.', href: '#/econ@gr' });
+    });
+    sentOnNow(isObj(market) && market.sentiment).forEach(function (x) {
+      var g = x.sig;
+      if (!has(g.mean_on) || !has(g.mean_off)) return;
+      var lo = g.side === 'lo';
+      rows.push({ tier: 1, lift: Math.abs(g.mean_on - g.mean_off), cls: lo ? 'good' : 'bad', big: sgn(g.mean_on) + '%', lab: '과거 6개월 뒤 S&P500 평균',
+        title: sentSigTitle(x.it, g) + ' 켜짐', sub: '평소 ' + sgn(g.mean_off) + '%' + (has(g.n_on) ? ' · 과거 켜진 달 ' + fmt(g.n_on) + '번' : ''),
+        mean: lo ? '과거엔 이렇게 비관이 극단일 때 그 뒤 6개월 성적이 평소보다 좋았습니다.' : '과거엔 이렇게 낙관이 극단일 때 그 뒤 6개월 성적이 평소보다 나빴습니다.', href: '#/market@sent' });
+    });
+    outItems(outlook).forEach(function (it) {
+      if (!isObj(it.verdict) || it.verdict.key !== 'good' || (it.id !== 'crash' && it.id !== 'surge')) return;
+      var d = outDiff(it);
+      if (d === null || Math.abs(d) < 2) return;
+      var crash = it.id === 'crash', b = isObj(it.my_bin) ? it.my_bin : null;
+      rows.push({ tier: 2, lift: Math.abs(d), cls: crash ? (d > 0 ? 'bad' : 'good') : (d > 0 ? 'good' : 'mid'),
+        big: fmt(it.p) + '%', lab: crash ? '1년 안 −20% 급락 확률' : '1년 안 +30% 급등 확률',
+        title: 'S&P500 ' + (crash ? '급락 위험' : '큰 상승 가능성') + ' 평소보다 ' + (d > 0 ? '높음' : '낮음'),
+        sub: '평소 ' + fmt(it.base) + '%' + (b && has(b.real) && has(b.n) ? ' · 과거 이 확률(' + b.bin + ')로 냈을 때 실제 ' + fmt(b.real) + '%, ' + fmt(b.n) + '번' : ''),
+        mean: crash ? (d > 0 ? '떨어진다는 예언이 아니라, 평소보다 조심할 이유가 하나 더 있다는 뜻입니다.' : '위험이 없다는 뜻은 아닙니다.') : (d > 0 ? '오른다는 약속이 아니라, 평소보다 조금 높은 확률입니다.' : '큰 상승이 나올 확률이 평소보다 조금 낮습니다.'),
+        href: '#/outlook/' + it.id });
+    });
+    return rows;
+  }
+  function conQuarter(list, tf, used) {
+    var rows = [];
+    list.forEach(function (t) {
+      if (t.check !== '좋음' || used[t.ticker]) return;
+      var bot = typeof t.p_bottom_q === 'number', p = bot ? t.p_bottom_q : t.p_top_q;
+      if (typeof p !== 'number' || p < SIT_HI) return;
+      var d = tf[t.ticker], scd = isObj(d) && isObj(d.scorecard) ? d.scorecard : {}, sk = isObj(scd.skill) ? scd.skill : {};
+      var sub = (t.check_weak ? '검증 겨우 통과' : '검증 통과') + (has(sk.pairs) ? ' · 과거 가려낸 비율 ' + fmt(Math.round(sk.pairs)) + '%' : '');
+      if (has(scd.hold_pred) && has(scd.hold_real) && scd.hold_pred - scd.hold_real >= 5) sub += ' · 과거엔 실제보다 높게 나온 편(평균 ' + fmt(scd.hold_pred) + '%로 냈고 실제 ' + fmt(scd.hold_real) + '%)';
+      var mean = bot ? '몇 달 단위 흐름에서 이번 하락의 바닥이 이미 지났을 가능성이 높다는 계산입니다.' : '몇 달 단위 흐름에서 이번 상승의 고점이 이미 났을 가능성이 높다는 계산입니다.';
+      if (t.score_ok && typeof t.score === 'number' && t.score > 3 && t.score < 8) mean += ' 길게 보면 가격은 중간(가격 위치 ' + t.score + '/10)입니다.';
+      rows.push({ tier: 3, lift: p, tk: [t.ticker], cls: bot ? 'good' : 'bad', big: p + '%', lab: bot ? '분기급 바닥이 이미 났을 확률' : '분기급 고점이 이미 났을 확률',
+        title: t.ticker + ' ' + (t.name || '') + ': 몇 달 흐름의 ' + (bot ? '바닥' : '고점') + '이 지났을 가능성 높음', sub: sub, mean: mean,
+        href: '#/t/' + encodeURIComponent(t.ticker) + '@both' });
+    });
+    return rows;
+  }
+  function conclusions(tk, outlook, econ, market, tf) {
+    var list = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker); });
+    var pos = conPos(list, tf), used = {};
+    pos.forEach(function (r) { r.tk.forEach(function (x) { used[x] = 1; }); });
+    var rows = pos.concat(conMarket(outlook, econ, market), conQuarter(list, tf, used));
+    rows.sort(function (a, b) { return a.tier - b.tier || b.lift - a.lift; });
+    return rows;
+  }
+  /* 결론에 쓸 종목 상세 파일: 가격 위치 구간 비율(검증됨+끝쪽)과 분기급 검증 기록(좋음+70% 이상)만 */
+  function conNeedFiles(tk) {
+    return arr(tk && tk.tickers).filter(function (t) {
+      if (!isObj(t) || !has(t.ticker)) return false;
+      var pos = t.score_ok && typeof t.score === 'number' && (t.score <= 3 || t.score >= 8);
+      var q = t.check === '좋음' && ((typeof t.p_bottom_q === 'number' && t.p_bottom_q >= SIT_HI) || (typeof t.p_top_q === 'number' && t.p_top_q >= SIT_HI));
+      return pos || q;
+    }).map(function (t) { return t.ticker; });
+  }
+  function conclusionBlock(rows, sm) {
+    var h = '<section class="card concard" id="con"><p class="onekick">그래서 지금은</p>';
+    if (sm && (sm.dn || sm.up)) h += '<p class="conmk"><span class="muted small">시장 전체</span> <b class="' + sm.cls + '">' + esc(sm.word) + '</b></p>';
+    if (!rows.length) {
+      h += '<p class="connone">검증된 신호 가운데 지금 평소와 뚜렷하게 다른 것은 없습니다.</p><p class="muted small">과거 기준으로는 특별히 다르게 볼 이유가 적은 때입니다.</p>';
+    } else {
+      var more = rows.length - CON_MAX;
+      h += '<ol class="conlist">' + rows.slice(0, CON_MAX).map(function (r) {
+        return '<li><button type="button" class="conrow" data-act="godetail" data-v="' + esc(r.href) + '">' +
+          '<span class="conbig ' + r.cls + '"><b>' + esc(r.big) + '</b><small>' + esc(r.lab) + '</small></span>' +
+          '<span class="contxt"><span class="contit">' + esc(r.title) + '</span><span class="conmean">' + esc(r.mean) + '</span><span class="consub">' + esc(r.sub) + '</span></span></button></li>';
+      }).join('') + '</ol>' + (more > 0 ? '<p class="muted small">그 밖에 ' + more + '개는 자세히 보기 홈의 ‘지금 상황 한눈에’에 있습니다.</p>' : '');
+    }
+    h += subFold('con-how', '이 결론은 어떻게 골랐나',
+      '<ul class="plain small sithow">' +
+      '<li>과거 검증을 통과한 숫자 가운데, 지금 평소와 뚜렷하게 다른 것만 골랐습니다. 장기 호황·경기침체 전망, ‘통념’ 지표, ‘참고만’ 점수, 빌려 쓴 검증은 넣지 않습니다.</li>' +
+      '<li>순서: 가짜 자료 시험까지 통과한 것(가격 위치 ‘검증됨’, 세계 위험·심리 신호)이 먼저, S&amp;P500 급락·급등 전망이 다음, 몇 달 흐름의 바닥·고점 확률(검증이 약한 편)이 마지막. 같은 단에서는 평소와 차이가 큰 순입니다.</li>' +
+      '<li>가격 위치 점수 자체는 확률이 아닙니다. 그래서 큰 숫자는 그 종목이 과거 같은 점수 구간이었을 때 1년 뒤 오른 비율입니다. 이웃한 달끼리 겹치고 몇 번의 큰 하락기에서 나온 달이 많아, 실제로 독립된 사례 수는 적힌 달 수보다 적습니다.</li>' +
+      '<li>숫자 하나하나는 따로 검증했지만, 여러 개를 합친 판단이 과거에 더 잘 맞았는지는 검증하지 않았습니다. 사고팔 신호가 아니라 ‘과거에 이럴 때 어땠나’입니다.</li></ul>');
+    return h + '</section>';
+  }
+
   async function viewSimple() {
     var r = await Promise.all([load('meta'), load('tickers'), load('market'), load('news'), load('alerts'), load('econ'), load('outlook')]);
     var meta = r[0], tk = r[1], market = r[2], news = r[3], alerts = r[4], grOn = grOnNow(isObj(r[5]) && r[5].global_risk);
     var sm = null;
     try { sm = sitMarket(r[6], r[5], r[2]); } catch (e) { sm = null; }
+    /* 2026-12-10 '그래서 지금은': 결론에 필요한 종목 상세 파일만 더 읽는다 */
+    var con = null, need = conNeedFiles(tk), tf = {};
+    try {
+      var tr = await Promise.all(need.map(function (x) { return load('t_' + x); }));
+      need.forEach(function (x, i) { tf[x] = tr[i]; });
+      con = conclusions(tk, r[6], r[5], r[2], tf);
+    } catch (e) { con = null; }
+    var conTk = {};
+    arr(con).forEach(function (c) { arr(c.tk).forEach(function (x) { conTk[x] = 1; }); });
     var cards = arr(market && market.cards).filter(isObj);
     var nData = 0;
     var n = { good: 0, mid: 0, bad: 0, none: 0 };
@@ -1760,11 +1902,11 @@
     }).join('');
     var verdict = simpleVerdict(n);
     var staleH = staleHours(meta);
-    var h = '<h1 class="sr">홈</h1>' + alertBlock(alerts) + '<section class="card onehead ' + verdict[1] + '"><p class="onekick">오늘 시장 여건</p><p class="oneverd">' + verdict[0] + '</p>' +
+    var h = '<h1 class="sr">홈</h1>' + alertBlock(alerts) + (con ? conclusionBlock(con, sm) : '') + '<section class="card onehead ' + verdict[1] + '"><p class="onekick">오늘 시장 여건</p><p class="oneverd">' + verdict[0] + '</p>' +
       '<p class="muted small">핵심 지표 5개 가운데 우호 ' + n.good + ' · 중립 ' + n.mid + ' · 부담 ' + n.bad + (n.none ? ' · 판단 없음 ' + n.none : '') + '</p>' +
       /* 2026-12-10: 위 결론은 지표 방향 대부분이 '통념'(과거 자료로 확인 안 됨)이라는 것을 밝히고, 검증된 시장 신호를 한 줄 덧붙인다 */
       (nData < 5 ? '<p class="muted small">' + (nData ? '5개 중 ' + (5 - nData) + '개는' : '5개 모두') + ' 과거 자료로 확인된 방향이 아닙니다(통념 기준).</p>' : '') +
-      (sm ? '<p class="onesit"><span class="muted small">검증된 신호</span> <b class="' + sm.cls + '">' + esc(sm.word) + '</b></p>' : '') +
+      (sm && !con ? '<p class="onesit"><span class="muted small">검증된 신호</span> <b class="' + sm.cls + '">' + esc(sm.word) + '</b></p>' : '') +
       (staleH != null ? '<p class="onewarn">⚠ 자료가 ' + (staleH >= 48 ? Math.floor(staleH / 24) + '일째 ' : Math.round(staleH) + '시간째 ') + '갱신되지 않았습니다.</p>' : '') + '</section>';
     h += '<section class="card onelist">' + rows;
     /* 종목 한 줄: 분기급 바닥(없으면 고점) 형성 확률이 가장 높은 종목 */
@@ -1774,9 +1916,10 @@
     if (own.length) list = own;
     var pick = function (k) { return list.filter(function (t) { return qProb(t).kind === k; }).sort(function (a, b) { return qProb(b).v - qProb(a).v; })[0]; };
     var best = pick('bot') || pick('top');
+    if (best && conTk[best.ticker]) best = null;      /* 위 결론에 이미 나온 종목이면 되풀이하지 않고 종목 보기로 */
     h += '<button type="button" class="onerow" data-act="godetail" data-v="' + (best ? '#/t/' + encodeURIComponent(best.ticker) + '@both' : '#/') + '"><i class="onedot none" aria-hidden="true"></i><span class="onelab">종목</span>' +
       '<span class="onenm">' + (best ? esc(best.ticker) + ' ' + qProb(best).word + ' 확률' : '종목 보기') + '</span><b class="oneword">' + (best ? fmt(qProb(best).v) + '%' : '›') + '</b></button>';
-    if (grOn.length) h += '<button type="button" class="onerow" data-act="godetail" data-v="#/econ@gr"><i class="onedot bad" aria-hidden="true"></i><span class="onelab">위험</span><span class="onenm">' + esc(grOn.map(function (it) { return it.name; }).join(', ')) + ' 켜짐</span><b class="oneword">›</b></button>';
+    if (grOn.length && !con) h += '<button type="button" class="onerow" data-act="godetail" data-v="#/econ@gr"><i class="onedot bad" aria-hidden="true"></i><span class="onelab">위험</span><span class="onenm">' + esc(grOn.map(function (it) { return it.name; }).join(', ')) + ' 켜짐</span><b class="oneword">›</b></button>';
     var nd = isObj(news) ? arr(news.days).filter(isObj)[0] : null;
     if (nd && nd.big) h += '<button type="button" class="onerow" data-act="godetail" data-v="#/news"><i class="onedot bad" aria-hidden="true"></i><span class="onelab">뉴스</span><span class="onenm">' + esc(String(nd.date || '').slice(5)) + ' 시장이 크게 움직임</span><b class="oneword">›</b></button>';
     h += '</section><p class="onehint muted small">줄을 누르면 자세히 보기로 넘어갑니다.</p>';
