@@ -1,0 +1,60 @@
+"""바닥 핵심 범위(2026-12-10, docs/range_narrow_plan.md) 시험: 가장 짧은 구간, 합격 판정, 발행 전 검사."""
+import datetime as dt, importlib, os, sys
+import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from gridlab.core import post as po
+
+def test_short_interval_is_shortest_and_holds_mass():
+    r = np.random.default_rng(0)
+    x = np.exp(np.r_[r.normal(0, 1, 4500), r.normal(3, 0.2, 5500)])     # 오른쪽에 뾰족한 덩어리(55%)
+    w = np.ones(len(x))
+    lo, hi = po.short_interval(x, w, 0.5)
+    mass = ((x >= lo) & (x <= hi)).mean()
+    assert mass >= 0.499
+    c_lo, c_hi = np.quantile(x, [0.25, 0.75])
+    assert np.log(hi / lo) < np.log(c_hi / c_lo)                      # 가운데 50%보다 짧다
+    assert lo > np.exp(2.0)                                            # 덩어리 쪽에 잡힌다
+
+def test_core_bottom_is_inside_middle_half():
+    r = np.random.default_rng(1)
+    x = np.minimum(np.r_[np.full(3000, 24.6), np.exp(r.normal(np.log(12), 0.6, 7000))], 24.6)
+    lo, hi = po.core_bottom(x, np.ones(len(x)))
+    q25, q75 = np.quantile(x, [0.25, 0.75])
+    assert q25 <= lo <= hi <= q75 + 1e-9
+
+def _bj(tmp_path, monkeypatch, core):
+    monkeypatch.setenv("GRIDLAB_OUT", str(tmp_path))
+    import gridlab.settings as S; importlib.reload(S)
+    import gridlab.publish.build_json as bj
+    bj = importlib.reload(bj)
+    bj._CORE = core
+    return bj
+
+GOOD = {"n": 64, "cov": 59, "first": 50, "second": 69, "n_L3": 32, "cov_L3": 59}
+
+def test_gate(tmp_path, monkeypatch):
+    bj = _bj(tmp_path, monkeypatch, {"SEMI": {"bottom": GOOD, "newlow": dict(GOOD, cov=47)}, "SPX": {"bottom": GOOD}, "OWN": {"bottom": dict(GOOD, first=35)}})
+    assert bj._core_pass("SOXL", "bottom")["hit"] == 59
+    assert bj._core_pass("SOXL", "newlow") is None                    # 48% 미만
+    assert bj._core_pass("SCHD", "bottom")["fam"] == "SPX"            # borrow_SPX
+    assert bj._core_pass("EWY", "bottom") is None                     # 앞 절반 40% 미만
+    assert bj._core_pass("TLT", "bottom") is None                     # 검증 없음
+    bj._CORE = {"SEMI": {"bottom": dict(GOOD, cov_L3=38)}}
+    assert bj._core_pass("SOXL", "bottom") is None                    # 3배만 40% 미만
+    assert bj._core_pass("SOXX", "bottom")["hit"] == 59               # 1배는 3배 조건 안 봄
+
+def test_bottom_p50_fallback(tmp_path, monkeypatch):
+    bj = _bj(tmp_path, monkeypatch, {"SEMI": {"bottom": GOOD}})
+    B = {"core_price": [12.5, 24.6], "all_price_q": {"0.25": 6.9, "0.75": 24.6}, "newlow_price_q": {"0.25": 3.77, "0.75": 17.1}}
+    assert bj._bottom_p50("SOXL", B, "core_price", "all_price_q", "bottom") == ([12.5, 24.6], {"hit": 59, "n": 64, "fam": "SEMI"})
+    v, h = bj._bottom_p50("SOXL", B, "newlow_core_price", "newlow_price_q", "newlow")
+    assert v == [3.77, 17.1] and h is None                            # 핵심 범위 없음 → 가운데 50%
+
+def test_checks_flag_bad_hit():
+    from gridlab.publish import checks as ck
+    errs = []
+    ck._check_ranks(errs, "SOXL.q.bottom", {"rank": [{"rank": None, "prob": 100}], "p50_price": [12.5, 24.6], "p50_hit": {"hit": 40, "n": 64}})
+    assert any("합격 기준 미달" in e for e in errs)
+    errs = []
+    ck._check_ranks(errs, "SOXL.q.bottom", {"rank": [{"rank": None, "prob": 100}], "p50_price": [24.6, 12.5]})
+    assert any("구간 순서" in e for e in errs)

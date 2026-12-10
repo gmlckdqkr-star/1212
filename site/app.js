@@ -119,7 +119,7 @@
     '대바닥': '대단위급 사이클의 바닥(1~5년에 한 번 나오는 큰 저점)',
     '확인선': '저점을 깨기 전에 이 가격을 회복하면 바닥 확정 확률이 이렇게 오릅니다',
     '80% 구간': '과거 검증에서 실제 값이 약 80% 들어온 범위',
-    '50% 구간': '계산된 결과의 가운데 절반이 들어가는 범위(보정은 80% 구간에만 함)',
+    '50% 구간': '실제 값이 절반쯤 들어오는 범위. 바닥은 과거 검증에서 실제로 절반 넘게 들어온 더 좁은 범위',
     '백분위': '과거 기록 중 지금 값보다 낮았던 비율(높을수록 역사적으로 높은 편)',
     '괴리율': '현재가가 적정가 중간값에서 떨어진 정도',
     '위치': '가격 위치 점수. 자기 과거 가격과 견줘 1이면 싼 편, 10이면 비싼 편. 검증됨: 과거에 낮은 점수 뒤 1년 수익이 더 좋았음 · 참고만: 그렇지 않았음'
@@ -150,7 +150,7 @@
       ['괴리율', '현재가가 적정가 중간값에서 몇 % 떨어져 있는지입니다. +면 비싼 쪽, −면 싼 쪽입니다.'],
       ['가격 위치 점수(1~10)', '그 종목의 긴 과거 가격과 견줘 1이면 싼 편, 10이면 비싼 편입니다. 기초지수가 자기 추세보다 얼마나 위·아래인지와 3년 고점 대비 하락폭을 섞어 매깁니다. 그래서 \'적정가와 괴리율\' 칸의 숫자와는 다릅니다.'],
       ['80% 구간', '과거 검증에서 실제 값이 약 80% 들어온 범위입니다. 실제 포함 비율이 80%에 가까울수록 잘 맞은 것입니다.'],
-      ['50% 구간', '계산된 결과를 낮은 쪽부터 줄 세웠을 때 가운데 절반(25%~75%)이 들어가는 범위입니다. 먼저 보여 주고, 더 넓은 80% 구간은 옆에 작게 적습니다. 과거 검증으로 넓이를 맞추는 보정은 80% 구간에만 했습니다.'],
+      ['50% 구간', '실제 값이 절반쯤 들어오는 범위입니다. 고점은 계산 결과의 가운데 절반(25%~75%)입니다. 바닥은 가운데 절반이 과거 검증에서 실제 바닥을 74~78%나 담을 만큼 넓어서, 더 좁게 잡고도 실제로 절반 넘게(57~63%) 들어온 범위를 씁니다. 옆에 ‘과거 적중’으로 그 비율을 적습니다. 더 넓은 80% 구간은 옆에 작게 적습니다.'],
       ['확률 검증 통과·겨우 통과·미통과', '바닥 확률이 과거 비슷한 하락에서, 늘 과거 평균만 말하는 것보다 더 잘 맞았는지 본 등급입니다(구별력 검증, 기준은 결과를 보기 전에 정함). 통과하지 못한 종목은 큰 숫자 대신 과거 평균을 보여 줍니다.'],
       ['과거 평균(저점이 지켜진 비율)', '과거 비슷한 하락(저점에서 처음 반등했을 때)에서 그 저점이 끝내 바닥으로 남은 비율입니다. 지금 상황을 따로 따지지 않은 평균이라, 확률 계산이 평균보다 낫지 않은 종목에 대신 보여 줍니다.'],
       ['실전 기록장', '앱이 매일 낸 숫자를 그날그날 기록해 두고, 결과가 나오면 자동으로 채점한 성적입니다. 과거 자료로 다시 계산한 검증과 달리 실제로 낸 숫자만 채점하고, 기록은 나중에 고칠 수 없습니다.'],
@@ -1264,7 +1264,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.44';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v44)와 같이 올린다 */
+  var APP_VER = '1.45';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v44)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls, id) {
     if (FOLD_ALL) return details(id || 'i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -2075,9 +2075,11 @@
     return Array.isArray(p) && p.length >= 2 && has(p[0]) && has(p[1]) ? fmt(p[0]) + ' ~ ' + fmt(p[1]) : null;
   }
   // 범위: 50% 구간을 먼저, 80% 구간은 옆에 작게 (2026-12 검토 B5-3)
-  function rangeItem(label, p50, p80) {
+  /* hit: 바닥 핵심 범위의 과거 적중(2026-12-10 Hee "범위가 너무 넓어", docs/range_narrow_plan.md) */
+  function rangeItem(label, p50, p80, hit) {
     var a = range80(p50), b = range80(p80);
-    if (a) return lineItem(label + ' 50% 구간', a + (b ? ' <small class="muted">(80%: ' + b + ')</small>' : ''));
+    var h = isObj(hit) && has(hit.hit) ? ' <small class="muted">과거 적중 ' + esc(hit.hit) + '%</small>' : '';
+    if (a) return lineItem(label + ' 50% 구간', a + h + (b ? ' <small class="muted">(80%: ' + b + ')</small>' : ''));
     return lineItem(label + ' 80% 구간', b);
   }
   function lineItem(label, val) { return has(val) ? '<div><dt>' + label + '</dt><dd>' + val + '</dd></div>' : ''; }
@@ -2086,8 +2088,8 @@
     if (!isObj(b)) return na();
     var h = rankTable('바닥', b.rank) || na('바닥 순위 자료 없음');
     var li = '';
-    li += rangeItem('바닥 가격', b.p50_price, b.p80_price);
-    li += rangeItem('새 저점이 나온다면 가격', b.newlow_p50_price, b.newlow_p80_price);
+    li += rangeItem('바닥 가격', b.p50_price, b.p80_price, b.p50_hit);
+    li += rangeItem('새 저점이 나온다면 가격', b.newlow_p50_price, b.newlow_p80_price, b.newlow_p50_hit);
     li += lineItem('새 저점 시점 80% 구간', has(b.newlow_p80_when) ? brk(b.newlow_p80_when) : null);
     li += lineItem('새 저점 시점 중앙', has(b.newlow_median_when) ? esc(b.newlow_median_when) : null);
     li += lineItem('바닥 확정 시점 80% 구간', has(b.confirm_p80_when) ? brk(b.confirm_p80_when) : null);
@@ -2236,7 +2238,7 @@
     var hasBig = pivots.some(function (p) { return p.frame === 'big'; });
     var legend = '<p class="legend">' + (pivots.length ? '▲ 분기급 고점 · ▼ 분기급 저점' + (hasBig ? ' · ◇ 대단위급 고점 · □ 대단위급 저점' : '') +
       '<br>속이 빈 표시는 아직 확정되지 않은 꼭짓점' : '') +
-      (boxes.length ? (pivots.length ? '<br>' : '') + '오른쪽 상자: 앞으로의 예상 가격 범위(80% 구간)와 시점' : '') +
+      (boxes.length ? (pivots.length ? '<br>' : '') + '오른쪽 상자: 앞으로의 예상 가격 범위(50% 구간, 절반쯤 들어오는 범위)와 시점' : '') +
       (!daily ? (pivots.length || boxes.length ? '<br>' : '') + '일간 자료가 없어 주간 종가로 그립니다' : '') + '</p>';
     var boxList = boxes.length ? '<ul class="facts">' + boxes.map(function (b) {
       return '<li><span class="muted">' + (b.frame === 'big' ? '대단위급 ' : '분기급 ') + (b.type === 'top' ? '고점' : '바닥') + ' 범위</span> ' +

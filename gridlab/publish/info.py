@@ -60,6 +60,18 @@ def calib_rows(cal):
         for kind, v in it.items():
             rows.append(dict(family=FAMK[fam], lev="", n=v["n"], item=f"80% 구간({kind})", real=None, before=v["coverage_raw80"],
                              after=80, method=f"분위수 {v['levels'][0]:.2f}~{v['levels'][1]:.2f} 사용(필요폭의 절반만 반영)"))
+    try:                                                      # 바닥 핵심 범위(docs/range_narrow_plan.md). 주간 보정 파일에 없으면 이번 실행에서 잰 값
+        from .build_json import _core_cov
+        core = _core_cov()
+    except Exception:
+        core = {}
+    nm = {"bottom": ("바닥 50% 구간", "가운데 0.35~0.65"), "newlow": ("새 저점 50% 구간", "확률 50%를 담는 가장 짧은 구간")}
+    for fam, it in core.items():
+        for kind, v in (it or {}).items():
+            if kind not in nm or "cov_mid50" not in v: continue
+            ok = v["n"] >= 20 and v["cov"] >= 48 and min(v["first"], v["second"]) >= 40
+            rows.append(dict(family=FAMK.get(fam, "나라·업종 9개"), lev="", n=v["n"], item=nm[kind][0], real=None, before=v["cov_mid50"], after=v["cov"],
+                             method=f"{nm[kind][1]}, 폭 약 {v['width_vs_50']}배" + ("" if ok else " (합격 기준 미달 → 쓰지 않음)")))
     return rows
 
 def adoption_rows(cal):

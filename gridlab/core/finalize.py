@@ -72,6 +72,7 @@ def process(ticker, tag="", emp=None, seed=77, verbose=True):
     B = dict(p_hold_M1=pM1, p_hold_emp=p_emp, p_hold=pF, p_hold_ref_method=pF_ref, calib_method=calib_note, p_hold_close_M1=float(holdc.mean()), p_hold_U_M1=float((piv["U_t"][0] <= 0).mean()),
              newlow_price_q=dict(zip(map(str, Q), po.wquant(bp[nl], w[nl], Q).tolist())), newlow_t_q=dict(zip(map(str, Q), [fmt_date(x) for x in po.wquant(bt[nl], w[nl], Q)])),
              all_price_q=dict(zip(map(str, Q), po.wquant(bp, w, Q).tolist())),
+             core_price=po.core_bottom(bp, w), newlow_core_price=po.short_interval(bp[nl], w[nl], po.CORE_NEWLOW_M) if nl.sum() > 100 else None,
              close_newlow_price_q=dict(zip(map(str, Q), po.wquant(bpc[~holdc], w[~holdc], Q).tolist())),
              conf_t_q=dict(zip(map(str, Q), [fmt_date(x) for x in po.wquant(piv["conf_t"][0][piv["conf_t"][0] > 0], w[piv["conf_t"][0] > 0], Q)])),
              U_at_bottom_q=dict(zip(map(str, Q), (np.exp(po.wquant(piv["U"][0], w, Q))-1).tolist())))
