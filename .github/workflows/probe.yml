@@ -1,37 +1,23 @@
 name: probe-sources
 on:
   push:
-    branches: [claude/project-thread-bq70gy]
-    paths: ['tools/regime_check.py', '.github/workflows/probe.yml']
+    branches: [claude/project-thread-bu8wdq]
+    paths: ['probe/probe.py', '.github/workflows/probe.yml']
 permissions:
   contents: write
-concurrency: { group: probe-regime, cancel-in-progress: true }
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
-      - run: pip install -q -r requirements.txt
-      - name: fetch
-        run: |
-          set -o pipefail
-          python -m gridlab.data.fetch data_raw yahoo,fred 2>&1 | tail -5
-      - name: test
-        run: python tests/test_regime.py
-      - name: regime
-        run: |
-          set -o pipefail
-          mkdir -p probe
-          python tools/regime_check.py probe/res_regime.json 2>&1 | tail -40
+      - run: pip install -q numpy pandas requests yfinance
+      - run: python probe/probe.py
       - name: commit result
-        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add probe/res_regime.json || true
-          git commit -m "probe result [skip ci]" || exit 0
-          git stash -u || true
-          git pull --rebase -q && git push
+          git add probe/result.json
+          git commit -m "probe result [skip ci]" && git push
