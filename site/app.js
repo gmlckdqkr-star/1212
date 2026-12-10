@@ -1264,7 +1264,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.43';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v43)와 같이 올린다 */
+  var APP_VER = '1.44';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v44)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls, id) {
     if (FOLD_ALL) return details(id || 'i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -1779,7 +1779,8 @@
         else if (t.p_bottom_q >= SIT_HI) mean += ' 몇 달 흐름의 바닥도 이미 났을 가능성이 높습니다(분기급 바닥 확률 ' + t.p_bottom_q + '%).';
       }
       var sib = g.slice(1).map(function (x) { return x.t.ticker + (x.lev > 1 ? '(' + x.lev + '배)' : '') + ' ' + x.b.up + '%'; });
-      return { tier: 1, lift: r.lift, tk: [t.ticker].concat(g.slice(1).map(function (x) { return x.t.ticker; })), cls: r.cheap ? 'good' : 'bad',
+      var mix = t.check === '좋음' && typeof t.p_bottom_q === 'number' ? (t.p_bottom_q < SIT_LO ? 'notyet' : t.p_bottom_q >= SIT_HI ? 'done' : null) : null;
+      return { kind: 'pos', cheap: r.cheap, mix: mix, nm: conName(t), tier: 1, lift: r.lift, tk: [t.ticker].concat(g.slice(1).map(function (x) { return x.t.ticker; })), cls: r.cheap ? 'good' : 'bad',
         big: r.b.up + '%', lab: '과거 1년 뒤 오른 비율', title: t.ticker + ' ' + (t.name || '') + ': 길게 보면 ' + side + ' (가격 위치 ' + t.score + '/10)',
         sub: sub + (sib.length ? ' · 같은 흐름: ' + sib.join(', ') : ''), mean: mean, href: '#/t/' + encodeURIComponent(t.ticker) + '@pos' };
     });
@@ -1788,7 +1789,7 @@
     var rows = [];
     grOnNow(isObj(econ) && econ.global_risk).forEach(function (it) {
       if (!has(it.rate_on) || !has(it.base)) return;
-      rows.push({ tier: 1, lift: it.rate_on - it.base, cls: 'bad', big: fmt(it.rate_on) + '%', lab: '과거 켜졌을 때 1년 안 큰 하락 비율',
+      rows.push({ kind: 'gr', nm: String(it.name || it.id).replace(/\(.*$/, '').trim(), tier: 1, lift: it.rate_on - it.base, cls: 'bad', big: fmt(it.rate_on) + '%', lab: '과거 켜졌을 때 1년 안 큰 하락 비율',
         title: String(it.name || it.id).replace(/\(.*$/, '').trim() + ' 신호 켜짐',
         sub: '평소 ' + fmt(it.base) + '% · 과거 켜진 달 ' + fmt(it.n_on) + '번' + (has(it.since) ? '(' + it.since + '년~)' : ''),
         mean: '과거 이 신호가 켜지면 1년 안에 S&P500이 20% 넘게 떨어진 경우가 평소보다 잦았습니다.', href: '#/econ@gr' });
@@ -1797,7 +1798,7 @@
       var g = x.sig;
       if (!has(g.mean_on) || !has(g.mean_off)) return;
       var lo = g.side === 'lo';
-      rows.push({ tier: 1, lift: Math.abs(g.mean_on - g.mean_off), cls: lo ? 'good' : 'bad', big: sgn(g.mean_on) + '%', lab: '과거 6개월 뒤 S&P500 평균',
+      rows.push({ kind: 'sent', lo: lo, nm: sentSigTitle(x.it, g), tier: 1, lift: Math.abs(g.mean_on - g.mean_off), cls: lo ? 'good' : 'bad', big: sgn(g.mean_on) + '%', lab: '과거 6개월 뒤 S&P500 평균',
         title: sentSigTitle(x.it, g) + ' 켜짐', sub: '평소 ' + sgn(g.mean_off) + '%' + (has(g.n_on) ? ' · 과거 켜진 달 ' + fmt(g.n_on) + '번' : ''),
         mean: lo ? '과거엔 이렇게 비관이 극단일 때 그 뒤 6개월 성적이 평소보다 좋았습니다.' : '과거엔 이렇게 낙관이 극단일 때 그 뒤 6개월 성적이 평소보다 나빴습니다.', href: '#/market@sent' });
     });
@@ -1826,11 +1827,51 @@
       if (has(scd.hold_pred) && has(scd.hold_real) && scd.hold_pred - scd.hold_real >= 5) sub += ' · 과거엔 실제보다 높게 나온 편(평균 ' + fmt(scd.hold_pred) + '%로 냈고 실제 ' + fmt(scd.hold_real) + '%)';
       var mean = bot ? '몇 달 단위 흐름에서 이번 하락의 바닥이 이미 지났을 가능성이 높다는 계산입니다.' : '몇 달 단위 흐름에서 이번 상승의 고점이 이미 났을 가능성이 높다는 계산입니다.';
       if (t.score_ok && typeof t.score === 'number' && t.score > 3 && t.score < 8) mean += ' 길게 보면 가격은 중간(가격 위치 ' + t.score + '/10)입니다.';
-      rows.push({ tier: 3, lift: p, tk: [t.ticker], cls: bot ? 'good' : 'bad', big: p + '%', lab: bot ? '분기급 바닥이 이미 났을 확률' : '분기급 고점이 이미 났을 확률',
+      rows.push({ kind: 'q', bot: bot, weak: !!t.check_weak, nm: conName(t), tier: 3, lift: p, tk: [t.ticker], cls: bot ? 'good' : 'bad', big: p + '%', lab: bot ? '분기급 바닥이 이미 났을 확률' : '분기급 고점이 이미 났을 확률',
         title: t.ticker + ' ' + (t.name || '') + ': 몇 달 흐름의 ' + (bot ? '바닥' : '고점') + '이 지났을 가능성 높음', sub: sub, mean: mean,
         href: '#/t/' + encodeURIComponent(t.ticker) + '@both' });
     });
     return rows;
+  }
+  /* 사람이 읽는 이름: '반도체(SOXX)' */
+  function conName(t) { var n = String(t.name || '').replace(/\s*\d배$/, '').trim(); return n ? n + '(' + t.ticker + ')' : t.ticker; }
+  function joinNm(a) { return a.join('·'); }
+  /* 조사: 이름 끝(괄호 앞) 글자의 받침으로 은/는, 으로/로를 고른다 */
+  function josa(nm, a, b, ro) {
+    var w = String(nm).replace(/\([^)]*\)\s*$/, '').trim(), c = w.charCodeAt(w.length - 1);
+    if (!(c >= 0xAC00 && c <= 0xD7A3)) return nm + b;
+    var jong = (c - 0xAC00) % 28;
+    return nm + (jong === 0 || (ro && jong === 8) ? b : a);
+  }
+  function nmTopic(list) { return josa(joinNm(list.map(function (r) { return r.nm; })), '은', '는'); }
+  /* 맨 위 종합 결론: 켜진 검증 신호를 이어 한두 문장으로. 문장 틀은 정해져 있고 무엇이 들어갈지는 매일 자료가 정한다.
+     합친 판단 자체는 검증하지 않았으므로 바로 밑에 늘 밝힌다. 사고팔 말투는 쓰지 않는다. */
+  function conSynth(rows, sm) {
+    var out = [];
+    var gr = rows.filter(function (r) { return r.kind === 'gr'; }).map(function (r) { return r.nm + ' 신호'; });
+    var se = rows.filter(function (r) { return r.kind === 'sent'; });
+    var extra = gr.concat(se.map(function (r) { return r.lo ? '극단 비관 신호' : '극단 낙관 신호'; }));
+    var mk = !sm ? '' : sm.dn && sm.up ? '시장 전체는 위·아래로 크게 흔들릴 수 있는 때입니다'
+      : sm.dn ? '시장 전체는 큰 하락 위험이 평소보다 높은 때입니다'
+      : sm.up ? '시장 전체는 큰 상승 가능성이 평소보다 조금 높은 때입니다'
+      : /낮은/.test(sm.word) ? '시장 전체는 큰 하락 위험이 평소보다 낮은 때입니다' : '시장 전체는 평소와 크게 다르지 않은 때입니다';
+    if (mk) out.push(mk + (extra.length ? '(' + extra.join(', ') + ' 켜짐)' : '') + '.');
+    var cheap = rows.filter(function (r) { return r.kind === 'pos' && r.cheap; }), dear = rows.filter(function (r) { return r.kind === 'pos' && !r.cheap; });
+    if (cheap.length) {
+      var ny = cheap.filter(function (r) { return r.mix === 'notyet'; }), dn = cheap.filter(function (r) { return r.mix === 'done'; });
+      var s1 = '길게 보면 싼 쪽은 ' + joinNm(cheap.map(function (r) { return r.nm; }));
+      if (ny.length && ny.length === cheap.length) s1 += '이지만, ' + (cheap.length > 1 ? '모두 ' : '') + '몇 달 흐름으로는 아직 내려가는 중일 수 있어 ‘싸지만 바닥 확인 전’입니다';
+      else if (ny.length) s1 += '입니다. 이 가운데 ' + nmTopic(ny) + ' 몇 달 흐름으로는 아직 내려가는 중일 수 있습니다';
+      else s1 += '입니다';
+      if (dn.length) s1 += '. ' + nmTopic(dn) + ' 몇 달 흐름의 바닥도 이미 났을 가능성이 높아 두 신호가 같은 쪽입니다';
+      if (ny.length && sm && sm.dn) s1 += '. 시장이 흔들리면 더 내려갈 여지도 있습니다';
+      out.push(s1 + '.');
+    }
+    if (dear.length) out.push('길게 보면 비싼 쪽은 ' + josa(joinNm(dear.map(function (r) { return r.nm; })), '으로', '로', true) + ', 과거엔 이럴 때 1년 뒤 성적이 평소보다 낮은 편이었습니다.');
+    var qb = rows.filter(function (r) { return r.kind === 'q' && r.bot; }), qt = rows.filter(function (r) { return r.kind === 'q' && !r.bot; });
+    if (qb.length) out.push(nmTopic(qb) + ' 몇 달 흐름의 바닥이 지났을 가능성이 높다는 계산' + (qb.some(function (r) { return r.weak; }) ? '인데, 검증이 약한 편입니다.' : '입니다.'));
+    if (qt.length) out.push(nmTopic(qt) + ' 몇 달 흐름의 고점이 이미 났을 가능성이 높다는 계산' + (qt.some(function (r) { return r.weak; }) ? '인데, 검증이 약한 편입니다.' : '입니다.'));
+    return out;
   }
   function conclusions(tk, outlook, econ, market, tf) {
     var list = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker); });
@@ -1851,7 +1892,8 @@
   }
   function conclusionBlock(rows, sm) {
     var h = '<section class="card concard" id="con"><p class="onekick">그래서 지금은</p>';
-    if (sm && (sm.dn || sm.up)) h += '<p class="conmk"><span class="muted small">시장 전체</span> <b class="' + sm.cls + '">' + esc(sm.word) + '</b></p>';
+    var syn = rows.length ? conSynth(rows, sm) : [];
+    if (syn.length) h += '<p class="consyn">' + syn.map(esc).join(' ') + '</p><p class="muted small consynnote">위 종합은 아래 검증된 숫자들을 이어 읽은 것이고, 이렇게 합친 판단 자체는 따로 검증하지 않았습니다.</p>';
     if (!rows.length) {
       h += '<p class="connone">검증된 신호 가운데 지금 평소와 뚜렷하게 다른 것은 없습니다.</p><p class="muted small">과거 기준으로는 특별히 다르게 볼 이유가 적은 때입니다.</p>';
     } else {
