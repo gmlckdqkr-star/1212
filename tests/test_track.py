@@ -1,0 +1,54 @@
+"""실전 기록장 채점 규칙 시험 (gridlab/publish/track.py)."""
+import os, sys, tempfile
+import numpy as np, pandas as pd
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from gridlab.publish import track as tr
+
+def _px(d, t, closes, lows=None, highs=None, start="2027-01-04"):
+    idx = pd.bdate_range(start, periods=len(closes))
+    df = pd.DataFrame({"Close": closes, "Low": lows or closes, "High": highs or closes}, index=idx.strftime("%Y-%m-%d"))
+    df.to_csv(os.path.join(d, f"yf_{t}.csv"))
+    return idx
+
+def _row(**k):
+    r = dict(asof="", ticker="", kind="", value="50", shown="1", base="", ref="", ref_date="", validated="", y="", resolved="")
+    r.update({a: str(b) for a, b in k.items()}); return r
+
+def test_bottom_broken_and_held():
+    with tempfile.TemporaryDirectory() as d:
+        idx = _px(d, "AAA", [10, 11, 12, 11, 9.5, 10], lows=[10, 11, 12, 11, 9.4, 10])
+        _px(d, "BBB", [10, 11, 12, 13, 14, 15])
+        a = str(idx[0].date())
+        rows = [_row(asof=a, ticker="AAA", kind="bottom", ref=9.8, ref_date=a),
+                _row(asof=a, ticker="BBB", kind="bottom", ref=9.8, ref_date=a),
+                _row(asof=str(idx[2].date()), ticker="BBB", kind="top", ref=12, ref_date=str(idx[2].date()))]
+        out = tr.resolve(pd.DataFrame(rows, columns=tr.COLS), d)
+        assert out.loc[0, "y"] == "0" and out.loc[0, "resolved"] == str(idx[4].date())    # 저점 아래로 → 깨짐
+        assert out.loc[1, "y"] == "1" and out.loc[1, "resolved"] == str(idx[2].date())    # 상승 파동으로 바뀜 → 지켜짐
+        assert out.loc[2, "y"] == "0"                                                    # 고점 위로 → 고점 깨짐
+
+def test_score_and_crash_need_full_year():
+    with tempfile.TemporaryDirectory() as d:
+        n = 300; c = list(np.linspace(100, 120, n)); lo = list(c); lo[10] = 79
+        idx = _px(d, "SPY", c, lows=lo)
+        a = str(idx[0].date())
+        rows = [_row(asof=a, ticker="SPY", kind="score", value=2, ref=100, ref_date=a, validated=1),
+                _row(asof=a, ticker="SPY", kind="crash", value=20),
+                _row(asof=a, ticker="SPY", kind="surge", value=20),
+                _row(asof=str(idx[-5].date()), ticker="SPY", kind="surge", value=20)]
+        out = tr.resolve(pd.DataFrame(rows, columns=tr.COLS), d)
+        assert abs(float(out.loc[0, "y"]) - (c[252] / 100 - 1) * 100) < 0.11
+        assert out.loc[1, "y"] == "1"            # −20% 닿음
+        assert out.loc[2, "y"] == "0"            # 1년 지나도 +30% 못 닿음
+        assert out.loc[3, "y"] == ""             # 아직 1년 안 됨 → 미확정
+
+def test_summary_counts_episode_once():
+    rows = [_row(asof="2027-01-0%d" % i, ticker="AAA", kind="bottom", value=v, base=40, ref=10, ref_date="2026-12-30", y=1, resolved="2027-02-01")
+            for i, v in ((4, 70), (5, 30), (6, 30))]
+    s = tr.summary(pd.DataFrame(rows, columns=tr.COLS))
+    it = [x for x in s["items"] if x["kind"] == "bottom"][0]
+    assert it["episodes"] == 1 and it["records"] == 3 and it["mean_pred"] == 70
+
+if __name__ == "__main__":
+    for k, f in list(globals().items()):
+        if k.startswith("test_"): f(); print("ok", k)

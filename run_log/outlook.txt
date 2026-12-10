@@ -1,0 +1,13 @@
+crash now 18.3% | base 14.0% n=264 | mean pred 15.5% | skill 0.024
+     10~15% n 180 pred 12 real 10
+     15~20% n 43 pred 17 real 19
+     20~30% n 32 pred 23 real 25
+     30~100% n 9 pred 43 real 33
+surge now 22.4% | base 14.8% n=264 | mean pred 19.0% | skill 0.036
+     10~15% n 87 pred 13 real 6
+     15~20% n 89 pred 17 real 16
+     20~30% n 70 pred 24 real 21
+     30~100% n 18 pred 37 real 28
+boom now 32.8% | base 34.4% n=256 | mean pred 33.7% | skill -0.027
+     20~30% n 78 pred 27 real 36
+     30~100% n 178 pred 37 real 34

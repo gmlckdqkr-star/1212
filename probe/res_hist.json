@@ -1,0 +1,1331 @@
+{
+ "asof": "2026-12-09",
+ "targets": [
+  "SOXL",
+  "USD",
+  "SOXX",
+  "XLE",
+  "XLV",
+  "XLF",
+  "VEA",
+  "TLT"
+ ],
+ "sources": {
+  "source": "Kenneth R. French Data Library (Dartmouth), value-weighted daily returns",
+  "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/",
+  "fetched": "2026-12-10",
+  "files": {
+   "ff_Chips": {
+    "file": "49_Industry_Portfolios_daily_CSV.zip",
+    "table": "49_Industry_Portfolios_Daily.csv",
+    "column": "Chips",
+    "first": "1973-01-02",
+    "last": "2026-10-30",
+    "rows": 13572
+   },
+   "ff_Enrgy": {
+    "file": "12_Industry_Portfolios_daily_CSV.zip",
+    "table": "12_Industry_Portfolios_Daily.csv",
+    "column": "Enrgy",
+    "first": "1973-01-02",
+    "last": "2026-10-30",
+    "rows": 13572
+   },
+   "ff_Hlth": {
+    "file": "12_Industry_Portfolios_daily_CSV.zip",
+    "table": "12_Industry_Portfolios_Daily.csv",
+    "column": "Hlth",
+    "first": "1973-01-02",
+    "last": "2026-10-30",
+    "rows": 13572
+   },
+   "ff_Money": {
+    "file": "12_Industry_Portfolios_daily_CSV.zip",
+    "table": "12_Industry_Portfolios_Daily.csv",
+    "column": "Money",
+    "first": "1973-01-02",
+    "last": "2026-10-30",
+    "rows": 13572
+   },
+   "ff_DevExUS": {
+    "file": "Developed_ex_US_3_Factors_Daily_CSV.zip",
+    "table": "Developed_ex_US_3_Factors_Daily.csv",
+    "column": "Mkt-RF+RF",
+    "first": "1990-07-02",
+    "last": "2026-10-30",
+    "rows": 9480
+   }
+  }
+ },
+ "before": {
+  "SOXL": {
+   "score": 1,
+   "reason": null,
+   "passed": true,
+   "n": 261,
+   "first": "2004-03",
+   "last": "2025-11",
+   "diff": 126.6,
+   "p": 0.05,
+   "p_pairs": 0.009,
+   "spearman": -0.203,
+   "hit": 69,
+   "why": null,
+   "groups": [
+    {
+     "label": "1~2",
+     "n": 31,
+     "mean1": 189.1,
+     "median1": 102.3,
+     "up1": 84,
+     "worst1": -11.1,
+     "mean3": 258.6,
+     "up3": 83
+    },
+    {
+     "label": "3~4",
+     "n": 34,
+     "mean1": 71.4,
+     "median1": 31.1,
+     "up1": 68,
+     "worst1": -91.4,
+     "mean3": 198.9,
+     "up3": 68
+    },
+    {
+     "label": "5~6",
+     "n": 44,
+     "mean1": 46.9,
+     "median1": 19.2,
+     "up1": 59,
+     "worst1": -58.1,
+     "mean3": 139.5,
+     "up3": 59
+    },
+    {
+     "label": "7~8",
+     "n": 54,
+     "mean1": 33.9,
+     "median1": 15.6,
+     "up1": 61,
+     "worst1": -54.0,
+     "mean3": 102.0,
+     "up3": 61
+    },
+    {
+     "label": "9~10",
+     "n": 98,
+     "mean1": 24.5,
+     "median1": 4.0,
+     "up1": 51,
+     "worst1": -54.7,
+     "mean3": 106.5,
+     "up3": 65
+    }
+   ],
+   "series_start": "1994-05-05",
+   "series_days": 8204,
+   "long": null
+  },
+  "USD": {
+   "score": 1,
+   "reason": null,
+   "passed": true,
+   "n": 261,
+   "first": "2004-03",
+   "last": "2025-11",
+   "diff": 72.9,
+   "p": 0.037,
+   "p_pairs": 0.007,
+   "spearman": -0.319,
+   "hit": 74,
+   "why": null,
+   "groups": [
+    {
+     "label": "1~2",
+     "n": 22,
+     "mean1": 128.4,
+     "median1": 126.7,
+     "up1": 91,
+     "worst1": 23.8,
+     "mean3": 538.1,
+     "up3": 100
+    },
+    {
+     "label": "3~4",
+     "n": 37,
+     "mean1": 60.4,
+     "median1": 64.2,
+     "up1": 76,
+     "worst1": -61.9,
+     "mean3": 196.5,
+     "up3": 79
+    },
+    {
+     "label": "5~6",
+     "n": 42,
+     "mean1": 45.0,
+     "median1": 36.8,
+     "up1": 81,
+     "worst1": -17.8,
+     "mean3": 124.0,
+     "up3": 73
+    },
+    {
+     "label": "7~8",
+     "n": 57,
+     "mean1": 33.5,
+     "median1": 19.5,
+     "up1": 67,
+     "worst1": -26.2,
+     "mean3": 109.8,
+     "up3": 78
+    },
+    {
+     "label": "9~10",
+     "n": 103,
+     "mean1": 17.0,
+     "median1": -0.6,
+     "up1": 50,
+     "worst1": -32.5,
+     "mean3": 90.8,
+     "up3": 78
+    }
+   ],
+   "series_start": "1994-05-05",
+   "series_days": 8204,
+   "long": null
+  },
+  "SOXX": {
+   "score": 1,
+   "reason": null,
+   "passed": true,
+   "n": 261,
+   "first": "2004-03",
+   "last": "2025-11",
+   "diff": 26.0,
+   "p": 0.063,
+   "p_pairs": 0.021,
+   "spearman": -0.309,
+   "hit": 73,
+   "why": null,
+   "groups": [
+    {
+     "label": "1~2",
+     "n": 32,
+     "mean1": 53.1,
+     "median1": 48.4,
+     "up1": 94,
+     "worst1": 12.2,
+     "mean3": 119.1,
+     "up3": 100
+    },
+    {
+     "label": "3~4",
+     "n": 37,
+     "mean1": 21.1,
+     "median1": 24.5,
+     "up1": 70,
+     "worst1": -38.4,
+     "mean3": 77.5,
+     "up3": 94
+    },
+    {
+     "label": "5~6",
+     "n": 42,
+     "mean1": 26.5,
+     "median1": 26.0,
+     "up1": 88,
+     "worst1": -0.3,
+     "mean3": 84.4,
+     "up3": 92
+    },
+    {
+     "label": "7~8",
+     "n": 53,
+     "mean1": 13.6,
+     "median1": 12.7,
+     "up1": 68,
+     "worst1": -13.9,
+     "mean3": 58.2,
+     "up3": 83
+    },
+    {
+     "label": "9~10",
+     "n": 97,
+     "mean1": 13.6,
+     "median1": 7.6,
+     "up1": 60,
+     "worst1": -14.3,
+     "mean3": 50.2,
+     "up3": 79
+    }
+   ],
+   "series_start": "1994-05-05",
+   "series_days": 8204,
+   "long": null
+  },
+  "XLE": {
+   "score": 8,
+   "reason": null,
+   "passed": false,
+   "n": 206,
+   "first": "2008-10",
+   "last": "2025-11",
+   "diff": 14.5,
+   "p": 0.137,
+   "p_pairs": 0.123,
+   "spearman": -0.154,
+   "hit": 64,
+   "why": "점수대별 1년 뒤 수익률 차이가 통계적으로 뚜렷하지 않음",
+   "groups": [
+    {
+     "label": "1~2",
+     "n": 25,
+     "mean1": 34.6,
+     "median1": 29.3,
+     "up1": 88,
+     "worst1": 1.3,
+     "mean3": 97.9,
+     "up3": 96
+    },
+    {
+     "label": "3~4",
+     "n": 26,
+     "mean1": 0.4,
+     "median1": 2.0,
+     "up1": 54,
+     "worst1": -29.0,
+     "mean3": 24.0,
+     "up3": 65
+    },
+    {
+     "label": "5~6",
+     "n": 47,
+     "mean1": 7.9,
+     "median1": 5.9,
+     "up1": 70,
+     "worst1": -33.5,
+     "mean3": 25.3,
+     "up3": 74
+    },
+    {
+     "label": "7~8",
+     "n": 53,
+     "mean1": 15.7,
+     "median1": 11.7,
+     "up1": 81,
+     "worst1": -9.6,
+     "mean3": 28.1,
+     "up3": 66
+    },
+    {
+     "label": "9~10",
+     "n": 55,
+     "mean1": 6.7,
+     "median1": 2.1,
+     "up1": 51,
+     "worst1": -15.5,
+     "mean3": 9.2,
+     "up3": 49
+    }
+   ],
+   "series_start": "1998-12-23",
+   "series_days": 7032,
+   "long": null
+  },
+  "XLV": {
+   "score": 8,
+   "reason": null,
+   "passed": false,
+   "n": 206,
+   "first": "2008-10",
+   "last": "2025-11",
+   "diff": -3.7,
+   "p": 0.777,
+   "p_pairs": 0.747,
+   "spearman": 0.113,
+   "hit": 40,
+   "why": "점수대별 1년 뒤 수익률 차이가 통계적으로 뚜렷하지 않음",
+   "groups": [
+    {
+     "label": "1~2",
+     "n": 25,
+     "mean1": 16.4,
+     "median1": 15.8,
+     "up1": 92,
+     "worst1": 4.3,
+     "mean3": 33.2,
+     "up3": 100
+    },
+    {
+     "label": "3~4",
+     "n": 54,
+     "mean1": 11.9,
+     "median1": 11.2,
+     "up1": 89,
+     "worst1": -0.5,
+     "mean3": 40.2,
+     "up3": 100
+    },
+    {
+     "label": "5~6",
+     "n": 40,
+     "mean1": 9.8,
+     "median1": 8.9,
+     "up1": 80,
+     "worst1": -3.1,
+     "mean3": 44.0,
+     "up3": 100
+    },
+    {
+     "label": "7~8",
+     "n": 52,
+     "mean1": 14.6,
+     "median1": 14.0,
+     "up1": 85,
+     "worst1": -2.2,
+     "mean3": 49.5,
+     "up3": 100
+    },
+    {
+     "label": "9~10",
+     "n": 35,
+     "mean1": 17.9,
+     "median1": 21.2,
+     "up1": 91,
+     "worst1": 1.6,
+     "mean3": 65.3,
+     "up3": 100
+    }
+   ],
+   "series_start": "1998-12-23",
+   "series_days": 7032,
+   "long": null
+  },
+  "XLF": {
+   "score": 5,
+   "reason": null,
+   "passed": true,
+   "n": 206,
+   "first": "2008-10",
+   "last": "2025-11",
+   "diff": 21.1,
+   "p": 0.035,
+   "p_pairs": 0.032,
+   "spearman": -0.177,
+   "hit": 70,
+   "why": null,
+   "groups": [
+    {
+     "label": "1~2",
+     "n": 13,
+     "mean1": 40.0,
+     "median1": 33.4,
+     "up1": 92,
+     "worst1": 7.5,
+     "mean3": 56.8,
+     "up3": 92
+    },
+    {
+     "label": "3~4",
+     "n": 28,
+     "mean1": 21.8,
+     "median1": 17.7,
+     "up1": 79,
+     "worst1": -5.2,
+     "mean3": 56.4,
+     "up3": 100
+    },
+    {
+     "label": "5~6",
+     "n": 30,
+     "mean1": 13.3,
+     "median1": 7.6,
+     "up1": 77,
+     "worst1": -13.1,
+     "mean3": 49.3,
+     "up3": 100
+    },
+    {
+     "label": "7~8",
+     "n": 67,
+     "mean1": 10.3,
+     "median1": 8.3,
+     "up1": 66,
+     "worst1": -8.2,
+     "mean3": 38.6,
+     "up3": 98
+    },
+    {
+     "label": "9~10",
+     "n": 68,
+     "mean1": 10.9,
+     "median1": 12.6,
+     "up1": 71,
+     "worst1": -10.8,
+     "mean3": 36.6,
+     "up3": 95
+    }
+   ],
+   "series_start": "1998-12-23",
+   "series_days": 7032,
+   "long": null
+  },
+  "VEA": {
+   "score": 6,
+   "reason": null,
+   "passed": false,
+   "n": 173,
+   "first": "2011-07",
+   "last": "2025-11",
+   "diff": 7.0,
+   "p": 0.284,
+   "p_pairs": 0.097,
+   "spearman": -0.134,
+   "hit": 60,
+   "why": "점수대별 1년 뒤 수익률 차이가 통계적으로 뚜렷하지 않음",
+   "groups": [
+    {
+     "label": "1~2",
+     "n": 34,
+     "mean1": 17.8,
+     "median1": 15.9,
+     "up1": 94,
+     "worst1": 2.7,
+     "mean3": 41.2,
+     "up3": 100
+    },
+    {
+     "label": "3~4",
+     "n": 25,
+     "mean1": 5.1,
+     "median1": -0.3,
+     "up1": 44,
+     "worst1": -7.1,
+     "mean3": 28.4,
+     "up3": 100
+    },
+    {
+     "label": "5~6",
+     "n": 36,
+     "mean1": 8.2,
+     "median1": 8.2,
+     "up1": 58,
+     "worst1": -9.0,
+     "mean3": 28.4,
+     "up3": 97
+    },
+    {
+     "label": "7~8",
+     "n": 26,
+     "mean1": 10.2,
+     "median1": 12.5,
+     "up1": 73,
+     "worst1": -10.1,
+     "mean3": 19.1,
+     "up3": 95
+    },
+    {
+     "label": "9~10",
+     "n": 52,
+     "mean1": 7.5,
+     "median1": 9.2,
+     "up1": 75,
+     "worst1": -12.3,
+     "mean3": 6.7,
+     "up3": 85
+    }
+   ],
+   "series_start": "2001-08-28",
+   "series_days": 6357,
+   "long": null
+  },
+  "TLT": {
+   "score": 5,
+   "reason": null,
+   "passed": false,
+   "n": 162,
+   "first": "2012-06",
+   "last": "2025-11",
+   "diff": -1.1,
+   "p": 0.592,
+   "p_pairs": 0.504,
+   "spearman": -0.003,
+   "hit": 52,
+   "why": "점수대별 1년 뒤 수익률 차이가 통계적으로 뚜렷하지 않음",
+   "groups": [
+    {
+     "label": "1~2",
+     "n": 52,
+     "mean1": 0.2,
+     "median1": -0.1,
+     "up1": 50,
+     "worst1": -14.1,
+     "mean3": 4.6,
+     "up3": 45
+    },
+    {
+     "label": "3~4",
+     "n": 43,
+     "mean1": 1.5,
+     "median1": 0.4,
+     "up1": 51,
+     "worst1": -10.0,
+     "mean3": 12.6,
+     "up3": 83
+    },
+    {
+     "label": "5~6",
+     "n": 27,
+     "mean1": 1.3,
+     "median1": -3.0,
+     "up1": 41,
+     "worst1": -13.2,
+     "mean3": 8.8,
+     "up3": 76
+    },
+    {
+     "label": "7~8",
+     "n": 21,
+     "mean1": 0.9,
+     "median1": -4.8,
+     "up1": 38,
+     "worst1": -9.8,
+     "mean3": 0.0,
+     "up3": 72
+    },
+    {
+     "label": "9~10",
+     "n": 19,
+     "mean1": 0.9,
+     "median1": -5.9,
+     "up1": 42,
+     "worst1": -15.7,
+     "mean3": -15.5,
+     "up3": 26
+    }
+   ],
+   "series_start": "2002-07-31",
+   "series_days": 6129,
+   "long": null
+  }
+ },
+ "before_seconds": 5,
+ "after": {
+  "SOXL": {
+   "score": 3,
+   "reason": null,
+   "passed": false,
+   "n": 518,
+   "first": "1982-10",
+   "last": "2025-11",
+   "diff": 24.3,
+   "p": 0.296,
+   "p_pairs": 0.245,
+   "spearman": -0.005,
+   "hit": 49,
+   "why": "점수대별 1년 뒤 수익률 차이가 통계적으로 뚜렷하지 않음",
+   "groups": [
+    {
+     "label": "1~2",
+     "n": 61,
+     "mean1": 96.1,
+     "median1": 50.1,
+     "up1": 57,
+     "worst1": -91.4,
+     "mean3": 74.4,
+     "up3": 43
+    },
+    {
+     "label": "3~4",
+     "n": 85,
+     "mean1": 58.3,
+     "median1": 18.2,
+     "up1": 59,
+     "worst1": -78.2,
+     "mean3": 54.7,
+     "up3": 44
+    },
+    {
+     "label": "5~6",
+     "n": 116,
+     "mean1": 64.0,
+     "median1": 6.2,
+     "up1": 53,
+     "worst1": -61.5,
+     "mean3": 89.8,
+     "up3": 36
+    },
+    {
+     "label": "7~8",
+     "n": 133,
+     "mean1": 45.2,
+     "median1": -4.8,
+     "up1": 49,
+     "worst1": -71.6,
+     "mean3": 256.9,
+     "up3": 62
+    },
+    {
+     "label": "9~10",
+     "n": 123,
+     "mean1": 39.2,
+     "median1": 22.6,
+     "up1": 58,
+     "worst1": -75.7,
+     "mean3": 155.1,
+     "up3": 63
+    }
+   ],
+   "series_start": "1973-01-02",
+   "series_days": 13598,
+   "long": [
+    {
+     "src": "ff_Chips",
+     "used": true,
+     "add": 0.0094,
+     "start": "1973-01-02",
+     "until": "1994-05-05",
+     "overlap": {
+      "start": "1994-05",
+      "n_days": 8148,
+      "n_months": 388,
+      "corr_m": 0.918,
+      "te_ann": 14.0,
+      "cum_actual": 13856.3,
+      "cum_synth": 13849.4,
+      "vol_actual": 34.4,
+      "vol_synth": 28.5
+     },
+     "why": null
+    }
+   ]
+  },
+  "USD": {
+   "score": 2,
+   "reason": null,
+   "passed": false,
+   "n": 518,
+   "first": "1982-10",
+   "last": "2025-11",
+   "diff": 14.1,
+   "p": 0.284,
+   "p_pairs": 0.263,
+   "spearman": -0.019,
+   "hit": 52,
+   "why": "점수대별 1년 뒤 수익률 차이가 통계적으로 뚜렷하지 않음",
+   "groups": [
+    {
+     "label": "1~2",
+     "n": 64,
+     "mean1": 62.6,
+     "median1": 56.5,
+     "up1": 67,
+     "worst1": -68.9,
+     "mean3": 151.6,
+     "up3": 67
+    },
+    {
+     "label": "3~4",
+     "n": 87,
+     "mean1": 30.4,
+     "median1": 19.4,
+     "up1": 63,
+     "worst1": -46.9,
+     "mean3": 107.1,
+     "up3": 71
+    },
+    {
+     "label": "5~6",
+     "n": 105,
+     "mean1": 26.9,
+     "median1": 7.4,
+     "up1": 60,
+     "worst1": -38.8,
+     "mean3": 70.6,
+     "up3": 59
+    },
+    {
+     "label": "7~8",
+     "n": 138,
+     "mean1": 41.9,
+     "median1": 18.2,
+     "up1": 55,
+     "worst1": -44.2,
+     "mean3": 160.3,
+     "up3": 67
+    },
+    {
+     "label": "9~10",
+     "n": 124,
+     "mean1": 32.4,
+     "median1": 24.3,
+     "up1": 62,
+     "worst1": -51.0,
+     "mean3": 127.1,
+     "up3": 81
+    }
+   ],
+   "series_start": "1973-01-02",
+   "series_days": 13598,
+   "long": [
+    {
+     "src": "ff_Chips",
+     "used": true,
+     "add": 0.0172,
+     "start": "1973-01-02",
+     "until": "1994-05-05",
+     "overlap": {
+      "start": "1994-05",
+      "n_days": 8148,
+      "n_months": 388,
+      "corr_m": 0.932,
+      "te_ann": 11.8,
+      "cum_actual": 17870.8,
+      "cum_synth": 17854.4,
+      "vol_actual": 32.3,
+      "vol_synth": 28.5
+     },
+     "why": null
+    }
+   ]
+  },
+  "SOXX": {
+   "score": 2,
+   "reason": null,
+   "passed": false,
+   "n": 518,
+   "first": "1982-10",
+   "last": "2025-11",
+   "diff": 7.4,
+   "p": 0.228,
+   "p_pairs": 0.225,
+   "spearman": -0.045,
+   "hit": 54,
+   "why": "점수대별 1년 뒤 수익률 차이가 통계적으로 뚜렷하지 않음",
+   "groups": [
+    {
+     "label": "1~2",
+     "n": 70,
+     "mean1": 33.1,
+     "median1": 31.7,
+     "up1": 77,
+     "worst1": -37.4,
+     "mean3": 65.9,
+     "up3": 75
+    },
+    {
+     "label": "3~4",
+     "n": 93,
+     "mean1": 18.8,
+     "median1": 16.0,
+     "up1": 76,
+     "worst1": -26.4,
+     "mean3": 57.1,
+     "up3": 92
+    },
+    {
+     "label": "5~6",
+     "n": 102,
+     "mean1": 12.8,
+     "median1": 9.7,
+     "up1": 68,
+     "worst1": -18.4,
+     "mean3": 51.3,
+     "up3": 75
+    },
+    {
+     "label": "7~8",
+     "n": 134,
+     "mean1": 22.9,
+     "median1": 9.9,
+     "up1": 63,
+     "worst1": -21.0,
+     "mean3": 77.7,
+     "up3": 80
+    },
+    {
+     "label": "9~10",
+     "n": 119,
+     "mean1": 19.3,
+     "median1": 18.7,
+     "up1": 68,
+     "worst1": -19.7,
+     "mean3": 72.5,
+     "up3": 89
+    }
+   ],
+   "series_start": "1973-01-02",
+   "series_days": 13598,
+   "long": [
+    {
+     "src": "ff_Chips",
+     "used": true,
+     "add": 0.0094,
+     "start": "1973-01-02",
+     "until": "1994-05-05",
+     "overlap": {
+      "start": "1994-05",
+      "n_days": 8148,
+      "n_months": 388,
+      "corr_m": 0.918,
+      "te_ann": 14.0,
+      "cum_actual": 13856.3,
+      "cum_synth": 13849.4,
+      "vol_actual": 34.4,
+      "vol_synth": 28.5
+     },
+     "why": null
+    }
+   ]
+  },
+  "XLE": {
+   "score": 7,
+   "reason": null,
+   "passed": false,
+   "n": 518,
+   "first": "1982-10",
+   "last": "2025-11",
+   "diff": 1.9,
+   "p": 0.413,
+   "p_pairs": 0.355,
+   "spearman": -0.061,
+   "hit": 52,
+   "why": "점수대별 1년 뒤 수익률 차이가 통계적으로 뚜렷하지 않음",
+   "groups": [
+    {
+     "label": "1~2",
+     "n": 103,
+     "mean1": 16.0,
+     "median1": 16.1,
+     "up1": 74,
+     "worst1": -17.5,
+     "mean3": 63.4,
+     "up3": 90
+    },
+    {
+     "label": "3~4",
+     "n": 97,
+     "mean1": 8.0,
+     "median1": 11.7,
+     "up1": 74,
+     "worst1": -30.3,
+     "mean3": 33.5,
+     "up3": 75
+    },
+    {
+     "label": "5~6",
+     "n": 90,
+     "mean1": 16.9,
+     "median1": 15.8,
+     "up1": 81,
+     "worst1": -4.8,
+     "mean3": 34.9,
+     "up3": 79
+    },
+    {
+     "label": "7~8",
+     "n": 110,
+     "mean1": 13.8,
+     "median1": 14.2,
+     "up1": 75,
+     "worst1": -11.1,
+     "mean3": 31.3,
+     "up3": 73
+    },
+    {
+     "label": "9~10",
+     "n": 118,
+     "mean1": 9.8,
+     "median1": 8.5,
+     "up1": 72,
+     "worst1": -11.0,
+     "mean3": 35.7,
+     "up3": 79
+    }
+   ],
+   "series_start": "1973-01-02",
+   "series_days": 13598,
+   "long": [
+    {
+     "src": "ff_Enrgy",
+     "used": true,
+     "add": -0.0046,
+     "start": "1973-01-02",
+     "until": "1998-12-23",
+     "overlap": {
+      "start": "1998-12",
+      "n_days": 6993,
+      "n_months": 333,
+      "corr_m": 0.989,
+      "te_ann": 3.7,
+      "cum_actual": 982.6,
+      "cum_synth": 982.9,
+      "vol_actual": 25.1,
+      "vol_synth": 24.6
+     },
+     "why": null
+    }
+   ]
+  },
+  "XLV": {
+   "score": 8,
+   "reason": null,
+   "passed": false,
+   "n": 206,
+   "first": "2008-10",
+   "last": "2025-11",
+   "diff": -3.7,
+   "p": 0.777,
+   "p_pairs": 0.747,
+   "spearman": 0.113,
+   "hit": 40,
+   "why": "점수대별 1년 뒤 수익률 차이가 통계적으로 뚜렷하지 않음",
+   "groups": [
+    {
+     "label": "1~2",
+     "n": 25,
+     "mean1": 16.4,
+     "median1": 15.8,
+     "up1": 92,
+     "worst1": 4.3,
+     "mean3": 33.2,
+     "up3": 100
+    },
+    {
+     "label": "3~4",
+     "n": 54,
+     "mean1": 11.9,
+     "median1": 11.2,
+     "up1": 89,
+     "worst1": -0.5,
+     "mean3": 40.2,
+     "up3": 100
+    },
+    {
+     "label": "5~6",
+     "n": 40,
+     "mean1": 9.8,
+     "median1": 8.9,
+     "up1": 80,
+     "worst1": -3.1,
+     "mean3": 44.0,
+     "up3": 100
+    },
+    {
+     "label": "7~8",
+     "n": 52,
+     "mean1": 14.6,
+     "median1": 14.0,
+     "up1": 85,
+     "worst1": -2.2,
+     "mean3": 49.5,
+     "up3": 100
+    },
+    {
+     "label": "9~10",
+     "n": 35,
+     "mean1": 17.9,
+     "median1": 21.2,
+     "up1": 91,
+     "worst1": 1.6,
+     "mean3": 65.3,
+     "up3": 100
+    }
+   ],
+   "series_start": "1998-12-23",
+   "series_days": 7032,
+   "long": [
+    {
+     "src": "ff_Hlth",
+     "used": false,
+     "add": 0.0001,
+     "start": "1973-01-02",
+     "until": "1998-12-23",
+     "overlap": {
+      "start": "1998-12",
+      "n_days": 6993,
+      "n_months": 333,
+      "corr_m": 0.82,
+      "te_ann": 8.6,
+      "cum_actual": 873.7,
+      "cum_synth": 873.7,
+      "vol_actual": 14.2,
+      "vol_synth": 14.4
+     },
+     "why": "겹친 기간 월간 상관 0.820 < 0.90"
+    }
+   ]
+  },
+  "XLF": {
+   "score": 6,
+   "reason": null,
+   "passed": false,
+   "n": 518,
+   "first": "1982-10",
+   "last": "2025-11",
+   "diff": 0.8,
+   "p": 0.464,
+   "p_pairs": 0.416,
+   "spearman": 0.005,
+   "hit": 52,
+   "why": "점수대별 1년 뒤 수익률 차이가 통계적으로 뚜렷하지 않음",
+   "groups": [
+    {
+     "label": "1~2",
+     "n": 97,
+     "mean1": 11.6,
+     "median1": 15.3,
+     "up1": 68,
+     "worst1": -35.1,
+     "mean3": 33.8,
+     "up3": 81
+    },
+    {
+     "label": "3~4",
+     "n": 114,
+     "mean1": 10.9,
+     "median1": 10.2,
+     "up1": 68,
+     "worst1": -14.5,
+     "mean3": 46.1,
+     "up3": 93
+    },
+    {
+     "label": "5~6",
+     "n": 115,
+     "mean1": 11.9,
+     "median1": 10.3,
+     "up1": 72,
+     "worst1": -7.9,
+     "mean3": 37.2,
+     "up3": 85
+    },
+    {
+     "label": "7~8",
+     "n": 105,
+     "mean1": 11.6,
+     "median1": 11.3,
+     "up1": 70,
+     "worst1": -13.8,
+     "mean3": 38.5,
+     "up3": 87
+    },
+    {
+     "label": "9~10",
+     "n": 87,
+     "mean1": 15.0,
+     "median1": 14.7,
+     "up1": 83,
+     "worst1": -3.8,
+     "mean3": 39.8,
+     "up3": 94
+    }
+   ],
+   "series_start": "1973-01-02",
+   "series_days": 13598,
+   "long": [
+    {
+     "src": "ff_Money",
+     "used": true,
+     "add": -0.0152,
+     "start": "1973-01-02",
+     "until": "1998-12-23",
+     "overlap": {
+      "start": "1998-12",
+      "n_days": 6993,
+      "n_months": 333,
+      "corr_m": 0.984,
+      "te_ann": 3.9,
+      "cum_actual": 379.2,
+      "cum_synth": 379.6,
+      "vol_actual": 21.3,
+      "vol_synth": 19.9
+     },
+     "why": null
+    }
+   ]
+  },
+  "VEA": {
+   "score": 6,
+   "reason": null,
+   "passed": false,
+   "n": 309,
+   "first": "2000-03",
+   "last": "2025-11",
+   "diff": -0.4,
+   "p": 0.552,
+   "p_pairs": 0.507,
+   "spearman": 0.054,
+   "hit": 49,
+   "why": "점수대별 1년 뒤 수익률 차이가 통계적으로 뚜렷하지 않음",
+   "groups": [
+    {
+     "label": "1~2",
+     "n": 32,
+     "mean1": 6.6,
+     "median1": 8.6,
+     "up1": 53,
+     "worst1": -24.2,
+     "mean3": 29.6,
+     "up3": 78
+    },
+    {
+     "label": "3~4",
+     "n": 71,
+     "mean1": 6.8,
+     "median1": 9.3,
+     "up1": 66,
+     "worst1": -22.2,
+     "mean3": 28.2,
+     "up3": 83
+    },
+    {
+     "label": "5~6",
+     "n": 78,
+     "mean1": 6.4,
+     "median1": 2.2,
+     "up1": 55,
+     "worst1": -11.0,
+     "mean3": 28.6,
+     "up3": 95
+    },
+    {
+     "label": "7~8",
+     "n": 61,
+     "mean1": 10.0,
+     "median1": 15.0,
+     "up1": 72,
+     "worst1": -14.2,
+     "mean3": 19.9,
+     "up3": 75
+    },
+    {
+     "label": "9~10",
+     "n": 67,
+     "mean1": 8.3,
+     "median1": 12.7,
+     "up1": 75,
+     "worst1": -9.4,
+     "mean3": 12.7,
+     "up3": 67
+    }
+   ],
+   "series_start": "1990-07-02",
+   "series_days": 9268,
+   "long": [
+    {
+     "src": "ff_DevExUS",
+     "used": true,
+     "add": -0.006,
+     "start": "1990-07-02",
+     "until": "2001-08-28",
+     "overlap": {
+      "start": "2001-08",
+      "n_days": 6321,
+      "n_months": 301,
+      "corr_m": 0.984,
+      "te_ann": 3.1,
+      "cum_actual": 443.8,
+      "cum_synth": 441.0,
+      "vol_actual": 17.1,
+      "vol_synth": 16.4
+     },
+     "why": null
+    }
+   ]
+  },
+  "TLT": {
+   "score": 4,
+   "reason": null,
+   "passed": false,
+   "n": 357,
+   "first": "1996-03",
+   "last": "2025-11",
+   "diff": 1.2,
+   "p": 0.408,
+   "p_pairs": 0.35,
+   "spearman": -0.033,
+   "hit": 53,
+   "why": "점수대별 1년 뒤 수익률 차이가 통계적으로 뚜렷하지 않음",
+   "groups": [
+    {
+     "label": "1~2",
+     "n": 92,
+     "mean1": 5.4,
+     "median1": 5.6,
+     "up1": 70,
+     "worst1": -10.0,
+     "mean3": 19.0,
+     "up3": 71
+    },
+    {
+     "label": "3~4",
+     "n": 77,
+     "mean1": 6.4,
+     "median1": 6.6,
+     "up1": 70,
+     "worst1": -6.0,
+     "mean3": 20.0,
+     "up3": 89
+    },
+    {
+     "label": "5~6",
+     "n": 71,
+     "mean1": 4.4,
+     "median1": 6.2,
+     "up1": 68,
+     "worst1": -8.3,
+     "mean3": 18.9,
+     "up3": 91
+    },
+    {
+     "label": "7~8",
+     "n": 67,
+     "mean1": 6.6,
+     "median1": 6.4,
+     "up1": 73,
+     "worst1": -7.0,
+     "mean3": 14.1,
+     "up3": 92
+    },
+    {
+     "label": "9~10",
+     "n": 50,
+     "mean1": 2.2,
+     "median1": 2.2,
+     "up1": 54,
+     "worst1": -11.0,
+     "mean3": 5.2,
+     "up3": 72
+    }
+   ],
+   "series_start": "1986-05-20",
+   "series_days": 10217,
+   "long": [
+    {
+     "src": "VUSTX",
+     "used": true,
+     "add": 0.0,
+     "start": "1986-05-20",
+     "until": "2002-07-31",
+     "overlap": {
+      "start": "2002-07",
+      "n_days": 6132,
+      "n_months": 292,
+      "corr_m": 0.992,
+      "te_ann": 2.2,
+      "cum_actual": 128.3,
+      "cum_synth": 131.2,
+      "vol_actual": 13.4,
+      "vol_synth": 11.9
+     },
+     "why": null
+    }
+   ]
+  }
+ },
+ "after_seconds": 161,
+ "seconds": 166
+}

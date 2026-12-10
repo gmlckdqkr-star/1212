@@ -1,0 +1,40 @@
+   },
+   "top_time_mix": {
+    "n": 52,
+    "coverage_raw80": 87,
+    "half_width_needed": 0.356,
+    "half_width_used": 0.378,
+    "levels": [
+     0.122,
+     0.878
+    ]
+   }
+  },
+  "NDX": {
+   "bottom_price": {
+    "n": 72,
+    "coverage_raw80": 90,
+    "half_width_needed": 0.364,
+    "half_width_used": 0.382,
+    "levels": [
+     0.118,
+     0.882
+    ]
+   },
+   "top_price_M1": {
+    "n": 60,
+    "coverage_raw80": 80,
+    "half_width_needed": 0.401,
+    "half_width_used": 0.401,
+    "levels": [
+     0.099,
+     0.901
+    ]
+   },
+   "top_time_M1": {
+    "n": 60,
+    "coverage_raw80": 70,
+    "half_width_needed": 0.457,
+    "half_width_used": 0.428,
+    "levels": [
+     0.0

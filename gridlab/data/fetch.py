@@ -1,0 +1,376 @@
+"""원자료 수집. 모든 출처는 키 없는 공개 주소. 실패하면 이전 파일을 그대로 두고 상태 파일에 기록한다.
+
+출력 (data_raw/):
+  yf_<티커>.csv          야후 일봉 (분할 조정 가격 + Adj Close, 배당)
+  nasdaq_<티커>.csv      Nasdaq.com 종가 (교차검증용, 최근 1년)
+  fred_<계열>.csv         FRED 계열
+  oecd_money.csv, oecd_cpi.csv, ecb_<이름>.csv, bis_cbpol.csv, bis_reer.csv
+  cnn_fg.json, wsts_hist.xlsx, cal_fomc.html, cal_bea.html
+  _status.json           출처별 성공 여부, 마지막 성공 시각, 최신 관측일
+"""
+import io, json, os, re, time
+import pandas as pd
+import requests
+
+# FRED는 브라우저처럼 보이는 요청에 응답하지 않는다(2026-12 GitHub 실행기에서 확인). 일반 프로그램 이름을 쓴다.
+UA_PLAIN = {"User-Agent": "python-requests/2.32 gridlab"}
+UA_BROWSER = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36",
+              "Accept": "application/json, text/plain, */*", "Accept-Language": "en-US,en;q=0.9"}
+
+import yaml as _yaml
+_TCFG = _yaml.safe_load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "config", "tickers.yaml"), encoding="utf-8"))
+ETFS = list(_TCFG.keys())
+def _pre_rows(v):
+    p = v.get("pre") or []
+    return [p] if p and isinstance(p[0], str) else p
+PRE_YAHOO = [str(c[0]) for v in _TCFG.values() for c in _pre_rows(v)]                           # 상장 전 구간을 잇는 자료(지수·옛 ETF)
+PRE_FX = [str(c[3]) for v in _TCFG.values() for c in _pre_rows(v) if len(c) > 3 and c[3]]       # 그 지수를 달러로 바꿀 환율(FRED)
+YAHOO = ETFS + [x for x in ["^SOX", "^NDX", "^GSPC", "QQQ", "SPY", "GLD", "EFA", "GC=F", "^IRX", "VYM", "DVY", "^VIX", "^VIX3M", "^W5000", "^TNX", "^VXN", "TLT", "RSP",
+                            "^RUT", "IWM", "HG=F", "CL=F", "BTC-USD", "DX-Y.NYB", "AQMIX", "ASFYX", "ITA"] if x not in ETFS]
+YAHOO += [x for x in dict.fromkeys(PRE_YAHOO) if x not in YAHOO]
+LONG_YAHOO = [str(c[0]) for v in _TCFG.values() for c in (v.get("long") or []) if not str(c[0]).startswith("ff_")]   # 가격 위치 검증용 옛 구간(파마·프렌치는 data_hist/에 저장돼 있어 받지 않음)
+YAHOO += [x for x in dict.fromkeys(LONG_YAHOO) if x not in YAHOO]
+FRED = ["GDP", "NCBEILQ027S", "BAMLH0A0HYM2", "BAA10Y", "DGS10", "T10Y2Y", "T10Y3M", "DGS2", "DFII10", "DFEDTARU", "DFEDTARL", "MORTGAGE30US", "USREC",
+        "UNRATE", "NFCI", "A191RL1Q225SBEA", "GDPNOW", "INDPRO", "RSAFS", "CFNAI", "UMCSENT", "CPIAUCSL", "CPILFESL", "PCEPI", "PCEPILFE",
+        "T10YIE", "DCOILWTICO", "PAYEMS", "ICSA", "JTSJOL", "SAHMREALTIME", "M2SL", "WM2NS", "WALCL", "WRESBAL", "RRPONTSYD", "WTREGEN",
+        "STLFSI4", "DRTSCILM", "DTWEXBGS", "BAA", "GS10", "DEXUSEU", "DEXJPUS", "DEXCHUS", "DEXKOUS", "DEXUSUK", "DTB3",
+        # 2026-12-08: 주택착공·건축허가, ISM 대신 필라델피아 연준 제조업지수, 기간을 늘리기 위한 옛 계열(유가 월평균 1946~, 기준금리 목표 1982~2008, 소매판매 1947~2001)
+        "HOUST", "PERMIT", "GACDFSA066MSFRBPHI", "WTISPLC", "DFEDTAR", "RETAIL",
+        # 2026-12-09 세계 위험 신호: 옛 3개월·2년 금리(금리차 잇기), 생산자물가 곡물·비료 원료
+        "TB3MS", "GS2", "WPU012", "WPU0652",
+        # 2026-12-10 반도체 가격·업황(docs/sentiment_plan.md): 반도체 생산자물가, 반도체 생산, 반도체 가동률
+        "PCU334413334413", "IPG3344S", "CAPUTLG3344S"]
+FRED += [x for x in dict.fromkeys(PRE_FX) if x not in FRED]
+COMPANIES = _yaml.safe_load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "config", "companies.yaml"), encoding="utf-8")) or {}
+YAHOO += [x for x in COMPANIES if x not in YAHOO]
+# SEC는 자동 요청에 프로그램 이름을 요구한다. 개인 연락처는 넣지 않는다(2026-12 GitHub 실행기에서 이 이름으로 200 확인).
+UA_SEC = {"User-Agent": "etf-dashboard-bot/1.0", "Accept-Encoding": "gzip, deflate"}
+EDGAR_TAGS = ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet", "OperatingIncomeLoss", "NetIncomeLoss", "ProfitLoss",
+              "NetIncomeLossAvailableToCommonStockholdersBasic", "EarningsPerShareDiluted", "WeightedAverageNumberOfDilutedSharesOutstanding"]
+# 뉴스 제목(RSS). 2026-12 GitHub 실행기에서 열리는 것만. (CNBC·한국경제·매일경제 RSS는 403)
+_GN = "https://news.google.com/rss/search?q={}+when:2d&hl=ko&gl=KR&ceid=KR:ko"
+NEWS_FEEDS = [("fed", "https://www.federalreserve.gov/feeds/press_all.xml"),
+              ("g_market", _GN.format("%EB%89%B4%EC%9A%95%EC%A6%9D%EC%8B%9C")),
+              ("g_fed", _GN.format("%EC%97%B0%EC%A4%80+OR+FOMC")),
+              ("g_semi", _GN.format("%EB%B0%98%EB%8F%84%EC%B2%B4%EC%A3%BC+OR+%EC%97%94%EB%B9%84%EB%94%94%EC%95%84")),
+              ("mw", "https://feeds.content.dowjones.io/public/rss/mw_topstories")]
+OECD_AREAS = ["USA", "EA20", "JPN", "CHN", "KOR", "GBR"]
+BIS_AREAS = {"US": "USA", "XM": "EA20", "JP": "JPN", "CN": "CHN", "KR": "KOR", "GB": "GBR"}
+
+def _fname(t): return t.replace("^", "_").replace("=", "_")
+
+def _get(url, headers=UA_PLAIN, tries=3, timeout=(8, 30)):
+    err = None
+    for k in range(tries):
+        try:
+            r = requests.get(url, headers=headers, timeout=timeout)
+            if r.status_code == 200: return r
+            err = f"HTTP {r.status_code}"
+            if r.status_code in (403, 404): break
+        except Exception as e:
+            err = type(e).__name__
+        time.sleep(2 * (k + 1))
+    raise RuntimeError(err)
+
+class Status:
+    def __init__(self, d):
+        self.path = os.path.join(d, "_status.json")
+        self.s = json.load(open(self.path)) if os.path.exists(self.path) else {}
+    def ok(self, key, last_obs=None):
+        self.s[key] = dict(ok=True, last_success=pd.Timestamp.utcnow().isoformat(timespec="minutes"), last_obs=str(last_obs) if last_obs is not None else None)
+    def fail(self, key, err):
+        prev = self.s.get(key, {})
+        prev.update(ok=False, last_error=str(err)[:160], last_try=pd.Timestamp.utcnow().isoformat(timespec="minutes"))
+        self.s[key] = prev
+    def save(self): json.dump(self.s, open(self.path, "w"), indent=1, ensure_ascii=False)
+
+def drop_open_bar(df, now=None):
+    """미국 장이 아직 끝나지 않은 날의 줄(장중 값)은 뺀다. 화면의 '장 마감 기준'이 항상 사실이 되게 하려는 것.
+    뉴욕 시각 16:20 전에 받은 '오늘' 줄만 해당한다(마감 직후 값이 덜 굳는 20분도 같이 뺌). 일찍 끝나는 날은 조금 늦게 반영될 뿐이다."""
+    now = now if now is not None else pd.Timestamp.now(tz="America/New_York")
+    if len(df) and str(df.index[-1])[:10] == now.strftime("%Y-%m-%d") and (now.hour, now.minute) < (16, 20):
+        df = df.iloc[:-1]
+    while len(df) and "Close" in df.columns and pd.isna(df["Close"].iloc[-1]):     # 끝의 빈 줄(장 마감 직후 야후가 값 없이 먼저 만들어 두는 줄)도 뺀다.
+        df = df.iloc[:-1]                                                          # 2026-12-10 01:38Z: 이런 줄 때문에 시뮬 가격이 모두 NaN이 되어 계산이 멈췄음
+    return df
+
+def fetch_yahoo(d, st):
+    import yfinance as yf
+    for t in YAHOO:
+        key = "yahoo:" + t
+        try:
+            df = None
+            for k in range(3):
+                try:
+                    df = yf.Ticker(t).history(period="max", auto_adjust=False, actions=True)
+                    if len(df): break
+                except Exception:
+                    pass
+                time.sleep(3 * (k + 1))
+            if df is None or len(df) < 50: raise RuntimeError("empty")
+            df = drop_open_bar(df)
+            df.index.name = "Date"
+            df.to_csv(os.path.join(d, f"yf_{_fname(t)}.csv"))
+            st.ok(key, df.index[-1].date())
+        except Exception as e:
+            st.fail(key, e)
+        time.sleep(0.4)
+
+def fetch_nasdaq(d, st):
+    start = (pd.Timestamp.today() - pd.Timedelta(days=400)).strftime("%Y-%m-%d"); end = pd.Timestamp.today().strftime("%Y-%m-%d")
+    for t in ETFS:
+        key = "nasdaq:" + t
+        try:
+            j = _get(f"https://api.nasdaq.com/api/quote/{t}/historical?assetclass=etf&fromdate={start}&limit=9999&todate={end}", headers=UA_BROWSER).json()
+            x = pd.DataFrame(j["data"]["tradesTable"]["rows"]); x["date"] = pd.to_datetime(x["date"])
+            for c in ["close", "open", "high", "low"]:
+                x[c] = x[c].astype(str).str.replace("$", "", regex=False).str.replace(",", "", regex=False).astype(float)
+            x = x.set_index("date").sort_index()[["close", "open", "high", "low"]]
+            x.to_csv(os.path.join(d, f"nasdaq_{t}.csv")); st.ok(key, x.index[-1].date())
+        except Exception as e:
+            st.fail(key, e)
+        time.sleep(1.0)
+
+def fetch_fred(d, st):
+    for s in FRED:
+        key = "fred:" + s
+        try:
+            r = _get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={s}")
+            x = pd.read_csv(io.StringIO(r.text))
+            x.columns = ["date", "value"]; x["value"] = pd.to_numeric(x["value"], errors="coerce"); x = x.dropna()
+            if len(x) < 5: raise RuntimeError("too few rows")
+            x.to_csv(os.path.join(d, f"fred_{s}.csv"), index=False); st.ok(key, x["date"].iloc[-1])
+        except Exception as e:
+            st.fail(key, e)
+        time.sleep(0.4)
+
+def fetch_oecd(d, st):
+    # 광의통화(MABM, 자국통화 XDC). 키는 9칸이어야 한다.
+    for nm, flow, key_tpl in (("money", "OECD.SDD.STES,DSD_STES@DF_MONAGG,", "{a}.M.MABM......"),
+                              ("cpi", "OECD.SDD.TPS,DSD_PRICES@DF_PRICES_ALL,", "{a}.M..CPI.PA._T..GY")):
+        frames = []
+        for a in OECD_AREAS:
+            try:
+                r = _get(f"https://sdmx.oecd.org/public/rest/data/{flow}/{key_tpl.format(a=a)}?startPeriod=1990-01&format=csvfile", timeout=(8, 60))
+                frames.append(pd.read_csv(io.StringIO(r.text))); st.ok(f"oecd_{nm}:{a}", frames[-1]["TIME_PERIOD"].max())
+            except Exception as e:
+                st.fail(f"oecd_{nm}:{a}", e)
+            time.sleep(2.0)
+        if frames:
+            pd.concat(frames).to_csv(os.path.join(d, f"oecd_{nm}.csv"), index=False)
+
+def fetch_ecb(d, st):
+    # HICP: 2026년 불가리아 가입 뒤 옛 ICP U2 계열이 2025-12에서 멈춤 → 새 HICP 데이터셋(I10)을 먼저, 옛 계열로 앞부분을 이어 붙임
+    series = {"M3": ["BSI/M.U2.Y.V.M30.X.1.U2.2300.Z01.E"], "M2": ["BSI/M.U2.Y.V.M20.X.1.U2.2300.Z01.E"],
+              "HICP": ["HICP/M.I10.N.000000.4D0.ANR", "ICP/M.U2.N.000000.4.ANR"]}
+    for nm, keys in series.items():
+        parts, err = [], None
+        for k in keys:
+            try:
+                r = _get(f"https://data-api.ecb.europa.eu/service/data/{k}?format=csvdata&startPeriod=1997-01")
+                parts.append(pd.read_csv(io.StringIO(r.text))[["TIME_PERIOD", "OBS_VALUE"]])
+            except Exception as e:
+                err = e
+        if parts:
+            x = pd.concat(parts).drop_duplicates("TIME_PERIOD", keep="first").sort_values("TIME_PERIOD")
+            x.to_csv(os.path.join(d, f"ecb_{nm}.csv"), index=False); st.ok("ecb:" + nm, x["TIME_PERIOD"].max())
+        else:
+            st.fail("ecb:" + nm, err)
+
+def fetch_bis(d, st):
+    frames = []
+    for c in BIS_AREAS:
+        try:
+            r = _get(f"https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/M.{c}?format=csv&startPeriod=1995-01")
+            x = pd.read_csv(io.StringIO(r.text))[["TIME_PERIOD", "OBS_VALUE"]]; x["area"] = BIS_AREAS[c]
+            frames.append(x); st.ok("bis:" + c, x["TIME_PERIOD"].max())
+        except Exception as e:
+            st.fail("bis:" + c, e)
+    if frames: pd.concat(frames).to_csv(os.path.join(d, "bis_cbpol.csv"), index=False)
+    # 실질실효환율(광의, 2020=100). 한 곳이라도 실패하면 이전 파일을 그대로 둔다(나라가 빠진 파일로 덮어쓰지 않게).
+    frames = []
+    for c in BIS_AREAS:
+        try:
+            r = _get(f"https://stats.bis.org/api/v2/data/dataflow/BIS/WS_EER/1.0/M.R.B.{c}?format=csv&startPeriod=1994-01")
+            x = pd.read_csv(io.StringIO(r.text))[["TIME_PERIOD", "OBS_VALUE"]]; x["area"] = BIS_AREAS[c]
+            frames.append(x); st.ok("reer:" + c, x["TIME_PERIOD"].max())
+        except Exception as e:
+            st.fail("reer:" + c, e)
+    f = os.path.join(d, "bis_reer.csv")
+    if frames and (len(frames) == len(BIS_AREAS) or not os.path.exists(f)): pd.concat(frames).to_csv(f, index=False)
+
+def fetch_cnn(d, st):
+    # 정상 응답일 때만 쓴다. 막히면 우회하지 않고 자체 계산판을 쓴다.
+    try:
+        # 시작일을 주면 그날부터의 과거를 준다. 2026-12-08 확인: 2021-01-01은 되고 2020년 이전은 빈 응답 → 되는 가장 이른 날부터 차례로 시도.
+        j = None
+        for st_ in ("/2020-07-01", "/2020-10-01", "/2021-01-01", ""):
+            try:
+                r = _get("https://production.dataviz.cnn.io/index/fearandgreed/graphdata" + st_, headers=UA_BROWSER, tries=1 if st_ else 2)
+                j = r.json(); assert "fear_and_greed" in j
+                break
+            except Exception:
+                j = None
+        if j is None: raise RuntimeError("no data")
+        json.dump(j, open(os.path.join(d, "cnn_fg.json"), "w")); st.ok("cnn_fg", j["fear_and_greed"].get("timestamp", "")[:10])
+    except Exception as e:
+        st.fail("cnn_fg", e)
+
+def fetch_wsts(d, st):
+    try:
+        page = _get("https://www.wsts.org/67/Historical-Billings-Report", headers=UA_BROWSER).text
+        links = re.findall(r'href="([^"]+Historical-Billings-Report[^"]*\.xlsx)"', page)
+        if not links: raise RuntimeError("no xlsx link")
+        url = links[0] if links[0].startswith("http") else "https://www.wsts.org" + links[0]
+        r = _get(url, headers=UA_BROWSER)
+        open(os.path.join(d, "wsts_hist.xlsx"), "wb").write(r.content)
+        m = re.search(r"Report-([A-Za-z]+)_?(\d{4})", url); st.ok("wsts", (m.group(1) + " " + m.group(2)) if m else url[-30:])
+    except Exception as e:
+        st.fail("wsts", e)
+
+HIST = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data_hist")
+CBOE_DAILY = "https://cdn.cboe.com/data/us/options/market_statistics/daily/{}_daily_options"
+
+def cboe_daily(start, end, cap=None, pause=0.15):
+    """CBOE 일별 통계에서 주식 풋/콜 비율(평일마다 한 번 요청, 휴장일은 403/404라 건너뜀)."""
+    out = {}; n = 0
+    for day in pd.bdate_range(start, end):
+        if cap and n >= cap: break
+        n += 1
+        try:
+            r = requests.get(CBOE_DAILY.format(day.strftime("%Y-%m-%d")), headers=UA_BROWSER, timeout=(8, 20))
+            if r.status_code != 200: continue
+            v = {x.get("name"): x.get("value") for x in r.json().get("ratios", [])}.get("EQUITY PUT/CALL RATIO")
+            if v not in (None, ""): out[day.strftime("%Y-%m-%d")] = float(v)
+        except Exception:
+            pass
+        time.sleep(pause)
+    return pd.Series(out, dtype=float)
+
+def fetch_sent(d, st):
+    """심리 쏠림 자료(docs/sentiment_plan.md): AAII 주간 조사, NAAIM, CBOE 주식 풋/콜, FINRA 신용 융자, 파마·프렌치 49업종 일별."""
+    try:
+        r = _get("https://www.aaii.com/files/surveys/sentiment.xls", headers=UA_BROWSER)
+        open(os.path.join(d, "aaii_sentiment.xls"), "wb").write(r.content); st.ok("aaii")
+    except Exception as e: st.fail("aaii", e)
+    try:
+        urls = set()
+        for q in ("USE_Data", "Inception", "exposure"):
+            try:
+                j = _get(f"https://naaim.org/wp-json/wp/v2/media?search={q}&per_page=50&orderby=date&order=desc", headers=UA_BROWSER, tries=1).json()
+                urls |= {x.get("source_url", "") for x in j if x.get("source_url", "").endswith(".xlsx") and ("USE_Data" in x.get("source_url", "") or "Inception" in x.get("source_url", ""))}
+            except Exception:
+                pass
+        if not urls: raise RuntimeError("no xlsx")
+        u = max(urls, key=lambda x: re.findall(r"(\d{4}-\d{2}-\d{2})", x)[-1] if re.findall(r"(\d{4}-\d{2}-\d{2})", x) else "")
+        open(os.path.join(d, "naaim.xlsx"), "wb").write(_get(u, headers=UA_BROWSER).content); st.ok("naaim", u[-15:-5])
+    except Exception as e: st.fail("naaim", e)
+    try:   # 주식 풋/콜: 옛 보관 파일 두 개 + 저장소의 일별 이어 받은 것(data_hist) + 그 뒤 날짜만 새로 요청
+        parts = []
+        for nm, skip in (("equitypcarchive", 2), ("equitypc", 2)):
+            t = _get(f"https://cdn.cboe.com/resources/options/volume_and_call_put_ratios/{nm}.csv", headers=UA_BROWSER).text
+            x = pd.read_csv(io.StringIO(t), skiprows=skip); x.columns = [c.strip() for c in x.columns]
+            dc = x.columns[0]; pc = [c for c in x.columns if "P/C" in c][0]
+            s = pd.Series(pd.to_numeric(x[pc], errors="coerce").values, index=pd.to_datetime(x[dc].astype(str).str.strip(), errors="coerce", format="mixed")).dropna()
+            parts.append(s[s.index.notna()])
+        hp = os.path.join(HIST, "cboe_equity_pc_daily.csv")
+        if os.path.exists(hp):
+            h = pd.read_csv(hp, index_col=0, parse_dates=True).iloc[:, 0]; parts.append(h)
+        old = pd.concat(parts); old = old[~old.index.duplicated(keep="last")].sort_index()
+        new = cboe_daily(old.index[-1] + pd.Timedelta(days=1), pd.Timestamp.today().normalize(), cap=400)
+        if len(new): new.index = pd.to_datetime(new.index)
+        s = pd.concat([old, new]); s = s[~s.index.duplicated(keep="last")].sort_index()
+        s.rename("equity_pc").to_csv(os.path.join(d, "cboe_equity_pc.csv")); st.ok("cboe_pc", s.index[-1].date())
+        if len(new) and os.path.isdir(HIST):           # 일별로 이어 받은 부분은 저장소에도 남긴다(매일 실행이 커밋, 다음 날은 그 뒤만 요청)
+            s[s.index >= "2019-10-07"].rename("equity_pc").to_csv(hp)
+    except Exception as e: st.fail("cboe_pc", e)
+    try:
+        page = _get("https://www.finra.org/rules-guidance/key-topics/margin-accounts/margin-statistics", headers=UA_BROWSER).text
+        links = re.findall(r'href="([^"]+margin-statistics[^"]*\.xlsx)"', page)
+        if not links: raise RuntimeError("no xlsx link")
+        u = links[0] if links[0].startswith("http") else "https://www.finra.org" + links[0]
+        open(os.path.join(d, "finra_margin.xlsx"), "wb").write(_get(u, headers=UA_BROWSER).content); st.ok("finra")
+    except Exception as e: st.fail("finra", e)
+    try:
+        r = _get("https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/49_Industry_Portfolios_daily_CSV.zip", timeout=(8, 90))
+        open(os.path.join(d, "ff49_daily.zip"), "wb").write(r.content); st.ok("ff49")
+    except Exception as e: st.fail("ff49", e)
+
+def fetch_gpr(d, st):
+    """지정학 위험 지수(Caldara·Iacoviello, 월간). 긴 판 GPRH는 1900년부터."""
+    try:
+        r = _get("https://www.matteoiacoviello.com/gpr_files/data_gpr_export.xls", headers=UA_PLAIN, timeout=(8, 60))
+        open(os.path.join(d, "gpr.xls"), "wb").write(r.content)
+        x = pd.read_excel(os.path.join(d, "gpr.xls"))
+        st.ok("gpr", str(x.iloc[:, 0].dropna().iloc[-1])[:10])
+    except Exception as e:
+        st.fail("gpr", e)
+
+def fetch_calendars(d, st):
+    for nm, url in (("fomc", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"), ("bea", "https://www.bea.gov/news/schedule")):
+        try:
+            open(os.path.join(d, f"cal_{nm}.html"), "w").write(_get(url, headers=UA_BROWSER).text); st.ok("cal:" + nm)
+        except Exception as e:
+            st.fail("cal:" + nm, e)
+
+def fetch_news(d, st):
+    """뉴스 제목·링크·시각만 모은다(본문은 받지 않음). 결과: news_raw.json"""
+    import xml.etree.ElementTree as ET
+    from email.utils import parsedate_to_datetime
+    items = []
+    for fid, url in NEWS_FEEDS:
+        key = "news:" + fid
+        try:
+            r = _get(url)
+            if len(r.content) > 3_000_000 or b"<!ENTITY" in r.content or b"<!DOCTYPE" in r.content[:300]: raise RuntimeError("unexpected feed")
+            n = 0; newest = None
+            for rank, it in enumerate(ET.fromstring(r.content).findall(".//item")[:80]):
+                title = " ".join(re.sub(r"<[^>]{1,40}>", "", it.findtext("title") or "").split()); link = (it.findtext("link") or "").strip(); src = " ".join((it.findtext("source") or "").split())
+                try: ts = parsedate_to_datetime(it.findtext("pubDate") or "")
+                except Exception: continue
+                if ts.tzinfo is None or not title or not link.startswith("https://"): continue
+                if src and title.endswith(" - " + src): title = title[: -len(src) - 3]
+                iso = pd.Timestamp(ts).tz_convert("UTC").strftime("%Y-%m-%dT%H:%M:%SZ")
+                items.append(dict(f=fid, t=title[:160], u=link[:700], s=src[:40], ts=iso, r=rank)); n += 1
+                newest = iso if newest is None or iso > newest else newest
+            if n == 0: raise RuntimeError("no items")
+            st.ok(key, newest)
+        except Exception as e:
+            st.fail(key, e)
+        time.sleep(0.5)
+    if items: json.dump(items, open(os.path.join(d, "news_raw.json"), "w"), ensure_ascii=False)
+
+def fetch_edgar(d, st):
+    """SEC EDGAR 공시 원자료(companyfacts)에서 필요한 항목만 남겨 저장. 결과: edgar_<티커>.json"""
+    for t, v in COMPANIES.items():
+        key = "edgar:" + t
+        try:
+            j = _get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{int(v['cik']):010d}.json", headers=UA_SEC, timeout=(8, 60)).json()
+            g = j.get("facts", {}).get("us-gaap", {}); out = {}
+            for tg in EDGAR_TAGS:
+                rows = []
+                for unit, arr in (g.get(tg, {}).get("units", {}) or {}).items():
+                    if unit not in ("USD", "USD/shares", "shares"): continue
+                    rows += [dict(start=x.get("start"), end=x["end"], val=x["val"], filed=x.get("filed"), form=x.get("form")) for x in arr if x.get("start") and x.get("filed")]
+                if rows: out[tg] = rows
+            if not out: raise RuntimeError("no facts")
+            json.dump(dict(name=j.get("entityName"), facts=out), open(os.path.join(d, f"edgar_{t}.json"), "w"))
+            st.ok(key, max(x["end"] for r in out.values() for x in r))
+        except Exception as e:
+            st.fail(key, e)
+        time.sleep(0.4)
+
+def fetch_all(d, parts=None):
+    os.makedirs(d, exist_ok=True); st = Status(d)
+    jobs = dict(yahoo=fetch_yahoo, nasdaq=fetch_nasdaq, fred=fetch_fred, oecd=fetch_oecd, ecb=fetch_ecb, bis=fetch_bis, cnn=fetch_cnn, wsts=fetch_wsts, gpr=fetch_gpr, cal=fetch_calendars, news=fetch_news, edgar=fetch_edgar, sent=fetch_sent)
+    for k, f in jobs.items():
+        if parts and k not in parts: continue
+        t = time.time(); f(d, st); st.save()
+        print(f"  fetch {k}: {time.time()-t:.0f}s", flush=True)
+    bad = [k for k, v in st.s.items() if not v.get("ok")]
+    print(f"  fetch done, failed: {bad if bad else 'none'}", flush=True)
+    return st.s
+
+if __name__ == "__main__":
+    import sys
+    fetch_all(sys.argv[1] if len(sys.argv) > 1 else "data_raw", sys.argv[2].split(",") if len(sys.argv) > 2 else None)

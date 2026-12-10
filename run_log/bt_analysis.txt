@@ -1,0 +1,40 @@
+  pit_bot       n=36 mean 0.42 | 80% band coverage 86% | 50% band 64% | <0.1: 6% >0.9: 8% | KS 0.26
+  pit_top_M1    n=30 mean 0.55 | 80% band coverage 80% | 50% band 43% | <0.1: 3% >0.9: 17% | KS 0.16
+  pit_top_M4    n=26 mean 0.40 | 80% band coverage 92% | 50% band 58% | <0.1: 8% >0.9: 0% | KS 0.26
+  pit_top_MIX   n=26 mean 0.44 | 80% band coverage 92% | 50% band 46% | <0.1: 8% >0.9: 0% | KS 0.18
+  pit_topt_M1   n=30 mean 0.58 | 80% band coverage 70% | 50% band 43% | <0.1: 0% >0.9: 30% | KS 0.21
+  pit_topt_M4   n=26 mean 0.43 | 80% band coverage 73% | 50% band 38% | <0.1: 27% >0.9: 0% | KS 0.18
+  pit_topt_MIX  n=26 mean 0.49 | 80% band coverage 73% | 50% band 42% | <0.1: 4% >0.9: 23% | KS 0.15
+=== NDX L1: instances 36
+  BOTTOM cells (M1): hit@1 33% (mean predicted prob of rank-1 cell 48%) | hit@3 61% (mean predicted cum prob of top-3 64%) | mean prob assigned to realized cell 21.3% | n=36
+  BOTTOM price-zone only: hit@1 33% (pred 48%) | hit@3 78% (pred 77%) | 'already in' predicted 48% vs realized 33%
+  TOP cells (M1+M4 mix): hit@1 15% (pred 11%) | hit@3 27% (pred 24%) | mean prob of realized cell 3.4% | n=26 || M1-only: hit@1 15% (pred 16%) hit@3 27% (pred 34%)
+  pit_bot       n=36 mean 0.41 | 80% band coverage 86% | 50% band 64% | <0.1: 3% >0.9: 11% | KS 0.30
+  pit_top_M1    n=30 mean 0.59 | 80% band coverage 80% | 50% band 40% | <0.1: 7% >0.9: 13% | KS 0.22
+  pit_top_M4    n=26 mean 0.40 | 80% band coverage 81% | 50% band 62% | <0.1: 19% >0.9: 0% | KS 0.27
+  pit_top_MIX   n=26 mean 0.47 | 80% band coverage 92% | 50% band 38% | <0.1: 8% >0.9: 0% | KS 0.19
+  pit_topt_M1   n=30 mean 0.59 | 80% band coverage 70% | 50% band 40% | <0.1: 0% >0.9: 30% | KS 0.21
+  pit_topt_M4   n=26 mean 0.41 | 80% band coverage 69% | 50% band 38% | <0.1: 31% >0.9: 0% | KS 0.24
+  pit_topt_MIX  n=26 mean 0.49 | 80% band coverage 69% | 50% band 46% | <0.1: 8% >0.9: 23% | KS 0.14
+=== SPX L3: instances 48
+  BOTTOM cells (M1): hit@1 50% (mean predicted prob of rank-1 cell 48%) | hit@3 67% (mean predicted cum prob of top-3 64%) | mean prob assigned to realized cell 24.8% | n=48
+  BOTTOM price-zone only: hit@1 50% (pred 48%) | hit@3 77% (pred 77%) | 'already in' predicted 48% vs realized 50%
+  TOP cells (M1+M4 mix): hit@1 5% (pred 12%) | hit@3 14% (pred 25%) | mean prob of realized cell 2.4% | n=42 || M1-only: hit@1 5% (pred 14%) hit@3 19% (pred 29%)
+  pit_bot       n=48 mean 0.53 | 80% band coverage 62% | 50% band 46% | <0.1: 10% >0.9: 27% | KS 0.27
+  pit_top_M1    n=47 mean 0.53 | 80% band coverage 74% | 50% band 43% | <0.1: 9% >0.9: 17% | KS 0.13
+  pit_top_M4    n=42 mean 0.44 | 80% band coverage 67% | 50% band 31% | <0.1: 17% >0.9: 17% | KS 0.20
+  pit_top_MIX   n=42 mean 0.48 | 80% band coverage 71% | 50% band 38% | <0.1: 10% >0.9: 19% | KS 0.18
+  pit_topt_M1   n=47 mean 0.48 | 80% band coverage 68% | 50% band 53% | <0.1: 15% >0.9: 17% | KS 0.10
+  pit_topt_M4   n=42 mean 0.33 | 80% band coverage 52% | 50% band 29% | <0.1: 31% >0.9: 17% | KS 0.35
+  pit_topt_MIX  n=42 mean 0.40 | 80% band coverage 67% | 50% band 43% | <0.1: 24% >0.9: 10% | KS 0.24
+=== SPX L1: instances 48
+  BOTTOM cells (M1): hit@1 54% (mean predicted prob of rank-1 cell 53%) | hit@3 71% (mean predicted cum prob of top-3 68%) | mean prob assigned to realized cell 30.8% | n=48
+  BOTTOM price-zone only: hit@1 54% (pred 53%) | hit@3 79% (pred 81%) | 'already in' predicted 53% vs realized 54%
+  TOP cells (M1+M4 mix): hit@1 7% (pred 11%) | hit@3 12% (pred 24%) | mean prob of realized cell 2.4% | n=42 || M1-only: hit@1 7% (pred 13%) hit@3 14% (pred 28%)
+  pit_bot       n=48 mean 0.46 | 80% band coverage 67% | 50% band 54% | <0.1: 12% >0.9: 21% | KS 0.21
+  pit_top_M1    n=47 mean 0.52 | 80% band coverage 72% | 50% band 51% | <0.1: 11% >0.9: 17% | KS 0.13
+  pit_top_M4    n=42 mean 0.41 | 80% band coverage 60% | 50% band 29% | <0.1: 24% >0.9: 17% | KS 0.27
+  pit_top_MIX   n=42 mean 0.46 | 80% band coverage 71% | 50% band 36% | <0.1: 12% >0.9: 17% | KS 0.21
+  pit_topt_M1   n=47 mean 0.45 | 80% band coverage 64% | 50% band 51% | <0.1: 19% >0.9: 17% | KS 0.13
+  pit_topt_M4   n=42 mean 0.35 | 80% band coverage 55% | 50% band 31% | <0.1: 29% >0.9: 17% | KS 0.29
+  pit_topt_MIX  n=42 mean 0.40 | 80% band coverage 67% | 50% band 45% | <0.1: 24% >0.9: 10% | KS 0.23

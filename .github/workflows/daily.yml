@@ -1,0 +1,144 @@
+name: daily-update
+# 매일 미국 장 마감 뒤 전체 계산 → site/data/*.json 커밋 → GitHub Pages 배포.
+# 한국시간 06:47(1차)과 07:23, 08:47, 10:17(아침 예비), 12:37, 15:13(낮 예비), 21:29, 22:23, 23:11(밤 예비).
+# GitHub 예약 실행은 알림 없이 몇 시간씩 늦거나 빠지는 일이 있다(2026-12-08에는 약 9시간 늦음). 그래서 예비를 여러 번 둔다.
+# 실제로 재 보니(2026-12-08, 12-09 네 번) 이 저장소의 예약은 예정보다 8시간 반~9시간 반 늦게 돈다. 낮 시간대도 마찬가지였다.
+# 그래서 밤 예비(21:29, 22:23, 23:11 KST)를 둔다. 제때 돌면 할 일이 없어 건너뛰고, 그만큼 늦게 돌면 미국 장 마감 뒤(06:45~08:40 KST)라 아침 자료를 만든다.
+# 예비 실행은 이번 차례(가장 최근 평일의 21:40 UTC 뒤)에 만든 정상 결과가 이미 있으면 건너뛴다(약 40초).
+# 순차 백테스트·보정은 무거워서 주 1회(그 주 첫 실행)만 새로 하고, 나머지 날은 캐시를 재사용한다.
+on:
+  schedule:
+    - cron: '47 21 * * 1-5'
+    - cron: '23 22 * * 1-5'
+    - cron: '47 23 * * 1-5'
+    - cron: '17 1 * * 2-6'
+    - cron: '37 3 * * 2-6'
+    - cron: '13 6 * * 2-6'
+    - cron: '29 12 * * 1-5'
+    - cron: '23 13 * * 1-5'
+    - cron: '11 14 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      paths:
+        description: '경로 수 (기본 200000)'
+        required: false
+        default: '200000'
+  push:
+    branches: [claude/project-thread-bu8wdq]
+    paths: ['gridlab/**', 'run_all.py', 'config/**', '.github/workflows/daily.yml']
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency: { group: daily, cancel-in-progress: true }
+jobs:
+  compute:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11', cache: 'pip' }
+      - run: pip install -q -r requirements.txt
+      - name: decide
+        id: d
+        env: { SCHED: '${{ github.event.schedule }}' }
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, datetime as dt
+          skip = "false"
+          try:
+              m = json.load(open("site/data/meta.json"))
+              gen = dt.datetime.fromisoformat(m["generated_at"].replace("Z", "+00:00"))
+              now = dt.datetime.now(dt.timezone.utc)
+              start = now.replace(hour=21, minute=40, second=0, microsecond=0)      # 이번 차례의 시작(미국 장 마감 뒤)
+              if start > now: start -= dt.timedelta(days=1)
+              while start.weekday() >= 5: start -= dt.timedelta(days=1)             # 주말에는 새 자료가 없으므로 금요일 차례로 본다
+              if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and gen >= start and m.get("ok", True):
+                  skip = "true"
+          except Exception:
+              pass
+          print(f"skip={skip}")
+          print("week=" + dt.date.today().strftime("%G-W%V"))
+          PY
+      - name: restore last raw data (fallback when a source fails)
+        if: steps.d.outputs.skip != 'true'
+        uses: actions/cache/restore@v4
+        with: { path: data_raw, key: 'raw-${{ github.run_id }}', restore-keys: 'raw-' }
+      - name: restore this week's backtest
+        id: bt
+        if: steps.d.outputs.skip != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          key: 'bt-${{ steps.d.outputs.week }}-v4'
+          path: |
+            work/bt_*
+            work/btarr_*
+            work/analog_*
+            work/backtest_*
+            work/calibration.json
+      - name: fetch data
+        if: steps.d.outputs.skip != 'true'
+        timeout-minutes: 25
+        continue-on-error: true
+        run: python -m gridlab.data.fetch data_raw
+      - name: compute
+        id: run
+        if: steps.d.outputs.skip != 'true'
+        timeout-minutes: 75
+        env: { GRIDLAB_SITE_DATA: work/site_new }
+        run: |
+          mkdir -p work/site_new && cp -f site/data/*.json work/site_new/ 2>/dev/null || true
+          python run_all.py --no-fetch --paths "${{ github.event.inputs.paths || '200000' }}" --jobs 4 \
+            ${{ steps.bt.outputs.cache-hit == 'true' && '--skip-backtest' || '' }}
+      - name: checks before publishing
+        if: steps.d.outputs.skip != 'true' && steps.run.outcome == 'success'
+        run: python -m gridlab.publish.checks work/site_new site/data
+      - name: forward record (실전 기록장, gridlab/publish/track.py)
+        if: steps.d.outputs.skip != 'true' && steps.run.outcome == 'success'
+        continue-on-error: true
+        run: python -m gridlab.publish.track site/data data_raw
+      - name: save raw data
+        if: always() && steps.d.outputs.skip != 'true'
+        uses: actions/cache/save@v4
+        with: { path: data_raw, key: 'raw-${{ github.run_id }}' }
+      - name: save this week's backtest
+        if: steps.d.outputs.skip != 'true' && steps.bt.outputs.cache-hit != 'true' && steps.run.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          key: 'bt-${{ steps.d.outputs.week }}-v4'
+          path: |
+            work/bt_*
+            work/btarr_*
+            work/analog_*
+            work/backtest_*
+            work/calibration.json
+      - name: commit results and run log
+        if: always() && steps.d.outputs.skip != 'true'
+        run: |
+          mkdir -p run_log && cp -f work/logs/progress.txt run_log/ 2>/dev/null || true
+          for f in work/logs/*.txt; do [ -f "$f" ] && tail -n 40 "$f" > "run_log/$(basename $f)"; done || true
+          cp -f data_raw/_status.json run_log/sources_status.json 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add run_log
+          [ "${{ steps.run.outcome }}" = "success" ] && git add site/data && git add track data_hist/cboe_equity_pc_daily.csv 2>/dev/null || true
+          git commit -m "data: update $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]" || exit 0
+          git pull --rebase -q -X ours && git push
+      - name: send phone alerts (only newly triggered ones; dedup state is in site/data/alerts.json)
+        if: success() && steps.d.outputs.skip != 'true' && steps.run.outcome == 'success'
+        continue-on-error: true
+        env: { NTFY_TOPIC: '${{ secrets.NTFY_TOPIC }}' }
+        run: python -m gridlab.publish.alerts --send site/data/alerts.json
+      - uses: actions/upload-pages-artifact@v3
+        if: always()
+        with: { path: site }
+  deploy:
+    needs: compute
+    if: always()
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    environment: { name: github-pages, url: '${{ steps.dp.outputs.page_url }}' }
+    steps:
+      - id: dp
+        uses: actions/deploy-pages@v4

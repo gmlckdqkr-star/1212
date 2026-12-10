@@ -1,0 +1,581 @@
+{
+ "plan": "docs/signal_age_plan.md",
+ "results": {
+  "oil_jump": {
+   "name": "유가 급등(WTI)",
+   "since": "1957",
+   "until": "2025-11",
+   "n": 826,
+   "gaps_in_signal": 0,
+   "base": 0.12953995157384987,
+   "rate_off": 0.09285714285714286,
+   "fwd_off": 0.10336900865589334,
+   "check_original": {
+    "rate_on": 0.3333333333333333,
+    "p": 0.007,
+    "n_on": 126,
+    "episodes": 16
+   },
+   "buckets": {
+    "0-2": {
+     "n_on": 43,
+     "episodes": 16,
+     "rate": 0.20930232558139536,
+     "fwd": 0.03130281916929205,
+     "diff": 0.1164451827242525,
+     "p": 0.065,
+     "halves": [
+      {
+       "since": "1957",
+       "until": "1991",
+       "n_on": 18,
+       "rate": 0.3333333333333333,
+       "rate_off": 0.08587257617728532
+      },
+      {
+       "since": "1991",
+       "until": "2025",
+       "n_on": 25,
+       "rate": 0.12,
+       "rate_off": 0.10029498525073746
+      }
+     ]
+    },
+    "3-5": {
+     "n_on": 28,
+     "episodes": 11,
+     "rate": 0.32142857142857145,
+     "fwd": -0.032864558376463036,
+     "diff": 0.2285714285714286,
+     "p": 0.018,
+     "halves": [
+      {
+       "since": "1957",
+       "until": "1991",
+       "n_on": 12,
+       "rate": 0.5,
+       "rate_off": 0.08587257617728532
+      },
+      {
+       "since": "1991",
+       "until": "2025",
+       "n_on": 16,
+       "rate": 0.1875,
+       "rate_off": 0.10029498525073746
+      }
+     ]
+    },
+    "6-11": {
+     "n_on": 35,
+     "episodes": 7,
+     "rate": 0.5428571428571428,
+     "fwd": -0.014055940939366176,
+     "diff": 0.44999999999999996,
+     "p": 0.011,
+     "halves": [
+      {
+       "since": "1957",
+       "until": "1991",
+       "n_on": 14,
+       "rate": 0.35714285714285715,
+       "rate_off": 0.08587257617728532
+      },
+      {
+       "since": "1991",
+       "until": "2025",
+       "n_on": 21,
+       "rate": 0.6666666666666666,
+       "rate_off": 0.10029498525073746
+      }
+     ]
+    },
+    "12+": {
+     "n_on": 20,
+     "episodes": 5,
+     "rate": 0.25,
+     "fwd": 0.04875972443561194,
+     "diff": 0.15714285714285714,
+     "p": 0.133,
+     "halves": [
+      {
+       "since": "1957",
+       "until": "1991",
+       "n_on": 8,
+       "rate": 0.0,
+       "rate_off": 0.08587257617728532
+      },
+      {
+       "since": "1991",
+       "until": "2025",
+       "n_on": 12,
+       "rate": 0.4166666666666667,
+       "rate_off": 0.10029498525073746
+      }
+     ]
+    }
+   },
+   "early": {
+    "n_on": 71,
+    "episodes": 16,
+    "rate": 0.2535211267605634,
+    "fwd": 0.005997374503360466,
+    "diff": 0.16066398390342052,
+    "p": 0.019,
+    "halves": [
+     {
+      "since": "1957",
+      "until": "1991",
+      "n_on": 30,
+      "rate": 0.4,
+      "rate_off": 0.08587257617728532
+     },
+     {
+      "since": "1991",
+      "until": "2025",
+      "n_on": 41,
+      "rate": 0.14634146341463414,
+      "rate_off": 0.10029498525073746
+     }
+    ],
+    "criteria": {
+     "sample": true,
+     "null": true,
+     "halves": true,
+     "size": true,
+     "all": true
+    }
+   },
+   "late": {
+    "n_on": 55,
+    "episodes": 7,
+    "rate": 0.43636363636363634,
+    "fwd": 0.008786119196989501,
+    "diff": 0.3435064935064935,
+    "p": 0.007,
+    "halves": [
+     {
+      "since": "1957",
+      "until": "1991",
+      "n_on": 22,
+      "rate": 0.22727272727272727,
+      "rate_off": 0.08587257617728532
+     },
+     {
+      "since": "1991",
+      "until": "2025",
+      "n_on": 33,
+      "rate": 0.5757575757575758,
+      "rate_off": 0.10029498525073746
+     }
+    ],
+    "criteria": {
+     "sample": true,
+     "null": true,
+     "halves": true,
+     "size": true,
+     "all": true
+    }
+   },
+   "verdict": "A",
+   "verdict_parts": {
+    "A": true,
+    "B_early_pass": true,
+    "B_late_p": false,
+    "B_late_small": false,
+    "B_halves_late_lt_early": false
+   },
+   "episodes_list": [
+    {
+     "start": "1973-09",
+     "months": 17,
+     "early": 1.0,
+     "late": 0.45454545454545453
+    },
+    {
+     "start": "1976-10",
+     "months": 5,
+     "early": 0.0,
+     "late": null
+    },
+    {
+     "start": "1979-07",
+     "months": 15,
+     "early": 0.0,
+     "late": 0.0
+    },
+    {
+     "start": "1987-04",
+     "months": 8,
+     "early": 1.0,
+     "late": 0.0
+    },
+    {
+     "start": "1989-10",
+     "months": 3,
+     "early": 0.0,
+     "late": null
+    },
+    {
+     "start": "1990-09",
+     "months": 4,
+     "early": 0.0,
+     "late": null
+    },
+    {
+     "start": "1996-10",
+     "months": 5,
+     "early": 0.0,
+     "late": null
+    },
+    {
+     "start": "1999-07",
+     "months": 17,
+     "early": 0.0,
+     "late": 0.8181818181818182
+    },
+    {
+     "start": "2003-01",
+     "months": 3,
+     "early": 0.0,
+     "late": null
+    },
+    {
+     "start": "2004-06",
+     "months": 11,
+     "early": 0.0,
+     "late": 0.0
+    },
+    {
+     "start": "2006-06",
+     "months": 1,
+     "early": 0.0,
+     "late": null
+    },
+    {
+     "start": "2007-11",
+     "months": 11,
+     "early": 1.0,
+     "late": 1.0
+    },
+    {
+     "start": "2010-01",
+     "months": 5,
+     "early": 0.0,
+     "late": null
+    },
+    {
+     "start": "2017-02",
+     "months": 2,
+     "early": 0.0,
+     "late": null
+    },
+    {
+     "start": "2018-06",
+     "months": 3,
+     "early": 0.0,
+     "late": null
+    },
+    {
+     "start": "2021-04",
+     "months": 16,
+     "early": 0.0,
+     "late": 0.5
+    }
+   ],
+   "episode_compare": {
+    "with_both": 7,
+    "early_gt_late": 2,
+    "late_gt_early": 2,
+    "equal": 3
+   },
+   "now": {
+    "asof": "2026-11",
+    "on": true,
+    "on_since": "2026-04",
+    "age_m": 7,
+    "spx_since": 0.006805381070183136
+   }
+  },
+  "grain_jump": {
+   "name": "곡물값 급등",
+   "since": "1937",
+   "until": "2025-11",
+   "n": 1066,
+   "gaps_in_signal": 0,
+   "base": 0.1350844277673546,
+   "rate_off": 0.11618257261410789,
+   "fwd_off": 0.09713062471091045,
+   "check_original": {
+    "rate_on": 0.3137254901960784,
+    "p": 0.01,
+    "n_on": 102,
+    "episodes": 14
+   },
+   "buckets": {
+    "0-2": {
+     "n_on": 33,
+     "episodes": 14,
+     "rate": 0.12121212121212122,
+     "fwd": 0.0403685247681477,
+     "diff": 0.005029548598013328,
+     "p": 0.444,
+     "halves": [
+      {
+       "since": "1937",
+       "until": "1981",
+       "n_on": 14,
+       "rate": 0.2857142857142857,
+       "rate_off": 0.12127236580516898
+      },
+      {
+       "since": "1981",
+       "until": "2025",
+       "n_on": 19,
+       "rate": 0.0,
+       "rate_off": 0.11062906724511931
+      }
+     ]
+    },
+    "3-5": {
+     "n_on": 18,
+     "episodes": 6,
+     "rate": 0.0,
+     "fwd": 0.0302806385256027,
+     "diff": -0.11618257261410789,
+     "p": 0.688,
+     "halves": [
+      {
+       "since": "1937",
+       "until": "1981",
+       "n_on": 3,
+       "rate": 0.0,
+       "rate_off": 0.12127236580516898
+      },
+      {
+       "since": "1981",
+       "until": "2025",
+       "n_on": 15,
+       "rate": 0.0,
+       "rate_off": 0.11062906724511931
+      }
+     ]
+    },
+    "6-11": {
+     "n_on": 32,
+     "episodes": 6,
+     "rate": 0.375,
+     "fwd": -0.025534172567484522,
+     "diff": 0.2588174273858921,
+     "p": 0.012,
+     "halves": [
+      {
+       "since": "1937",
+       "until": "1981",
+       "n_on": 6,
+       "rate": 1.0,
+       "rate_off": 0.12127236580516898
+      },
+      {
+       "since": "1981",
+       "until": "2025",
+       "n_on": 26,
+       "rate": 0.23076923076923078,
+       "rate_off": 0.11062906724511931
+      }
+     ]
+    },
+    "12+": {
+     "n_on": 19,
+     "episodes": 3,
+     "rate": 0.8421052631578947,
+     "fwd": -0.15086693384643743,
+     "diff": 0.7259226905437868,
+     "p": 0.003,
+     "halves": [
+      {
+       "since": "1937",
+       "until": "1981",
+       "n_on": 7,
+       "rate": 0.8571428571428571,
+       "rate_off": 0.12127236580516898
+      },
+      {
+       "since": "1981",
+       "until": "2025",
+       "n_on": 12,
+       "rate": 0.8333333333333334,
+       "rate_off": 0.11062906724511931
+      }
+     ]
+    }
+   },
+   "early": {
+    "n_on": 51,
+    "episodes": 14,
+    "rate": 0.0784313725490196,
+    "fwd": 0.03680809432960241,
+    "diff": -0.03775120006508828,
+    "p": 0.603,
+    "halves": [
+     {
+      "since": "1937",
+      "until": "1981",
+      "n_on": 17,
+      "rate": 0.23529411764705882,
+      "rate_off": 0.12127236580516898
+     },
+     {
+      "since": "1981",
+      "until": "2025",
+      "n_on": 34,
+      "rate": 0.0,
+      "rate_off": 0.11062906724511931
+     }
+    ],
+    "criteria": {
+     "sample": true,
+     "null": false,
+     "halves": false,
+     "size": false,
+     "all": false
+    }
+   },
+   "late": {
+    "n_on": 51,
+    "episodes": 6,
+    "rate": 0.5490196078431373,
+    "fwd": -0.07222676990670227,
+    "diff": 0.4328370352290294,
+    "p": 0.004,
+    "halves": [
+     {
+      "since": "1937",
+      "until": "1981",
+      "n_on": 13,
+      "rate": 0.9230769230769231,
+      "rate_off": 0.12127236580516898
+     },
+     {
+      "since": "1981",
+      "until": "2025",
+      "n_on": 38,
+      "rate": 0.42105263157894735,
+      "rate_off": 0.11062906724511931
+     }
+    ],
+    "criteria": {
+     "sample": true,
+     "null": true,
+     "halves": true,
+     "size": true,
+     "all": true
+    }
+   },
+   "verdict": "A",
+   "verdict_parts": {
+    "A": true,
+    "B_early_pass": false,
+    "B_late_p": false,
+    "B_late_small": false,
+    "B_halves_late_lt_early": false
+   },
+   "episodes_list": [
+    {
+     "start": "1937-04",
+     "months": 3,
+     "early": 1.0,
+     "late": null
+    },
+    {
+     "start": "1942-03",
+     "months": 1,
+     "early": 0.0,
+     "late": null
+    },
+    {
+     "start": "1946-08",
+     "months": 1,
+     "early": 0.0,
+     "late": null
+    },
+    {
+     "start": "1947-04",
+     "months": 2,
+     "early": 0.0,
+     "late": null
+    },
+    {
+     "start": "1947-12",
+     "months": 3,
+     "early": 0.0,
+     "late": null
+    },
+    {
+     "start": "1973-01",
+     "months": 19,
+     "early": 0.16666666666666666,
+     "late": 0.9230769230769231
+    },
+    {
+     "start": "1979-08",
+     "months": 1,
+     "early": 0.0,
+     "late": null
+    },
+    {
+     "start": "1983-10",
+     "months": 2,
+     "early": 0.0,
+     "late": null
+    },
+    {
+     "start": "1988-07",
+     "months": 10,
+     "early": 0.0,
+     "late": 0.0
+    },
+    {
+     "start": "1995-11",
+     "months": 11,
+     "early": 0.0,
+     "late": 0.0
+    },
+    {
+     "start": "2002-10",
+     "months": 2,
+     "early": 0.0,
+     "late": null
+    },
+    {
+     "start": "2006-11",
+     "months": 22,
+     "early": 0.0,
+     "late": 0.75
+    },
+    {
+     "start": "2010-11",
+     "months": 12,
+     "early": 0.0,
+     "late": 0.0
+    },
+    {
+     "start": "2021-03",
+     "months": 13,
+     "early": 0.0,
+     "late": 0.5714285714285714
+    }
+   ],
+   "episode_compare": {
+    "with_both": 6,
+    "early_gt_late": 0,
+    "late_gt_early": 3,
+    "equal": 3
+   },
+   "now": {
+    "asof": "2026-10",
+    "on": false,
+    "last_on": "2022-04"
+   }
+  }
+ }
+}

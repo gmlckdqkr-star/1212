@@ -2,7 +2,7 @@
 # engine.py — Monte Carlo engine: two-component Beta-t GJR vol (FHS) on the underlying -> ETF path (leverage, cost, intraday low/high)
 #             + zigzag pivot tracker (first two pivots after as-of) + fixed-horizon extremes
 import numpy as np, pandas as pd, time
-# (gridlib/cgarch not needed for benchmark)
+from . import gridlib as gl, cgarch as cg
 
 CHECKPOINTS = (5, 10, 21, 42, 63, 126, 189, 252, 378, 504, 756, 1008, 1260, 1764, 2520)
 

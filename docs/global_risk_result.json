@@ -1,0 +1,432 @@
+{
+ "asof": "2026-12-09",
+ "items": [
+  {
+   "id": "oil_jump",
+   "name": "유가 급등(WTI)",
+   "source": "FRED DCOILWTICO, 1946~ WTISPLC 이음(상관 1.0)",
+   "passed": true,
+   "on": true,
+   "asof": "2026-11",
+   "now": "2026-11까지 12개월 변화 +48.8% (켜지는 기준 +47.0% 이상)",
+   "rate_on": 33,
+   "rate_off": 9,
+   "base": 13,
+   "fwd_on": 1,
+   "fwd_off": 10,
+   "n": 826,
+   "n_on": 126,
+   "episodes": 16,
+   "p": 0.007,
+   "since": "1957",
+   "until": "2025-11",
+   "checks": {
+    "sample": true,
+    "null": true,
+    "halves": true,
+    "size": true
+   },
+   "halves": [
+    {
+     "n_on": 52,
+     "rate_on": 0.3269230769230769,
+     "rate_off": 0.08587257617728532,
+     "since": "1957",
+     "until": "1991"
+    },
+    {
+     "n_on": 74,
+     "rate_on": 0.33783783783783783,
+     "rate_off": 0.10029498525073746,
+     "since": "1991",
+     "until": "2025"
+    }
+   ]
+  },
+  {
+   "id": "grain_jump",
+   "name": "곡물값 급등",
+   "source": "FRED WPU012(생산자물가 곡물)",
+   "passed": true,
+   "on": false,
+   "asof": "2026-10",
+   "now": "2026-10까지 12개월 변화 +21.4% (켜지는 기준 +37.9% 이상)",
+   "rate_on": 31,
+   "rate_off": 12,
+   "base": 14,
+   "fwd_on": -2,
+   "fwd_off": 10,
+   "n": 1066,
+   "n_on": 102,
+   "episodes": 14,
+   "p": 0.01,
+   "since": "1937",
+   "until": "2025-11",
+   "checks": {
+    "sample": true,
+    "null": true,
+    "halves": true,
+    "size": true
+   },
+   "halves": [
+    {
+     "n_on": 30,
+     "rate_on": 0.5333333333333333,
+     "rate_off": 0.12127236580516898,
+     "since": "1937",
+     "until": "1981"
+    },
+    {
+     "n_on": 72,
+     "rate_on": 0.2222222222222222,
+     "rate_off": 0.11062906724511931,
+     "since": "1981",
+     "until": "2025"
+    }
+   ]
+  },
+  {
+   "id": "curve_inv",
+   "name": "장단기 금리차 역전(10년-3개월)",
+   "source": "FRED T10Y3M, 1953~ GS10−TB3MS 이음(상관 0.996)",
+   "passed": false,
+   "on": false,
+   "asof": "2026-11",
+   "now": "2026-11 평균 +0.67%p",
+   "rate_on": 27,
+   "rate_off": 10,
+   "base": 12,
+   "fwd_on": 6,
+   "fwd_off": 10,
+   "n": 871,
+   "n_on": 111,
+   "episodes": 10,
+   "p": 0.054,
+   "since": "1953",
+   "until": "2025-11",
+   "checks": {
+    "sample": true,
+    "null": false,
+    "halves": true,
+    "size": true
+   },
+   "halves": [
+    {
+     "n_on": 54,
+     "rate_on": 0.3333333333333333,
+     "rate_off": 0.07874015748031496,
+     "since": "1953",
+     "until": "1989"
+    },
+    {
+     "n_on": 57,
+     "rate_on": 0.21052631578947367,
+     "rate_off": 0.12401055408970976,
+     "since": "1989",
+     "until": "2025"
+    }
+   ]
+  },
+  {
+   "id": "curve_uninv_3m",
+   "name": "역전 뒤 풀림(10년-3개월)",
+   "source": "FRED T10Y3M, 1953~ GS10−TB3MS 이음(상관 0.996)",
+   "passed": false,
+   "on": false,
+   "asof": "2026-11",
+   "now": "2026-11 평균 +0.67%p, 직전 12개월 중 역전 0개월",
+   "rate_on": 26,
+   "rate_off": 11,
+   "base": 12,
+   "fwd_on": 8,
+   "fwd_off": 9,
+   "n": 859,
+   "n_on": 94,
+   "episodes": 10,
+   "p": 0.083,
+   "since": "1954",
+   "until": "2025-11",
+   "checks": {
+    "sample": true,
+    "null": false,
+    "halves": false,
+    "size": true
+   },
+   "halves": [
+    {
+     "n_on": 50,
+     "rate_on": 0.06,
+     "rate_off": 0.11873350923482849,
+     "since": "1954",
+     "until": "1990"
+    },
+    {
+     "n_on": 44,
+     "rate_on": 0.4772727272727273,
+     "rate_off": 0.09844559585492228,
+     "since": "1990",
+     "until": "2025"
+    }
+   ]
+  },
+  {
+   "id": "curve_uninv_2y",
+   "name": "역전 뒤 풀림(10년-2년)",
+   "source": "FRED T10Y2Y, 1976~ GS10−GS2 이음(상관 1.0)",
+   "passed": false,
+   "on": false,
+   "asof": "2026-11",
+   "now": "2026-11 평균 +0.29%p, 직전 12개월 중 역전 0개월",
+   "rate_on": 28,
+   "rate_off": 10,
+   "base": 12,
+   "fwd_on": 0,
+   "fwd_off": 12,
+   "n": 581,
+   "n_on": 58,
+   "episodes": 6,
+   "p": 0.095,
+   "since": "1977",
+   "until": "2025-11",
+   "checks": {
+    "sample": true,
+    "null": false,
+    "halves": true,
+    "size": true
+   },
+   "halves": [
+    {
+     "n_on": 35,
+     "rate_on": 0.17142857142857143,
+     "rate_off": 0.0784313725490196,
+     "since": "1977",
+     "until": "2001"
+    },
+    {
+     "n_on": 23,
+     "rate_on": 0.43478260869565216,
+     "rate_off": 0.11940298507462686,
+     "since": "2001",
+     "until": "2025"
+    }
+   ]
+  },
+  {
+   "id": "credit_jump",
+   "name": "신용 스프레드 급등(Baa-10년)",
+   "source": "FRED BAA10Y, 1953~ BAA−GS10 이음(상관 1.0)",
+   "passed": false,
+   "on": false,
+   "asof": "2026-11",
+   "now": "2026-11까지 6개월 변화 -0.1%p (켜지는 기준 +0.5%p 이상)",
+   "rate_on": 18,
+   "rate_off": 13,
+   "base": 13,
+   "fwd_on": 13,
+   "fwd_off": 8,
+   "n": 745,
+   "n_on": 85,
+   "episodes": 18,
+   "p": 0.255,
+   "since": "1963",
+   "until": "2025-11",
+   "checks": {
+    "sample": true,
+    "null": false,
+    "halves": false,
+    "size": false
+   },
+   "halves": [
+    {
+     "n_on": 51,
+     "rate_on": 0.0784313725490196,
+     "rate_off": 0.10903426791277258,
+     "since": "1963",
+     "until": "1994"
+    },
+    {
+     "n_on": 34,
+     "rate_on": 0.3235294117647059,
+     "rate_off": 0.1415929203539823,
+     "since": "1994",
+     "until": "2025"
+    }
+   ]
+  },
+  {
+   "id": "dollar_jump",
+   "name": "달러 급등(DXY)",
+   "source": "야후 DX-Y.NYB",
+   "passed": false,
+   "on": false,
+   "asof": "2026-11",
+   "now": "2026-11까지 12개월 변화 +3.3% (켜지는 기준 +11.3% 이상)",
+   "rate_on": 9,
+   "rate_off": 13,
+   "base": 13,
+   "fwd_on": 14,
+   "fwd_off": 11,
+   "n": 526,
+   "n_on": 44,
+   "episodes": 10,
+   "p": 0.608,
+   "since": "1982",
+   "until": "2025-11",
+   "checks": {
+    "sample": true,
+    "null": false,
+    "halves": false,
+    "size": false
+   },
+   "halves": [
+    {
+     "n_on": 19,
+     "rate_on": 0.15789473684210525,
+     "rate_off": 0.13114754098360656,
+     "since": "1982",
+     "until": "2003"
+    },
+    {
+     "n_on": 25,
+     "rate_on": 0.04,
+     "rate_off": 0.13025210084033614,
+     "since": "2004",
+     "until": "2025"
+    }
+   ]
+  },
+  {
+   "id": "fert_jump",
+   "name": "비료값 급등",
+   "source": "FRED WPU0652(생산자물가 비료 원료)",
+   "passed": false,
+   "on": false,
+   "asof": "2026-10",
+   "now": "2026-10까지 12개월 변화 +11.5% (켜지는 기준 +21.6% 이상)",
+   "rate_on": 20,
+   "rate_off": 10,
+   "base": 12,
+   "fwd_on": 6,
+   "fwd_off": 10,
+   "n": 982,
+   "n_on": 164,
+   "episodes": 15,
+   "p": 0.122,
+   "since": "1944",
+   "until": "2025-11",
+   "checks": {
+    "sample": true,
+    "null": false,
+    "halves": true,
+    "size": true
+   },
+   "halves": [
+    {
+     "n_on": 50,
+     "rate_on": 0.12,
+     "rate_off": 0.09070294784580499,
+     "since": "1944",
+     "until": "1984"
+    },
+    {
+     "n_on": 114,
+     "rate_on": 0.23684210526315788,
+     "rate_off": 0.10610079575596817,
+     "since": "1985",
+     "until": "2025"
+    }
+   ]
+  },
+  {
+   "id": "gpr_high",
+   "name": "전쟁·지정학 위험 높음",
+   "source": "Caldara·Iacoviello 지정학 위험 지수 GPRH",
+   "passed": false,
+   "on": false,
+   "asof": "2026-11",
+   "now": "2026-11 105 (켜지는 기준 176 이상)",
+   "rate_on": 16,
+   "rate_off": 17,
+   "base": 17,
+   "fwd_on": 15,
+   "fwd_off": 8,
+   "n": 1175,
+   "n_on": 55,
+   "episodes": 5,
+   "p": 0.419,
+   "since": "1928",
+   "until": "2025-11",
+   "checks": {
+    "sample": true,
+    "null": false,
+    "halves": false,
+    "size": false
+   },
+   "halves": [
+    {
+     "n_on": 48,
+     "rate_on": 0.125,
+     "rate_off": 0.23562152133580705,
+     "since": "1928",
+     "until": "1976"
+    },
+    {
+     "n_on": 7,
+     "rate_on": 0.42857142857142855,
+     "rate_off": 0.11187607573149742,
+     "since": "1976",
+     "until": "2025"
+    }
+   ]
+  },
+  {
+   "id": "krw_drop",
+   "name": "원화 급락(신흥국 위기 번짐)",
+   "source": "FRED DEXKOUS(원/달러)",
+   "passed": false,
+   "on": false,
+   "asof": "2026-11",
+   "now": "2026-11까지 12개월 변화 -8.2% (켜지는 기준 +11.1% 이상)",
+   "rate_on": 24,
+   "rate_off": 13,
+   "base": 15,
+   "fwd_on": 13,
+   "fwd_off": 10,
+   "n": 403,
+   "n_on": 62,
+   "episodes": 6,
+   "p": 0.197,
+   "since": "1992",
+   "until": "2025-11",
+   "checks": {
+    "sample": true,
+    "null": false,
+    "halves": false,
+    "size": true
+   },
+   "halves": [
+    {
+     "n_on": 44,
+     "rate_on": 0.3409090909090909,
+     "rate_off": 0.17834394904458598,
+     "since": "1992",
+     "until": "2009"
+    },
+    {
+     "n_on": 18,
+     "rate_on": 0.0,
+     "rate_off": 0.08695652173913043,
+     "since": "2009",
+     "until": "2025"
+    }
+   ]
+  }
+ ],
+ "target": "1년 안에 S&P500이 20% 이상 하락",
+ "plan": "docs/global_risk_plan.md",
+ "fake_check": {
+  "n": 200,
+  "passed": 10,
+  "rate": 0.05
+ }
+}

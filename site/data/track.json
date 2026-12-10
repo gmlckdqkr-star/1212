@@ -1,0 +1,32 @@
+{
+ "since": "2026-12-08",
+ "last": "2026-12-09",
+ "days": 2,
+ "items": [
+  {
+   "kind": "bottom",
+   "name": "바닥 확률",
+   "records": 50,
+   "episodes": 25,
+   "resolved": 0
+  },
+  {
+   "kind": "score",
+   "name": "가격 위치 점수",
+   "records": 48,
+   "resolved": 0
+  },
+  {
+   "kind": "crash",
+   "name": "급락 위험(1년 안 −20%)",
+   "records": 2,
+   "resolved": 0
+  },
+  {
+   "kind": "surge",
+   "name": "급등(1년 안 +30%)",
+   "records": 2,
+   "resolved": 0
+  }
+ ]
+}

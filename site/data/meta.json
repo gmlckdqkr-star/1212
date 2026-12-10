@@ -1,0 +1,15 @@
+{
+ "asof": "2026-12-09",
+ "generated_at": "2026-12-10T15:51:58Z",
+ "data_time_note": "2026-12-09(수) 미국 장 마감 기준",
+ "warnings": [
+  {
+   "level": "warn",
+   "text": "FRED(미국 경제지표): 실패: IPG3344S → 마지막 정상값 사용"
+  }
+ ],
+ "changes_today": [],
+ "ok": true,
+ "preset": "neutral",
+ "disclaimer": "수리적 참고 자료이며 투자 조언이 아님"
+}

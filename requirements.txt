@@ -1,0 +1,11 @@
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+arch>=6.2
+numba>=0.59
+statsmodels>=0.14
+pyyaml>=6
+requests>=2.31
+yfinance>=0.2.40
+openpyxl>=3.1
+xlrd>=2.0
