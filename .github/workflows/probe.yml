@@ -1,4 +1,5 @@
 name: probe-sources
+# 2차 실행: 1차는 파마·프렌치 표의 열을 한 칸 잘못 읽음(옆 업종), 고쳐서 다시 돌림
 on:
   push:
     branches: [claude/project-thread-w04gsk]

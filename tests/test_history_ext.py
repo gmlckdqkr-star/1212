@@ -38,3 +38,15 @@ def test_long_extend_drops_weak_source_and_can_be_switched_off(tmp_path, monkeyp
     a, info = gl.long_extend("C", {"long": [["ff_T", "match", "tr"]]}, U)
     assert a is U and info == []
     assert gl.long_chain({"long": [["VUSTX", 0.0, "tr"]]}) == [("VUSTX", 0.0, "tr")] and gl.long_chain({}) == []
+
+
+def test_french_parser_reads_the_named_column_not_its_neighbour():
+    import importlib.util, os
+    spec = importlib.util.spec_from_file_location("ff", os.path.join(os.path.dirname(__file__), "..", "tools", "fetch_french.py"))
+    ff = importlib.util.module_from_spec(spec); spec.loader.exec_module(ff)
+    text = "note line\n\n Average Value Weighted Returns -- Daily\n,NoDur,Durbl,Enrgy\n19730102,   1.00,   2.00,   3.00\n19730103,  -99.99,   0.50,  -1.00\n\n Equal Weighted\n,NoDur,Durbl,Enrgy\n19730102,9,9,9\n"
+    head, rows = ff.first_block(text)
+    assert head == ["NoDur", "Durbl", "Enrgy"] and len(rows) == 2                 # 첫 표(시가총액 가중)만
+    assert ff.column(head, rows, "Enrgy") == [("1973-01-02", 0.03), ("1973-01-03", -0.01)]
+    assert ff.column(head, rows, "NoDur") == [("1973-01-02", 0.01)]              # 없는 값(-99.99)은 뺀다
+    assert ff.column(head, rows, "Durbl+Enrgy", "1973-01-03") == [("1973-01-03", -0.005)]

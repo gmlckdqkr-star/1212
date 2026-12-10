@@ -25,6 +25,18 @@ def first_block(text):
         elif rows: break
     return head, rows
 
+def column(head, rows, col, start=None):
+    """첫 표에서 col(여러 개면 '+'로 더함)의 (날짜, 하루 수익률 소수) 목록."""
+    ix = [head.index(p) + 1 for p in col.split("+")]
+    out = []
+    for f in rows:
+        d = f"{f[0][:4]}-{f[0][4:6]}-{f[0][6:]}"
+        if start and d < start: continue
+        v = [float(f[i]) for i in ix]
+        if any(x <= -99 for x in v): continue                     # 없는 값 표시(-99.99, -999)
+        out.append((d, sum(v) / 100))
+    return out
+
 def main():
     os.makedirs(OUT, exist_ok=True); meta = {}
     for fn, cols, start in JOBS:
@@ -37,14 +49,7 @@ def main():
         zf = zipfile.ZipFile(io.BytesIO(z.content)); name = zf.namelist()[0]
         head, rows = first_block(zf.read(name).decode("latin-1"))
         for col, out in cols.items():
-            parts = col.split("+"); ix = [head.index(p) for p in parts]
-            lines = ["date,r"]
-            for f in rows:
-                d = f"{f[0][:4]}-{f[0][4:6]}-{f[0][6:]}"
-                if start and d < start: continue
-                v = [float(f[i]) for i in ix]
-                if any(x <= -99 for x in v): continue                     # 없는 값 표시(-99.99, -999)
-                lines.append(f"{d},{sum(v) / 100:.6f}")
+            lines = ["date,r"] + [f"{d},{r:.6f}" for d, r in column(head, rows, col, start)]
             open(os.path.join(OUT, f"{out}.csv"), "w").write("\n".join(lines) + "\n")
             meta[out] = dict(file=fn, table=name, column=col, first=lines[1][:10], last=lines[-1][:10], rows=len(lines) - 1)
             print(out, meta[out])
