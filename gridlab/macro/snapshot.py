@@ -250,7 +250,11 @@ def build():
                past_regimes=past_regimes(rs), calendar=cal, calendar_stale=cal_stale)
     if rec is not None:
         out["recession_model"] = {k: v for k, v in rec.items() if k != "history"}
-        try: out["recession_model"]["series"] = L.series_pack(rec["history"] * 100, 1)      # 지금 모형으로 다시 본 과거 값(%)
+        try:
+            h = rec["history"] * 100
+            if len(h) and h.index[-1] > S.ASOF:      # 이번 달 값의 날짜가 월말(앞날)로 찍히지 않게 기준일로
+                h = h.rename(index={h.index[-1]: S.ASOF})
+            out["recession_model"]["series"] = L.series_pack(h, 1)      # 지금 모형으로 다시 본 과거 값(%)
         except Exception: pass
     json.dump(out, open(os.path.join(S.OUT, "macro_econ.json"), "w"), ensure_ascii=False, indent=1, default=float)
     return out
