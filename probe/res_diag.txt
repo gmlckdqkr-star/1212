@@ -19,7 +19,37 @@ yf_SOXL.csv
 4211  2026-12-07 00:00:00-05:00  33.770000  34.250000  31.600000  33.360001  33.360001  232218900        0.0           0.0            0.0
 4212  2026-12-08 00:00:00-05:00  34.330002  34.889999  31.700001  32.650002  32.650002  206713000        0.0           0.0            0.0
 4213  2026-12-09 00:00:00-05:00  32.020000  36.310001  31.969999  36.049999  36.049999  319793200        0.0           0.0            0.0
-Traceback (most recent call last):
-  File "/home/runner/work/1212/1212/probe/p_diag.py", line 9, in <module>
-    from gridlab.core import config as cf, gridlib as gl
-ModuleNotFoundError: No module named 'gridlab'
+st {'mode0': 0, 'forced': True, 'theta': 0.15, 'peak_date': Timestamp('2026-10-06 00:00:00'), 'trough_date': Timestamp('2026-11-20 00:00:00'), 'U_now': 3571.039211655525, 'U_peak': 3838.7872167100704, 'U_trough': 3398.880372368046, 'asof': Timestamp('2026-12-09 00:00:00'), 'X_i': 631.239990234375, 'X_i_t': -12, 'Y_i': 681.4400024414062, 'Y_i_t': -5, 'X_c': 635.5399780273438, 'X_c_t': -12, 'Y_c': 679.47998046875, 'Y_c_t': -4, 'Uext': -0.04941057398770883, 'Uext_t': -12, 'Upeak': 0.07229983860016462, 'X_i_date': Timestamp('2026-11-20 00:00:00'), 'X_c_date': Timestamp('2026-11-20 00:00:00'), 'Y_i_date': Timestamp('2026-12-02 00:00:00'), 'Y_c_date': Timestamp('2026-12-03 00:00:00'), 'P0': 666.0800170898438}
+drift {'m_a': 0.10579494582219769, 's_a': 0.022545154232839267, 'lr_var_ann': 0.025321197422595164, 'w_bust': 0.15, 'w_boom': 0.15, 'mu_bust_log': -0.25, 'mu_boom_log': 0.25, 'bust_min': 250, 'bust_max': 500, 'p_arith': 0.5, 'H_a': 0.11915989133921959, 'S_a': 0.09243000030517579, 'beta': 1.0, 'rf': 0.04243000030517578, 'vol': 0.15912635678163176, 'se': np.float64(0.018156602399941088)}
+a b dy 0.0 1.0 0.011151813309838537
+g variant () None ['beta-t']
+g score () False [1]
+g mu () False [0.00058453]
+g omega () False [3.86078179e-07]
+g rho () False [0.99449452]
+g phi () False [0.05488396]
+g alpha () False [-0.06434573]
+g gamma () False [0.20556669]
+g beta () False [0.89704254]
+g nu () False [7.07603991]
+g kappa () False [0.93548016]
+g lr_var () False [7.01261067e-05]
+g lr_vol () False [0.13293524]
+g sig (19356,) False [0.01001542 0.00945161 0.00902403]
+g q (19356,) False [1.00308661e-04 1.03039985e-04 9.95003731e-05]
+g z (19356,) False [1.08760587 0.4539146  0.27735674]
+g sig2_next () False [0.00015826]
+g q_next () False [0.00013688]
+g loglik () False [-22807.26801549]
+g nobs () False [19356]
+pool z (19356,) False
+pool e_lo (19356,) False
+pool e_hi (19356,) False
+pool n () False
+                   r        lo        hi  ...  valid      logr          idx
+Date                                      ...                              
+2026-12-07 -0.009532 -0.012661 -0.003357  ...   True -0.009578  3553.251838
+2026-12-08  0.004465 -0.002471  0.006469  ...   True  0.004455  3569.117504
+2026-12-09  0.000538 -0.013636  0.004518  ...   True  0.000538  3571.039212
+
+[3 rows x 7 columns]
