@@ -176,7 +176,7 @@
     ['경제 지표', [
       ['경기 국면', '성장과 물가가 빨라지는지 느려지는지로 나눈 네 가지 상태입니다(예: 성장 가속·물가 가속).'],
       ['삼의 법칙', '실업률 3개월 평균이 지난 12개월 최저보다 0.5%p 이상 오르면 경기침체가 시작됐다고 보는 신호입니다.'],
-      ['침체 확률(프로빗 모형)', '금리차·회사채 스프레드·실업률 변화·금융여건으로 12개월 안에 경기침체일 확률을 추정한 값입니다.'],
+      ['침체 확률(금리차·신용·실업 모형)', '금리차·회사채 스프레드·실업률 변화·금융여건으로 12개월 안에 경기침체일 확률을 추정한 값입니다.'],
       ['10년-3개월 금리차', '10년 국채 금리에서 3개월 국채 금리를 뺀 값입니다. 마이너스(장단기 역전)가 되면 과거에 침체가 뒤따른 경우가 많았습니다.'],
       ['세계 위험 신호', '유가·곡물값 급등, 금리차 역전처럼 시장을 흔들었던 일이 숫자로 드러났는지 보는 켜짐/꺼짐 신호입니다. 과거에 켜졌을 때 1년 안에 S&P500이 20% 이상 떨어진 비율을 평소와 견줍니다. 미리 정한 기준을 통과한 것만 위에 보입니다.'],
       ['역전 뒤 풀림', '장단기 금리차가 마이너스(역전)였다가 다시 플러스로 돌아온 상태입니다. 흔히 이때가 더 위험하다고 합니다. 이 앱의 검증 결과는 경제 탭 ‘세계 위험 신호’에 있습니다.'],
@@ -206,7 +206,7 @@
       ['과거 적중률', '가격 위치 점수가 낮았던 달(1~3)과 높았던 달(8~10)을 하나씩 짝지었을 때, 낮았던 달 쪽이 1년 뒤 수익이 더 좋았던 비율입니다. 50%면 동전 던지기와 같고, 높을수록 점수가 과거에 잘 맞았습니다.'],
       ['우연일 가능성', '아무 뜻 없이 움직이는 가짜 가격에서도 그만한 차이가 나오는 비율입니다. 가격 위치 점수는 이 값이 10% 아래여야 검증됨으로 표시합니다.'],
       ['상장 전 자료 잇기', 'ETF가 생기기 전 기간을 그 나라 지수(달러로 환산)나 먼저 나온 비슷한 ETF의 실제 수익률로 이어 붙인 것입니다. 모형으로 만든 값은 쓰지 않습니다.'],
-      ['가정 프리셋', '대단위급 숫자를 계산할 때 넣는 가정 묶음입니다. 고르면 이 기기에만 저장됩니다.']
+      ['대단위급 가정', '대단위급 숫자를 계산할 때 넣는 앞날 가정 묶음입니다. 정보 탭 설정에서 고르고, 이 기기에만 저장됩니다.']
     ]]
   ];
   function glossaryBlock() {
@@ -1313,8 +1313,9 @@
       /* 제목만 보이고 긴 설명은 접는다(화면 맨 위를 덮지 않게, 2026-12-08 중요도 정리) */
       return '<div class="alertc ' + (ALERT_CLS[a.kind] || 'hot') + '"><button type="button" class="alertgo" data-act="godetail" data-v="' + esc(alertHref(a)) + '">' +
         '<span class="alertt">' + (ALERT_ICON[a.kind] || '⚠') + ' ' + esc(title) + '</span></button>' +
-        '<details class="alertmore"><summary>내용 보기</summary>' + text + '</details>' +
-        '<span class="alerts2 muted small">' + esc(a.since) + '부터 · 수리적 참고 자료이며 투자 조언이 아님</span>' +
+        /* 날짜·안내 줄도 '내용 보기' 안으로(알림 카드 높이를 절반쯤으로, 2026-12-10 단순화) */
+        '<details class="alertmore"><summary>내용 보기 · ' + esc(String(a.since).slice(5).replace('-', '/')) + '부터</summary>' + text +
+        '<span class="alerts2 muted small">' + esc(a.since) + '부터 · 수리적 참고 자료이며 투자 조언이 아님</span></details>' +
         '<button type="button" class="alertclose" data-act="alertclose" data-v="' + esc(g.map(alertId).join('|')) + '" aria-label="이 알림 닫기">닫기 ✕</button></div>';
     }).join('') + '<p class="alertfoot"><button type="button" class="linkbtn" data-act="alert" data-v="off">시장 알림 끄기</button> <span class="muted small">· <a href="#/info@set">설정</a>에서 다시 켤 수 있습니다</span></p></section>';
   }
@@ -2307,8 +2308,8 @@
         (kind === 'big' && has(get(t, 'lines.big')) && t.lines.big !== '대단위급 계산 준비 중' ? '<p class="muted">' + esc(t.lines.big) + '</p>' : '') + '</div>';
     } else {
       top += '<div class="card herocard">' + safe(function () { return heroBlock(fd, kind, t.scorecard, t.score, true); }) +
-        (kind === 'big' && bigNote ? '<p class="muted small">' + bigNote + ' · <a href="#/info">정보 탭에서 변경</a></p>' : '') +
-        (kind === 'big' && fd.generic ? '<p class="muted small">경로모형과 과거 대사이클을 반반 섞은 값입니다 (판단값 가정 없음).</p>' : '') + '</div>';
+        (kind === 'big' && bigNote ? '<p class="muted small">' + bigNote + ' · <a href="#/info@set-preset">설정에서 바꾸기</a></p>' : '') +
+        (kind === 'big' && fd.generic ? '<p class="muted small">앞날 가격 흐름을 여러 번 그려 본 값과 과거 대사이클을 반반 섞은 값입니다(따로 넣은 가정 없음).</p>' : '') + '</div>';
       if (SIMPLE) {
         /* 심플: 후보 표는 그리지 않는다(예상 범위는 가격 차트 아래에 있다) */
       } else if (phaseOf(fd) === 'up') {
@@ -2615,7 +2616,7 @@
       if (!isObj(rc)) return null;
       return (kv([
         ['침체 확률 (금리차·신용·실업 모형)', !has(rc.probit) ? null : rc.probit_adopted === false ?
-          pct(rc.probit) + ' <span class="muted small">참고용(검증 미통과)' + (has(rc.preset_p_rec) ? ', 계산에는 프리셋 ' + pct(rc.preset_p_rec) + ' 사용' : '') + '</span>' :
+          pct(rc.probit) + ' <span class="muted small">참고용(검증 미통과)' + (has(rc.preset_p_rec) ? ', 계산에는 미리 정한 ' + pct(rc.preset_p_rec) + ' 사용' : '') + '</span>' :
           '<b class="numbig">' + pct(rc.probit) + '</b>' + (rc.probit_adopted === true ? ' <span class="muted small">검증 통과, 계산에 사용</span>' : '')],
         ['실업률 경고 지표 (삼의 법칙)', has(rc.sahm) ? fmt(rc.sahm) : null],
         ['10년-3개월 금리차', has(rc.curve_10y3m) ? sgn(rc.curve_10y3m) + '%p' + (rc.curve_10y3m < 0 ? ' <span class="muted small">(역전)</span>' : '') : null]

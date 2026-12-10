@@ -902,3 +902,10 @@ details.fold.mfold[open] > summary::after { content: "▴"; }
 .badgebtn .badge::after { content: " ›"; }
 .tgloss .gloss { margin: 0 0 10px; }
 .foldcap { margin: 14px 2px 6px; }
+/* 2026-12-10 단순화: 알림 카드 낮게, 지표 줄 끝 글자 잘림 막기 */
+.alertgo { padding: 12px 16px 2px; }
+.alertt { font-size: 16px; }
+.alertmore { margin: 0 16px 6px; }
+.alertmore .alerts2 { margin: 6px 0 4px; }
+.mrowlink { grid-template-columns: minmax(0, 1fr) auto auto minmax(2.6em, auto); }
+.mrb { white-space: nowrap; }
