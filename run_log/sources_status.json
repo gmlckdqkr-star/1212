@@ -746,52 +746,52 @@
  },
  "edgar:NVDA": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-10-25"
  },
  "edgar:MSFT": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:AAPL": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-09-26"
  },
  "edgar:AMZN": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:GOOGL": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:META": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:AVGO": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-08-02"
  },
  "edgar:TSLA": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:AMD": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-09-26"
  },
  "edgar:MU": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-09-03"
  },
  "yahoo:VOO": {
@@ -936,112 +936,112 @@
  },
  "edgar:LLY": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:WMT": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-10-31"
  },
  "edgar:JPM": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:V": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:ORCL": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-08-31"
  },
  "edgar:MA": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:XOM": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-03-31"
  },
  "edgar:NFLX": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:COST": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-08-30"
  },
  "edgar:JNJ": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-09-27"
  },
  "edgar:PLTR": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:HD": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-11-01"
  },
  "edgar:PG": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:ABBV": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:CSCO": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-10-24"
  },
  "edgar:IBM": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:INTC": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-09-26"
  },
  "edgar:QCOM": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-09-27"
  },
  "edgar:UNH": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:CVX": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:AMAT": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-07-26"
  },
  "edgar:LRCX": {
   "ok": true,
-  "last_success": "2026-12-10T02:49+00:00",
+  "last_success": "2026-12-10T03:37+00:00",
   "last_obs": "2026-09-27"
  },
  "reer:US": {
@@ -1253,5 +1253,45 @@
   "ok": true,
   "last_success": "2026-12-10T03:28+00:00",
   "last_obs": "2026-12-09"
+ },
+ "fred:PCU334413334413": {
+  "ok": true,
+  "last_success": "2026-12-10T03:36+00:00",
+  "last_obs": "2026-10-01"
+ },
+ "fred:IPG3344S": {
+  "ok": true,
+  "last_success": "2026-12-10T03:36+00:00",
+  "last_obs": "2026-10-01"
+ },
+ "fred:CAPUTLG3344S": {
+  "ok": true,
+  "last_success": "2026-12-10T03:36+00:00",
+  "last_obs": "2026-10-01"
+ },
+ "aaii": {
+  "ok": true,
+  "last_success": "2026-12-10T03:37+00:00",
+  "last_obs": null
+ },
+ "naaim": {
+  "ok": true,
+  "last_success": "2026-12-10T03:37+00:00",
+  "last_obs": "2026-08-19"
+ },
+ "cboe_pc": {
+  "ok": true,
+  "last_success": "2026-12-10T03:37+00:00",
+  "last_obs": "2026-12-09"
+ },
+ "finra": {
+  "ok": true,
+  "last_success": "2026-12-10T03:37+00:00",
+  "last_obs": null
+ },
+ "ff49": {
+  "ok": true,
+  "last_success": "2026-12-10T03:37+00:00",
+  "last_obs": null
  }
 }
