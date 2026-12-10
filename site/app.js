@@ -824,7 +824,7 @@
         var ly = isTop ? 11 + 15 * (ti++) : TP + PH + 29 + 15 * (bi++);
         labels += '<line class="lead" x1="' + (bx + bw / 2).toFixed(1) + '" x2="' + (bx + bw / 2).toFixed(1) + '" y1="' + (isTop ? ly + 3 : ly - 11).toFixed(1) + '" y2="' + (isTop ? y1 : y0).toFixed(1) + '"/>' +
           '<text class="boxlabel" x="' + (plotR - 2) + '" y="' + ly.toFixed(1) + '" text-anchor="end">' + (bx0.frame === 'big' ? '대단위급 ' : '분기급 ') +
-          (isTop ? '고점 범위' : '바닥 범위') + (has(bx0.when) ? ' · ' + esc(bx0.when) : '') + '</text>';
+          (isTop ? '고점 범위' : bx0.newlow ? '새 저점 범위' : '바닥 범위') + (has(bx0.when) ? ' · ' + esc(bx0.when) : '') + '</text>';
       });
       futG += labels;
     }
@@ -1264,7 +1264,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.50';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v50)와 같이 올린다 */
+  var APP_VER = '1.51';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v50)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls, id) {
     if (FOLD_ALL) return details(id || 'i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -2068,12 +2068,19 @@
   function rankTable(side, rank) {
     var rows = arr(rank).filter(isObj);
     if (!rows.length) return null;
+    var seen = {}, dupZone = false;
+    rows.forEach(function (r) { if (r.rank != null && has(r.price)) { if (seen[r.price]) dupZone = true; seen[r.price] = 1; } });
     var body = rows.map(function (r) {
       var isRest = r.rank == null;
       var label = isRest ? '나머지' : esc(r.rank) + '순위';
       var when = has(r.when) ? brk(r.when) : (isRest ? '' : '–');
       if (has(r.when_detail)) when += '<small>' + brk(r.when_detail) + '</small>';
       var priceTxt = has(r.price) ? (isRest && r.price === '나머지' ? '<span class="muted">그 밖의 경우</span>' : brk(r.price)) : '–';
+      /* 2026-12-10 Hee "SOXL 분기 바닥 후보 2·3순위 가격이 같다": 후보 칸은 가격대×시점이라 같은 가격대가 시점만 달리 두 번 나올 수 있다.
+         가격대 이름 대신 그 후보 안의 가운데 가격을 크게, 가격대는 작게 적는다. 이미 생긴 저점·10년 뒤 미확정·끝이 열린 가격대(미만·이상)는 그대로. */
+      if (!isRest && !r.held && !r.unconfirmed && typeof r.price_med === 'number' && /\$/.test(String(r.price || '')) && !/미만|이상/.test(String(r.price))) {
+        priceTxt = '약 ' + fmt(r.price_med) + '<small>' + brk(r.price) + ' 가격대</small>';
+      }
       var p = typeof r.prob === 'number' ? r.prob : null;
       return '<tr class="' + (isRest ? 'rest' : '') + '">' +
         '<th scope="row">' + label + '</th>' +
@@ -2081,10 +2088,13 @@
         '<td class="wh">' + when + '</td>' +
         '<td class="pb"><span class="pbar" style="--w:' + (p == null ? 0 : Math.max(0, Math.min(100, p))) + '%"></span><b>' + pct(r.prob) + '</b></td></tr>';
     }).join('');
-    return '<div class="tw"><table class="rank" aria-label="' + side + ' 순위"><thead><tr><th scope="col"></th><th scope="col">가격대</th><th scope="col">시점</th><th scope="col" class="num">확률</th></tr></thead><tbody>' + body + '</tbody></table></div>';
+    return '<div class="tw"><table class="rank" aria-label="' + side + ' 순위"><thead><tr><th scope="col"></th><th scope="col">가격</th><th scope="col">시점</th><th scope="col" class="num">확률</th></tr></thead><tbody>' + body + '</tbody></table></div>' +
+      (dupZone ? '<p class="muted small">가격대가 같은 후보는 시점이 다른 경우입니다.</p>' : '');
   }
   function range80(p) {
-    return Array.isArray(p) && p.length >= 2 && has(p[0]) && has(p[1]) ? fmt(p[0]) + ' ~ ' + fmt(p[1]) : null;
+    if (!(Array.isArray(p) && p.length >= 2 && has(p[0]) && has(p[1]))) return null;
+    /* 2026-12-10: 지금 저점이 그대로 바닥일 몫이 커서 50% 구간이 한 점이 되면 '45.2 ~ 45.2' 대신 한 숫자만 */
+    return p[0] === p[1] ? fmt(p[0]) + ' <small class="muted">(지금 저점 그대로)</small>' : fmt(p[0]) + ' ~ ' + fmt(p[1]);
   }
   // 범위: 50% 구간을 먼저, 80% 구간은 옆에 작게 (2026-12 검토 B5-3)
   /* hit: 바닥 핵심 범위의 과거 적중(2026-12-10 Hee "범위가 너무 넓어", docs/range_narrow_plan.md) */
@@ -2133,7 +2143,7 @@
     if (has(tp.median_price) || has(tp.median_when)) {
       li += lineItem('중앙값', fmt(tp.median_price) + (has(tp.median_when) ? ' (' + esc(tp.median_when) + ')' : ''));
     }
-    if (has(tp.p_above_prior_top)) li += lineItem('직전 고점' + (has(tp.prior_top) ? ' ' + fmt(tp.prior_top) : '') + '을 넘을 확률', pct(tp.p_above_prior_top));
+    if (has(tp.p_above_prior_top)) li += lineItem('직전 고점' + (has(tp.prior_top) ? '(' + fmt(tp.prior_top) + ')' : '') + '을 넘을 확률', pct(tp.p_above_prior_top));
     if (has(tp.p_ge_prior)) li += lineItem('직전 대고점 이상일 확률', pct(tp.p_ge_prior));
     if (has(tp.p_below_now)) li += lineItem('다음 고점이 지금 가격보다 낮을 확률', pct(tp.p_below_now));
     var more = (li ? '<dl class="kv facts">' + li + '</dl>' : '') + byDate(tp.by_date, '대고점');
@@ -2254,7 +2264,7 @@
       (boxes.length ? (pivots.length ? '<br>' : '') + '오른쪽 상자: 앞으로의 예상 가격 범위(50% 구간, 절반쯤 들어오는 범위)와 시점' : '') +
       (!daily ? (pivots.length || boxes.length ? '<br>' : '') + '일간 자료가 없어 주간 종가로 그립니다' : '') + '</p>';
     var boxList = boxes.length ? '<ul class="facts">' + boxes.map(function (b) {
-      return '<li><span class="muted">' + (b.frame === 'big' ? '대단위급 ' : '분기급 ') + (b.type === 'top' ? '고점' : '바닥') + ' 범위</span> ' +
+      return '<li><span class="muted">' + (b.frame === 'big' ? '대단위급 ' : '분기급 ') + (b.type === 'top' ? '고점' : b.newlow ? '새 저점이 나온다면 바닥' : '바닥') + ' 범위</span> ' +
         fmt(b.p[0]) + ' ~ ' + fmt(b.p[1]) + (has(b.when) ? ' · ' + esc(b.when) : '') + '</li>';
     }).join('') + '</ul>' : '';
     return c + legend + boxList;
@@ -2362,7 +2372,8 @@
       var pr = function (a) { return Array.isArray(a) && a.length >= 2 ? a : [null, null]; };
       var rows = [];
       rows.push(['바닥 확률 평균', sc.hold_pred, sc.hold_real]);
-      if (Array.isArray(sc.bottom_rank1)) rows.push(['바닥 1순위가 맞은 비율', pr(sc.bottom_rank1)[1], pr(sc.bottom_rank1)[0]]);
+      /* 분기급 바닥 1순위는 거의 늘 '직전 저점 유지'라 위 줄과 같은 숫자가 된다 → 같으면 한 줄만(2026-12-10) */
+      if (Array.isArray(sc.bottom_rank1) && !(pr(sc.bottom_rank1)[1] === sc.hold_pred && pr(sc.bottom_rank1)[0] === sc.hold_real)) rows.push(['바닥 1순위가 맞은 비율', pr(sc.bottom_rank1)[1], pr(sc.bottom_rank1)[0]]);
       rows.push(['바닥 1~3순위 안에 든 비율', pr(sc.bottom_top3)[1], pr(sc.bottom_top3)[0]]);
       rows.push(['고점 1~3순위 안에 든 비율', pr(sc.top_top3)[1], pr(sc.top_top3)[0]]);
       rows.push(['바닥 80% 가격 구간' + (sc.widened ? ' (보정 전)' : '') + '에 실제 바닥이 든 비율', 80, sc.cov80_bottom]);
@@ -3383,7 +3394,8 @@
         : '<div class="mmain">' + main + '</div>') +
       (has(c.text) ? '<p class="mtext">' + esc(c.text) + '</p>' : '') +
       favBar(c, true) +
-      '<p class="mchg"><span>1주 ' + chgN(c.chg_1w, u) + '</span><span>1개월 ' + chgN(c.chg_1m, u) + '</span>' +
+      /* 월간 자료는 1주 변화가 곧 1개월 변화(같은 숫자 두 번) → 1주는 뺀다(2026-12-10) */
+      '<p class="mchg">' + (c.freq === '월간' ? '' : '<span>1주 ' + chgN(c.chg_1w, u) + '</span>') + '<span>1개월 ' + chgN(c.chg_1m, u) + '</span>' +
       (typeof c.chg_3m === 'number' ? '<span>3개월 ' + chgN(c.chg_3m, u) + '</span>' : '') +
       (typeof c.chg_1y === 'number' ? '<span>1년 ' + chgN(c.chg_1y, u) + '</span>' : '') + '</p>';
     /* 백분위 풀이·출처·교차 확인·계산 메모·근거 글은 접어 둔다(2026-12-09 Hee: 점점 복잡해짐 → 단순하게) */
