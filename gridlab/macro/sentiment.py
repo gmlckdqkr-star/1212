@@ -165,7 +165,7 @@ def sent_signals(src=None):
             out[key] = dict(id=sid, kind=kind, lag=lag, sig=sig.dropna(), thr=thr.dropna(), x=x)
     return out
 
-SEMI = [("wsts", "세계 반도체 매출(전년비)"), ("ppi", "반도체 생산자물가(칩 값, 전년비)"), ("ip", "미국 반도체 생산량(전년비)"), ("cu", "반도체 공장 가동률")]
+SEMI = [("wsts", "세계 반도체 매출(3개월 평균, 전년비)"), ("ppi", "반도체 생산자물가(칩 값, 3개월 평균, 전년비)"), ("ip", "미국 반도체 생산량(3개월 평균, 전년비)"), ("cu", "반도체 공장 가동률(3개월 평균)")]
 SEMI_KINDS = [("q30", "hi"), ("q30", "lo"), ("up", "")]
 SEMI_KIND_NAME = {("q30", "hi"): "강함(과거 상위 30%)", ("q30", "lo"): "약함(과거 하위 30%)", ("up", ""): "좋아지는 중(3개월 전보다 높음)"}
 SEMI_LAG = 2

@@ -3,7 +3,7 @@
 import json, os, glob
 import numpy as np, pandas as pd
 from .. import settings as S
-from .fmt import sig, pct_int, p100, xun, month, span
+from .fmt import sig, pct_int, p100, xun, month, span, num, zone
 
 SITE_DATA = os.environ.get("GRIDLAB_SITE_DATA", os.path.join(S.ROOT, "site", "data"))
 import yaml as _yaml
@@ -34,8 +34,8 @@ def _rank(cells, kind, n=3):
     rows = []
     for i, c in enumerate(top):
         held = c.get("t_med", 1) <= 0
-        rows.append(dict(rank=i + 1, price=c["zone_label"], price_med=sig(c["p_med"]), price_lo=sig(c["p_lo"]), price_hi=sig(c["p_hi"]),
-                         when=c["win_label"], when_detail=None if held or c.get("unconfirmed") else span_t(c), held=bool(held), prob=ps[i]))
+        rows.append(dict(rank=i + 1, price=zone(c["zone_label"]), price_med=sig(c["p_med"]), price_lo=sig(c["p_lo"]), price_hi=sig(c["p_hi"]),
+                         when=c["win_label"], when_detail=None if held or c.get("unconfirmed") else span_t(c), held=bool(held), unconfirmed=bool(c.get("unconfirmed")), prob=ps[i]))
     rows.append(dict(rank=None, price="나머지", when="", prob=ps[-1]))
     return rows
 
@@ -400,8 +400,8 @@ def reasons_q(q):
     else:
         R.append(f"바닥 확률 {p['value']}%는 경로 시뮬레이션 값입니다.")
     if q.get("fair"):
-        f = q["fair"]; R.append(f"적정가 중간값 {f['mid']} 대비 현재가 괴리 {f['gap_pct']:+d}% (방법별 범위 {f['spread_ratio']}배 차이{' → 불확실성 큼' if q['uncertain'] else ''}).")
-    t = q["top"]; R.append(f"다음 분기급 고점 50% 구간 {t['p50_price'][0]}~{t['p50_price'][1]}, 시점 {t['p80_when']}.")
+        f = q["fair"]; gp = ("%+d" % f['gap_pct']) if f['gap_pct'] else "0"; R.append(f"적정가 중간값 {num(f['mid'])} 대비 현재가 괴리 {gp}% (방법별 범위 {f['spread_ratio']}배 차이{' → 불확실성 큼' if q['uncertain'] else ''}).")
+    t = q["top"]; R.append(f"다음 분기급 고점 50% 구간 {num(t['p50_price'][0])}~{num(t['p50_price'][1])}, 시점 {t['p80_when']}.")
     return R
 
 def big_generic(g):
@@ -553,7 +553,7 @@ def chart(t, q, b):
     out["pivots"] = piv
     if q:
         # 차트 상자: 50% 범위(2026-12-10 Hee "범위가 너무 넓어"). 80%는 '가격·시점 범위 자세히'에만.
-        out["boxes"] = [dict(frame="q", type="bottom", p=q["bottom"].get("newlow_p50_price") or q["bottom"].get("p50_price") or q["bottom"]["p80_price"],
+        out["boxes"] = [dict(frame="q", type="bottom", p=q["bottom"].get("newlow_p50_price") or q["bottom"].get("p50_price") or q["bottom"]["p80_price"], newlow=bool(q["bottom"].get("newlow_p50_price")),
                              when=q["bottom"].get("newlow_p80_when") or q["bottom"].get("p80_when")),
                         dict(frame="q", type="top", p=q["top"].get("p50_price") or q["top"]["p80_price"], when=q["top"]["p80_when"])]
     return out
@@ -735,10 +735,10 @@ def main():
         nb = None; bl = "대단위급 계산 준비 중"
         if b and b.get("phase") == "up":
             # 2026-12-09: 한 점 숫자(중앙값·날짜)는 범위가 너무 넓어 요약 줄에서 뺀다. 자세한 값은 대단위급 칸에 그대로 있다
-            nb = f"다음 대바닥 50% 구간 {b['bottom']['p50_price'][0]}~{b['bottom']['p50_price'][1]} (범위가 넓어 참고만)"
+            nb = f"다음 대바닥 50% 구간 {num(b['bottom']['p50_price'][0])}~{num(b['bottom']['p50_price'][1])} (범위가 넓어 참고만)"
             bl = "대단위급 상승 중 (검증 표본이 적어 확률은 참고만)"
         elif b:
-            nb = f"다음 대고점 50% 구간 {b['top']['p50_price'][0]}~{b['top']['p50_price'][1]} (범위가 넓어 참고만)"
+            nb = f"다음 대고점 50% 구간 {num(b['top']['p50_price'][0])}~{num(b['top']['p50_price'][1])} (범위가 넓어 참고만)"
             bl = "대단위급 하락 중 (검증 표본이 적어 확률은 참고만)"
         qp = q.get("p_bottom_in") or {}; qt = q.get("p_top_in") or {}
         if q.get("phase") == "up": ql = "분기급 상승 중 (고점 확률은 검증 전이라 참고만)"
@@ -749,7 +749,7 @@ def main():
             else: ql = f"{head} (바닥 확률은 검증할 과거가 없어 참고만)"
         lines = dict(quarterly=ql,
                      big=bl,
-                     next_top=nb or (f"다음 분기급 고점 50% 구간 {q['top']['p50_price'][0]}~{q['top']['p50_price'][1]}" if q['top'].get('p50_price') else "다음 고점 자료 없음"))
+                     next_top=nb or (f"다음 분기급 고점 50% 구간 {num(q['top']['p50_price'][0])}~{num(q['top']['p50_price'][1])}" if q['top'].get('p50_price') else "다음 고점 자료 없음"))
         doc = dict(ticker=t, name=NAMES[t], asof=asof, price=sig(price), chg_1d=round((price / prev - 1) * 100, 1), lines=lines,
                    quarterly=q, big=b, chart=chart(t, q, b), scorecard=scorecard(t), score=score_of(t), history=_history(t), disclaimer=DISCLAIMER)
         if b:

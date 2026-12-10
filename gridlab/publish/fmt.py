@@ -10,6 +10,21 @@ def sig(x, n=3):
     d = n - int(math.floor(math.log10(abs(x)))) - 1
     return round(x, max(d, 0))
 
+def num(x, n=3):
+    """글귀 속 가격: sig로 반올림하고 화면(app.js fmt)과 같게 적는다. 33.0 → '33', 10875 → '10,900'."""
+    v = sig(x, n) if isinstance(x, (int, float)) else x
+    if v is None: return "–"
+    if isinstance(v, float) and v.is_integer(): v = int(v)
+    return f"{v:,}" if abs(v) >= 10000 else str(v)
+
+def zone(label):
+    """가격대 이름('$24.61 (직전 저점 유지)', '$26.77~$28.26', '$10875 이상')을 다른 가격과 같은 규칙(유효숫자 3자리)으로.
+    2026-12-10: 순위표만 '$24.61'처럼 네 자리라 같은 화면의 '24.6'과 엇갈렸음."""
+    import re
+    if not isinstance(label, str) or "$" not in label: return label
+    out = re.sub(r"\$?(\d[\d,]*(?:\.\d+)?)", lambda m: num(float(m.group(1).replace(",", ""))), label)
+    return "$" + out if label.lstrip().startswith("$") else out
+
 def pct_int(parts):
     """확률 목록(합 1 또는 100)을 정수 %로, 합이 정확히 100이 되게 (최대 나머지 방식)."""
     tot = sum(parts)
