@@ -1,19 +1,40 @@
-01:42:30   backtest reused from cache (weekly refresh)
-01:42:35   start grid_fair 
-01:42:36   grid_fair  -> ok (2s)
-01:42:36   start run_sim SOXL 200000
-01:42:36   start run_sim USD 200000
-01:42:36   start run_sim SOXX 200000
-01:42:36   start run_sim TQQQ 200000
-01:43:29   run_sim USD 200000 -> FAILED (52s)
-01:43:29   start run_sim QLD 200000
-01:43:29   run_sim TQQQ 200000 -> FAILED (53s)
-01:43:29   start run_sim QQQM 200000
-01:43:30   run_sim SOXX 200000 -> FAILED (54s)
-01:43:30   start run_sim VOO 200000
-01:43:30   run_sim SOXL 200000 -> FAILED (54s)
-01:43:30   start run_sim SCHD 200000
-01:44:21   run_sim QLD 200000 -> FAILED (53s)
-01:44:21   run_sim QQQM 200000 -> FAILED (52s)
-01:44:21   run_sim SCHD 200000 -> FAILED (51s)
-01:44:24   run_sim VOO 200000 -> FAILED (54s)
+03:01:09   big_generic EWT -> ok (55s)
+03:01:09   start big_generic SHLD
+03:01:19   big_generic XLE -> ok (58s)
+03:01:19   start big_generic TLT
+03:01:23   big_generic XLV -> ok (56s)
+03:01:23   start big_generic GLDM
+03:01:29   big_generic XLF -> ok (59s)
+03:01:29   start big_generic GDE
+03:02:05   big_generic SHLD -> ok (55s)
+03:02:05   start big_generic RSST
+03:02:19   big_generic TLT -> ok (59s)
+03:02:19   start big_generic DBMF
+03:02:19   big_generic GLDM -> ok (56s)
+03:02:19   big_generic GDE -> ok (51s)
+03:02:43   big_generic RSST -> ok (39s)
+03:02:50   big_generic DBMF -> ok (32s)
+03:02:50   start finalize SOXL USD SOXX TQQQ QLD QQQM VOO SCHD IWM VEA EWJ MCHI INDA VGK EWY EWT XLE XLV XLF SHLD TLT GLDM GDE RSST DBMF
+03:03:44   finalize SOXL USD SOXX TQQQ QLD QQQM VOO SCHD IWM VEA EWJ MCHI INDA VGK EWY EWT XLE XLV XLF SHLD TLT GLDM GDE RSST DBMF -> ok (54s)
+03:03:44   start touch_tables 
+03:03:47   touch_tables  -> ok (3s)
+03:03:47   start sensitivity 
+03:07:08   sensitivity  -> ok (201s)
+03:07:08   start build_report 
+03:07:09   build_report  -> ok (1s)
+03:07:09   start big2 
+03:07:11   big2  -> ok (1s)
+03:07:11   start big3 
+03:07:11   big3  -> ok (1s)
+03:07:11   start components 
+03:07:12   components  -> ok (1s)
+03:07:12   start sent_events 
+03:07:13   sent_events  -> ok (1s)
+03:07:13   start integrate 
+03:07:23   integrate  -> ok (9s)
+03:07:23   start presets 
+03:07:30   presets  -> ok (7s)
+03:07:30   start outlook 
+03:07:52   outlook  -> ok (22s)
+03:07:52   start score 
+03:09:35   score  -> ok (103s)
