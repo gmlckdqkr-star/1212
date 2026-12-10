@@ -193,7 +193,11 @@ def eval_b(o):
     dates = np.sort(o["me"].unique()); mid = dates[len(dates) // 2]; a = o["me"].values < mid
     per = {}
     for t, g in o.groupby("t"):
-        per[t] = dict(n=int(len(g)), S=skill(g["p"].values, g["cur"].values, g["y"].values))
+        gm = g["me"].values < mid
+        per[t] = dict(n=int(len(g)), S=skill(g["p"].values, g["cur"].values, g["y"].values),
+                      S_cur_vs_base=skill(g["cur"].values, g["base"].values, g["y"].values),       # 진단(기준에는 안 씀, 결과 본 뒤 더함)
+                      S_cur_vs_base_halves=[skill(g["cur"].values[gm], g["base"].values[gm], g["y"].values[gm]) if gm.any() else None,
+                                            skill(g["cur"].values[~gm], g["base"].values[~gm], g["y"].values[~gm]) if (~gm).any() else None])
     r = dict(n=int(len(o)), months=int(len(dates)), first=str(dates[0])[:7], last=str(dates[-1])[:7], half_split=str(mid)[:7],
              S=skill(p, c, y), S_halves=[skill(p[a], c[a], y[a]), skill(p[~a], c[~a], y[~a])], brier=brier(p, y), brier_cur=brier(c, y),
              per=per, share_pos=float(np.mean([v["S"] is not None and v["S"] > 0 for v in per.values()])))
