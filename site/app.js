@@ -1253,7 +1253,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.36';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v36)와 같이 올린다 */
+  var APP_VER = '1.38';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v38)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls) {
     if (FOLD_ALL) return details('i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -2294,14 +2294,16 @@
       '<li>' + (has(l.big) ? esc(l.big) : '대단위급 계산 준비 중') + '</li>' +
       '<li>' + (has(l.next_top) ? esc(l.next_top) : '다음 고점 자료 없음') + '</li></ol>' +
       gl('분기급', '대단위급') + '</section>';
-    h += '<div class="seg" role="group" aria-label="파동 단위 선택">' +
-      '<button type="button" data-act="frame" data-v="q" aria-pressed="' + (state.frame === 'q') + '">분기급</button>' +
-      '<button type="button" data-act="frame" data-v="big" aria-pressed="' + (state.frame === 'big') + '">대단위급</button></div>';
     var seenSnap = Object.assign({}, seen);
     tickerCtx = { t: t, info: info, meta: meta, seen: seenSnap };
     var fb = frameBlock(t, info, meta);
     /* 2026-12-09(C): 검증된 가격 위치 점수가 가장 엄하게 검증된 숫자라 맨 위로. 참고만이면 예전처럼 아래에 접어 둔다 */
     if (psc && psc.validated) h += '<section class="card possec" id="pos"><h2>가격 위치 점수 <small class="muted">검증됨</small></h2>' + safe(function () { return posBlock(psc); }) + '</section>';
+    /* 2026-12-10 Hee: 버튼이 바꾸는 칸 바로 위에 둔다(가격 위치 점수가 위로 올라가며 버튼과 내용이 떨어져 있었음) */
+    h += '<div class="seg segframe" role="group" aria-label="파동 단위 선택">' +
+      '<button type="button" data-act="frame" data-v="q" aria-pressed="' + (state.frame === 'q') + '">분기급</button>' +
+      '<button type="button" data-act="frame" data-v="big" aria-pressed="' + (state.frame === 'big') + '">대단위급</button></div>' +
+      '<p class="muted small segnote">누르면 바로 아래 확률·후보·표만 바뀝니다</p>';
     h += '<div id="frametop">' + fb.top + '</div>';
     h += '<section class="card" id="pricesec"><h2>가격 차트</h2>' + safe(function () { return priceChart(t); }, '가격 차트 자료 없음') + '</section>';
     h += '<div id="frame">' + fb.rest + '</div>';
@@ -2326,6 +2328,15 @@
     var topEl = document.getElementById('frametop');
     if (topEl) topEl.innerHTML = fbk.top;
     box.innerHTML = fbk.rest;
+    /* 바뀐 것이 눈에 보이게: 바뀐 칸을 잠깐 밝히고, 화면 밖이면 그쪽으로 옮긴다 */
+    [topEl, box].forEach(function (el) {
+      if (!el) return;
+      el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+    });
+    if (topEl) {
+      var rc = topEl.getBoundingClientRect();
+      if (rc.top < 0 || rc.top > window.innerHeight * 0.7) topEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
     if (fb && !SIMPLE) {
       fb.innerHTML = foldsBlock(tickerCtx.t, tickerCtx.info, tickerCtx.meta);
       fb.querySelectorAll('details').forEach(function (d) { if (open[d.dataset.k]) d.open = true; });
