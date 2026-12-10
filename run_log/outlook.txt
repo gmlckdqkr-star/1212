@@ -1,4 +1,4 @@
-crash now 18.3% | base 14.0% n=264 | mean pred 15.5% | skill 0.024
+crash now 18.2% | base 14.0% n=264 | mean pred 15.5% | skill 0.024
      10~15% n 180 pred 12 real 10
      15~20% n 43 pred 17 real 19
      20~30% n 32 pred 23 real 25
