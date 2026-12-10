@@ -2,13 +2,20 @@
  "asof": "2026-12-09",
  "generated_at": "2026-12-10T06:47:38Z",
  "data_time_note": "2026-12-09(수) 미국 장 마감 기준",
- "warnings": [],
+ "warnings": [
+  {
+   "level": "warn",
+   "check": true,
+   "text": "오늘 새 계산이 발행 전 검사를 통과하지 못해 이전 결과를 보여 줍니다 (1건: EWT 분기급 바닥.newlow_p50_hit: 합격 기준 미달인데 핵심 범위가 붙음 {'hit': 65, 'n': 17, 'fam': 'EWT'})"
+  }
+ ],
  "changes_today": [
   "EWY 분기급 바닥 확률 35% → 58% (가격 147.0 → 151.0)",
   "EWT 분기급 바닥 확률 22% → 36% (가격 86.0 → 87.9)",
   "SOXX 분기급 바닥 확률 31% → 41% (가격 131.0 → 136.0)"
  ],
- "ok": true,
+ "ok": false,
  "preset": "neutral",
- "disclaimer": "수리적 참고 자료이며 투자 조언이 아님"
+ "disclaimer": "수리적 참고 자료이며 투자 조언이 아님",
+ "check_failed_at": "2026-12-10T07:20:45Z"
 }
