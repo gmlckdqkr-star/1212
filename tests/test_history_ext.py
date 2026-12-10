@@ -50,3 +50,15 @@ def test_french_parser_reads_the_named_column_not_its_neighbour():
     assert ff.column(head, rows, "Enrgy") == [("1973-01-02", 0.03), ("1973-01-03", -0.01)]
     assert ff.column(head, rows, "NoDur") == [("1973-01-02", 0.01)]              # 없는 값(-99.99)은 뺀다
     assert ff.column(head, rows, "Durbl+Enrgy", "1973-01-03") == [("1973-01-03", -0.005)]
+
+
+def test_drop_open_bar_also_drops_trailing_empty_rows():
+    import pandas as pd, numpy as np
+    from gridlab.data.fetch import drop_open_bar
+    idx = pd.to_datetime(["2026-12-07", "2026-12-08", "2026-12-09"]).tz_localize("America/New_York")
+    df = pd.DataFrame({"Close": [1.0, 2.0, np.nan]}, index=idx)
+    out = drop_open_bar(df, now=pd.Timestamp("2026-12-09 20:40", tz="America/New_York"))
+    assert list(out["Close"]) == [1.0, 2.0]
+    df2 = pd.DataFrame({"Close": [1.0, 2.0, 3.0]}, index=idx)
+    assert len(drop_open_bar(df2, now=pd.Timestamp("2026-12-09 20:40", tz="America/New_York"))) == 3
+    assert len(drop_open_bar(df2, now=pd.Timestamp("2026-12-09 15:00", tz="America/New_York"))) == 2
