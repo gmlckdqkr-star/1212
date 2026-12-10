@@ -514,71 +514,156 @@
    "per": {
     "EWJ": {
      "n": 491,
-     "S": -0.0111
+     "S": -0.0111,
+     "S_cur_vs_base": -0.0728,
+     "S_cur_vs_base_halves": [
+      -0.0704,
+      -0.0759
+     ]
     },
     "EWT": {
      "n": 203,
-     "S": -0.0822
+     "S": -0.0822,
+     "S_cur_vs_base": -0.1012,
+     "S_cur_vs_base_halves": [
+      null,
+      -0.1012
+     ]
     },
     "EWY": {
      "n": 215,
-     "S": -0.1214
+     "S": -0.1214,
+     "S_cur_vs_base": -0.0223,
+     "S_cur_vs_base_halves": [
+      null,
+      -0.0223
+     ]
     },
     "GLDM": {
      "n": 167,
-     "S": -0.1372
+     "S": -0.1372,
+     "S_cur_vs_base": -0.0368,
+     "S_cur_vs_base_halves": [
+      null,
+      -0.0368
+     ]
     },
     "INDA": {
      "n": 203,
-     "S": -0.0066
+     "S": -0.0066,
+     "S_cur_vs_base": -0.1059,
+     "S_cur_vs_base_halves": [
+      null,
+      -0.1059
+     ]
     },
     "IWM": {
      "n": 323,
-     "S": -0.0833
+     "S": -0.0833,
+     "S_cur_vs_base": -0.128,
+     "S_cur_vs_base_halves": [
+      -0.2395,
+      -0.0792
+     ]
     },
     "MCHI": {
      "n": 251,
-     "S": -0.0303
+     "S": -0.0303,
+     "S_cur_vs_base": -0.0766,
+     "S_cur_vs_base_halves": [
+      0.0,
+      -0.0769
+     ]
     },
     "QQQM": {
      "n": 347,
-     "S": -0.0468
+     "S": -0.0468,
+     "S_cur_vs_base": -0.0718,
+     "S_cur_vs_base_halves": [
+      0.0395,
+      -0.1863
+     ]
     },
     "SCHD": {
      "n": 263,
-     "S": -0.0371
+     "S": -0.0371,
+     "S_cur_vs_base": -0.1926,
+     "S_cur_vs_base_halves": [
+      0.0201,
+      -0.1964
+     ]
     },
     "SOXX": {
      "n": 491,
-     "S": 0.0444
+     "S": 0.0444,
+     "S_cur_vs_base": -0.1138,
+     "S_cur_vs_base_halves": [
+      -0.1946,
+      -0.0192
+     ]
     },
     "TLT": {
      "n": 335,
-     "S": -0.0338
+     "S": -0.0338,
+     "S_cur_vs_base": -0.0517,
+     "S_cur_vs_base_halves": [
+      -0.0459,
+      -0.0528
+     ]
     },
     "VEA": {
      "n": 287,
-     "S": -0.0615
+     "S": -0.0615,
+     "S_cur_vs_base": -0.0989,
+     "S_cur_vs_base_halves": [
+      0.0036,
+      -0.144
+     ]
     },
     "VGK": {
      "n": 287,
-     "S": -0.0853
+     "S": -0.0853,
+     "S_cur_vs_base": -0.1198,
+     "S_cur_vs_base_halves": [
+      0.0053,
+      -0.1737
+     ]
     },
     "VOO": {
      "n": 491,
-     "S": -0.0294
+     "S": -0.0294,
+     "S_cur_vs_base": -0.0182,
+     "S_cur_vs_base_halves": [
+      -0.0315,
+      -0.0026
+     ]
     },
     "XLE": {
      "n": 491,
-     "S": -0.0766
+     "S": -0.0766,
+     "S_cur_vs_base": -0.0576,
+     "S_cur_vs_base_halves": [
+      -0.0584,
+      -0.0571
+     ]
     },
     "XLF": {
      "n": 491,
-     "S": -0.0394
+     "S": -0.0394,
+     "S_cur_vs_base": -0.0566,
+     "S_cur_vs_base_halves": [
+      -0.0902,
+      -0.0279
+     ]
     },
     "XLV": {
      "n": 191,
-     "S": 0.025
+     "S": 0.025,
+     "S_cur_vs_base": -0.0547,
+     "S_cur_vs_base_halves": [
+      null,
+      -0.0547
+     ]
     }
    },
    "share_pos": 0.1176,
@@ -753,5 +838,5 @@
    "n_train": 5854
   }
  },
- "seconds": 37
+ "seconds": 55
 }
