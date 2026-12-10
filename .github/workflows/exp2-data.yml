@@ -1,0 +1,56 @@
+name: exp2-data
+# 임시(외부 검토 2차 실험 자료 묶음). 합치기 전에 지운다.
+on:
+  push:
+    branches: [claude/project-thread-8kceoz]
+    paths: ['tools/exp2/fetch_extra.py', '.github/workflows/exp2-data.yml']
+permissions:
+  contents: write
+concurrency: { group: exp2-data, cancel-in-progress: true }
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11', cache: 'pip' }
+      - run: pip install -q numpy pandas requests yfinance xlrd openpyxl
+      - name: restore last raw data (매일 계산이 남긴 것)
+        uses: actions/cache/restore@v4
+        with: { path: data_raw, key: 'raw-exp2-${{ github.run_id }}', restore-keys: 'raw-' }
+      - name: restore latest backtest
+        uses: actions/cache/restore@v4
+        with:
+          key: 'bt-exp2-${{ github.run_id }}'
+          restore-keys: 'bt-'
+          path: |
+            work/bt_*
+            work/btarr_*
+            work/analog_*
+            work/backtest_*
+            work/calibration.json
+      - name: fetch extra
+        run: python tools/exp2/fetch_extra.py data_raw
+      - name: pack
+        run: |
+          mkdir -p exp2_data
+          python - <<'PY'
+          import yaml, os
+          comp = set(yaml.safe_load(open('config/companies.yaml')) or {})
+          keep = [f for f in os.listdir('data_raw') if not any(f == f"yf_{c}.csv" for c in comp) and not f.startswith('edgar') and not f.startswith('news') and not f.startswith('nasdaq_')]
+          open('/tmp/keep.txt','w').write("\n".join(sorted(keep)))
+          PY
+          tar -C data_raw -cJf exp2_data/raw.tar.xz -T /tmp/keep.txt
+          ls work/ | head -50 || true
+          tar -cJf exp2_data/bt.tar.xz work/bt_*_F_part*.csv work/calibration.json work/backtest_* 2>/dev/null || true
+          ls -la exp2_data; du -sh data_raw
+          split -b 45m exp2_data/raw.tar.xz exp2_data/raw.tar.xz.part_ && rm exp2_data/raw.tar.xz
+          ls -la exp2_data
+      - name: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -f exp2_data
+          git commit -m "exp2 data bundle (임시, 합치기 전에 지움) [skip ci]" || exit 0
+          git pull --rebase -q origin claude/project-thread-8kceoz && git push origin HEAD:claude/project-thread-8kceoz
