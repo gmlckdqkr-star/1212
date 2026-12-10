@@ -1,8 +1,8 @@
-MCHI simulated n=200000 H=2520 in 54.5s
+MCHI simulated n=200000 H=2520 in 72.8s
   P(bottom intraday low already in [45.17]) = 24.2% | P(closing low already in [46.02]) = 19.1% | bottom confirmed within horizon: 100.0%
   P(underlying closing trough already in) = 20.2%
   new-low branch (75.8%): bottom price pct [5,10,25,50,75,90,95] = [15.77 19.9  28.96 37.66 42.31 44.19 44.7 ] ; date pct = ['2026-12-29', '2027-01-13', '2027-03-05', '2027-07-16', '2028-03-15', '2028-11-22', '2029-05-25']
-  bottom price (all paths) pct [5,10,25,50,75,90] = [17.31 22.19 32.43 40.9  45.07 45.17]
+  bottom price (all paths) pct [5,10,25,50,75,90] = [17.31 22.19 32.44 40.9  45.07 45.17]
   bottom confirmation date pct [10,25,50,75,90] = ['2027-03-12', '2027-05-06', '2027-08-30', '2028-04-13', '2029-01-18']
   top: recorded 100.0% (confirmed 100.0%, censored-in-progress 0.0%)
   top price (confirmed) pct [5,10,25,50,75,90,95] = [ 26.6  34.3  49.3  61.5  80.3 114.5 146.9] ; date pct = ['2027-05-06', '2027-06-30', '2027-11-08', '2028-06-23', '2029-05-01', '2030-05-08', '2031-02-03']
