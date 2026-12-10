@@ -8,7 +8,7 @@ UA = {"User-Agent": "python-requests/2.32 gridlab"}
 EXTRA_Y = ["^IXIC", "^DJI", "^GDAXI", "^FTSE", "^HSI", "^FCHI", "^SSMI", "^AXJO", "^GSPTSE", "^AEX", "^IBEX", "^STOXX50E",
            "^MXX", "^BVSP", "^STI", "^NZ50", "^N225", "^KS11", "^TWII", "^BSESN", "^RUT", "^GSPC", "^NDX", "^SOX", "^VIX", "^VXN", "^VIX3M", "^IRX"]
 EXTRA_F = ["VIXCLS", "VXNCLS", "VXVCLS", "FEDFUNDS", "DFF", "BAA10Y", "BAA", "AAA", "GS10", "DFEDTAR", "DFEDTARU", "DFEDTARL", "TB3MS", "DTB3"]
-FF = ["Portfolios_Formed_on_ME_daily_CSV.zip", "Portfolios_Formed_on_D-P_CSV.zip", "49_Industry_Portfolios_daily_CSV.zip"]
+FF = ["Portfolios_Formed_on_ME_daily_CSV.zip", "Portfolios_Formed_on_D-P_Daily_CSV.zip", "Portfolios_Formed_on_D-P_CSV.zip", "49_Industry_Portfolios_daily_CSV.zip"]
 st = {}
 import yfinance as yf
 for t in EXTRA_Y:
