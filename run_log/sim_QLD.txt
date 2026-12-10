@@ -1,18 +1,27 @@
-QLD simulated n=200000 H=2520 in 55.2s
-  P(bottom intraday low already in [62.50]) = 31.8% | P(closing low already in [63.52]) = 33.8% | bottom confirmed within horizon: 100.0%
+QLD simulated n=200000 H=2520 in 46.3s
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/runner/work/1212/1212/gridlab/core/run_sim.py", line 57, in <module>
+    quick_summary(out)
+  File "/home/runner/work/1212/1212/gridlab/core/run_sim.py", line 33, in quick_summary
+    print("  new-low branch (%.1f%%): bottom price pct [5,10,25,50,75,90,95] = %s ; date pct = %s" % (nb.mean()*100, np.round(np.percentile(pr, [5,10,25,50,75,90,95]),2), [str(d(x)) for x in np.percentile(tt, [5,10,25,50,75,90,95])]))
+                                                                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/numpy/lib/_function_base_impl.py", line 4246, in percentile
+    return _quantile_unchecked(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/numpy/lib/_function_base_impl.py", line 4510, in _quantile_unchecked
+    return _ureduce(a,
+           ^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/numpy/lib/_function_base_impl.py", line 3880, in _ureduce
+    r = func(a, **kwargs)
+        ^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/numpy/lib/_function_base_impl.py", line 4669, in _quantile_ureduce_func
+    result = _quantile(arr,
+             ^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/numpy/lib/_function_base_impl.py", line 4793, in _quantile
+    slices_having_nans = np.isnan(arr[-1, ...])
+                                  ~~~^^^^^^^^^
+IndexError: index -1 is out of bounds for axis 0 with size 0
+  P(bottom intraday low already in [62.50]) = 100.0% | P(closing low already in [63.52]) = 100.0% | bottom confirmed within horizon: 100.0%
   P(underlying closing trough already in) = 38.6%
-  new-low branch (68.2%): bottom price pct [5,10,25,50,75,90,95] = [ 9.24 14.25 27.74 44.12 54.76 59.66 61.12] ; date pct = ['2026-12-16', '2026-12-23', '2027-01-19', '2027-03-24', '2027-10-22', '2028-09-08', '2029-02-23']
-  bottom price (all paths) pct [5,10,25,50,75,90] = [11.64 18.59 36.37 54.17 62.5  62.5 ]
-  bottom confirmation date pct [10,25,50,75,90] = ['2027-01-21', '2027-02-22', '2027-05-06', '2027-11-09', '2028-11-14']
-  top: recorded 100.0% (confirmed 98.2%, censored-in-progress 1.8%)
-  top price (confirmed) pct [5,10,25,50,75,90,95] = [ 28.7  46.6  87.9 124.9 229.4 501.8 881.9] ; date pct = ['2027-02-24', '2027-04-02', '2027-08-04', '2028-07-24', '2030-02-15', '2032-01-14', '2033-05-02']
-  top/bottom multiple pct [5,25,50,75,95] = [ 1.6   1.89  2.59  4.65 17.24]
-  underlying at bottom (rel. now) pct [5,25,50,75,95] = [-54.6 -24.5 -10.2  -6.4  -6.4] ; U top/bottom gain pct = [ 27.  40.  70. 142. 430.]
-  horizon   63 d: close pct[5,25,50,75,95]=[ 39.6  59.2  73.3  88.5 113.9] | min pct[5,25,50,75]=[33.  49.4 58.8 65.6] | max pct[25,50,75,95]=[ 77.6  85.7  97.6 121.4] | P(close>P0)=54%
-  horizon  126 d: close pct[5,25,50,75,95]=[ 30.6  54.1  74.1  97.5 141.6] | min pct[5,25,50,75]=[24.6 43.  54.8 63.8] | max pct[25,50,75,95]=[ 79.7  91.8 111.3 154.3] | P(close>P0)=54%
-  horizon  252 d: close pct[5,25,50,75,95]=[ 20.3  47.2  76.8 114.9 198.4] | min pct[5,25,50,75]=[16.  35.1 50.2 61.8] | max pct[25,50,75,95]=[ 82.7 101.7 135.6 221.4] | P(close>P0)=55%
-  horizon  504 d: close pct[5,25,50,75,95]=[ 12.6  42.7  84.4 148.1 319. ] | min pct[5,25,50,75]=[ 9.  27.3 45.7 59.9] | max pct[25,50,75,95]=[ 87.1 119.5 184.  371.4] | P(close>P0)=57%
-  horizon  756 d: close pct[5,25,50,75,95]=[ 11.3  42.5  92.2 180.4 439. ] | min pct[5,25,50,75]=[ 6.9 23.9 43.  58.7] | max pct[25,50,75,95]=[ 91.3 137.8 234.1 526.9] | P(close>P0)=59%
-  horizon 1260 d: close pct[5,25,50,75,95]=[  9.2  43.8 111.  260.  817.8] | min pct[5,25,50,75]=[ 4.8 19.7 39.2 57. ] | max pct[25,50,75,95]=[101.3 180.2 356.7 999.8] | P(close>P0)=63%
-  horizon 2520 d: close pct[5,25,50,75,95]=[   5.4   47.6  179.5  630.8 3596.1] | min pct[5,25,50,75]=[ 2.3 14.2 33.7 54.5] | max pct[25,50,75,95]=[ 137.   332.7  927.6 4551.8] | P(close>P0)=68%
-  vol path median (ann %%) at t= [(1, 32), (20, 28), (60, 25), (125, 22), (250, 19), (500, 18), (1000, 18), (2500, 18)]

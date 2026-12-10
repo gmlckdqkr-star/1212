@@ -1,40 +1,19 @@
-18:14:00   big_generic XLF -> ok (51s)
-18:14:00   start big_generic RSST
-18:14:34   big_generic TLT -> ok (51s)
-18:14:34   start big_generic DBMF
-18:14:38   big_generic GLDM -> ok (53s)
-18:14:43   big_generic RSST -> ok (43s)
-18:14:43   big_generic GDE -> ok (44s)
-18:15:04   big_generic DBMF -> ok (29s)
-18:15:04   start analog2 SEMI
-18:15:04   start analog2 NDX
-18:15:04   analog2 SEMI -> ok (1s)
-18:15:04   analog2 NDX -> ok (1s)
-18:15:04   start bt_analysis SEMI NDX SPX
-18:15:05   bt_analysis SEMI NDX SPX -> ok (1s)
-18:15:05   start bt_summary_final 
-18:15:07   bt_summary_final  -> ok (1s)
-18:15:07   start finalize SOXL USD SOXX TQQQ QLD QQQM VOO SCHD IWM VEA EWJ MCHI INDA VGK EWY EWT XLE XLV XLF SHLD TLT GLDM GDE RSST DBMF
-18:15:32   finalize SOXL USD SOXX TQQQ QLD QQQM VOO SCHD IWM VEA EWJ MCHI INDA VGK EWY EWT XLE XLV XLF SHLD TLT GLDM GDE RSST DBMF -> ok (24s)
-18:15:32   start touch_tables 
-18:15:34   touch_tables  -> ok (3s)
-18:15:34   start sensitivity 
-18:18:27   sensitivity  -> ok (173s)
-18:18:27   start build_report 
-18:18:28   build_report  -> ok (1s)
-18:18:28   start big2 
-18:18:30   big2  -> ok (1s)
-18:18:30   start big3 
-18:18:30   big3  -> ok (1s)
-18:18:30   start components 
-18:18:31   components  -> ok (1s)
-18:18:31   start sent_events 
-18:18:32   sent_events  -> ok (1s)
-18:18:32   start integrate 
-18:18:38   integrate  -> ok (6s)
-18:18:38   start presets 
-18:18:44   presets  -> ok (6s)
-18:18:44   start outlook 
-18:24:45   outlook  -> ok (361s)
-18:24:45   start score 
-18:24:50   score  -> ok (6s)
+01:42:30   backtest reused from cache (weekly refresh)
+01:42:35   start grid_fair 
+01:42:36   grid_fair  -> ok (2s)
+01:42:36   start run_sim SOXL 200000
+01:42:36   start run_sim USD 200000
+01:42:36   start run_sim SOXX 200000
+01:42:36   start run_sim TQQQ 200000
+01:43:29   run_sim USD 200000 -> FAILED (52s)
+01:43:29   start run_sim QLD 200000
+01:43:29   run_sim TQQQ 200000 -> FAILED (53s)
+01:43:29   start run_sim QQQM 200000
+01:43:30   run_sim SOXX 200000 -> FAILED (54s)
+01:43:30   start run_sim VOO 200000
+01:43:30   run_sim SOXL 200000 -> FAILED (54s)
+01:43:30   start run_sim SCHD 200000
+01:44:21   run_sim QLD 200000 -> FAILED (53s)
+01:44:21   run_sim QQQM 200000 -> FAILED (52s)
+01:44:21   run_sim SCHD 200000 -> FAILED (51s)
+01:44:24   run_sim VOO 200000 -> FAILED (54s)

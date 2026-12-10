@@ -176,7 +176,7 @@
     ['경제 지표', [
       ['경기 국면', '성장과 물가가 빨라지는지 느려지는지로 나눈 네 가지 상태입니다(예: 성장 가속·물가 가속).'],
       ['삼의 법칙', '실업률 3개월 평균이 지난 12개월 최저보다 0.5%p 이상 오르면 경기침체가 시작됐다고 보는 신호입니다.'],
-      ['침체 확률(프로빗 모형)', '금리차·회사채 스프레드·실업률 변화·금융여건으로 12개월 안에 경기침체일 확률을 추정한 값입니다.'],
+      ['침체 확률(금리차·신용·실업 모형)', '금리차·회사채 스프레드·실업률 변화·금융여건으로 12개월 안에 경기침체일 확률을 추정한 값입니다.'],
       ['10년-3개월 금리차', '10년 국채 금리에서 3개월 국채 금리를 뺀 값입니다. 마이너스(장단기 역전)가 되면 과거에 침체가 뒤따른 경우가 많았습니다.'],
       ['세계 위험 신호', '유가·곡물값 급등, 금리차 역전처럼 시장을 흔들었던 일이 숫자로 드러났는지 보는 켜짐/꺼짐 신호입니다. 과거에 켜졌을 때 1년 안에 S&P500이 20% 이상 떨어진 비율을 평소와 견줍니다. 미리 정한 기준을 통과한 것만 위에 보입니다.'],
       ['역전 뒤 풀림', '장단기 금리차가 마이너스(역전)였다가 다시 플러스로 돌아온 상태입니다. 흔히 이때가 더 위험하다고 합니다. 이 앱의 검증 결과는 경제 탭 ‘세계 위험 신호’에 있습니다.'],
@@ -206,7 +206,7 @@
       ['과거 적중률', '가격 위치 점수가 낮았던 달(1~3)과 높았던 달(8~10)을 하나씩 짝지었을 때, 낮았던 달 쪽이 1년 뒤 수익이 더 좋았던 비율입니다. 50%면 동전 던지기와 같고, 높을수록 점수가 과거에 잘 맞았습니다.'],
       ['우연일 가능성', '아무 뜻 없이 움직이는 가짜 가격에서도 그만한 차이가 나오는 비율입니다. 가격 위치 점수는 이 값이 10% 아래여야 검증됨으로 표시합니다.'],
       ['상장 전 자료 잇기', 'ETF가 생기기 전 기간을 그 나라 지수(달러로 환산)나 먼저 나온 비슷한 ETF의 실제 수익률로 이어 붙인 것입니다. 모형으로 만든 값은 쓰지 않습니다.'],
-      ['가정 프리셋', '대단위급 숫자를 계산할 때 넣는 가정 묶음입니다. 고르면 이 기기에만 저장됩니다.']
+      ['대단위급 가정', '대단위급 숫자를 계산할 때 넣는 앞날 가정 묶음입니다. 정보 탭 설정에서 고르고, 이 기기에만 저장됩니다.']
     ]]
   ];
   function glossaryBlock() {
@@ -237,7 +237,7 @@
      심플은 화면마다 가장 중요한 다섯 가지만 그린다. 선택은 이 기기에 저장한다. */
   var LS_MODE = 'gv_mode';
   var SIMPLE = lsGet(LS_MODE) === 'simple';
-  var SIMPLE_HIDE = { '어제와 달라진 점': 1, '그 밖의 지표': 1, '과거 같은 국면에서는': 1 };
+  var SIMPLE_HIDE = { '어제와 달라진 점': 1, '경제·그 밖의 지표': 1, '과거 같은 국면에서는': 1 };
 
   /* ---------------- 앱처럼 쓰기 안내 ----------------
      링크를 다른 앱(카카오톡 등) 안에서 열면 홈 화면에 추가할 수 없다. 그 상황을 알아채 어디서 열어야 하는지 알려 준다. */
@@ -423,18 +423,25 @@
       '<p class="muted small">대문자·소문자와 줄표(-)는 상관없습니다. 아이폰은 홈 화면에 추가한 앱에서 처음 한 번 코드를 다시 묻습니다.</p></section>' +
       '<footer class="foot"><p>' + DISCLAIMER + '</p></footer>';
   }
-  function settingsBlock(al) {
+  /* 설정 한 칸(2026-12-10 단순화): 화면 보기 · 시장 알림 · 대단위급 가정 · 초대 코드 · 앱처럼 쓰기를 한곳에 */
+  function settingsBlock(al, info, meta) {
     var code = passInfo
       ? (has(passInfo.n) ? fmt(passInfo.n) + '번 코드' : '확인됨') + ' · ' + (has(passInfo.exp) ? esc(passInfo.exp) + '까지' : '기간 없음')
       : '잠금 없음';
-    return section('설정', '<p class="setlab">화면 보기</p>' +
+    var sel = currentPreset(info, meta);
+    var body = '<p class="setlab">화면 보기</p>' +
       '<div class="seg" role="group" aria-label="화면 보기">' +
       '<button type="button" data-act="mode" data-v="simple" aria-pressed="' + SIMPLE + '">심플</button>' +
       '<button type="button" data-act="mode" data-v="detail" aria-pressed="' + !SIMPLE + '">자세히</button></div>' +
-      '<p class="muted small">심플은 한 화면에 오늘의 한 줄 결론과 핵심 다섯 가지만 보여 줍니다. 줄을 누르면 자세히 보기로 넘어갑니다. 위쪽 단추로도 바꿀 수 있고, 선택은 이 기기에 저장됩니다.</p>' +
-      kv([['초대 코드', code]])) +
-      section('시장 알림', alertSettings(al)) +
-      section('앱처럼 쓰기', STANDALONE ? '<p class="muted">' + (IN_APK ? '지금 설치한 앱으로 열려 있습니다.' : '지금 홈 화면 앱으로 열려 있습니다.') + '</p>' : '<div class="hintbody">' + installSteps() + '</div>');
+      '<p class="muted small">심플은 한 화면에 오늘의 결론과 핵심 다섯 가지만 보여 줍니다. 맨 위 단추로도 바꿀 수 있습니다.</p>' +
+      '<p class="setlab" id="set-alert">시장 알림</p>' + alertSettings(al) +
+      '<p class="setlab" id="set-preset">대단위급 가정</p>' +
+      '<div class="seg wrap" role="group" aria-label="대단위급 가정">' + presetList(info).map(function (p) {
+        return '<button type="button" data-act="preset" data-v="' + esc(p.id) + '" aria-pressed="' + (p.id === sel) + '">' + esc(p.name || p.id) + '</button>';
+      }).join('') + '</div><p class="muted small">종목 화면의 대단위급 숫자에 쓰는 앞날 가정입니다(SOXL처럼 가정을 쓰는 종목만). 그 가정의 계산값이 없으면 기본값을 보여 줍니다.</p>' +
+      kv([['초대 코드', code]]) +
+      subFold('install', '앱처럼 쓰기 (홈 화면에 추가·갤럭시 앱)', STANDALONE ? '<p class="muted">' + (IN_APK ? '지금 설치한 앱으로 열려 있습니다.' : '지금 홈 화면 앱으로 열려 있습니다.') + '</p>' : '<div class="hintbody">' + installSteps() + '</div>');
+    return section('설정', body, '', 'set');
   }
 
   function presetList(info) {
@@ -1253,11 +1260,11 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.38';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v38)와 같이 올린다 */
+  var APP_VER = '1.40';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v40)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
-  function section(title, body, extraCls) {
-    if (FOLD_ALL) return details('i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
-    return '<section class="card ' + (extraCls || '') + (SIMPLE_HIDE[title] ? ' x-detail' : '') + '"><h2>' + title + '</h2>' + body + '</section>';
+  function section(title, body, extraCls, id) {
+    if (FOLD_ALL) return details(id || 'i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
+    return '<section class="card ' + (extraCls || '') + (SIMPLE_HIDE[title] ? ' x-detail' : '') + '"' + (id ? ' id="' + esc(id) + '"' : '') + '><h2>' + title + '</h2>' + body + '</section>';
   }
   /* 카드 안의 작은 접힘(자세한 숫자·근거). 큰 칸 제목처럼 보이지 않게 작고 흐린 글씨 */
   function subFold(key, title, body) {
@@ -1275,6 +1282,12 @@
   function alertOn() { return lsGet(LS_ALERT) !== 'off'; }
   function alertSeen() { try { return JSON.parse(lsGet(LS_ALERT_SEEN) || '[]') || []; } catch (e) { return []; } }
   function alertId(a) { return a.key + '@' + a.since; }
+  /* 알림을 누르면 그 종목 화면의 해당 칸으로: 바닥·고점 징후는 확률 칸, 싼·비싼 구간은 가격 위치 칸 */
+  var ALERT_SPOT = { bot: 'both', top: 'both', cheap: 'pos', dear: 'pos' };
+  function alertHref(a) {
+    var h = String(a.href || '#/');
+    return /^#\/t\/[^@]+$/.test(h) && ALERT_SPOT[a.kind] ? h + '@' + ALERT_SPOT[a.kind] : h;
+  }
   function alertBlock(al) {
     if (!alertOn() || !isObj(al)) return '';
     var seen = alertSeen();
@@ -1298,25 +1311,27 @@
       var title = many ? (names[a.kind] || a.title) + ': ' + g.map(function (x) { return String(x.key).split(':')[1]; }).join(' · ') : a.title;
       var text = g.map(function (x) { return '<span class="alertx">' + esc(x.text) + '</span>'; }).join('');
       /* 제목만 보이고 긴 설명은 접는다(화면 맨 위를 덮지 않게, 2026-12-08 중요도 정리) */
-      return '<div class="alertc ' + (ALERT_CLS[a.kind] || 'hot') + '"><button type="button" class="alertgo" data-act="godetail" data-v="' + esc(a.href || '#/') + '">' +
+      return '<div class="alertc ' + (ALERT_CLS[a.kind] || 'hot') + '"><button type="button" class="alertgo" data-act="godetail" data-v="' + esc(alertHref(a)) + '">' +
         '<span class="alertt">' + (ALERT_ICON[a.kind] || '⚠') + ' ' + esc(title) + '</span></button>' +
-        '<details class="alertmore"><summary>내용 보기</summary>' + text + '</details>' +
-        '<span class="alerts2 muted small">' + esc(a.since) + '부터 · 수리적 참고 자료이며 투자 조언이 아님</span>' +
+        /* 날짜·안내 줄도 '내용 보기' 안으로(알림 카드 높이를 절반쯤으로, 2026-12-10 단순화) */
+        '<details class="alertmore"><summary>내용 보기 · ' + esc(String(a.since).slice(5).replace('-', '/')) + '부터</summary>' + text +
+        '<span class="alerts2 muted small">' + esc(a.since) + '부터 · 수리적 참고 자료이며 투자 조언이 아님</span></details>' +
         '<button type="button" class="alertclose" data-act="alertclose" data-v="' + esc(g.map(alertId).join('|')) + '" aria-label="이 알림 닫기">닫기 ✕</button></div>';
-    }).join('') + '<p class="alertfoot"><button type="button" class="linkbtn" data-act="alert" data-v="off">시장 알림 끄기</button> <span class="muted small">· 정보 탭 설정에서 다시 켤 수 있습니다</span></p></section>';
+    }).join('') + '<p class="alertfoot"><button type="button" class="linkbtn" data-act="alert" data-v="off">시장 알림 끄기</button> <span class="muted small">· <a href="#/info@set">설정</a>에서 다시 켤 수 있습니다</span></p></section>';
   }
   function alertSettings(al) {
     var on = alertOn();
     var h = '<div class="seg" role="group" aria-label="시장 알림">' +
       '<button type="button" data-act="alert" data-v="on" aria-pressed="' + on + '">켜기</button>' +
       '<button type="button" data-act="alert" data-v="off" aria-pressed="' + !on + '">끄기</button></div>' +
-      '<p class="muted small">켜 두면 아래 조건이 새로 생길 때 홈 맨 위에 크게 띄웁니다. 같은 알림은 한 번만 뜨고, 닫으면 이 기기에서는 다시 뜨지 않습니다. 조건이 확실히 풀렸다가 다시 생기면 그때 한 번 더 뜹니다. 자료는 평일 아침(미국 장 마감 뒤)에만 새로 계산되므로 장중 실시간 알림은 아닙니다.</p>';
+      '<p class="muted small">켜 두면 새 알림이 생길 때 홈 맨 위에 한 번 띄웁니다. 닫으면 이 기기에서는 다시 뜨지 않습니다. 평일 아침(미국 장 마감 뒤)에 계산하므로 장중 실시간 알림은 아닙니다.</p>';
     var rules = arr(al && al.rules).filter(isObj);
-    if (rules.length) h += '<ul class="plain small">' + rules.map(function (r) { return '<li><b>' + esc(r.name) + '</b>: ' + esc(r.text) + '</li>'; }).join('') + '</ul>';
     var log = arr(al && al.log).filter(isObj).slice(0, 10);
-    h += '<p class="setlab">최근 알림</p>' + (log.length ? '<ul class="plain small">' + log.map(function (a) { return '<li>' + esc(a.since) + ' · ' + esc(a.title) + '</li>'; }).join('') + '</ul>' : '<p class="muted small">아직 없습니다.</p>');
+    var more = (rules.length ? '<ul class="plain small">' + rules.map(function (r) { return '<li><b>' + esc(r.name) + '</b>: ' + esc(r.text) + '</li>'; }).join('') + '</ul>' : '') +
+      '<p class="setlab">최근 알림</p>' + (log.length ? '<ul class="plain small">' + log.map(function (a) { return '<li>' + esc(a.since) + ' · ' + esc(a.title) + '</li>'; }).join('') + '</ul>' : '<p class="muted small">아직 없습니다.</p>');
+    h += subFold('alertrules', '알림 조건과 최근 알림', more);
     if (seenCount()) h += '<p><button type="button" class="linkbtn" data-act="alertreset">닫은 알림 다시 보기</button></p>';
-    h += '<p class="setlab">휴대폰 알림 (앱을 닫아 둬도 받기)</p>';
+    h += '<p class="setlab small">휴대폰 알림 (앱을 닫아 둬도 받기)</p>';
     if (NATIVE) {
       var perm = 'granted';
       try { perm = window.GridApp.notifyPermission(); } catch (e) { /* 예전 앱 */ }
@@ -1494,7 +1509,7 @@
     };
     var row = function (t) {
       var p = qProb(t), w = Math.max(0, Math.min(100, p.v));
-      return '<li' + (t.check === '좋음' ? '' : ' class="refonly"') + '><a href="#/t/' + encodeURIComponent(t.ticker) + '">' +
+      return '<li' + (t.check === '좋음' ? '' : ' class="refonly"') + '><a href="#/t/' + encodeURIComponent(t.ticker) + '@both">' +
         '<span class="fnm"><b>' + esc(t.ticker) + '</b> <span class="muted">' + esc(t.name || '') + '</span>' + (t.check === '좋음' ? '' : '<small class="fref">' + (t.check === '빌림' ? '빌린 검증' : t.check === '미통과' ? '검증 미통과' : '검증 없음') + '</small>') + '</span>' +
         '<span class="fbar ' + p.kind + '"><i style="width:' + w + '%"></i></span>' +
         '<b class="fpc">' + fmt(p.v) + '%</b></a></li>';
@@ -1503,7 +1518,7 @@
     /* 2026-12-09(C): 가장 엄하게 검증된 가격 위치 점수(가짜 가격 시험 통과)의 낮은·높은 쪽을 먼저 */
     var all = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker) && t.score_ok && typeof t.score === 'number'; });
     var posRow = function (t) {
-      return '<li><a href="#/t/' + encodeURIComponent(t.ticker) + '"><span class="fnm"><b>' + esc(t.ticker) + '</b> <span class="muted">' + esc(t.name || '') + '</span></span><b class="fpc">' + fmt(t.score) + '/10</b></a></li>';
+      return '<li><a href="#/t/' + encodeURIComponent(t.ticker) + '@pos"><span class="fnm"><b>' + esc(t.ticker) + '</b> <span class="muted">' + esc(t.name || '') + '</span></span><b class="fpc">' + fmt(t.score) + '/10</b></a></li>';
     };
     var lowP = all.filter(function (t) { return t.score <= 3; }).sort(function (a, b) { return a.score - b.score; });
     var highP = all.filter(function (t) { return t.score >= 8; }).sort(function (a, b) { return b.score - a.score; });
@@ -1563,7 +1578,7 @@
     var items = outItems(o);
     if (!items.length) return '';
     return '<section class="card lead-sec outlook"><h2>시장 전망</h2><div class="ogrid">' + items.map(outCard).join('') + '</div>' +
-      '<p class="muted small tapnote">큰 숫자는 모형 확률, ‘평소’는 과거 아무 날이나 골랐을 때의 빈도입니다. 맨 아래 ‘예측 검증’ 딱지는 위험이 크고 작음이 아니라, 이 확률이 과거에 얼마나 잘 맞았는지를 뜻합니다.</p></section>';
+      '<p class="muted small tapnote">‘평소’는 과거 아무 때나 골랐을 때의 빈도입니다. ‘예측 검증’ 딱지는 위험의 크기가 아니라 이 확률이 과거에 얼마나 맞았는지입니다.</p></section>';
   }
 
   /* ---------------- 종목 묶음 (분야별 목차) ---------------- */
@@ -1628,9 +1643,9 @@
     var list = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker) && qProb(t); });
     var pick = function (k) { return list.filter(function (t) { return qProb(t).kind === k; }).sort(function (a, b) { return qProb(b).v - qProb(a).v; })[0]; };
     var best = pick('bot') || pick('top');
-    h += '<button type="button" class="onerow" data-act="godetail" data-v="' + (best ? '#/t/' + encodeURIComponent(best.ticker) : '#/') + '"><i class="onedot none" aria-hidden="true"></i><span class="onelab">종목</span>' +
+    h += '<button type="button" class="onerow" data-act="godetail" data-v="' + (best ? '#/t/' + encodeURIComponent(best.ticker) + '@both' : '#/') + '"><i class="onedot none" aria-hidden="true"></i><span class="onelab">종목</span>' +
       '<span class="onenm">' + (best ? esc(best.ticker) + ' ' + qProb(best).word + ' 확률' : '종목 보기') + '</span><b class="oneword">' + (best ? fmt(qProb(best).v) + '%' : '›') + '</b></button>';
-    if (grOn.length) h += '<button type="button" class="onerow" data-act="godetail" data-v="#/econ"><i class="onedot bad" aria-hidden="true"></i><span class="onelab">위험</span><span class="onenm">' + esc(grOn.map(function (it) { return it.name; }).join(', ')) + ' 켜짐</span><b class="oneword">›</b></button>';
+    if (grOn.length) h += '<button type="button" class="onerow" data-act="godetail" data-v="#/econ@gr"><i class="onedot bad" aria-hidden="true"></i><span class="onelab">위험</span><span class="onenm">' + esc(grOn.map(function (it) { return it.name; }).join(', ')) + ' 켜짐</span><b class="oneword">›</b></button>';
     var nd = isObj(news) ? arr(news.days).filter(isObj)[0] : null;
     if (nd && nd.big) h += '<button type="button" class="onerow" data-act="godetail" data-v="#/news"><i class="onedot bad" aria-hidden="true"></i><span class="onelab">뉴스</span><span class="onenm">' + esc(String(nd.date || '').slice(5)) + ' 시장이 크게 움직임</span><b class="oneword">›</b></button>';
     h += '</section><p class="onehint muted small">줄을 누르면 자세히 보기로 넘어갑니다.</p>';
@@ -1674,13 +1689,18 @@
     var fb = focusBlock(tk, market);
     var grOn = grOnNow(isObj(econ) && econ.global_risk);          /* 검증 통과한 세계 위험 신호가 켜져 있을 때만 한 줄 */
     if (grOn.length) fb = (fb || '') + '<p class="fext"><span class="muted">세계 위험 신호 켜짐</span> ' + grOn.map(function (it) {
-      return '<a href="#/econ">' + esc(it.name || it.id) + '</a>' + (has(it.rate_on) && has(it.base) ? ' <span class="muted small">과거 1년 안 급락 ' + fmt(it.rate_on) + '% (평소 ' + fmt(it.base) + '%)</span>' : '');
+      return '<a href="#/econ@gr">' + esc(it.name || it.id) + '</a>' + (has(it.rate_on) && has(it.base) ? ' <span class="muted small">과거 1년 안 급락 ' + fmt(it.rate_on) + '% (평소 ' + fmt(it.base) + '%)</span>' : '');
     }).join('<span class="sep">·</span>') + '</p>';
     if (fb) h += '<section class="card lead-sec focus"><h2>지금 눈여겨볼 것</h2>' + fb + '</section>';
 
     /* 2. 어제와 달라진 점 — 있을 때만 위에, 없으면 맨 아래 한 줄 */
     var chgList = arr(meta && meta.changes_today).filter(has);
-    if (chgList.length) h += section('어제와 달라진 점', '<ul class="plain">' + chgList.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>');
+    if (chgList.length) h += section('어제와 달라진 점', '<ul class="plain chglist">' + chgList.map(function (x) {
+      /* 'EWY 분기급 바닥 확률 …'처럼 종목으로 시작하면 그 종목의 확률 칸으로 바로 간다 */
+      var m = /^([A-Z][A-Z0-9.\-]{1,6})\s/.exec(String(x)), tks = arr(tk && tk.tickers);
+      var known = m && tks.some(function (t) { return isObj(t) && t.ticker === m[1]; });
+      return '<li>' + (known ? '<a href="#/t/' + encodeURIComponent(m[1]) + '@both">' + esc(x) + ' ›</a>' : esc(x)) + '</li>';
+    }).join('') + '</ul>');
 
     /* 3. 종목 (분야별 목차) */
     h += '<section class="card lead-sec"><h2>종목</h2>' + safe(function () {
@@ -1703,14 +1723,10 @@
       return '<div class="mgrid">' + (SIMPLE ? simpleCards(sp.core.concat(sp.rest)).slice(0, 4) : sp.core).map(marketMini).join('') + '</div><p class="muted small tapnote">막대는 오른쪽일수록 시장에 우호적(초록), 왼쪽일수록 부담(주황)입니다. ‘통념’은 과거 자료로 확인되지 않았다는 표시입니다.</p>';
     }) + '</section>';
 
-    /* 4. 그 밖의 것 */
-    h += section('미국 경제 한 줄', safe(function () {
-      if (!econ || !has(econ.headline)) return null;
-      return '<p class="headline">' + esc(econ.headline) + '</p><a class="more" href="#/econ">경제 자세히 보기 ›</a>';
-    }), 'quiet');
-    if (sp.rest.length) {
-      h += section('그 밖의 지표', '<div class="mrows">' + sp.rest.map(marketRow).join('') + '</div><a class="more" href="#/market">지표 모두 보기 ›</a>', 'quiet');
-    }
+    /* 6. 그 밖의 것: 경제 한 줄과 나머지 지표를 한 칸에(2026-12-10 단순화) */
+    var ecoLine = econ && has(econ.headline) ? '<p class="headline">' + esc(econ.headline) + '</p><a class="more" href="#/econ">경제 자세히 보기 ›</a>' : '';
+    var restRows = sp.rest.length ? '<div class="mrows">' + sp.rest.map(marketRow).join('') + '</div><a class="more" href="#/market@rest">그 밖의 지표 모두 보기 ›</a>' : '';
+    if (ecoLine || restRows) h += section('경제·그 밖의 지표', ecoLine + (ecoLine && restRows ? '<hr class="thin">' : '') + restRows, 'quiet');
     if (meta && !chgList.length) h += '<p class="muted small nochg">어제와 달라진 점: 눈에 띄는 변화 없음</p>';
     h += simpleNote();
     h += footer(meta);
@@ -1947,18 +1963,20 @@
         (v.hit < 50 ? '. 50%보다 낮으니 과거에는 오히려 반대였습니다.' : '.') + '</span></p>';
     }
     h += posScale(sc.score);
+    if (has(sc.text)) h += '<p class="sctext">' + esc(sc.text) + '</p>';
+    if (SIMPLE) return h;
+    /* 2026-12-10 단순화: 점수·적중률·한 줄 풀이만 펼쳐 두고, 계산 근거·점수대별 표·점수 흐름은 한 번 눌러 보게 접는다 */
+    var mh = '';
     var pt = isObj(sc.parts) ? sc.parts : {};
-    h += '<ul class="facts pparts">' +
+    mh += '<ul class="facts pparts">' +
       /* 이 점수의 '적정가'는 기초지수의 추세(여러 평균의 가운데)라서, 위 '적정가와 괴리율' 칸(그 종목 가격, 8가지 방법)과 숫자가 다르다(2026-12-09 점검) */
       '<li>기초지수 추세 대비 <b>' + (typeof pt.gap_pct === 'number' ? sgnM(pt.gap_pct) + '%' : '–') + '</b>' + rankWord(pt.gap_rank) + '</li>' +
       '<li>3년 고점 대비 <b>' + (typeof pt.dd_pct === 'number' ? sgnM(pt.dd_pct) + '%' : '–') + '</b>' + rankWord(pt.dd_rank) + '</li>' +
       (typeof sc.pct === 'number' ? '<li>두 가지를 합쳐 다시 비교한 위치 <b>' + (sc.pct <= 50 ? '하위 ' + fmt(sc.pct) : '상위 ' + fmt(100 - sc.pct)) + '%</b> <span class="muted">→ ' + fmt(sc.score) + '점</span></li>' : '') + '</ul>';
-    if (has(sc.text)) h += '<p class="sctext">' + esc(sc.text) + '</p>';
-    if (SIMPLE) return h;
     var groups = v ? arr(v.groups).filter(isObj) : [];
     if (groups.length) {
       var pc = function (x) { return typeof x === 'number' ? sgnM(Math.abs(x) >= 100 ? Math.round(x) : x) + '%' : '–'; };
-      h += '<h4>점수대별로 실제 그 뒤에는</h4>' + table([
+      mh += '<h4>점수대별로 실제 그 뒤에는</h4>' + table([
         { k: 'label', h: '점수대', f: function (x) { return has(x) ? esc(x) : '–'; } },
         { k: 'n', h: '횟수<small>(월)</small>', cls: 'num' },
         { k: 'mean1', h: '1년 뒤 평균', cls: 'num', f: pc },
@@ -1972,10 +1990,10 @@
       if (has(v.n)) cap.push(fmt(v.n) + '개월');
       if (typeof v.p === 'number' && has(v.diff_low_high)) cap.push('낮은 점수와 높은 점수의 차이 ' + sgn(v.diff_low_high) + '%p, 우연일 가능성 ' + (v.p < 0.01 ? '1% 미만' : fmt(Math.round(v.p * 100)) + '%'));
       cap.push('색칠한 줄이 지금 점수대');
-      h += '<p class="muted small">' + cap.join(' · ') + '</p>';
-      if (sc.synthetic) h += '<p class="muted small">ⓘ 레버리지 ETF는 기초지수로 만든 비슷한 가격 흐름으로 검증했습니다.</p>';
+      mh += '<p class="muted small">' + cap.join(' · ') + '</p>';
+      if (sc.synthetic) mh += '<p class="muted small">ⓘ 레버리지 ETF는 기초지수로 만든 비슷한 가격 흐름으로 검증했습니다.</p>';
       /* 가격 위치 점수에만 쓰는 더 옛 구간(docs/history_ext_plan.md). 바닥 확률·적정가·차트는 원래 자료 그대로 */
-      if (isObj(sc.long) && sc.long.used && has(sc.long.until)) h += '<p class="muted small">ⓘ ' + esc(String(sc.long.until).slice(0, 4)) + '년 전은 ' + esc(sc.long.name || '') +
+      if (isObj(sc.long) && sc.long.used && has(sc.long.until)) mh += '<p class="muted small">ⓘ ' + esc(String(sc.long.until).slice(0, 4)) + '년 전은 ' + esc(sc.long.name || '') +
         '로 ' + esc(String(sc.long.start || '').slice(0, 4)) + '년까지 이어 검증했습니다' + (typeof sc.long.corr_m === 'number' ? '(겹친 기간 월별 움직임 일치도 ' + fmt(Math.round(sc.long.corr_m * 100)) + '%)' : '') + '. 이 점수에만 쓰고 다른 계산은 원래 자료 그대로입니다.</p>';
       if (!ok && has(v.reason) && String(sc.text || '').indexOf(v.reason) < 0) h += '<p class="muted small">' + esc(v.reason) + '</p>';
     }
@@ -1983,8 +2001,9 @@
     if (hp.length >= 2) {
       var ic = icCreate({ kind: 'pos', srcs: [mkSrc(hp, false)], pers: [['5y', '5년', 5 * YEAR], ['10y', '10년', 10 * YEAR], ['all', '전체', 0]],
         def: '10y', unit: '점', name: '가격 위치 점수', yFix: [0.5, 10.5], yTicks: [1, 5, 10], step: true });
-      if (ic) h += '<h4>점수 흐름 (월말)</h4>' + ic;
+      if (ic) mh += '<h4>점수 흐름 (월말)</h4>' + ic;
     }
+    if (mh) h += subFold('posmore', '어떻게 나온 점수인지 · 점수대별 과거 결과 · 점수 흐름', mh);
     return h;
   }
 
@@ -2157,39 +2176,53 @@
     return null;
   }
   /* 2026-12-10 Hee "큰 틀을 고정하고 정보가 모두 나오게": 분기급·대단위급을 한 칸에 나란히. 버튼과 상관없이 늘 같은 모양 */
-  function bothCol(fd, kind) {
-    var nm = kind === 'big' ? '대단위급' : '분기급', span = kind === 'big' ? '1~5년' : '몇 주~몇 달';
-    var h = '<div class="bcol' + (kind === 'big' ? ' refonly' : '') + '"><p class="bname">' + nm + ' <small class="muted">' + span + '</small></p>';
-    if (!isObj(fd)) return h + '<p class="bnum">–</p><p class="blab muted">' + (kind === 'big' ? '계산 준비 중' : '자료 없음') + '</p></div>';
-    var ph = phaseOf(fd), up = ph === 'up';
-    var st = isObj(fd.state) ? fd.state : {};
-    var forced = kind === 'q' && st.forced === true;
+  /* 2026-12-10 Hee: 분기급·대단위급 각각 고점·바닥이 다 필요 → 2×2 고정 칸(열: 분기급·대단위급, 줄: 고점·바닥).
+     지금 파동 쪽(하락이면 바닥, 상승이면 고점)은 '이미 생겼을 확률', 반대쪽은 '다음 예상 범위(50%)' */
+  function cellCur(fd, kind, up) {
     var pin = isObj(up ? fd.p_top_in : fd.p_bottom_in) ? (up ? fd.p_top_in : fd.p_bottom_in) : {};
-    var p = pin.value;
-    var demoted = kind === 'q' && pin.demoted === true, base = demoted && has(pin.base) ? pin.base : null;
-    var tag = forced ? '고점 대비 조정 중' : ph ? (up ? '상승 중' : '하락 중') : null;
-    if (tag) h += '<p class="phase ' + (up ? 'pup' : 'pdown') + '">' + tag + '</p>';
-    var what = kind === 'big' ? (up ? '대고점' : '대바닥') : (up ? '고점' : '바닥');
+    var p = pin.value, demoted = kind === 'q' && pin.demoted === true, base = demoted && has(pin.base) ? pin.base : null;
     var num, lab, bdg = '';
-    if (demoted && base != null) { num = pct(base); lab = '저점이 지켜진 과거 비율'; bdg = badge('과거 평균', 'muted'); }
-    else if (demoted) { num = '–'; lab = what + ' 확률 검증 안 됨'; bdg = badge('참고만', 'muted'); }
+    if (demoted && base != null) { num = pct(base); lab = '이미 생겼을 확률'; bdg = badge('과거 평균', 'muted'); }
+    else if (demoted) { num = '–'; lab = '확률 검증 안 됨'; bdg = badge('참고만', 'muted'); }
     else {
-      num = has(p) ? pct(p) : '–'; lab = what + '이 이미 생겼을 확률';
+      num = has(p) ? pct(p) : '–'; lab = '이미 생겼을 확률';
       if (kind === 'big') bdg = badge('참고만', 'muted');
       if (fd.small_sample) bdg += badge('표본 적음', 'warn');
     }
-    return h + '<p class="bnum">' + num + '</p><p class="blab">' + lab + '</p>' + (bdg ? '<p class="badges">' + bdg + '</p>' : '') + '</div>';
+    return '<div class="gcell cur"><p class="bnum">' + num + '</p><p class="blab">' + lab + '</p>' + (bdg ? '<p class="badges">' + bdg + '</p>' : '') + '</div>';
+  }
+  function cellNext(fd, up) {
+    var side = isObj(up ? fd.bottom : fd.top) ? (up ? fd.bottom : fd.top) : {};
+    var r = arr(side.p50_price).length === 2 ? side.p50_price : arr(side.p80_price).length === 2 ? side.p80_price : null;
+    var w = has(side.median_when) ? side.median_when : has(side.newlow_median_when) ? side.newlow_median_when : null;
+    return '<div class="gcell nxt"><p class="brng">' + (r ? fmt(r[0]) + '~' + fmt(r[1]) : '–') + '</p><p class="blab">다음 가격 범위' + (r && side.p50_price !== r ? '(80%)' : '') + '</p>' +
+      (w ? '<p class="blab small">' + esc(String(w).replace(/\s*(상순|중순|하순)$/, '')) + '쯤</p>' : '') + '</div>';
+  }
+  function gridCol(fd, kind) {
+    /* 한 열의 세 칸: 방향, 고점, 바닥 */
+    if (!isObj(fd)) { var none = '<div class="gcell"><p class="blab">' + (kind === 'big' ? '계산 준비 중' : '자료 없음') + '</p></div>'; return ['<div class="gcell"></div>', none, '<div class="gcell"></div>']; }
+    var ph = phaseOf(fd), up = ph === 'up', st = isObj(fd.state) ? fd.state : {};
+    var tag = kind === 'q' && st.forced === true ? '조정 중' : ph ? (up ? '상승 중' : '하락 중') : '';
+    return ['<div class="gcell">' + (tag ? '<p class="phase ' + (up ? 'pup' : 'pdown') + '">' + tag + '</p>' : '') + '</div>',
+      up ? cellCur(fd, kind, true) : cellNext(fd, false),
+      up ? cellNext(fd, true) : cellCur(fd, kind, false)];
   }
   function bothBlock(t, info, meta) {
     var q = isObj(t.quarterly) ? t.quarterly : null;
     var src = bigSource(t, info, meta), b = isObj(src.d) ? src.d : null;
-    var h = '<section class="card bothcard" aria-label="분기급과 대단위급"><div class="bcols">' + bothCol(q, 'q') + bothCol(b, 'big') + '</div>';
+    var cq = gridCol(q, 'q'), cb = gridCol(b, 'big');
+    var h = '<section class="card bothcard" id="both" aria-label="분기급과 대단위급의 고점과 바닥"><div class="fgrid">' +
+      '<div></div><p class="bname">분기급<br><small class="muted">몇 주~몇 달</small></p><p class="bname refonly">대단위급<br><small class="muted">1~5년</small></p>' +
+      '<div></div>' + cq[0] + cb[0].replace('class="gcell', 'class="gcell refonly') +
+      '<p class="grow">고점</p>' + cq[1] + cb[1].replace('class="gcell', 'class="gcell refonly') +
+      '<p class="grow">바닥</p>' + cq[2] + cb[2].replace('class="gcell', 'class="gcell refonly') + '</div>';
     var pq = q ? phaseOf(q) : null, pb = b ? phaseOf(b) : null;
     if (pq && pb) {
       var qd = pq !== 'up' ? '내려오는 중' : '오르는 중', bd = pb !== 'up' ? '내려오는 흐름' : '오르는 흐름';
       h += '<p class="muted small center bsum">짧게 보면 ' + qd + ', 길게 보면 ' + bd + '입니다.' +
         ((pq === 'up') !== (pb === 'up') ? ' 서로 틀린 게 아니라 보는 기간이 다릅니다.' : '') + '</p>';
     }
+    h += '<p class="muted small center">지금 파동 쪽은 확률, 반대쪽은 다음 가격 범위(절반 확률로 들어올 구간)입니다.</p>';
     return h + '</section>';
   }
 
@@ -2275,8 +2308,8 @@
         (kind === 'big' && has(get(t, 'lines.big')) && t.lines.big !== '대단위급 계산 준비 중' ? '<p class="muted">' + esc(t.lines.big) + '</p>' : '') + '</div>';
     } else {
       top += '<div class="card herocard">' + safe(function () { return heroBlock(fd, kind, t.scorecard, t.score, true); }) +
-        (kind === 'big' && bigNote ? '<p class="muted small">' + bigNote + ' · <a href="#/info">정보 탭에서 변경</a></p>' : '') +
-        (kind === 'big' && fd.generic ? '<p class="muted small">경로모형과 과거 대사이클을 반반 섞은 값입니다 (판단값 가정 없음).</p>' : '') + '</div>';
+        (kind === 'big' && bigNote ? '<p class="muted small">' + bigNote + ' · <a href="#/info@set-preset">설정에서 바꾸기</a></p>' : '') +
+        (kind === 'big' && fd.generic ? '<p class="muted small">앞날 가격 흐름을 여러 번 그려 본 값과 과거 대사이클을 반반 섞은 값입니다(따로 넣은 가정 없음).</p>' : '') + '</div>';
       if (SIMPLE) {
         /* 심플: 후보 표는 그리지 않는다(예상 범위는 가격 차트 아래에 있다) */
       } else if (phaseOf(fd) === 'up') {
@@ -2304,7 +2337,7 @@
     var price = typeof t.price === 'number' ? t.price : null;
     var folds = '';
     folds += details('fair', '적정가와 괴리율', safe(function () { return fairBlock(q && q.fair, price); }));
-    folds += details('ladder', '격자 사다리', kind === 'big'
+    folds += details('ladder', '가격대별 닿을 확률 (격자 사다리)', kind === 'big'
       ? (fd ? safe(function () { return ladderBig(fd); }) : na('대단위급 계산 준비 중'))
       : safe(function () { return ladderQ(q, price); }));
     var cyc = kind === 'big' ? (fd && fd.cycles) : (q && q.cycles);
@@ -2312,7 +2345,7 @@
     folds += details('methods', '방법별 결과', kind === 'big'
       ? (fd ? safe(function () { return methodsBig(fd); }) : na('대단위급 계산 준비 중'))
       : safe(function () { return methodsQ(q); }));
-    return '<div class="folds">' + folds + '</div>';
+    return '<div class="folds"><p class="foldcap muted small">자세한 계산 · 필요할 때만 펼쳐 보세요</p>' + folds + '</div>';
   }
 
   var tickerCtx = null;
@@ -2327,7 +2360,8 @@
       return h;
     }
     var unc = (row && row.uncertain) || get(t, 'quarterly.uncertain');
-    var chk = row ? checkBadge(row.check, row.check_weak) : '';
+    /* 확률 검증 딱지를 누르면 '이 숫자, 과거에 얼마나 맞았나' 칸으로 */
+    var chk = row && has(row.check) ? '<button type="button" class="badgebtn" data-act="goto" data-v="sc" aria-label="확률 검증 설명으로 이동">' + checkBadge(row.check, row.check_weak) + '</button>' : '';
     var psc = isObj(t.score) ? t.score : null;
     chk = chk + (psc ? posPill(psc.score, !!psc.validated, true, isObj(psc.validation) ? psc.validation.hit : null) : row ? posPill(row.score, row.score_ok, true, row.score_hit) : '');
     h += '<header class="thead"><h1>' + esc(t.ticker || sym) + ' <span class="tname">' + esc(t.name || '') + '</span></h1>' +
@@ -2337,12 +2371,8 @@
       (isObj(t.history) && has(t.history.link) && !t.history.synthetic ? '<div class="linkline">' + linkText(t.history) + '</div>' : '') +
       (isObj(t.history) && t.history.short && !t.history.synthetic ? '<p class="warnline">' + badge('자료 짧음', 'warn') + ' ' + esc(t.history.since) + '년부터의 자료 ' + fmt(t.history.years) + '년치로만 계산했습니다. 겪어 본 사이클이 몇 번 안 되니 아래 숫자는 참고만 하세요.</p>' : '') +
       '<p class="muted small">' + (has(t.asof) ? esc(t.asof) + ' 종가' : '종가 기준일 자료 없음') + ' · 자료 기준 ' + dataTime(meta, tk) + '</p></header>';
-    var l = isObj(t.lines) ? t.lines : (row && isObj(row.lines) ? row.lines : {});
-    h += '<section class="card summary" aria-label="요약"><ol class="sum3">' +
-      '<li>' + (has(l.quarterly) ? esc(l.quarterly) : '분기급 자료 없음') + '</li>' +
-      '<li>' + (has(l.big) ? esc(l.big) : '대단위급 계산 준비 중') + '</li>' +
-      '<li>' + (has(l.next_top) ? esc(l.next_top) : '다음 고점 자료 없음') + '</li></ol>' +
-      gl('분기급', '대단위급') + '</section>';
+    /* 요약 3줄은 아래 분기급·대단위급 칸과 같은 말이라 뺐다(2026-12-10 단순화). 두 말의 풀이만 머리글 아래 작게 */
+    h += '<div class="tgloss">' + gl('분기급', '대단위급') + '</div>';
     var seenSnap = Object.assign({}, seen);
     tickerCtx = { t: t, info: info, meta: meta, seen: seenSnap };
     var fb = frameBlock(t, info, meta);
@@ -2548,47 +2578,36 @@
     h += ok.length ? '<ul class="plain grlist">' + ok.map(grRow).join('') + '</ul>' : '<p class="muted">과거 검증을 통과한 신호가 없습니다.</p>';
     if (ref.length) h += '<details class="fold sub refonly" data-k="grref"><summary><span>검증을 통과하지 못한 신호 ' + ref.length + '개 (참고만)</span></summary><div class="fold-body"><ul class="plain grlist">' + ref.map(grRow).join('') + '</ul></div></details>';
     h += '<p class="muted small">전쟁·파산 같은 사건 자체는 미리 알 수 없습니다. 사건이 유가·곡물값·금리 같은 숫자로 드러난 뒤에 켜지는 신호입니다. 통과 기준은 결과를 보기 전에 정했고, 켜졌다고 꼭 떨어지는 것은 아닙니다.</p>';
-    return section('세계 위험 신호', h);
+    return section('세계 위험 신호', h, '', 'gr');
   }
   function econSnapshot(e, meta) {
     var h = '';
+    /* 한 줄 요약과 경기 국면이 같은 말을 두 번 해서 한 칸으로 합침(2026-12-10 단순화) */
     h += section('한 줄 요약', safe(function () {
-      var parts = arr(e.headline_parts).filter(isObj);
-      if (parts.length) {
-        return '<div class="chips">' + parts.map(function (p) {
-          return '<div class="chip"><span class="ax">' + esc(p.axis || '') + '</span><b>' + esc(p.state || '–') + '</b><span class="ev">' + esc(p.evidence || '') + '</span></div>';
-        }).join('') + '</div>';
-      }
-      return has(e.headline) ? '<p class="headline">' + esc(e.headline) + '</p>' : null;
+      var parts = arr(e.headline_parts).filter(isObj), r = isObj(e.regime) ? e.regime : null;
+      var body = parts.length ? '<div class="chips">' + parts.map(function (p) {
+        return '<div class="chip"><span class="ax">' + esc(p.axis || '') + '</span><b>' + esc(p.state || '–') + '</b><span class="ev">' + esc(p.evidence || '') + '</span></div>';
+      }).join('') + '</div>' : has(e.headline) ? '<p class="headline">' + esc(e.headline) + '</p>' : '';
+      if (r && has(r.quadrant)) body += '<p class="regline"><span class="muted">경기 국면</span> <b>' + esc(r.quadrant) + '</b>' +
+        (has(r.growth_mom) || has(r.infl_mom) ? ' <span class="muted small">(석 달 전보다 성장 ' + (has(r.growth_mom) ? esc(r.growth_mom) : '–') + ', 물가 ' + (has(r.infl_mom) ? esc(r.infl_mom) : '–') + ')</span>' : '') + '</p>';
+      return body || null;
     }));
-    h += section('경기 국면', safe(function () {
-      var r = e.regime;
-      if (!isObj(r)) return null;
-      return kv([
-        ['국면', has(r.quadrant) ? '<b>' + esc(r.quadrant) + '</b>' : null],
-        ['성장 흐름', has(r.growth_mom) ? dirArrowWord(r.growth_mom) : null],
-        ['물가 흐름', has(r.infl_mom) ? dirArrowWord(r.infl_mom) : null],
-        ['정책', has(r.policy) ? esc(r.policy) : null],
-        ['유동성', has(r.liquidity) ? dirArrowWord(r.liquidity) : null],
-        ['신용', has(r.credit) ? esc(r.credit) : null]
-      ]);
-    }));
+    h += safe(function () { return globalRiskBlock(e.global_risk); }) || '';
     h += section('달라진 점', safe(function () {
       var c = arr(e.changes).filter(function (x) { return isObj(x) ? has(x.text) : has(x); });
       if (!c.length) return Array.isArray(e.changes) ? '<p class="muted">크게 달라진 지표가 없습니다.</p>' : null;
       return '<ul class="plain">' + c.map(function (x) { return '<li>' + esc(isObj(x) ? x.text : x) + '</li>'; }).join('') + '</ul>';
     }));
-    h += safe(function () { return globalRiskBlock(e.global_risk); }) || '';
     var groups = arr(e.groups).filter(isObj);
     econCtx = { items: {} };
-    h += '<section class="card x-detail"><h2>지표 묶음</h2>' + (groups.length ? gl('백분위') + '<p class="muted small">화살표(▲▼)는 석 달 전(주간 자료는 4주 전, 일간 자료는 약 한 달 전)과 견준 방향이고, ‘변화’는 바로 앞 값과의 차이입니다. 그래서 둘의 방향이 다를 수 있습니다.</p>' + groups.map(function (g, gi) {
+    h += '<section class="card x-detail"><h2>지표 묶음</h2>' + (groups.length ? gl('백분위') + '<p class="muted small">묶음을 누르면 펼쳐집니다. ▲▼는 석 달 전(주간 자료는 4주, 일간 자료는 약 한 달 전)과 견준 방향이고, ‘변화’는 바로 앞 값과의 차이라 둘이 다를 수 있습니다.</p>' + groups.map(function (g, gi) {
       var items = arr(g.items).filter(isObj);
       var body = items.length ? items.map(function (it, ii) {
         var key = gi + '-' + ii;
         econCtx.items[key] = it;
         return econItem(it, key);
       }).join('') : na();
-      return details('g' + gi, esc(g.name || g.id || '묶음') + ' <span class="muted small">' + items.length + '개</span>', body, gi === 0);
+      return details('g' + gi, esc(g.name || g.id || '묶음') + ' <span class="muted small">' + items.length + '개</span>', body, false);
     }).join('') : na()) + '</section>';
     /* 침체 신호: 모형이 검증을 통과하지 못했으면 지표 묶음 아래로, 흐리게 */
     var rcx = get(e, 'regime.recession');
@@ -2596,14 +2615,15 @@
       var rc = get(e, 'regime.recession');
       if (!isObj(rc)) return null;
       return (kv([
-        ['침체 확률 (프로빗 모형)', !has(rc.probit) ? null : rc.probit_adopted === false ?
-          pct(rc.probit) + ' <span class="muted small">참고용(검증 미통과)' + (has(rc.preset_p_rec) ? ', 계산에는 프리셋 ' + pct(rc.preset_p_rec) + ' 사용' : '') + '</span>' :
+        ['침체 확률 (금리차·신용·실업 모형)', !has(rc.probit) ? null : rc.probit_adopted === false ?
+          pct(rc.probit) + ' <span class="muted small">참고용(검증 미통과)' + (has(rc.preset_p_rec) ? ', 계산에는 미리 정한 ' + pct(rc.preset_p_rec) + ' 사용' : '') + '</span>' :
           '<b class="numbig">' + pct(rc.probit) + '</b>' + (rc.probit_adopted === true ? ' <span class="muted small">검증 통과, 계산에 사용</span>' : '')],
-        ['삼의 법칙 지표 (실업률 변화)', has(rc.sahm) ? fmt(rc.sahm) : null],
+        ['실업률 경고 지표 (삼의 법칙)', has(rc.sahm) ? fmt(rc.sahm) : null],
         ['10년-3개월 금리차', has(rc.curve_10y3m) ? sgn(rc.curve_10y3m) + '%p' + (rc.curve_10y3m < 0 ? ' <span class="muted small">(역전)</span>' : '') : null]
-      ]) || '') + (rc.probit_adopted === false && has(rc.brier) && has(rc.brier_base) ? '<p class="muted small">이 모형은 표본 밖 검증에서 과거 평균만 쓰는 것보다 낫지 않았습니다(Brier ' + fmt(rc.brier) + ' vs ' + fmt(rc.brier_base) + ', 낮을수록 좋음). 그래서 SOXL 대단위급 계산은 미리 정한 값을 씁니다. 검증을 통과하면 자동으로 이 값이 쓰입니다.</p>' : '') + (has(rc.sahm) && !has(rc.note) ? '<p class="muted small">삼의 법칙 지표는 0.5 이상이면 침체 신호로 봅니다.</p>' : '') + (has(rc.note) ? '<p class="muted small">' + esc(rc.note) + '</p>' : '');
+      ]) || '') + (rc.probit_adopted === false && has(rc.brier) && has(rc.brier_base) ? '<p class="muted small">이 모형은 과거로 시험했을 때 늘 평균만 말하는 것보다 잘 맞히지 못했습니다. 그래서 SOXL 대단위급 계산에는 미리 정한 값을 쓰고, 나중에 시험을 통과하면 자동으로 이 값을 씁니다.</p>' : '') + (has(rc.sahm) && !has(rc.note) ? '<p class="muted small">실업률 경고 지표는 0.5 이상이면 침체 신호로 봅니다.</p>' : '') + (has(rc.note) ? '<p class="muted small">' + esc(rc.note) + '</p>' : '');
     }), isObj(rcx) && rcx.probit_adopted === false ? 'quiet refonly' : '');
-    h += recH;
+    var recLow = isObj(rcx) && rcx.probit_adopted === false;
+    if (!recLow) h += recH;
     h += section('과거 같은 국면에서는', safe(function () {
       var pr = e.past_regimes;
       if (!isObj(pr)) return null;
@@ -2628,14 +2648,18 @@
       var cal = arr(e.calendar).filter(isObj);
       if (!cal.length) return Array.isArray(e.calendar) ? '<p class="muted">등록된 일정이 없습니다.</p>' : null;
       var asof = (meta && meta.asof) || e.asof;
-      return '<ul class="cal">' + cal.map(function (c) {
+      var li = function (c) {
         var past = has(asof) && has(c.date) && String(c.date) < String(asof);
         var stale = c.stale === true || past;
         return '<li><span class="cd">' + fmt(c.date) + '</span><span class="ce">' + esc(c.event || '–') +
           (has(c.source) ? ' <span class="muted small">' + esc(c.source) + '</span>' : '') +
           (stale ? ' ' + badge('일정 갱신 필요', 'warn') : '') + '</span></li>';
-      }).join('') + '</ul>';
+      };
+      /* 가까운 다섯 개만 펼쳐 두고 나머지는 접는다 */
+      return '<ul class="cal">' + cal.slice(0, 5).map(li).join('') + '</ul>' +
+        (cal.length > 5 ? subFold('calmore', '그 뒤 일정 ' + (cal.length - 5) + '개', '<ul class="cal">' + cal.slice(5).map(li).join('') + '</ul>') : '');
     }));
+    if (recLow) h += recH;          /* 검증 못 넘은 침체 확률은 맨 아래, 흐리게 */
     return h;
   }
 
@@ -2988,7 +3012,15 @@
         h += '<h2 class="secttl">가장 중요한 지표 ' + pick.length + '가지</h2>' + pick.concat(foc).map(function (c) { return card(c, all.indexOf(c)); }).join('') + simpleNote();
       } else {
         if (sp.core.length) h += '<h2 class="secttl">핵심 지표</h2>' + sp.core.map(function (c, i) { return card(c, i); }).join('');
-        if (sp.rest.length) h += '<h2 class="secttl">그 밖의 지표</h2>' + sp.rest.map(function (c, i) { return card(c, sp.core.length + i); }).join('');
+        /* 그 밖의 지표는 한 줄씩 접어 둔다(이름·값·우호/부담만 보이고 누르면 카드 전체). 홈에서 눌러 온 지표는 펼쳐진다 */
+        if (sp.rest.length) h += '<h2 class="secttl" id="rest">그 밖의 지표 <small class="muted">누르면 펼쳐집니다</small></h2>' + sp.rest.map(function (c, i) {
+          var rd = isObj(c.reading) ? c.reading : null, hf = rd && typeof rd.fav === 'number';
+          var open = has(focus) && String(c.id) === focus;
+          return '<details class="fold mfold"' + (open ? ' open' : '') + '><summary><span class="mfs"><span class="mfn">' + esc(c.name || '–') + '</span>' +
+            '<b class="mfv">' + fmt(c.value) + '<small>' + esc(c.unit || '') + '</small></b>' +
+            '<b class="favword ' + (hf ? (TONE[rd.tone] || 'mid') : 'none') + '">' + (rd ? (hf ? esc(rd.tone) : '방향 없음') : esc(bandWord(c))) + '</b></span></summary>' +
+            card(c, sp.core.length + i) + '</details>';
+        }).join('');
       }
     }
     h += footer(meta);
@@ -3020,18 +3052,19 @@
     return h + '<p class="muted small">바닥 확률은 하락 하나를 한 번으로 셉니다(그 하락에서 처음 기록한 날의 값). 가격 위치는 1년, 급락·급등은 1년이 지나야 결과가 나옵니다. 기록 원본: 저장소의 track/forecasts.csv</p>';
   }
   function viewInfoBody(info, meta, al, tr) {
-    var h = '<h1>정보 <small class="appver">v' + APP_VER + '</small></h1>' + settingsBlock(al);
-    h += section('용어 설명', glossaryBlock());
-    h += section('실전 기록장', safe(function () { return trackBlock(tr); }));
+    /* 2026-12-10 단순화: 14칸 → 5칸. 자주 쓰는 것(설정·용어·기록장·한계)만 위에, 전문 표들은 맨 아래 한 칸에 모아 접는다 */
+    var h = '<h1>정보 <small class="appver">v' + APP_VER + '</small></h1>' + settingsBlock(al, info, meta);
+    h += section('용어 설명', glossaryBlock(), '', 'glossary');
+    h += section('실전 기록장 (앱이 낸 숫자 채점)', safe(function () { return trackBlock(tr); }), '', 'track');
     var ip = info || {};
-    var sel = currentPreset(info, meta);
-    h += section('가정 프리셋', safe(function () {
-      var list = presetList(info);
-      return '<div class="seg wrap" role="group" aria-label="가정 프리셋">' + list.map(function (p) {
-        return '<button type="button" data-act="preset" data-v="' + esc(p.id) + '" aria-pressed="' + (p.id === sel) + '">' + esc(p.name || p.id) + '</button>';
-      }).join('') + '</div><p class="muted small">선택한 가정은 이 기기에 저장되고, 종목 화면의 대단위급 숫자에 적용됩니다. 종목 자료에 그 가정의 계산값이 없으면 기본값을 보여 줍니다.</p>';
-    }));
-    h += section('가정 점검', safe(function () {
+    h += section('한계', safe(function () {
+      var l = arr(ip.limits).filter(has);
+      if (!l.length) return null;
+      return '<ul class="plain">' + l.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+    }), '', 'limits');
+    var xp = [];          /* [칸 이름, 내용] — 내용이 없으면 빼고, 한 칸 안에 작은 접힘으로 */
+    var addX = function (key, title, fn) { var b = null; try { b = fn(); } catch (e) { b = null; } if (has(b) && b !== '') xp.push(subFold(key, title, b)); };
+    addX('x-assume', '가정 다시 보기', function () {
       var a = ip.assumption_check;
       if (!isObj(a)) return null;
       var due = a.due === true || (typeof a.days === 'number' && a.days > 45);
@@ -3041,8 +3074,8 @@
           ['지난 날수', has(a.days) ? fmt(a.days) + '일' : null]
         ]) || '') +
         (has(a.summary_text) ? '<button type="button" class="btn" data-act="copy">가정 점검용 요약문 복사</button>' : na('요약문 자료 없음'));
-    }));
-    h += section('순차 백테스트 결과', safe(function () {
+    });
+    addX('x-bt', '과거로 시험한 결과 (순차 백테스트)', function () {
       var b = ip.backtest;
       if (!isObj(b)) return null;
       var flag = function (r) {
@@ -3068,8 +3101,8 @@
       ], b.rows, { extra: true, skip: ['bad', 'flag'], cls: 'small', rowCls: function (r) { return flag(r).length ? 'badrow' : ''; } });
       return (has(b.note) ? '<p class="muted small">' + esc(b.note) + '</p>' : '') + (t || na()) +
         '<p class="muted small">결과가 나쁜 줄도 숨기지 않고 모두 보여 줍니다. 80% 구간은 실제 포함 비율이 80%에 가까울수록 잘 맞은 것입니다.</p>';
-    }));
-    h += section('확률 보정', safe(function () {
+    });
+    addX('x-cal', '확률 맞추기 (보정)', function () {
       var c = ip.calibration;
       if (!isObj(c)) return null;
       return table([
@@ -3082,8 +3115,8 @@
         { k: 'logscore_before', also: ['logscore_after'], h: '로그점수<br><small>전/후</small>', cls: 'num', f: function (v, r) { return has(v) ? fmt(v) + ' / ' + fmt(r.logscore_after) : '–'; } },
         { k: 'method', h: '방법', f: function (v) { return esc(v); }, cls: 'wide' }
       ], c.rows, { extra: true, skip: ['item', 'small_sample'], cls: 'small' });
-    }));
-    h += section('방법 채택', safe(function () {
+    });
+    addX('x-adopt', '어떤 방법을 쓰는지 (방법 채택)', function () {
       var a = ip.adoption;
       if (!isObj(a)) return null;
       return table([
@@ -3096,8 +3129,8 @@
         { k: 'adopted', h: '채택', f: function (v) { return v === true ? '채택' : v === false ? '<span class="muted">제외</span>' : '–'; } },
         { k: 'note', h: '설명', f: function (v) { return has(v) ? esc(v) : ''; }, cls: 'wide' }
       ], a.rows, { extra: true, cls: 'small' }) + '<p class="muted small">로그점수는 0에 가까울수록 과거 예측이 잘 맞았다는 뜻입니다.</p>';
-    }));
-    h += section('규칙', safe(function () {
+    });
+    addX('x-rules', '판단 규칙', function () {
       return table([
         { k: 'name', h: '규칙', f: function (v) { return esc(v); } },
         { k: 'adopted', also: ['status'], h: '상태', f: function (v, r) { return has(r.status) ? esc(r.status) : v === true ? '채택' : v === false ? '<span class="muted">미채택</span>' : '–'; } },
@@ -3106,8 +3139,8 @@
         { k: 'oos', h: '표본외 검증', f: function (v) { return esc(v); } },
         { k: 'effect', h: '효과', f: function (v) { return esc(v); } }
       ], ip.rules, { extra: true, cls: 'small' });
-    }));
-    h += section('자료 출처 상태', safe(function () {
+    });
+    addX('x-src', '자료 출처 상태', function () {
       var s = arr(ip.sources).filter(isObj);
       if (!s.length) return null;
       return '<ul class="src">' + s.map(function (x) {
@@ -3115,17 +3148,13 @@
           ' <span class="muted small">' + (has(x.last) ? '마지막 ' + esc(x.last) : '받은 기록 없음') + '</span></span>' +
           (has(x.note) ? '<span class="muted small sn2">' + esc(x.note) + '</span>' : '') + '</li>';
       }).join('') + '</ul>';
-    }));
-    h += section('계산 방법', safe(function () {
+    });
+    addX('x-methods', '계산 방법', function () {
       var m = arr(ip.methods).filter(isObj);
       if (!m.length) return null;
-      return m.map(function (x) { return details('m-' + esc(x.name || ''), esc(x.name || '방법'), '<p>' + esc(x.text || '') + '</p>'); }).join('');
-    }));
-    h += section('한계', safe(function () {
-      var l = arr(ip.limits).filter(has);
-      if (!l.length) return null;
-      return '<ul class="plain">' + l.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
-    }));
+      return m.map(function (x) { return '<p><b>' + esc(x.name || '방법') + '</b><br>' + esc(x.text || '') + '</p>'; }).join('');
+    });
+    if (xp.length) h += section('자세한 계산 자료 <small class="muted">전문 표 ' + xp.length + '개</small>', '<p class="muted small">계산이 어떻게 시험됐는지 보여 주는 표들입니다. 평소에는 안 봐도 됩니다.</p>' + xp.join(''), '', 'expert');
     h += footer(meta);
     return h;
   }
@@ -3141,6 +3170,9 @@
       return false;
     }
     var hash = location.hash.replace(/^#\/?/, '');
+    /* '#/t/SOXL@pos' 처럼 @ 뒤에 칸 이름이 붙으면, 화면을 그린 뒤 그 칸까지 가서 펼치고 잠깐 밝힌다(2026-12-10 Hee: 버튼은 그 내용으로) */
+    var at = hash.indexOf('@'), anchor = null;
+    if (at >= 0) { anchor = hash.slice(at + 1) || null; hash = hash.slice(0, at); }
     var parts = hash.split('/').filter(Boolean).map(function (p) { try { return decodeURIComponent(p); } catch (e) { return p; } });
     var name = parts[0] || 'home';
     seen = {};
@@ -3168,6 +3200,7 @@
       html = na('화면을 그리지 못했습니다') + footer(null);
     }
     if (my !== renderSeq) return false;
+    if (anchor) { try { scrollTarget = decodeURIComponent(anchor); } catch (e) { scrollTarget = anchor; } }
     app.innerHTML = html;
     mountIcs();
     markTw();
@@ -3186,13 +3219,23 @@
   var scrollTarget = null;
   function afterRoute(done) {
     if (!done) return;
-    var el = scrollTarget && document.getElementById(scrollTarget);
-    if (el) {
-      var top = el.getBoundingClientRect().top + window.pageYOffset - 64;
-      window.scrollTo(0, Math.max(0, top));
-    } else {
-      window.scrollTo(0, 0);
-    }
+    if (!goTo(scrollTarget, false)) window.scrollTo(0, 0);
+  }
+  /* 칸 찾기: id가 먼저, 없으면 접힌 칸 이름(data-k). 접혀 있으면 그 칸과 바깥 칸까지 모두 펼친다 */
+  function findSpot(key) {
+    if (!key) return null;
+    var el = document.getElementById(key);
+    if (!el) { try { el = app.querySelector('[data-k="' + String(key).replace(/["\\]/g, '') + '"]'); } catch (e) { el = null; } }
+    return el;
+  }
+  function goTo(key, smooth) {
+    var el = findSpot(key);
+    if (!el) return false;
+    for (var d = el; d && d !== app; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    var top = el.getBoundingClientRect().top + window.pageYOffset - 64;
+    window.scrollTo(smooth ? { top: Math.max(0, top), behavior: 'smooth' } : { top: Math.max(0, top) });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+    return true;
   }
 
   /* ---------------- 브리핑 읽어 주기 (머리글 스피커 버튼) ----------------
@@ -3443,6 +3486,7 @@
     var b = ev.target.closest('[data-act]');
     if (!b) return;
     var act = b.dataset.act, v = b.dataset.v;
+    if ((act === 'toscore' || act === 'goto') && b.tagName === 'A') ev.preventDefault();   /* '#sc' 같은 주소로 홈에 튕기지 않게 */
     if (act === 'frame') {
       if (state.frame === v) return;
       state.frame = v;
@@ -3487,12 +3531,11 @@
       var mb = document.getElementById('mc-' + b.dataset.k);
       if (mb) { mb.innerHTML = marketChart(b.dataset.k); mountIcs(); }
     } else if (act === 'topos') {
-      var ps = document.getElementById('pos');
-      if (ps && ps.tagName === 'DETAILS') ps.open = true;
-      if (ps) window.scrollTo({ top: ps.getBoundingClientRect().top + window.pageYOffset - 64, behavior: 'smooth' });
+      goTo('pos', true);
     } else if (act === 'toscore') {
-      var sc = document.getElementById('sc');
-      if (sc) window.scrollTo({ top: sc.getBoundingClientRect().top + window.pageYOffset - 64, behavior: 'smooth' });
+      goTo('sc', true);
+    } else if (act === 'goto') {
+      goTo(v, true);
     } else if (act === 'mode') {
       setMode(v);
     } else if (act === 'spkhelpclose') {
@@ -3500,7 +3543,7 @@
       if (sh) sh.remove();
     } else if (act === 'godetail') {
       SIMPLE = false; lsSet(LS_MODE, 'detail'); syncMode();
-      if (location.hash === v) route().then(function (done) { if (done) window.scrollTo(0, 0); }); else location.hash = v;
+      if (location.hash === v) route().then(afterRoute); else location.hash = v;
     } else if (act === 'alertclose') {
       var ids = String(v).split('|');
       var sn = alertSeen().filter(function (x) { return ids.indexOf(x) < 0; }); sn = ids.concat(sn);
@@ -3558,7 +3601,11 @@
     var b = ev.target.closest && ev.target.closest('[data-mode]');
     if (b) setMode(b.dataset.mode);
   });
-  app.addEventListener('toggle', function () { markTw(); }, true);
+  app.addEventListener('toggle', function (ev) {
+    markTw();
+    var d = ev.target;          /* 접힌 칸 안의 차트는 펼칠 때 폭에 맞춰 다시 그린다 */
+    if (d && d.open) Object.keys(ics).forEach(function (id) { var ic = ics[id]; if (ic.root && d.contains(ic.root)) icSched(ic); });
+  }, true);
   app.addEventListener('submit', function (ev) {
     if (!ev.target || ev.target.id !== 'lockform') return;
     ev.preventDefault();
