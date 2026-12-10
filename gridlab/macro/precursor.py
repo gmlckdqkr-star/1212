@@ -1,6 +1,6 @@
 """큰 하락 전조 신호(작은 흔들림·중간 충격·변동성 튐·신용 악화·겹침). 방법은 결과 전에 docs/precursor_plan.md에 적었다.
 대상·통과 기준·가짜 대조는 세계 위험 신호(global_risk)와 같은 코드를 쓴다. 여기 숫자를 결과를 보고 바꾸지 말 것.
-통과한 신호만 global_risk.build가 '세계 위험 신호' 칸에 더한다."""
+2026-12-10 실제 자료로 5개 모두 미통과(docs/precursor_result.md) → 매일 실행에는 연결하지 않았다. 다시 붙이려면 global_risk.build에서 items(passed_only=True)를 더하면 된다."""
 import numpy as np, pandas as pd
 from .load import yf
 from . import global_risk as gr

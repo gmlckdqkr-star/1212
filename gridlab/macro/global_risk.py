@@ -226,13 +226,7 @@ def build(save=True):
         for k in ("n", "n_on", "episodes", "p", "since", "until", "checks", "halves"):
             if k in v: it[k] = v[k]
         items.append(it)
-    order = [s[0] for s in SPEC]
-    try:                                                                   # 큰 하락 전조 신호: 검증 통과한 것만 더한다(docs/precursor_plan.md)
-        from . import precursor
-        pre = precursor.items(passed_only=True); items += pre; order += [it["id"] for it in pre]
-    except Exception as ex:
-        print("precursor failed", repr(ex)[:120])
-    items.sort(key=lambda it: (not it["passed"], not bool(it.get("on")), order.index(it["id"])))
+    items.sort(key=lambda it: (not it["passed"], not bool(it.get("on")), SPEC.index(next(s for s in SPEC if s[0] == it["id"]))))
     out = dict(asof=S.ASOF.strftime("%Y-%m-%d"), items=items, target="1년 안에 S&P500이 20% 이상 하락", plan="docs/global_risk_plan.md")
     if save: json.dump(out, open(os.path.join(S.OUT, "macro_global.json"), "w"), ensure_ascii=False, indent=1, default=float)
     return out
