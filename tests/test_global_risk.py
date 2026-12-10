@@ -18,5 +18,11 @@ def test_evaluate_strong_and_random():
     y2 = (rng.random(n) < 0.1).astype(float)
     assert not gr.evaluate(on, y2)["passed"]
 
+def test_ages():
+    on = [0, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1]
+    a = gr.ages(on)
+    assert list(a[:7]) == [-1, 0, 1, -1, -1, 4, 5]      # 1~5개월 꺼짐은 같은 구간으로 이어 봄
+    assert list(a[13:]) == [0, 1]                        # 6개월 이상 꺼진 뒤면 새 구간
+
 if __name__ == "__main__":
-    test_uninv_rule(); test_evaluate_strong_and_random(); print("ok")
+    test_uninv_rule(); test_evaluate_strong_and_random(); test_ages(); print("ok")

@@ -1,25 +1,33 @@
 name: probe-sources
 on:
   push:
-    branches: [claude/project-thread-bu8wdq]
-    paths: ['probe/p_*.py', '.github/workflows/probe.yml']
+    branches: [claude/project-thread-3tqnx5]
+    paths: ['tools/signal_age.py', '.github/workflows/probe.yml']
 permissions:
   contents: write
-concurrency: { group: probe, cancel-in-progress: true }
+concurrency: { group: probe-age, cancel-in-progress: true }
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: '3.11' }
-      - run: pip install -q numpy pandas requests yfinance
-      - { name: fred3, run: python probe/p_fred3.py, timeout-minutes: 15, continue-on-error: true }
+        with: { python-version: '3.11', cache: 'pip' }
+      - run: pip install -q -r requirements.txt
+      - name: restore last raw data (from the daily run)
+        uses: actions/cache/restore@v4
+        with: { path: data_raw, key: 'raw-none', restore-keys: 'raw-' }
+      - name: age
+        run: |
+          set -o pipefail
+          ls data_raw | wc -l; ls -la data_raw/fred_WPU012.csv data_raw/fred_DCOILWTICO.csv data_raw/yf__GSPC.csv
+          GRIDLAB_DATA=data_raw GRIDLAB_OUT=/tmp/w python tools/signal_age.py probe/res_age.json 2>&1 | tail -60
       - name: commit result
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add probe/res_*.json || true
-          git commit -m "probe result [skip ci]" && git pull --rebase -q && git push
+          git add probe/res_age.json || true
+          git commit -m "probe result [skip ci]" || exit 0
+          git pull --rebase -q && git push

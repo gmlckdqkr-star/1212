@@ -139,6 +139,17 @@ def _episodes(on, gap=6):
         else: off += 1
     return k
 
+def ages(on, gap=6):
+    """켜진 달마다 그 켜짐 구간이 처음 켜진 달부터 몇 달째인지(처음 = 0). 꺼진 달은 -1.
+    구간 규칙은 _episodes와 같다: 꺼진 달이 gap개월 이상 이어져야 다음 켜짐이 새 구간(docs/signal_age_plan.md)."""
+    on = np.asarray(on, bool); out = np.full(len(on), -1, int); start = None; off = gap
+    for i, b in enumerate(on):
+        if b:
+            if start is None or off >= gap: start = i
+            out[i] = i - start; off = 0
+        else: off += 1
+    return out
+
 def _stat(on, y):
     if on.sum() == 0 or (~on).sum() == 0: return np.nan
     return y[on].mean() - y[~on].mean()
