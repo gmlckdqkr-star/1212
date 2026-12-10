@@ -1264,7 +1264,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.46';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v44)와 같이 올린다 */
+  var APP_VER = '1.48';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v48)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls, id) {
     if (FOLD_ALL) return details(id || 'i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -1741,7 +1741,9 @@
 
   /* ---------------- 심플 보기 '그래서 지금은' (2026-12-10 Hee: "심플 누르면 그래서 지금 어떡하라고, 결론이 나오면 좋겠어") ----------------
      검증을 통과한 숫자 가운데 지금 평소와 뚜렷하게 다른 것만, 강한 순으로 한 줄씩. 큰 숫자는 늘 실제로 잰 비율·확률이고 무엇의 %인지 이름을 붙인다.
-     가격 위치 점수(1~10)는 확률이 아니므로, 그 종목이 과거 같은 점수 구간이었을 때 1년 뒤 오른 비율(score.validation.groups up1)을 쓴다.
+     가격 위치 점수(1~10)는 확률이 아니므로 큰 숫자는 과거 적중률(score_hit: 싼 점수 달이 비싼 점수 달보다 1년 뒤 성적이 좋았던 비율)을 쓴다.
+     2026-12-10 docs/combo_result.md: 점수대별 '1년 뒤 오른 비율'(groups up1)을 그때그때 확률로 쓰면 17종목 모두 처음 보는 자료에서 종목 평소 비율보다 못 맞혔다.
+     그래서 그 비율은 작은 글씨로만, 그렇다는 말과 함께 보인다(검증된 것은 '싼 쪽이 비싼 쪽보다 나았다'는 순서이지 확률값이 아님).
      순서: 1단 엄한 검증(가짜 자료 시험)을 통과한 것: 가격 위치 '검증됨', 세계 위험 신호, 심리 쏠림 신호
            2단 S&P500 급락·급등 전망(예측 검증 '조금 나은 편', 차이가 작음)
            3단 분기급 바닥·고점 확률(자기 자료 검증 '좋음', 대부분 겨우 통과)
@@ -1772,8 +1774,9 @@
     return order.map(function (k) {
       var g = by[k].sort(function (a, b) { return a.lev - b.lev || b.lift - a.lift; }), r = g[0], t = r.t;
       var side = r.cheap ? (t.score <= 1 ? '아주 싼 쪽' : '싼 쪽') : (t.score >= 10 ? '아주 비싼 쪽' : '비싼 쪽');
-      var sub = '평소 ' + r.b.avg + '% · 과거 이 점수였던 달 ' + r.b.n + '번' + (typeof t.score_hit === 'number' ? ' · 점수 적중 ' + t.score_hit + '%' : '');
-      var mean = r.cheap ? '과거엔 이 점수일 때 1년 뒤 오른 경우가 평소보다 많았습니다.' : '과거엔 이 점수일 때 1년 뒤 오른 경우가 평소보다 적었습니다.';
+      var hit = typeof t.score_hit === 'number' ? t.score_hit : null;
+      var sub = '이 점수대였던 달 ' + r.b.n + '번 중 1년 뒤 오른 비율 ' + r.b.up + '%(평소 ' + r.b.avg + '%). 이 비율을 그대로 오를 확률로 쓰면 과거 시험에서 평소 비율보다 못 맞혔습니다';
+      var mean = r.cheap ? '과거엔 이렇게 싼 점수일 때가 비싼 점수일 때보다 1년 뒤 성적이 좋은 편이었습니다.' : '과거엔 이렇게 비싼 점수일 때가 싼 점수일 때보다 1년 뒤 성적이 낮은 편이었습니다.';
       if (t.check === '좋음' && typeof t.p_bottom_q === 'number') {
         if (t.p_bottom_q < SIT_LO) mean += ' 다만 몇 달 흐름으로는 아직 떨어지는 중일 수 있습니다(분기급 바닥 확률 ' + t.p_bottom_q + '%).';
         else if (t.p_bottom_q >= SIT_HI) mean += ' 몇 달 흐름의 바닥도 이미 났을 가능성이 높습니다(분기급 바닥 확률 ' + t.p_bottom_q + '%).';
@@ -1781,7 +1784,7 @@
       var sib = g.slice(1).map(function (x) { return x.t.ticker + (x.lev > 1 ? '(' + x.lev + '배)' : '') + ' ' + x.b.up + '%'; });
       var mix = t.check === '좋음' && typeof t.p_bottom_q === 'number' ? (t.p_bottom_q < SIT_LO ? 'notyet' : t.p_bottom_q >= SIT_HI ? 'done' : null) : null;
       return { kind: 'pos', cheap: r.cheap, mix: mix, nm: conName(t), tier: 1, lift: r.lift, tk: [t.ticker].concat(g.slice(1).map(function (x) { return x.t.ticker; })), cls: r.cheap ? 'good' : 'bad',
-        big: r.b.up + '%', lab: '과거 1년 뒤 오른 비율', title: t.ticker + ' ' + (t.name || '') + ': 길게 보면 ' + side + ' (가격 위치 ' + t.score + '/10)',
+        big: hit !== null ? hit + '%' : '–', lab: '점수 과거 적중률', title: t.ticker + ' ' + (t.name || '') + ': 길게 보면 ' + side + ' (가격 위치 ' + t.score + '/10)',
         sub: sub + (sib.length ? ' · 같은 흐름: ' + sib.join(', ') : ''), mean: mean, href: '#/t/' + encodeURIComponent(t.ticker) + '@pos' };
     });
   }
@@ -1908,8 +1911,9 @@
       '<ul class="plain small sithow">' +
       '<li>과거 검증을 통과한 숫자 가운데, 지금 평소와 뚜렷하게 다른 것만 골랐습니다. 장기 호황·경기침체 전망, ‘통념’ 지표, ‘참고만’ 점수, 빌려 쓴 검증은 넣지 않습니다.</li>' +
       '<li>순서: 가짜 자료 시험까지 통과한 것(가격 위치 ‘검증됨’, 세계 위험·심리 신호)이 먼저, S&amp;P500 급락·급등 전망이 다음, 몇 달 흐름의 바닥·고점 확률(검증이 약한 편)이 마지막. 같은 단에서는 평소와 차이가 큰 순입니다.</li>' +
-      '<li>가격 위치 점수 자체는 확률이 아닙니다. 그래서 큰 숫자는 그 종목이 과거 같은 점수 구간이었을 때 1년 뒤 오른 비율입니다. 이웃한 달끼리 겹치고 몇 번의 큰 하락기에서 나온 달이 많아, 실제로 독립된 사례 수는 적힌 달 수보다 적습니다.</li>' +
-      '<li>숫자 하나하나는 따로 검증했지만, 여러 개를 합친 판단이 과거에 더 잘 맞았는지는 검증하지 않았습니다. 사고팔 신호가 아니라 ‘과거에 이럴 때 어땠나’입니다.</li></ul>');
+      '<li>가격 위치 점수 자체는 확률이 아닙니다. 그래서 큰 숫자는 과거 적중률(싼 점수였던 달이 비싼 점수였던 달보다 1년 뒤 성적이 좋았던 비율, 50%면 동전 던지기)입니다. 점수대별 ‘1년 뒤 오른 비율’은 그대로 오를 확률로 쓰면 과거 시험에서 평소 비율보다 못 맞혀 작게만 적습니다.</li>' +
+      '<li>숫자 하나하나는 따로 검증했지만, 여러 개를 합친 판단이 과거에 더 잘 맞았는지는 검증하지 않았습니다. 사고팔 신호가 아니라 ‘과거에 이럴 때 어땠나’입니다.</li>' +
+      '<li>지표 여러 개(유가·금리차·신용·업종 폭·흔들림·고점 대비 위치)를 한 계산에 합쳐 매달 확률을 내 보는 시험도 했습니다. 과거 처음 보는 자료에서 오히려 ‘평소 비율’보다 못 맞혀 넣지 않았습니다(2026-12-10). 지표를 더한다고 확률이 더 확실해지지는 않았습니다.</li></ul>');
     return h + '</section>';
   }
 
@@ -2311,6 +2315,7 @@
       if (has(v.n)) cap.push(fmt(v.n) + '개월');
       if (typeof v.p === 'number' && has(v.diff_low_high)) cap.push('낮은 점수와 높은 점수의 차이 ' + sgn(v.diff_low_high) + '%p, 우연일 가능성 ' + (v.p < 0.01 ? '1% 미만' : fmt(Math.round(v.p * 100)) + '%'));
       cap.push('색칠한 줄이 지금 점수대');
+      cap.push('‘오른 비율’은 지난 기록입니다. 그대로 앞으로 오를 확률로 쓰면 과거 시험에서 종목 평소 비율보다 못 맞혔습니다');
       mh += '<p class="muted small">' + cap.join(' · ') + '</p>';
       if (sc.synthetic) mh += '<p class="muted small">ⓘ 레버리지 ETF는 기초지수로 만든 비슷한 가격 흐름으로 검증했습니다.</p>';
       /* 가격 위치 점수에만 쓰는 더 옛 구간(docs/history_ext_plan.md). 바닥 확률·적정가·차트는 원래 자료 그대로 */
