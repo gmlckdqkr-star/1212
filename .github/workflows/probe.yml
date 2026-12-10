@@ -2,7 +2,7 @@ name: probe-sources
 on:
   push:
     branches: [claude/simfix-1796868876]
-    paths: ['.github/workflows/probe.yml']
+    paths: ['.github/workflows/probe.yml', 'probe/p_*.py']
 permissions:
   contents: write
 concurrency: { group: probe-simfix, cancel-in-progress: true }
@@ -17,21 +17,15 @@ jobs:
         with: { python-version: '3.11' }
       - run: pip install -q -r requirements.txt && pip list 2>/dev/null | grep -iE "numpy|numba|pandas|scipy|arch|llvmlite"
       - run: python -m gridlab.data.fetch data_raw yahoo,fred 2>&1 | tail -2
-      - name: sims
+      - name: diag
         run: |
           mkdir -p probe
-          python -c "import pandas as pd; print(pd.read_csv('data_raw/yf__IRX.csv').tail(3).to_string())"
-          for REF in HEAD; do
-            git checkout -q $REF -- gridlab config
-            echo "== $REF"
-            GRIDLAB_OUT=work_$REF python -m gridlab.core.run_sim VOO 20000 2>&1 | head -6 | cut -c1-200
-            git checkout -q HEAD -- gridlab config
-          done 2>&1 | tee probe/res_simfix.txt
+          python probe/p_diag.py 2>&1 | tee probe/res_diag.txt
       - name: commit
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add probe/res_simfix.txt || true
+          git add probe/res_diag.txt || true
           git commit -m "probe result [skip ci]" || exit 0
           git pull --rebase -q && git push
