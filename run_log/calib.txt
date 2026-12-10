@@ -1,7 +1,8 @@
+   },
    "top_time_mix": {
     "n": 52,
     "coverage_raw80": 87,
-    "half_width_needed": 0.357,
+    "half_width_needed": 0.356,
     "half_width_used": 0.378,
     "levels": [
      0.122,
@@ -33,8 +34,7 @@
    "top_time_M1": {
     "n": 60,
     "coverage_raw80": 70,
-    "half_width_needed": 0.458,
-    "half_width_used": 0.429,
+    "half_width_needed": 0.457,
+    "half_width_used": 0.428,
     "levels": [
-     0.071,
-     0.929
+     0.0

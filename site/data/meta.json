@@ -1,13 +1,9 @@
 {
  "asof": "2026-12-09",
- "generated_at": "2026-12-10T09:10:35Z",
+ "generated_at": "2026-12-10T12:38:58Z",
  "data_time_note": "2026-12-09(수) 미국 장 마감 기준",
  "warnings": [],
- "changes_today": [
-  "EWY 분기급 바닥 확률 35% → 58% (가격 147.0 → 151.0)",
-  "EWT 분기급 바닥 확률 22% → 36% (가격 86.0 → 87.9)",
-  "SOXX 분기급 바닥 확률 31% → 41% (가격 131.0 → 136.0)"
- ],
+ "changes_today": [],
  "ok": true,
  "preset": "neutral",
  "disclaimer": "수리적 참고 자료이며 투자 조언이 아님"
