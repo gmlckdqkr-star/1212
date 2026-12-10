@@ -317,15 +317,15 @@ def scorecard(t):
                note=None if lev != 2 else "2배 종목은 1배·3배 검증값의 평균입니다.")
     out["title"] = (f"과거 {out['n']}번의 하락 파동으로 검증" if own else f"{out['family']} 과거 검증값을 빌려 씀 ({out['n']}번)")
     if sk["status"] == "passed":
-        lead = (f"과거 비슷한 하락 {sk['n']}번으로 시험했을 때, 이 확률은 늘 과거 평균만 말하는 것보다 약 {sk['better_pct']}% 더 잘 맞았습니다. "
+        lead = (f"여러 지수를 모은 과거 비슷한 하락 {sk['n']}번으로 시험했을 때, 이 확률은 늘 과거 평균만 말하는 것보다 약 {sk['better_pct']}% 더 잘 맞았습니다. "
                 f"바닥이었던 때와 아니었던 때를 가려낸 비율은 {sk['pairs']}%입니다(동전 던지기는 50%). "
                 + ("기준은 넘었지만 차이가 작아, 크게 믿을 숫자는 아닙니다. " if sk.get("weak") else ""))
     elif sk["status"] == "demoted":
-        lead = (f"과거 비슷한 하락 {sk['n']}번으로 시험했을 때 이 확률은 과거 평균보다 조금 나았지만(가려낸 비율 {sk['pairs']}%), 여러 번 시험 걸러 내기나 "
+        lead = (f"여러 지수를 모은 과거 비슷한 하락 {sk['n']}번으로 시험했을 때 이 확률은 과거 평균보다 조금 나았지만(가려낸 비율 {sk['pairs']}%), 여러 번 시험 걸러 내기나 "
                 "다른 자료 재확인을 넘지 못해 우연일 수 있는 수준이었습니다. 그래서 큰 숫자 대신 과거 평균"
                 + (f"({sk['base']}%)" if sk.get("base") is not None else "") + "을 보여 주고, 계산값은 참고만 하세요. ")
     elif sk["status"] == "failed":
-        lead = (f"과거 비슷한 하락 {sk['n']}번으로 시험했을 때, 이 확률은 늘 과거 평균만 말하는 것보다 낫지 않았습니다"
+        lead = (f"여러 지수를 모은 과거 비슷한 하락 {sk['n']}번으로 시험했을 때, 이 확률은 늘 과거 평균만 말하는 것보다 낫지 않았습니다"
                 f"(가려낸 비율 {sk['pairs']}%, 동전 던지기는 50%). 그래서 큰 숫자 대신 과거 평균"
                 + (f"({sk['base']}%)" if sk.get("base") is not None else "") + "을 보여 줍니다. ")
     else:
@@ -484,8 +484,8 @@ def _big_rule(t, out, g):
                                             "지금 상황에 맞춘 계산값은 이 비율보다 나은지 검증되지 않아 참고만 합니다.")
     pl = na.get("pooled") or {}
     if na and not na.get("passed") and pl:
-        out["top"]["pooled_note"] = (f"여러 지수 3배 합성 {pl['n']}번의 대바닥 뒤 다음 대고점: 바닥의 중앙 {pl['mult_med']:g}배(50% 범위 {pl['mult_q25']:g}~{pl['mult_q75']:g}배), "
-                                     f"{round(pl['months_med'])}개월({round(pl['months_q25'])}~{round(pl['months_q75'])}개월) 뒤. 위 가격·시점 범위는 반도체 과거 7번으로 만든 판단값이라 참고만 하세요.")
+        out["top"]["pooled_note"] = (f"참고: 여러 지수를 3배로 만든 과거 대바닥 {pl['n']}번에서 다음 대고점은 보통 바닥값의 {pl['mult_med']:g}배(절반은 {pl['mult_q25']:g}~{pl['mult_q75']:g}배), "
+                                     f"{round(pl['months_med'])}개월({round(pl['months_q25'])}~{round(pl['months_q75'])}개월) 뒤였습니다. 위 가격·시점 범위는 반도체 과거 7번으로 만든 판단값이라 참고만 하세요.")
 
 def big(t, tag=""):
     g = _j(f"integrated_{t}{tag}.json")
@@ -666,6 +666,19 @@ SRC_NAMES = {"yahoo": "야후 파이낸스(가격·VIX·윌셔5000)", "nasdaq": 
              "news": "뉴스 제목(구글 뉴스 검색·연준·MarketWatch)", "gpr": "지정학 위험 지수(Caldara·Iacoviello)", "edgar": "미국 SEC 공시(기업 재무)",
              "aaii": "AAII 개인투자자 심리 조사", "naaim": "NAAIM 운용사 주식 비중", "cboe_pc": "CBOE 풋/콜 비율", "finra": "FINRA 신용 융자", "ff49": "파마·프렌치 업종 수익률"}
 
+# 2026-12-10 점검: 실패 안내에 'IPG3344S' 같은 기호만 보이면 무엇이 빠졌는지 모름 → 이름을 앞에 붙인다
+_FRED_EXTRA = {"IPG3344S": "반도체 생산", "CAPUTLG3344S": "반도체 가동률", "PCU334413334413": "반도체 생산자물가", "WPU012": "곡물 생산자물가", "WPU0652": "비료 생산자물가"}
+def _series_name(code):
+    try:
+        names = dict(_FRED_EXTRA)
+        for g in (_yaml.safe_load(open(os.path.join(S.ROOT, "config", "indicators.yaml"), encoding="utf-8")) or {}).get("groups") or []:
+            for it in g.get("items") or []:
+                if it.get("id") and it.get("name"): names.setdefault(str(it["id"]), str(it["name"]).split("(")[0].strip())
+        nm = names.get(code)
+        return f"{nm}({code})" if nm else code
+    except Exception:
+        return code
+
 def sources_status():
     st = {}
     f = os.path.join(S.DATA, "_status.json")
@@ -678,7 +691,7 @@ def sources_status():
         else: a["failed"].append(k.split(":")[-1])
         if v.get("last_obs") and (a["last_obs"] is None or str(v["last_obs"]) > a["last_obs"]): a["last_obs"] = str(v["last_obs"])[:10]
     return [dict(name=SRC_NAMES.get(g, g), ok=a["ok"] == a["n"], ok_count=a["ok"], total=a["n"], last=a["last_obs"],
-                 note=None if not a["failed"] else "실패: " + ", ".join(a["failed"][:6]) + (" 외" if len(a["failed"]) > 6 else "") + " → 마지막 정상값 사용")
+                 note=None if not a["failed"] else "실패: " + ", ".join(_series_name(x) for x in a["failed"][:6]) + (" 외" if len(a["failed"]) > 6 else "") + " → 마지막 정상값 사용")
             for g, a in agg.items()]
 
 def _changes(base_rows, summary):
