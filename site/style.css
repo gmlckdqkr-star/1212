@@ -882,3 +882,30 @@ details.fold.sub > .fold-body { padding: 0 0 6px; }
 .gcell .blab { font-size: 13px; }
 .gcell .blab.small { font-size: 12px; }
 .gcell .badges { margin: 4px 0 0; }
+/* 2026-12-10 단순화: 버튼·링크로 간 칸을 잠깐 밝힌다(어디로 왔는지 보이게) */
+@keyframes spotflash { 0%, 35% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+#app .flash:not(#frametop):not(#frame) { animation: spotflash 1.6s ease-out; border-radius: var(--radius); }
+/* 지표 탭: 그 밖의 지표 한 줄 접힘 */
+.mfold > summary .mfs { display: flex; align-items: baseline; gap: 8px; width: 100%; }
+.mfold > summary .mfn { flex: 1; min-width: 0; }
+.mfold > summary .mfv { font-variant-numeric: tabular-nums; }
+.mfold > summary .favword { min-width: 3.2em; text-align: right; font-size: 0.85em; }
+.mfold > .card { margin: 0; box-shadow: none; border: 0; }
+.secttl small { font-size: 0.7em; font-weight: 400; margin-left: 4px; }
+hr.thin { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
+.regline { margin: 10px 0 0; }
+.chglist a { color: inherit; text-decoration: none; }
+.chglist a::after { content: ''; }
+details.fold.mfold > summary::after { content: "▾"; }
+details.fold.mfold[open] > summary::after { content: "▴"; }
+.badgebtn { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; }
+.badgebtn .badge::after { content: " ›"; }
+.tgloss .gloss { margin: 0 0 10px; }
+.foldcap { margin: 14px 2px 6px; }
+/* 2026-12-10 단순화: 알림 카드 낮게, 지표 줄 끝 글자 잘림 막기 */
+.alertgo { padding: 12px 16px 2px; }
+.alertt { font-size: 16px; }
+.alertmore { margin: 0 16px 6px; }
+.alertmore .alerts2 { margin: 6px 0 4px; }
+.mrowlink { grid-template-columns: minmax(0, 1fr) auto auto minmax(2.6em, auto); }
+.mrb { white-space: nowrap; }
