@@ -136,7 +136,8 @@
       ['자료 짧음', '자료가 30년이 안 돼, 과거 자료로 정한 좋은 쪽·나쁜 쪽이 우연일 수 있다는 표시입니다.'],
       ['스피커 버튼', '맨 위 스피커를 누르면 알림, 검증이 좋은 종목의 바닥·고점 확률, 어제와 달라진 점, 시장 전망, 핵심 지표 여건을 짧게 읽어 줍니다. 검증을 넘지 못한 숫자는 읽지 않습니다. 다시 누르면 멈춥니다.'],
       ['엇갈림', '심플 보기의 한 줄 결론입니다. 우호와 부담의 개수 차이가 2개 미만이라 한쪽으로 기울지 않았다는 뜻입니다.'],
-      ['참고만', '미리 정한 과거 검증 기준을 넘지 못한 숫자입니다. 숨기지는 않지만 판단 근거로는 약합니다.'],
+      ['참고만', '미리 정한 과거 검증 기준을 넘지 못한 숫자입니다. 첫 시험은 넘었지만 아래 ‘여러 번 시험 걸러 내기’를 못 넘은 것도 여기에 듭니다. 숨기지는 않지만 판단 근거로는 약합니다.'],
+      ['여러 번 시험 걸러 내기', '숫자를 수백 개 시험하면 그중 몇 개는 우연히 좋아 보입니다. 그래서 시험한 개수만큼 기준을 더 엄하게 잡고, 다른 자료로 한 번 더 확인해 둘 다 넘은 것만 ‘검증됨’이라 부릅니다.'],
       ['전년비 · 연율 · %p', '전년비는 1년 전과 견준 변화율, 연율은 한 분기 변화를 1년치로 늘려 본 값입니다. %p는 퍼센트끼리의 차이로, 3%에서 4%가 되면 1%p 오른 것입니다.']
     ]],
     ['종목(ETF) 화면', [
@@ -150,8 +151,8 @@
       ['괴리율', '현재가가 적정가 중간값에서 몇 % 떨어져 있는지입니다. +면 비싼 쪽, −면 싼 쪽입니다.'],
       ['가격 위치 점수(1~10)', '그 종목의 긴 과거 가격과 견줘 1이면 싼 편, 10이면 비싼 편입니다. 기초지수가 자기 추세보다 얼마나 위·아래인지와 3년 고점 대비 하락폭을 섞어 매깁니다. 그래서 \'적정가와 괴리율\' 칸의 숫자와는 다릅니다.'],
       ['80% 구간', '과거 검증에서 실제 값이 약 80% 들어온 범위입니다. 실제 포함 비율이 80%에 가까울수록 잘 맞은 것입니다.'],
-      ['50% 구간', '실제 값이 절반쯤 들어오는 범위입니다. 고점은 계산 결과의 가운데 절반(25%~75%)입니다. 바닥은 가운데 절반이 과거 검증에서 실제 바닥을 74~78%나 담을 만큼 넓어서, 더 좁게 잡고도 실제로 절반 넘게(57~63%) 들어온 범위를 씁니다. 옆에 ‘과거 적중’으로 그 비율을 적습니다. 더 넓은 80% 구간은 옆에 작게 적습니다.'],
-      ['확률 검증 통과·겨우 통과·미통과', '바닥 확률이 과거 비슷한 하락에서, 늘 과거 평균만 말하는 것보다 더 잘 맞았는지 본 등급입니다(구별력 검증, 기준은 결과를 보기 전에 정함). 통과하지 못한 종목은 큰 숫자 대신 과거 평균을 보여 줍니다.'],
+      ['50% 구간', '실제 값이 절반쯤 들어오는 범위입니다. 고점은 계산 결과의 가운데 절반(25%~75%)입니다. 바닥은 가운데 절반이 과거 검증에서 실제 바닥을 74~78%나 담을 만큼 넓어서, 더 좁게 잡고도 실제로 절반 넘게(57~63%) 들어온 범위를 씁니다. 옆에 ‘과거 적중’으로 그 비율을 적습니다. 더 넓은 80% 구간은 옆에 작게 적습니다(80% 구간이 50% 구간을 다 담지 못하면 적지 않습니다).'],
+      ['확률 검증 통과·겨우 통과·참고만·미통과', '바닥 확률이 과거 비슷한 하락에서, 늘 과거 평균만 말하는 것보다 더 잘 맞았는지 본 등급입니다(구별력 검증, 기준은 결과를 보기 전에 정함). ‘참고만’은 첫 시험은 넘었지만 여러 번 시험 걸러 내기를 못 넘은 것입니다. 통과하지 못한 종목은 큰 숫자 대신 과거 평균을 보여 주고, 계산값은 후보 표에만 작게 남깁니다.'],
       ['과거 평균(저점이 지켜진 비율)', '과거 비슷한 하락(저점에서 처음 반등했을 때)에서 그 저점이 끝내 바닥으로 남은 비율입니다. 지금 상황을 따로 따지지 않은 평균이라, 확률 계산이 평균보다 낫지 않은 종목에 대신 보여 줍니다.'],
       ['실전 기록장', '앱이 매일 낸 숫자를 그날그날 기록해 두고, 결과가 나오면 자동으로 채점한 성적입니다. 과거 자료로 다시 계산한 검증과 달리 실제로 낸 숫자만 채점하고, 기록은 나중에 고칠 수 없습니다.'],
       ['빌려 씀', '그 종목의 자료가 짧아, 같은 계열 지수로 한 검증 결과를 대신 쓴다는 표시입니다.'],
@@ -208,7 +209,7 @@
       ['로그점수', '과거 예측이 얼마나 맞았는지 매긴 점수로, 0에 가까울수록 잘 맞았습니다.'],
       ['표본외 검증', '규칙을 만들 때 쓰지 않은 기간의 자료로 다시 시험해 본 결과입니다.'],
       ['과거 적중률', '가격 위치 점수가 낮았던 달(1~3)과 높았던 달(8~10)을 하나씩 짝지었을 때, 낮았던 달 쪽이 1년 뒤 수익이 더 좋았던 비율입니다. 50%면 동전 던지기와 같고, 높을수록 점수가 과거에 잘 맞았습니다.'],
-      ['우연일 가능성', '아무 뜻 없이 움직이는 가짜 가격에서도 그만한 차이가 나오는 비율입니다. 가격 위치 점수는 이 값이 10% 아래여야 검증됨으로 표시합니다.'],
+      ['우연일 가능성', '아무 뜻 없이 움직이는 가짜 가격에서도 그만한 차이가 나오는 비율입니다. 가격 위치 점수는 이 값이 10% 아래이고, 여러 번 시험 걸러 내기와 다른 자료 재확인까지 넘어야 검증됨으로 표시합니다.'],
       ['상장 전 자료 잇기', 'ETF가 생기기 전 기간을 그 나라 지수(달러로 환산)나 먼저 나온 비슷한 ETF의 실제 수익률로 이어 붙인 것입니다. 모형으로 만든 값은 쓰지 않습니다.'],
       ['대단위급 가정', '대단위급 숫자를 계산할 때 넣는 앞날 가정 묶음입니다. 정보 탭 설정에서 고르고, 이 기기에만 저장됩니다.']
     ]]
@@ -567,7 +568,8 @@
   function pctTxt(a, b) {
     if (!(a > 0) || typeof b !== 'number') return null;
     var p = (b / a - 1) * 100;
-    return { v: p, s: (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p).toFixed(Math.abs(p) >= 100 ? 0 : 1) + '%' };
+    var r = +Math.abs(p).toFixed(Math.abs(p) >= 100 ? 0 : 1);     /* '−23.0%' → '−23%' (다른 화면 숫자와 같은 모양) */
+    return { v: p, s: (r && p > 0 ? '+' : r && p < 0 ? '−' : '') + r + '%' };
   }
   function dateLabel(s, withDay) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
@@ -1264,7 +1266,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.52';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v52)와 같이 올린다 */
+  var APP_VER = '1.53';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v52)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls, id) {
     if (FOLD_ALL) return details(id || 'i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -1323,6 +1325,15 @@
         '<button type="button" class="alertclose" data-act="alertclose" data-v="' + esc(g.map(alertId).join('|')) + '" aria-label="이 알림 닫기">닫기 ✕</button></div>';
     }).join('') + '<p class="alertfoot"><button type="button" class="linkbtn" data-act="alert" data-v="off">시장 알림 끄기</button> <span class="muted small">· <a href="#/info@set">설정</a>에서 다시 켤 수 있습니다</span></p></section>';
   }
+  var INFO_TK = null;
+  /* 2026-12-10 점검: 외부 검토 2차 뒤 조건을 넘는 종목이 없으면 알림이 안 뜨는 까닭을 밝힌다 */
+  function alertIdleNote() {
+    var list = arr(INFO_TK && INFO_TK.tickers).filter(isObj);
+    if (!list.length) return '';
+    var noQ = !list.some(function (t) { return ownOk(t.check); }), noPos = !list.some(function (t) { return t.score_ok; });
+    if (!noQ && !noPos) return '';
+    return '<p class="muted small">지금은 ' + (noQ && noPos ? '바닥·고점 징후와 가격 위치 알림을 볼 수 있는 종목(검증 통과)이 없어 이 네 알림은' : noQ ? '바닥·고점 징후를 볼 수 있는 종목(자기 자료 검증 통과)이 없어 이 두 알림은' : '가격 위치 검증을 통과한 종목이 없어 가격 위치 알림은') + ' 뜨지 않습니다.</p>';
+  }
   function alertSettings(al) {
     var on = alertOn();
     var h = '<div class="seg" role="group" aria-label="시장 알림">' +
@@ -1331,7 +1342,7 @@
       '<p class="muted small">켜 두면 새 알림이 생길 때 홈 맨 위에 한 번 띄웁니다. 닫으면 이 기기에서는 다시 뜨지 않습니다. 평일 아침(미국 장 마감 뒤)에 계산하므로 장중 실시간 알림은 아닙니다.</p>';
     var rules = arr(al && al.rules).filter(isObj);
     var log = arr(al && al.log).filter(isObj).slice(0, 10);
-    var more = (rules.length ? '<ul class="plain small">' + rules.map(function (r) { return '<li><b>' + esc(r.name) + '</b>: ' + esc(r.text) + '</li>'; }).join('') + '</ul>' : '') +
+    var more = (rules.length ? '<ul class="plain small">' + rules.map(function (r) { return '<li><b>' + esc(r.name) + '</b>: ' + esc(r.text) + '</li>'; }).join('') + '</ul>' + alertIdleNote() : '') +
       '<p class="setlab">최근 알림</p>' + (log.length ? '<ul class="plain small">' + log.map(function (a) { return '<li>' + esc(a.since) + ' · ' + esc(a.title) + '</li>'; }).join('') + '</ul>' : '<p class="muted small">아직 없습니다.</p>');
     h += subFold('alertrules', '알림 조건과 최근 알림', more);
     if (seenCount()) h += '<p><button type="button" class="linkbtn" data-act="alertreset">닫은 알림 다시 보기</button></p>';
@@ -1617,7 +1628,8 @@
     if (s.parts.length) h += '<ul class="plain small sitparts">' + s.parts.map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ul>';
     h += '<p class="sitread ' + (s.tone === 'none' ? 'muted' : '') + '">' + (s.agree === true ? badge('같은 쪽', s.tone === 'warn' ? 'warn' : 'good') + ' ' : s.agree === false ? badge('엇갈림', 'mid') + ' ' : '') + esc(s.read) + '</p>';
     if (m) h += '<p class="small sitmk"><span class="muted">시장 전체:</span> <a href="#/@sit">' + esc(m.word) + ' ›</a></p>';
-    return h + sitHow() + '</section>';
+    /* 검증된 숫자가 없는 종목에는 '어떻게 만들었나' 긴 설명을 붙이지 않는다(2026-12-10 점검: 25종목 모두 같은 긴 글이 되풀이됨) */
+    return h + (s.parts.length ? sitHow() : '') + '</section>';
   }
 
   /* 맨 위 '지금 눈여겨볼 것': 분기급 확률이 높은 종목과 극단 구간 지표 */
@@ -1951,10 +1963,11 @@
     }).join('');
     var verdict = simpleVerdict(n);
     var staleH = staleHours(meta);
-    var h = '<h1 class="sr">홈</h1>' + alertBlock(alerts) + (con ? conclusionBlock(con, sm) : '') + '<section class="card onehead ' + verdict[1] + '"><p class="onekick">오늘 시장 여건</p><p class="oneverd">' + verdict[0] + '</p>' +
-      '<p class="muted small">핵심 지표 5개 가운데 우호 ' + n.good + ' · 중립 ' + n.mid + ' · 부담 ' + n.bad + (n.none ? ' · 판단 없음 ' + n.none : '') + '</p>' +
+    /* 2026-12-10 점검: 다섯 지표 방향이 모두 통념이면 이 결론도 검증 안 된 읽기라, 화면 규칙대로 흐리게 하고 제목에 밝힌다 */
+    var h = '<h1 class="sr">홈</h1>' + alertBlock(alerts) + (con ? conclusionBlock(con, sm) : '') + '<section class="card onehead ' + verdict[1] + (nData ? '' : ' refonly') + '"><p class="onekick">오늘 시장 여건' + (nData ? '' : ' <small>(통념 기준)</small>') + '</p><p class="oneverd">' + verdict[0] + '</p>' +
+      '<p class="muted small">핵심 지표 5개 가운데 우호 ' + n.good + ' · 중립 ' + n.mid + ' · 부담 ' + n.bad + (n.none ? ' · 방향 없음 ' + n.none : '') + '</p>' +
       /* 2026-12-10: 위 결론은 지표 방향 대부분이 '통념'(과거 자료로 확인 안 됨)이라는 것을 밝히고, 검증된 시장 신호를 한 줄 덧붙인다 */
-      (nData < 5 ? '<p class="muted small">' + (nData ? '5개 중 ' + (5 - nData) + '개는' : '5개 모두') + ' 과거 자료로 확인된 방향이 아닙니다(통념 기준).</p>' : '') +
+      (nData < 5 ? '<p class="muted small">' + (nData ? '5개 중 ' + (5 - nData) + '개는' : '5개 모두') + ' 과거 자료로 확인된 방향이 아닙니다.</p>' : '') +
       (sm && !con ? '<p class="onesit"><span class="muted small">검증된 신호</span> <b class="' + sm.cls + '">' + esc(sm.word) + '</b></p>' : '') +
       (staleH != null ? '<p class="onewarn">⚠ 자료가 ' + (staleH >= 48 ? Math.floor(staleH / 24) + '일째 ' : Math.round(staleH) + '시간째 ') + '갱신되지 않았습니다.</p>' : '') + '</section>';
     h += '<section class="card onelist">' + rows;
@@ -2100,6 +2113,9 @@
   /* hit: 바닥 핵심 범위의 과거 적중(2026-12-10 Hee "범위가 너무 넓어", docs/range_narrow_plan.md) */
   function rangeItem(label, p50, p80, hit) {
     var a = range80(p50), b = range80(p80);
+    /* 2026-12-10 점검: '새 저점' 50% 구간(가장 짧은 구간)이 80% 구간(10~90% 자리)보다 위로 튀어나오는 종목이 많았다.
+       80%가 50%를 다 담지 못하면 숫자끼리 어긋나 보이니 옆의 80%는 적지 않는다 */
+    if (a && b && !(p80[0] <= p50[0] && p80[1] >= p50[1])) b = null;
     var h = isObj(hit) && has(hit.hit) ? ' <small class="muted">과거 적중 ' + esc(hit.hit) + '%</small>' : '';
     if (a) return lineItem(label + ' 50% 구간', a + h + (b ? ' <small class="muted">(80%: ' + b + ')</small>' : ''));
     return lineItem(label + ' 80% 구간', b);
@@ -2418,7 +2434,7 @@
     var pb = isObj(up ? q.p_top_in : q.p_bottom_in) ? (up ? q.p_top_in : q.p_bottom_in) : {};
     var h = '';
     h += kv([
-      [(up ? '고점' : '바닥') + ' 확률 (최종' + (pb.demoted ? ', 검증 미통과라 참고만' : '') + ')', has(pb.value) ? pct(pb.value) : null],
+      [(up ? '고점' : '바닥') + ' 확률 (최종' + (pb.demoted ? ' 계산값, 참고만' : '') + ')', has(pb.value) ? pct(pb.value) : null],
       ['· 과거 비슷한 하락에서 저점이 지켜진 비율', has(pb.base) ? pct(pb.base) : null],
       ['· 경로 시뮬레이션', has(pb.path_model) ? pct(pb.path_model) : (pb.hasOwnProperty('path_model') ? '–' : null)],
       ['· 과거 같은 반등 국면의 실제 빈도', has(pb.history) ? pct(pb.history) : (pb.hasOwnProperty('history') ? '자료 부족' : null)],
@@ -2579,8 +2595,8 @@
     var pq = q ? phaseOf(q) : null, pb = b ? phaseOf(b) : null;
     if (pq && pb) {
       var qd = pq !== 'up' ? '내려오는 중' : '오르는 중', bd = pb !== 'up' ? '내려오는 흐름' : '오르는 흐름';
-      h += '<p class="muted small center bsum">짧게 보면 ' + qd + ', 길게 보면 ' + bd + '입니다.' +
-        ((pq === 'up') !== (pb === 'up') ? ' 서로 틀린 게 아니라 보는 기간이 다릅니다.' : '') + '</p>';
+      h += '<p class="muted small center bsum">' + ((pq === 'up') !== (pb === 'up') ? '짧게 보면 ' + qd + ', 길게 보면 ' + bd + '입니다. 서로 틀린 게 아니라 보는 기간이 다릅니다.'
+        : '짧게 봐도 길게 봐도 ' + bd + '입니다.') + '</p>';
     }
     h += '<p class="muted small center">지금 파동 쪽은 확률, 반대쪽은 다음 가격 범위(절반 확률로 들어올 구간)입니다.</p>';
     if (b && isObj(b.top) && has(b.top.pooled_note) && pb !== 'up') h += '<p class="muted small center refonly">대단위급 ' + esc(b.top.pooled_note) + '</p>';
@@ -2654,6 +2670,12 @@
     return h;
   }
 
+  /* 2026-12-10 점검: 큰 숫자는 과거 평균(예: INDA 37%)인데 후보 표 1순위는 계산값(79%)이라 서로 다른 숫자로 보였다 → 표 위에 한 줄 */
+  function rankNote(fd, up) {
+    var pin = up ? fd.p_top_in : fd.p_bottom_in;
+    if (!isObj(pin) || pin.demoted !== true) return '';
+    return '<p class="muted small">표의 확률은 지금 상황에 맞춘 계산값이라 참고만 하세요' + (has(pin.base) ? '. 위 큰 숫자(과거 평균 ' + pct(pin.base) + ')와 다를 수 있습니다' : '') + '.</p>';
+  }
   function frameBlock(t, info, meta) {
     var kind = state.frame;
     var q = isObj(t.quarterly) ? t.quarterly : null;
@@ -2675,10 +2697,10 @@
       if (SIMPLE) {
         /* 심플: 후보 표는 그리지 않는다(예상 범위는 가격 차트 아래에 있다) */
       } else if (phaseOf(fd) === 'up') {
-        h += section(kind === 'big' ? '대고점 후보 (이번 상승)' : '고점 후보 (이번 상승)', safe(function () { return topBlock(fd.top); }));
+        h += section(kind === 'big' ? '대고점 후보 (이번 상승)' : '고점 후보 (이번 상승)', rankNote(fd, true) + safe(function () { return topBlock(fd.top); }));
         h += section(kind === 'big' ? '다음 대바닥 후보' : '다음 바닥 후보', safe(function () { return bottomBlock(fd.bottom, kind); }));
       } else {
-        h += section(kind === 'big' ? '대바닥 후보' : '바닥 후보', safe(function () { return bottomBlock(fd.bottom, kind); }));
+        h += section(kind === 'big' ? '대바닥 후보' : '바닥 후보', rankNote(fd, false) + safe(function () { return bottomBlock(fd.bottom, kind); }));
         h += section(kind === 'big' ? '다음 대고점 후보' : '고점 후보', safe(function () { return topBlock(fd.top); }));
       }
       if (!SIMPLE) h += gl('80% 구간');
@@ -3470,8 +3492,9 @@
 
   /* ---------------- 정보 ---------------- */
   async function viewInfo() {
-    var r = await Promise.all([load('info'), load('meta'), load('alerts'), load('track')]);
+    var r = await Promise.all([load('info'), load('meta'), load('alerts'), load('track'), load('tickers').catch(function () { return null; })]);
     var info = r[0], meta = r[1];
+    INFO_TK = r[4];
     FOLD_ALL = true;
     try { return viewInfoBody(info, meta, r[2], r[3]); } finally { FOLD_ALL = false; }
   }
@@ -3789,7 +3812,7 @@
     /* 핵심 지표 5개 여건 */
     var n = simpleTally(market && market.cards), v = simpleVerdict(n);
     var KN = ['없음', '하나', '둘', '셋', '넷', '다섯'];   /* '1'을 '일'로 읽지 않게 */
-    if (v[1] !== 'none') L.push('핵심 지표 다섯 개는 우호 ' + KN[n.good] + ', 중립 ' + KN[n.mid] + ', 부담 ' + KN[n.bad] + (v[1] === 'mid' ? '로 엇갈립니다.' : '로 ' + v[0] + '입니다.') + (SIMPLE_IND.filter(function (id) { var c = arr(market && market.cards).filter(function (x) { return isObj(x) && x.id === id; })[0]; return c && isObj(c.reading) && c.reading.basis === 'data'; }).length <= 2 ? ' 다만 대부분 과거 자료로 확인되지 않은 통념 기준입니다.' : ''));
+    if (v[1] !== 'none') L.push('핵심 지표 다섯 개는 우호 ' + KN[n.good] + ', 중립 ' + KN[n.mid] + ', 부담 ' + KN[n.bad] + (v[1] === 'mid' ? '로 엇갈립니다.' : '로 ' + v[0] + '입니다.') + (SIMPLE_IND.filter(function (id) { var c = arr(market && market.cards).filter(function (x) { return isObj(x) && x.id === id; })[0]; return c && isObj(c.reading) && c.reading.basis === 'data'; }).length <= 2 ? ' 다만 ' + (SIMPLE_IND.some(function (id) { var c = arr(market && market.cards).filter(function (x) { return isObj(x) && x.id === id; })[0]; return c && isObj(c.reading) && c.reading.basis === 'data'; }) ? '대부분' : '다섯 개 모두') + ' 과거 자료로 확인되지 않은 통념 기준입니다.' : ''));
 
     L.push('수리적 참고 자료이며 투자 조언이 아닙니다.');
     return L;

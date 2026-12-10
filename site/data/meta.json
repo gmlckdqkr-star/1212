@@ -5,7 +5,7 @@
  "warnings": [
   {
    "level": "warn",
-   "text": "FRED(미국 경제지표): 실패: IPG3344S → 마지막 정상값 사용"
+   "text": "FRED(미국 경제지표): 실패: 반도체 생산(IPG3344S) → 마지막 정상값 사용"
   }
  ],
  "changes_today": [],
