@@ -8,7 +8,26 @@
    "name": "바닥 확률",
    "records": 50,
    "episodes": 25,
-   "resolved": 0
+   "resolved": 1,
+   "held_pct": 0,
+   "mean_pred": 22,
+   "bins": [
+    {
+     "label": "40% 미만",
+     "n": 1,
+     "held": 0
+    },
+    {
+     "label": "40~60%",
+     "n": 0,
+     "held": null
+    },
+    {
+     "label": "60% 이상",
+     "n": 0,
+     "held": null
+    }
+   ]
   },
   {
    "kind": "score",

@@ -2,9 +2,16 @@
  "asof": "2026-12-09",
  "generated_at": "2026-12-10T18:26:50Z",
  "data_time_note": "2026-12-09(수) 미국 장 마감 기준",
- "warnings": [],
+ "warnings": [
+  {
+   "level": "warn",
+   "check": true,
+   "text": "오늘 새 계산이 발행 전 검사를 통과하지 못해 이전 결과를 보여 줍니다 (3건: SCHD: 분기급 바닥 확률 76% → 39% (가격 -2.6%로는 설명 안 되고 파동 변화 없이 20%p 초과))"
+  }
+ ],
  "changes_today": [],
- "ok": true,
+ "ok": false,
  "preset": "neutral",
- "disclaimer": "수리적 참고 자료이며 투자 조언이 아님"
+ "disclaimer": "수리적 참고 자료이며 투자 조언이 아님",
+ "check_failed_at": "2026-12-10T23:07:26Z"
 }
