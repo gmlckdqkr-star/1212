@@ -1,4 +1,4 @@
-VEA simulated n=200000 H=2520 in 59.0s
+VEA simulated n=200000 H=2520 in 79.3s
   P(bottom intraday low already in [63.47]) = 51.3% | P(closing low already in [63.62]) = 52.9% | bottom confirmed within horizon: 100.0%
   P(underlying closing trough already in) = 54.5%
   new-low branch (48.7%): bottom price pct [5,10,25,50,75,90,95] = [31.3  36.01 45.09 54.93 60.29 62.39 62.96] ; date pct = ['2027-01-04', '2027-01-15', '2027-03-01', '2027-06-23', '2028-04-12', '2028-12-07', '2029-05-30']
