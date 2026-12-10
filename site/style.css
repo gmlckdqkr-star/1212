@@ -856,3 +856,16 @@ details.fold.sub > .fold-body { padding: 0 0 6px; }
 .segnote { margin: 0 0 10px; text-align: center; }
 @keyframes frameflash { from { box-shadow: 0 0 0 2px var(--accent); } to { box-shadow: 0 0 0 0 transparent; } }
 #frametop.flash > .card, #frame.flash > .card { animation: frameflash 0.9s ease-out; }
+
+/* 2026-12-10: 분기급·대단위급 나란히 칸(늘 같은 모양) */
+.bcols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bcol { text-align: center; padding: 2px 0; }
+.bcol + .bcol { border-left: 1px solid var(--line); }
+.bname { margin: 0 0 6px; font-weight: 700; font-size: 16px; }
+.bname small { font-weight: 400; font-size: 13px; }
+.bcol .phase { font-size: 13px; padding: 2px 10px; }
+.bnum { font-size: 36px; font-weight: 700; line-height: 1.1; margin: 2px 0; letter-spacing: -0.02em; }
+.blab { margin: 0; font-size: 14px; color: var(--muted); }
+.bcol .badges { margin: 6px 0 0; }
+.bsum { margin: 10px 0 0; }
+.dethead { text-align: center; font-weight: 700; margin: 0 0 6px; }
