@@ -80,7 +80,7 @@ def main():
     def par(calls):
         list(pool.map(run1, calls))
     if "macro" in steps:
-        r = subprocess.run([sys.executable, "-c", "from gridlab.macro import market, snapshot, intl, global_risk\nfor m in (market, snapshot, intl, global_risk):\n    try: m.build(); print('ok', m.__name__)\n    except Exception as e: print('FAILED', m.__name__, repr(e))"],
+        r = subprocess.run([sys.executable, "-c", "from gridlab.macro import market, snapshot, intl, global_risk, sentiment\nfor m in (market, snapshot, intl, global_risk, sentiment):\n    try: m.build(); print('ok', m.__name__)\n    except Exception as e: print('FAILED', m.__name__, repr(e))"],
                            cwd=ROOT, capture_output=True, text=True)
         print("  macro:", r.stdout.strip().replace("\n", " | "), r.stderr.strip()[-300:], flush=True)
     if "grid" in steps: sh("grid_fair", log=f"{logs}/grid.txt")

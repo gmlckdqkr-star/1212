@@ -279,6 +279,8 @@ def fetch_sent(d, st):
         if len(new): new.index = pd.to_datetime(new.index)
         s = pd.concat([old, new]); s = s[~s.index.duplicated(keep="last")].sort_index()
         s.rename("equity_pc").to_csv(os.path.join(d, "cboe_equity_pc.csv")); st.ok("cboe_pc", s.index[-1].date())
+        if len(new) and os.path.isdir(HIST):           # 일별로 이어 받은 부분은 저장소에도 남긴다(매일 실행이 커밋, 다음 날은 그 뒤만 요청)
+            s[s.index >= "2019-10-07"].rename("equity_pc").to_csv(hp)
     except Exception as e: st.fail("cboe_pc", e)
     try:
         page = _get("https://www.finra.org/rules-guidance/key-topics/margin-accounts/margin-statistics", headers=UA_BROWSER).text

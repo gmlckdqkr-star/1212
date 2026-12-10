@@ -122,7 +122,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add run_log
-          [ "${{ steps.run.outcome }}" = "success" ] && git add site/data && git add track 2>/dev/null || true
+          [ "${{ steps.run.outcome }}" = "success" ] && git add site/data && git add track data_hist/cboe_equity_pc_daily.csv 2>/dev/null || true
           git commit -m "data: update $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]" || exit 0
           git pull --rebase -q -X ours && git push
       - name: send phone alerts (only newly triggered ones; dedup state is in site/data/alerts.json)
