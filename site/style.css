@@ -948,3 +948,5 @@ details.fold.mfold[open] > summary::after { content: "▴"; }
 .sit .sitmk a { text-decoration: none; }
 .sit .sithow li { margin: 4px 0; line-height: 1.55; }
 .onesit { margin: 6px 0 0; }
+.consyn { margin: 2px 0 4px; font-size: 16px; font-weight: 600; line-height: 1.55; }
+.consynnote { margin: 0 0 6px; }
