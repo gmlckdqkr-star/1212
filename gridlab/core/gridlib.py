@@ -125,9 +125,9 @@ def long_extend(t, v, U):
     a = U[["r", "lo", "hi", "rc", "valid"]].copy()
     for src, add, mode in chain:
         r = _long_returns(src, mode)
+        if r is not None: r = r[r.abs() < 0.5]
         if r is None or len(r) < 500:
             info.append(dict(src=src, used=False, why="자료 없음")); break
-        r = r[r.abs() < 0.5]
         addv = match_add(a["r"], r) if add == "match" else float(add)
         rr = r + addv / 252
         ov = overlap_monthly(a["r"], rr)

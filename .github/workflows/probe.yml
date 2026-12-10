@@ -30,7 +30,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add probe/res_hist.json data_hist/ || true
+          git add data_hist/ || true; git add probe/res_hist.json || true
           git commit -m "probe result [skip ci]" || exit 0
           git stash -u || true
           git pull --rebase -q && git push

@@ -12,6 +12,9 @@ def one(tag):
     """한 프로세스에서 점수·검증을 계산(캐시가 섞이지 않게 따로 띄운다)."""
     from gridlab.core import config as cf, score as sc, gridlib as gl
     cf.ORDER = [t for t in cf.ORDER if t in TARGETS]
+    for src in dict.fromkeys(c[0] for t in TARGETS for c in gl.long_chain(cf._T[t])):        # 진단: 이을 자료가 제대로 읽히나
+        r = gl._long_returns(src, "tr")
+        print(tag, src, None if r is None else (len(r), str(r.index[0]) if len(r) else None, str(r.index[-1]) if len(r) else None, float(r.abs().max()) if len(r) else None), flush=True)
     o = sc.run()
     U = gl.build_underlyings(); res = {}
     for t in TARGETS:
