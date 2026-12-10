@@ -1,40 +1,40 @@
-07:46:37   run_sim DBMF 200000 -> ok (77s)
-07:46:37   start big_generic TQQQ
-07:46:42   big_generic USD -> ok (78s)
-07:46:42   start big_generic QLD
-07:46:45   big_generic SOXX -> ok (78s)
-07:46:45   start big_generic QQQM
-07:46:51   run_big  -> ok (88s)
-07:46:51   start big_generic VOO
-07:47:55   big_generic TQQQ -> ok (78s)
-07:47:55   start big_generic SCHD
-07:48:00   big_generic QLD -> ok (78s)
-07:48:00   start big_generic IWM
-07:48:01   big_generic QQQM -> ok (76s)
-07:48:01   start big_generic VEA
-07:48:13   big_generic VOO -> ok (82s)
-07:48:13   start big_generic EWJ
-07:49:09   big_generic SCHD -> ok (74s)
-07:49:09   start big_generic MCHI
-07:49:15   big_generic VEA -> ok (74s)
-07:49:15   start big_generic INDA
-07:49:20   big_generic IWM -> ok (81s)
-07:49:20   start big_generic VGK
-07:49:30   big_generic EWJ -> ok (77s)
-07:49:30   start big_generic EWY
-07:50:20   big_generic MCHI -> ok (71s)
-07:50:20   start big_generic EWT
-07:50:31   big_generic INDA -> ok (76s)
-07:50:31   start big_generic XLE
-07:50:37   big_generic VGK -> ok (76s)
-07:50:37   start big_generic XLV
-07:50:43   big_generic EWY -> ok (73s)
-07:50:43   start big_generic XLF
-07:51:33   big_generic EWT -> ok (72s)
-07:51:33   start big_generic SHLD
-07:51:42   big_generic XLE -> ok (71s)
-07:51:42   start big_generic TLT
-07:51:50   big_generic XLV -> ok (73s)
-07:51:50   start big_generic GLDM
-07:52:00   big_generic XLF -> ok (77s)
-07:52:00   start big_generic GDE
+08:34:05   big_generic EWT -> ok (55s)
+08:34:05   start big_generic SHLD
+08:34:07   big_generic XLE -> ok (52s)
+08:34:07   start big_generic TLT
+08:34:15   big_generic XLV -> ok (56s)
+08:34:15   start big_generic GLDM
+08:34:24   big_generic XLF -> ok (59s)
+08:34:24   start big_generic GDE
+08:35:01   big_generic SHLD -> ok (57s)
+08:35:01   start big_generic RSST
+08:35:05   big_generic TLT -> ok (58s)
+08:35:05   start big_generic DBMF
+08:35:12   big_generic GLDM -> ok (56s)
+08:35:12   big_generic GDE -> ok (49s)
+08:35:38   big_generic RSST -> ok (37s)
+08:35:39   big_generic DBMF -> ok (35s)
+08:35:39   start finalize SOXL USD SOXX TQQQ QLD QQQM VOO SCHD IWM VEA EWJ MCHI INDA VGK EWY EWT XLE XLV XLF SHLD TLT GLDM GDE RSST DBMF
+08:36:32   finalize SOXL USD SOXX TQQQ QLD QQQM VOO SCHD IWM VEA EWJ MCHI INDA VGK EWY EWT XLE XLV XLF SHLD TLT GLDM GDE RSST DBMF -> ok (52s)
+08:36:32   start touch_tables 
+08:36:35   touch_tables  -> ok (3s)
+08:36:35   start sensitivity 
+08:39:48   sensitivity  -> ok (193s)
+08:39:48   start build_report 
+08:39:49   build_report  -> ok (1s)
+08:39:49   start big2 
+08:39:51   big2  -> ok (1s)
+08:39:51   start big3 
+08:39:52   big3  -> ok (1s)
+08:39:52   start components 
+08:39:52   components  -> ok (1s)
+08:39:52   start sent_events 
+08:39:53   sent_events  -> ok (1s)
+08:39:53   start integrate 
+08:40:02   integrate  -> ok (9s)
+08:40:02   start presets 
+08:40:09   presets  -> ok (7s)
+08:40:09   start outlook 
+08:40:31   outlook  -> ok (22s)
+08:40:31   start score 
+08:40:40   score  -> ok (9s)
