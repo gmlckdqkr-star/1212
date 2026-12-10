@@ -2,26 +2,34 @@ name: probe-sources
 on:
   push:
     branches: [claude/project-thread-sm80sd]
-    paths: ['probe/p_*.py', 'tools/sent_check.py', '.github/workflows/probe.yml']
+    paths: ['tools/sent_check.py', '.github/workflows/probe.yml']
 permissions:
   contents: write
 concurrency: { group: probe-sent, cancel-in-progress: true }
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
-      - run: pip install -q numpy pandas requests yfinance openpyxl xlrd
-      - { name: sent, run: python probe/p_sent.py, timeout-minutes: 15, continue-on-error: true }
+      - run: pip install -q -r requirements.txt && pip install -q xlrd openpyxl
+      - name: fetch
+        run: |
+          set -o pipefail
+          python -m gridlab.data.fetch data_raw yahoo,fred,wsts 2>&1 | tail -5
+      - name: sent
+        run: |
+          set -o pipefail
+          mkdir -p probe
+          python tools/sent_check.py probe/res_sent.json --backfill 2>&1 | tail -80
       - name: commit result
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add probe/res_*.json probe/dl || true
+          git add probe/res_sent.json data_hist/cboe_equity_pc_daily.csv || true
           git commit -m "probe result [skip ci]" || exit 0
           git stash -u || true
           git pull --rebase -q && git push
