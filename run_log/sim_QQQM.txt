@@ -1,7 +1,7 @@
 QQQM simulated n=200000 H=2520 in 62.7s
   P(bottom intraday low already in [249.63]) = 38.4% | P(closing low already in [251.23]) = 40.8% | bottom confirmed within horizon: 100.0%
   P(underlying closing trough already in) = 41.8%
-  new-low branch (61.6%): bottom price pct [5,10,25,50,75,90,95] = [104.4  126.84 171.16 212.42 234.67 244.31 247.07] ; date pct = ['2026-12-21', '2026-12-28', '2027-01-25', '2027-04-06', '2027-11-23', '2028-09-18', '2029-02-23']
+  new-low branch (61.6%): bottom price pct [5,10,25,50,75,90,95] = [104.4  126.85 171.16 212.42 234.67 244.31 247.07] ; date pct = ['2026-12-21', '2026-12-28', '2027-01-25', '2027-04-06', '2027-11-23', '2028-09-18', '2029-02-23']
   bottom price (all paths) pct [5,10,25,50,75,90] = [119.4  148.07 200.18 238.92 249.63 249.63]
   bottom confirmation date pct [10,25,50,75,90] = ['2027-01-25', '2027-02-24', '2027-05-11', '2027-11-19', '2028-11-24']
   top: recorded 100.0% (confirmed 98.2%, censored-in-progress 1.8%)
