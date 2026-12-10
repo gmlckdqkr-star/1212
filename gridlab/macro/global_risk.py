@@ -223,6 +223,20 @@ def _now_text(d):
     per = f"{kind[1]}개월 변화"
     return f"{when}까지 {per} {v:+.1f}{unit}" + (f" (켜지는 기준 {th:+.1f}{unit} 이상)" if th is not None else "")
 
+# 켜진 지 오래되면 약해지나(docs/signal_age_plan.md, 결과 docs/signal_age_result.md, 2026-12-10 한 번 검증해 고정).
+# 판정 A = 오래돼도 유효(켜진 지 6개월 이상 된 달도 원래 통과 기준 넷을 만족). early/late = 0~5개월째·6개월째 이상 켜진 달의 1년 안 급락 비율(%).
+AGE_CHECK = {
+    "oil_jump": dict(verdict="A", early=25, late=44, n_late=55, ep_late=7),
+    "grain_jump": dict(verdict="A", early=8, late=55, n_late=51, ep_late=6),
+}
+
+def _on_since(sig):
+    """지금 켜져 있으면 이번 켜짐 구간이 처음 켜진 달과 지난 개월 수(구간 규칙은 ages와 같음). 꺼져 있으면 None."""
+    full = sig.asfreq("ME"); on = full.fillna(0).values > 0.5
+    if not len(on) or not on[-1]: return None
+    a = int(ages(on)[-1])
+    return dict(on_since=full.index[len(full) - 1 - a].strftime("%Y-%m"), age_m=a)
+
 def build(save=True):
     sigs = signals(); tg = target(); val = validate(sigs, tg)
     items = []
@@ -231,11 +245,13 @@ def build(save=True):
         it = dict(id=sid, name=name, source=d.get("source"), passed=bool(v.get("passed")))
         if d.get("sig") is not None and len(d["sig"]):
             it.update(on=bool(d["sig"].iloc[-1] > 0.5), asof=d["sig"].index[-1].strftime("%Y-%m"), now=_now_text(d))
+            if it["on"]: it.update(_on_since(d["sig"]) or {})
         else: it.update(on=None, missing=True)
         for k in ("rate_on", "rate_off", "base", "fwd_on", "fwd_off"):
             if v.get(k) is not None: it[k] = int(round(v[k] * 100))
         for k in ("n", "n_on", "episodes", "p", "since", "until", "checks", "halves"):
             if k in v: it[k] = v[k]
+        if sid in AGE_CHECK: it["age_check"] = AGE_CHECK[sid]
         items.append(it)
     items.sort(key=lambda it: (not it["passed"], not bool(it.get("on")), SPEC.index(next(s for s in SPEC if s[0] == it["id"]))))
     out = dict(asof=S.ASOF.strftime("%Y-%m-%d"), items=items, target="1년 안에 S&P500이 20% 이상 하락", plan="docs/global_risk_plan.md")

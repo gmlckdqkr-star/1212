@@ -1264,7 +1264,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.45';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v44)와 같이 올린다 */
+  var APP_VER = '1.46';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v44)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls, id) {
     if (FOLD_ALL) return details(id || 'i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -1524,7 +1524,7 @@
     if (crash) facts.push({ t: '급락(1년 안 −20%) ' + fmt(crash.p) + '%', s: '평소 ' + fmt(crash.base) + '%', href: '#/outlook/crash' });
     if (surge) facts.push({ t: '급등(1년 안 +30%) ' + fmt(surge.p) + '%', s: '평소 ' + fmt(surge.base) + '%', href: '#/outlook/surge' });
     grOn.forEach(function (it) {
-      facts.push({ t: String(it.name || it.id).replace(/\(.*$/, '').trim() + ' 신호 켜짐', s: has(it.rate_on) && has(it.base) ? '과거 켜졌을 때 1년 안 급락 ' + fmt(it.rate_on) + '%, 평소 ' + fmt(it.base) + '%' : '', href: '#/econ@gr' });
+      facts.push({ t: String(it.name || it.id).replace(/\(.*$/, '').trim() + ' 신호 켜짐' + (grAge(it) ? ' · ' + grAge(it) : ''), s: has(it.rate_on) && has(it.base) ? '과거 켜졌을 때 1년 안 급락 ' + fmt(it.rate_on) + '%, 평소 ' + fmt(it.base) + '%' : '', href: '#/econ@gr' });
     });
     stOn.forEach(function (x) {
       facts.push({ t: sentSigTitle(x.it, x.sig) + ' 켜짐', s: has(x.sig.mean_on) && has(x.sig.mean_off) ? '과거 켜진 뒤 6개월 S&P500 평균 ' + sgn(x.sig.mean_on) + '%, 평소 ' + sgn(x.sig.mean_off) + '%' : '', href: '#/market@sent' });
@@ -1790,7 +1790,7 @@
     grOnNow(isObj(econ) && econ.global_risk).forEach(function (it) {
       if (!has(it.rate_on) || !has(it.base)) return;
       rows.push({ kind: 'gr', nm: String(it.name || it.id).replace(/\(.*$/, '').trim(), tier: 1, lift: it.rate_on - it.base, cls: 'bad', big: fmt(it.rate_on) + '%', lab: '과거 켜졌을 때 1년 안 큰 하락 비율',
-        title: String(it.name || it.id).replace(/\(.*$/, '').trim() + ' 신호 켜짐',
+        title: String(it.name || it.id).replace(/\(.*$/, '').trim() + ' 신호 켜짐' + (grAge(it) ? ' · ' + grAge(it) : ''),
         sub: '평소 ' + fmt(it.base) + '% · 과거 켜진 달 ' + fmt(it.n_on) + '번' + (has(it.since) ? '(' + it.since + '년~)' : ''),
         mean: '과거 이 신호가 켜지면 1년 안에 S&P500이 20% 넘게 떨어진 경우가 평소보다 잦았습니다.', href: '#/econ@gr' });
     });
@@ -1961,7 +1961,7 @@
     if (best && conTk[best.ticker]) best = null;      /* 위 결론에 이미 나온 종목이면 되풀이하지 않고 종목 보기로 */
     h += '<button type="button" class="onerow" data-act="godetail" data-v="' + (best ? '#/t/' + encodeURIComponent(best.ticker) + '@both' : '#/') + '"><i class="onedot none" aria-hidden="true"></i><span class="onelab">종목</span>' +
       '<span class="onenm">' + (best ? esc(best.ticker) + ' ' + qProb(best).word + ' 확률' : '종목 보기') + '</span><b class="oneword">' + (best ? fmt(qProb(best).v) + '%' : '›') + '</b></button>';
-    if (grOn.length && !con) h += '<button type="button" class="onerow" data-act="godetail" data-v="#/econ@gr"><i class="onedot bad" aria-hidden="true"></i><span class="onelab">위험</span><span class="onenm">' + esc(grOn.map(function (it) { return it.name; }).join(', ')) + ' 켜짐</span><b class="oneword">›</b></button>';
+    if (grOn.length && !con) h += '<button type="button" class="onerow" data-act="godetail" data-v="#/econ@gr"><i class="onedot bad" aria-hidden="true"></i><span class="onelab">위험</span><span class="onenm">' + esc(grOn.map(function (it) { return it.name + (grAge(it) ? ' ' + grAge(it) : ' 켜짐'); }).join(', ')) + '</span><b class="oneword">›</b></button>';
     var nd = isObj(news) ? arr(news.days).filter(isObj)[0] : null;
     if (nd && nd.big) h += '<button type="button" class="onerow" data-act="godetail" data-v="#/news"><i class="onedot bad" aria-hidden="true"></i><span class="onelab">뉴스</span><span class="onenm">' + esc(String(nd.date || '').slice(5)) + ' 시장이 크게 움직임</span><b class="oneword">›</b></button>';
     h += '</section><p class="onehint muted small">줄을 누르면 자세히 보기로 넘어갑니다.</p>';
@@ -2008,7 +2008,7 @@
     var fb = focusBlock(tk, market, { noPos: !!sitH });
     var grOn = grOnNow(isObj(econ) && econ.global_risk);          /* 검증 통과한 세계 위험 신호가 켜져 있을 때만 한 줄 */
     if (grOn.length && !sitH) fb = (fb || '') + '<p class="fext"><span class="muted">세계 위험 신호 켜짐</span> ' + grOn.map(function (it) {
-      return '<a href="#/econ@gr">' + esc(it.name || it.id) + '</a>' + (has(it.rate_on) && has(it.base) ? ' <span class="muted small">과거 1년 안 급락 ' + fmt(it.rate_on) + '% (평소 ' + fmt(it.base) + '%)</span>' : '');
+      return '<a href="#/econ@gr">' + esc(it.name || it.id) + '</a>' + (grAge(it) ? ' <span class="small">' + grAge(it) + '</span>' : '') + (has(it.rate_on) && has(it.base) ? ' <span class="muted small">과거 1년 안 급락 ' + fmt(it.rate_on) + '% (평소 ' + fmt(it.base) + '%)</span>' : '');
     }).join('<span class="sep">·</span>') + '</p>';
     if (fb) h += '<section class="card lead-sec focus"><h2>지금 눈여겨볼 것</h2>' + fb + '</section>';
 
@@ -2944,12 +2944,26 @@
   function grOnNow(g) {
     return arr(isObj(g) && g.items).filter(function (it) { return isObj(it) && it.passed === true && it.on === true; });
   }
+  /* 켜진 지 몇 개월(docs/signal_age_plan.md). 과거 검증에서 오래 켜져 있어도 위험이 줄지 않아(판정 A) 비중은 그대로, 날짜만 알린다. */
+  function grAge(it) {
+    if (!isObj(it) || it.on !== true || !has(it.age_m)) return '';
+    return it.age_m === 0 ? '이번 달 새로 켜짐' : '켜진 지 ' + fmt(it.age_m) + '개월';
+  }
+  function grAgeLine(it) {
+    var a = isObj(it.age_check) ? it.age_check : null;
+    if (!a || !has(a.early) || !has(a.late)) return '';
+    if (a.verdict === 'A') return '과거엔 켜진 지 6개월이 넘어도 급락 위험이 줄지 않았어요 <span class="muted">(켜진 지 0~5개월 ' + fmt(a.early) + '%, 6개월 이상 ' + fmt(a.late) + '%)</span>';
+    if (a.verdict === 'C') return '<span class="muted">켜진 지 오래되면 약해지는지는 표본이 적어 확인하지 못했어요</span>';
+    return '';
+  }
   function grRow(it) {
     var st = it.on === true ? badge('켜짐', 'warn') : it.on === false ? badge('꺼짐', 'muted') : badge('자료 없음', 'muted');
     var past = has(it.rate_on) && has(it.base) ? '과거 켜졌을 때 1년 안에 S&P500 20% 이상 하락 <b>' + fmt(it.rate_on) + '%</b> <span class="muted">(평소 ' + fmt(it.base) + '%' + (has(it.since) ? ', ' + esc(it.since) + '년~' : '') + ')</span>' : '';
     return '<li class="grrow"><p class="grhead"><b>' + esc(it.name || it.id) + '</b> ' + st + '</p>' +
       (has(it.now) ? '<p class="muted small">' + esc(it.now) + '</p>' : '') +
-      (past ? '<p class="small">' + past + (it.passed ? '' : ' <span class="muted">· 검증 미통과: ' + esc(grWhy(it)) + '</span>') + '</p>' : '') + '</li>';
+      (has(it.on_since) && grAge(it) ? '<p class="small">켜진 때: <b>' + esc(it.on_since) + '부터</b> (' + grAge(it) + ')</p>' : '') +
+      (past ? '<p class="small">' + past + (it.passed ? '' : ' <span class="muted">· 검증 미통과: ' + esc(grWhy(it)) + '</span>') + '</p>' : '') +
+      (it.passed && grAgeLine(it) ? '<p class="small">' + grAgeLine(it) + '</p>' : '') + '</li>';
   }
   function globalRiskBlock(g) {
     var items = arr(isObj(g) && g.items).filter(isObj);
@@ -3719,7 +3733,7 @@
     var ch = arr(meta && meta.changes_today).filter(has);
     if (ch.length) L.push('어제와 달라진 점. ' + ch.slice(0, 3).map(function (x) { return sayChange(x, nameOf); }).join(' ') + (ch.length > 3 ? ' 그 밖에 ' + (ch.length - 3) + '가지가 더 있습니다.' : ''));
     if (grOn.length) L.push('세계 위험 신호. ' + grOn.map(function (it) {          /* 검증 통과한 신호가 켜져 있을 때만 읽는다 */
-      return it.name.replace(/\(.*$/, '') + ' 신호가 켜져 있습니다.' + (has(it.rate_on) && has(it.base) ? ' 과거 이 신호가 켜졌을 때 1년 안에 S&P500이 20퍼센트 이상 떨어진 비율은 ' + it.rate_on + '퍼센트로, 평소 ' + it.base + '퍼센트보다 높았습니다.' : '');
+      return it.name.replace(/\(.*$/, '') + ' 신호가 켜져 있습니다.' + (has(it.age_m) && it.age_m > 0 ? ' 켜진 지 ' + it.age_m + '개월 됐습니다.' + (isObj(it.age_check) && it.age_check.verdict === 'A' ? ' 과거에는 오래 켜져 있어도 위험이 줄지 않았습니다.' : '') : '') + (has(it.rate_on) && has(it.base) ? ' 과거 이 신호가 켜졌을 때 1년 안에 S&P500이 20퍼센트 이상 떨어진 비율은 ' + it.rate_on + '퍼센트로, 평소 ' + it.base + '퍼센트보다 높았습니다.' : '');
     }).join(' '));
 
     /* 시장 전망: 예측 검증이 '조금 나은 편'인 카드만, 평소 빈도와 견줘서 */

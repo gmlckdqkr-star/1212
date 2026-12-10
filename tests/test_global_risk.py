@@ -24,5 +24,11 @@ def test_ages():
     assert list(a[:7]) == [-1, 0, 1, -1, -1, 4, 5]      # 1~5개월 꺼짐은 같은 구간으로 이어 봄
     assert list(a[13:]) == [0, 1]                        # 6개월 이상 꺼진 뒤면 새 구간
 
+def test_on_since():
+    idx = pd.date_range("2020-01-31", periods=12, freq="ME")
+    sig = pd.Series([0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 1], index=idx, dtype=float)
+    assert gr._on_since(sig) == dict(on_since="2020-04", age_m=8)
+    assert gr._on_since(sig.iloc[:6]) is None
+
 if __name__ == "__main__":
-    test_uninv_rule(); test_evaluate_strong_and_random(); test_ages(); print("ok")
+    test_uninv_rule(); test_evaluate_strong_and_random(); test_ages(); test_on_since(); print("ok")
