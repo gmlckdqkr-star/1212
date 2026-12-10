@@ -1,40 +1,40 @@
-03:51:53   big_generic EWT -> ok (72s)
-03:51:53   start big_generic SHLD
-03:51:55   big_generic XLE -> ok (70s)
-03:51:55   start big_generic TLT
-03:52:02   big_generic XLV -> ok (73s)
-03:52:02   start big_generic GLDM
-03:52:04   big_generic XLF -> ok (73s)
-03:52:04   start big_generic GDE
-03:53:03   big_generic SHLD -> ok (70s)
-03:53:03   start big_generic RSST
-03:53:10   big_generic TLT -> ok (75s)
-03:53:10   start big_generic DBMF
-03:53:10   big_generic GDE -> ok (66s)
-03:53:14   big_generic GLDM -> ok (72s)
-03:53:47   big_generic RSST -> ok (44s)
-03:53:50   big_generic DBMF -> ok (40s)
-03:53:50   start finalize SOXL USD SOXX TQQQ QLD QQQM VOO SCHD IWM VEA EWJ MCHI INDA VGK EWY EWT XLE XLV XLF SHLD TLT GLDM GDE RSST DBMF
-03:54:23   finalize SOXL USD SOXX TQQQ QLD QQQM VOO SCHD IWM VEA EWJ MCHI INDA VGK EWY EWT XLE XLV XLF SHLD TLT GLDM GDE RSST DBMF -> ok (33s)
-03:54:23   start touch_tables 
-03:54:26   touch_tables  -> ok (3s)
-03:54:26   start sensitivity 
-03:58:09   sensitivity  -> ok (224s)
-03:58:09   start build_report 
-03:58:11   build_report  -> ok (1s)
-03:58:11   start big2 
-03:58:12   big2  -> ok (1s)
-03:58:12   start big3 
-03:58:13   big3  -> ok (1s)
-03:58:13   start components 
-03:58:13   components  -> ok (1s)
-03:58:13   start sent_events 
-03:58:14   sent_events  -> ok (1s)
-03:58:14   start integrate 
-03:58:21   integrate  -> ok (7s)
-03:58:21   start presets 
-03:58:27   presets  -> ok (6s)
-03:58:27   start outlook 
-03:58:52   outlook  -> ok (25s)
-03:58:52   start score 
-04:00:18   score  -> ok (86s)
+04:13:27   run_sim USD 200000 -> ok (66s)
+04:13:27   start run_sim QLD 200000
+04:13:27   run_sim SOXL 200000 -> ok (66s)
+04:13:27   start run_sim QQQM 200000
+04:13:28   run_sim TQQQ 200000 -> ok (67s)
+04:13:28   start run_sim VOO 200000
+04:13:28   run_sim SOXX 200000 -> ok (67s)
+04:13:28   start run_sim SCHD 200000
+04:14:35   run_sim QLD 200000 -> ok (68s)
+04:14:35   start run_sim IWM 200000
+04:14:35   run_sim SCHD 200000 -> ok (67s)
+04:14:35   start run_sim VEA 200000
+04:14:36   run_sim QQQM 200000 -> ok (69s)
+04:14:36   start run_sim EWJ 200000
+04:14:44   run_sim VOO 200000 -> ok (77s)
+04:14:44   start run_sim MCHI 200000
+04:15:43   run_sim EWJ 200000 -> ok (66s)
+04:15:43   start run_sim INDA 200000
+04:15:43   run_sim VEA 200000 -> ok (68s)
+04:15:43   start run_sim VGK 200000
+04:15:48   run_sim MCHI 200000 -> ok (64s)
+04:15:48   start run_sim EWY 200000
+04:15:49   run_sim IWM 200000 -> ok (74s)
+04:15:49   start run_sim EWT 200000
+04:16:46   run_sim EWT 200000 -> ok (57s)
+04:16:46   start run_sim XLE 200000
+04:16:48   run_sim EWY 200000 -> ok (60s)
+04:16:48   start run_sim XLV 200000
+04:16:48   run_sim INDA 200000 -> ok (65s)
+04:16:48   start run_sim XLF 200000
+04:16:53   run_sim VGK 200000 -> ok (70s)
+04:16:53   start run_sim SHLD 200000
+04:17:52   run_sim XLV 200000 -> ok (64s)
+04:17:52   start run_sim TLT 200000
+04:17:52   run_sim XLE 200000 -> ok (66s)
+04:17:52   start run_sim GLDM 200000
+04:17:57   run_sim XLF 200000 -> ok (69s)
+04:17:57   start run_sim GDE 200000
+04:17:58   run_sim SHLD 200000 -> ok (65s)
+04:17:58   start run_sim RSST 200000
