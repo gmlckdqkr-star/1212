@@ -1,25 +1,37 @@
 name: probe-sources
 on:
   push:
-    branches: [claude/project-thread-bu8wdq]
-    paths: ['probe/p_*.py', '.github/workflows/probe.yml']
+    branches: [claude/project-thread-bq70gy]
+    paths: ['tools/precursor_check.py', '.github/workflows/probe.yml']
 permissions:
   contents: write
-concurrency: { group: probe, cancel-in-progress: true }
+concurrency: { group: probe-precursor, cancel-in-progress: true }
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
-      - run: pip install -q numpy pandas requests yfinance
-      - { name: fred3, run: python probe/p_fred3.py, timeout-minutes: 15, continue-on-error: true }
+      - run: pip install -q -r requirements.txt
+      - name: test
+        run: python tests/test_precursor.py && PYTHONPATH=. python tests/test_global_risk.py
+      - name: fetch
+        run: |
+          set -o pipefail
+          python -m gridlab.data.fetch data_raw yahoo,fred 2>&1 | tail -5
+      - name: precursor
+        run: |
+          set -o pipefail
+          mkdir -p probe
+          python tools/precursor_check.py probe/res_precursor.json 2>&1 | tail -30
       - name: commit result
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add probe/res_*.json || true
-          git commit -m "probe result [skip ci]" && git pull --rebase -q && git push
+          git add probe/res_precursor.json || true
+          git commit -m "probe result [skip ci]" || exit 0
+          git stash -u || true
+          git pull --rebase -q && git push
