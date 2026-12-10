@@ -226,6 +226,10 @@ table.rank .pb b { font-size: 17px; position: relative; }
 .pbar::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); background: var(--accent); border-radius: 2px; }
 table.rank tr.rest td, table.rank tr.rest th { color: var(--muted); }
 table.ladder th[scope="row"] { font-weight: 600; }
+td.heat.hd, .hsw.hd { background: color-mix(in srgb, var(--down) calc(var(--h, 0.6) * 55%), transparent); }
+td.heat.hu, .hsw.hu { background: color-mix(in srgb, var(--up) calc(var(--h, 0.6) * 55%), transparent); }
+.heatkey .hsw { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 2px; vertical-align: -0.1em; margin: 0 3px 0 6px; }
+.heatkey .hsw:first-child { margin-left: 0; }
 tr.nowrow th, tr.nowrow td { background: var(--accent-weak); color: var(--text); font-weight: 600; }
 table.votes td.wide, table td.wide { min-width: 9em; font-size: 14px; }
 table.past td { font-size: 14px; }

@@ -1264,7 +1264,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.51';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v50)와 같이 올린다 */
+  var APP_VER = '1.52';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v52)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls, id) {
     if (FOLD_ALL) return details(id || 'i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -2191,6 +2191,16 @@
     return h || null;
   }
 
+  // 확률 칸 색칠(2D 열지도): 진할수록 닿을 가능성이 높다. 위로는 빨강, 아래로는 파랑(가격 오르내림 색 규칙).
+  // 3D 그래프 대신 쓴다(Hee 2026-12-10): 돌리지 않고 읽히고, 가볍고, '최적점'처럼 보이는 봉우리를 만들지 않는다.
+  function heatTd(v, side) {
+    if (!has(v) || typeof v !== 'number') return '<td class="num">' + pct(v) + '</td>';
+    var a = Math.max(0, Math.min(100, v)) / 100;
+    return '<td class="num heat ' + (side === 'up' ? 'hu' : 'hd') + '" style="--h:' + a.toFixed(2) + '">' + pct(v) + '</td>';
+  }
+  function heatKey() {
+    return '<p class="muted small heatkey"><span class="hsw hu"></span>위로 닿을 확률 <span class="hsw hd"></span>아래로 닿을 확률 · 색이 진할수록 가능성이 높다는 뜻이고, 언제 사고팔지 정해 주는 신호는 아닙니다.</p>';
+  }
   function ladderQ(q, price) {
     var rows = arr(q && q.ladder).filter(function (r) { return isObj(r) && typeof r.level === 'number'; });
     if (!rows.length) return null;
@@ -2202,11 +2212,13 @@
         body += '<tr class="nowrow"><th scope="row">' + fmt(price) + '</th><td colspan="4">← 현재가</td></tr>';
         placed = true;
       }
+      var sd = r.side === 'up' ? 'up' : 'down';
       body += '<tr><th scope="row">' + fmt(r.level) + '</th><td class="num">' + (has(r.vs_now) ? sgn(r.vs_now) + '%' : '–') + '</td>' +
-        '<td class="num">' + pct(r.p21) + '</td><td class="num">' + pct(r.p63) + '</td><td class="num">' + pct(r.p252) + '</td></tr>';
+        heatTd(r.p21, sd) + heatTd(r.p63, sd) + heatTd(r.p252, sd) + '</tr>';
     });
     if (!placed && typeof price === 'number') body += '<tr class="nowrow"><th scope="row">' + fmt(price) + '</th><td colspan="4">← 현재가</td></tr>';
     return '<p class="muted small">각 가격에 정해진 기간 안에 한 번이라도 닿을 확률입니다. (1개월≈21거래일, 3개월≈63거래일, 1년≈252거래일)</p>' +
+      heatKey() +
       '<div class="tw"><table class="ladder"><thead><tr><th scope="col">가격</th><th scope="col" class="num">현재 대비</th><th scope="col" class="num">1개월</th><th scope="col" class="num">3개월</th><th scope="col" class="num">1년</th></tr></thead><tbody>' + body + '</tbody></table></div>';
   }
   function ladderBig(b) {
@@ -2226,7 +2238,9 @@
     var td = arr(b.touch_down).filter(isObj);
     if (td.length) {
       h += '<h4>아래로 닿을 확률</h4><p class="muted small">' + (b.phase === 'up' ? '다음 대바닥이 이 가격 이하일 확률입니다.' : '이번 사이클 안에 이 가격까지 내려갈 확률입니다.') + '</p>' +
-        table([{ k: 'level', h: '가격' }, { k: 'p', h: '닿을 확률', cls: 'num', f: pct }], td);
+        '<div class="tw"><table class="ladder"><thead><tr><th scope="col">가격</th><th scope="col" class="num">닿을 확률</th></tr></thead><tbody>' +
+        td.map(function (r) { return '<tr><th scope="row">' + fmt(r.level) + '</th>' + heatTd(r.p, 'down') + '</tr>'; }).join('') +
+        '</tbody></table></div>';
     }
     return h || null;
   }
