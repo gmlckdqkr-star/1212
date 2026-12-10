@@ -62,7 +62,7 @@
 "q_demoted": true,
 "p_path_q": 22,
 "p_base_q": 44,
-"p_bottom_big": 12,
+"p_bottom_big": 11,
 "p_top_big": null
 },
 {
@@ -137,7 +137,7 @@
 "lines": {
 "quarterly": "고점 대비 -29% 조정 중, 비슷한 하락에서 저점이 지켜진 비율 28% (과거 평균)",
 "big": "대단위급 상승 중 (검증 표본이 적어 확률은 참고만)",
-"next_top": "다음 대바닥 50% 구간 22.6~72 (범위가 넓어 참고만)"
+"next_top": "다음 대바닥 50% 구간 22.6~72.1 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "나스닥100",
@@ -594,7 +594,7 @@
 "synth": false,
 "score": 5,
 "score_ok": false,
-"score_hit": 53,
+"score_hit": 52,
 "check": "참고만",
 "check_weak": false,
 "check_kind": "own",
@@ -649,7 +649,7 @@
 "lines": {
 "quarterly": "분기급 하락 중 (바닥 확률은 검증할 과거가 없어 참고만)",
 "big": "대단위급 하락 중 (검증 표본이 적어 확률은 참고만)",
-"next_top": "다음 대고점 50% 구간 81.5~114 (범위가 넓어 참고만)"
+"next_top": "다음 대고점 50% 구간 82.1~114 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "채권·금",
@@ -713,7 +713,7 @@
 "lines": {
 "quarterly": "분기급 하락 중, 비슷한 하락에서 저점이 지켜진 비율 54% (과거 평균)",
 "big": "대단위급 하락 중 (검증 표본이 적어 확률은 참고만)",
-"next_top": "다음 대고점 50% 구간 55.6~90.2 (범위가 넓어 참고만)"
+"next_top": "다음 대고점 50% 구간 55.6~90.1 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "혼합·대체",
@@ -734,7 +734,7 @@
 "q_demoted": true,
 "p_path_q": 74,
 "p_base_q": 54,
-"p_bottom_big": 64,
+"p_bottom_big": 65,
 "p_top_big": null
 },
 {
