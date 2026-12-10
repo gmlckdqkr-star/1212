@@ -87,9 +87,9 @@ def breadth():
     r = pd.DataFrame(a / 100, index=idx, columns=head)
     lvl = (1 + r.fillna(0)).cumprod().where(r.notna())
     sma = lvl.rolling(200, min_periods=200).mean()
-    above = (lvl > sma).where(sma.notna())
-    cnt = above.notna().sum(axis=1)
-    b = (above.sum(axis=1) / cnt * 100).where(cnt >= 20)
+    above = (lvl > sma).astype(float).where(sma.notna())
+    cnt = above.notna().sum(axis=1).astype(float)
+    b = (above.sum(axis=1) / cnt.where(cnt >= 20) * 100)
     return b.dropna()
 
 def michigan():

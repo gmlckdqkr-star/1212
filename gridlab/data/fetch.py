@@ -252,8 +252,13 @@ def fetch_sent(d, st):
         open(os.path.join(d, "aaii_sentiment.xls"), "wb").write(r.content); st.ok("aaii")
     except Exception as e: st.fail("aaii", e)
     try:
-        j = _get("https://naaim.org/wp-json/wp/v2/media?search=USE_Data&per_page=20&orderby=date&order=desc", headers=UA_BROWSER).json()
-        urls = sorted({x.get("source_url", "") for x in j if "USE_Data" in x.get("source_url", "") and x.get("source_url", "").endswith(".xlsx")})
+        urls = set()
+        for q in ("USE_Data", "Inception", "exposure"):
+            try:
+                j = _get(f"https://naaim.org/wp-json/wp/v2/media?search={q}&per_page=50&orderby=date&order=desc", headers=UA_BROWSER, tries=1).json()
+                urls |= {x.get("source_url", "") for x in j if x.get("source_url", "").endswith(".xlsx") and ("USE_Data" in x.get("source_url", "") or "Inception" in x.get("source_url", ""))}
+            except Exception:
+                pass
         if not urls: raise RuntimeError("no xlsx")
         u = max(urls, key=lambda x: re.findall(r"(\d{4}-\d{2}-\d{2})", x)[-1] if re.findall(r"(\d{4}-\d{2}-\d{2})", x) else "")
         open(os.path.join(d, "naaim.xlsx"), "wb").write(_get(u, headers=UA_BROWSER).content); st.ok("naaim", u[-15:-5])

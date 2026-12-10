@@ -15,7 +15,7 @@ from gridlab.macro import sentiment as se
 
 def main(path, backfill=False):
     t0 = time.time(); d = os.environ["GRIDLAB_DATA"]
-    if backfill:
+    if backfill and not os.path.exists(os.path.join(F.HIST, "cboe_equity_pc_daily.csv")):
         s = F.cboe_daily("2019-10-07", pd.Timestamp.today().normalize())
         s.index = pd.to_datetime(s.index); os.makedirs(F.HIST, exist_ok=True)
         s.rename("equity_pc").to_csv(os.path.join(F.HIST, "cboe_equity_pc_daily.csv")); print("backfill", len(s), s.index[0], s.index[-1], flush=True)
