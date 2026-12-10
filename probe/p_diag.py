@@ -1,4 +1,5 @@
 import os, sys, json
+sys.path.insert(0, os.getcwd())
 import pandas as pd, numpy as np
 asof = str(pd.read_csv("data_raw/yf_SPY.csv", index_col=0).index[-1])[:10]
 os.environ.update(GRIDLAB_ASOF=asof, GRIDLAB_DATA=os.path.abspath("data_raw"), GRIDLAB_OUT=os.path.abspath("work_diag"))
