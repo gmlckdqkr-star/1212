@@ -94,9 +94,10 @@ def _core_pass(t, kind):
     r = (_core_cov().get(fam) or {}).get(kind)
     if not r or r["n"] < 20 or r["cov"] < 48 or min(r["first"], r["second"]) < 40: return None
     if (_TK[t].get("L") or 1) >= 2 and (r.get("cov_L3") is None or r["cov_L3"] < 40): return None
-    if fam == "OWN":                                         # 나라·업종: 묶음 합격에 더해 그 종목 자기 기록도 15건 이상, 48% 이상, 예전 50%보다 5%p 넘게 나쁘지 않아야
+    if fam == "OWN":                                         # 나라·업종: 묶음 합격에 더해 그 종목 자기 기록도 15건 이상, 48% 이상
+        # (예전 50%와 견주는 조건은 뺌: 바닥 전체는 예전 50%가 74~85%로 지나치게 넓어 늘 '더 나쁨'으로 잡혀 좁힌 범위가 다 빠졌음, 2026-12-10)
         u = (r.get("by_ticker") or {}).get(t)
-        if not u or u["n"] < 15 or u["cov"] < 48 or u["cov"] < u["cov_mid50"] - 5: return None
+        if not u or u["n"] < 15 or u["cov"] < 48: return None
         return dict(hit=int(u["cov"]), n=int(u["n"]), fam=t)
     return dict(hit=int(r["cov"]), n=int(r["n"]), fam=fam)
 
