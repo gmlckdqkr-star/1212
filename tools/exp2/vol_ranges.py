@@ -9,6 +9,7 @@ import multiprocessing as mp
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
+ADJ = None   # 넣은 판 재시험: (c, w). docs/vol_range_plan.md '넣은 판 시험 방식'
 H = (21, 63, 126); QS = np.round(np.arange(0.05, 0.951, 0.05), 2); NPATH = 4000; STEP = 21
 IVSRC = {"SPX": "VIXCLS", "NDX": "VXNCLS", "SEMI": "VXNCLS"}
 
@@ -36,29 +37,35 @@ def one(args):
                       "High": idx * np.exp(U["hi"].where(U["valid"], np.maximum(U["logr"], 0)) - U["logr"])})
     st = en.initial_state(idx.iloc[:i + 1], e.iloc[:i + 1], info["theta"])
     dr = cf.drift_spec(fam, asof=dates[i], w_bust=0.15, mu_bust=info["bust"], w_boom=0.15, p_arith=0.5)
-    out = en.simulate(g, pool, st, 0.0, 1.0, 0.0, dr, n=NPATH, H=max(H), seed=5000 + q)
-    P0 = st["P0"]; rows = []
     iv = fred(IVSRC[fam]).reindex(dates[:i + 1]).ffill().iloc[-1] / 100
     rv = float(U["logr"].iloc[i - 20:i + 1].std() * np.sqrt(252))
     beta = None
     if fam == "SEMI":
         x = pd.DataFrame({"s": U["r"], "n": gl.build_underlyings()["NDX"]["r"]}).dropna().loc[:dates[i]].iloc[-252:]
         beta = float(np.polyfit(x["n"], x["s"], 1)[0])
+    kk = None
+    if ADJ is not None:
+        from gridlab.core import voladj
+        kk = voladj.k_factor(g, pool, st, dr, float(iv) * (beta if fam == "SEMI" else 1.0), rv, ADJ[0], ADJ[1], seed=5000 + q)
+        g = voladj.scaled(g, kk)
+    out = en.simulate(g, pool, st, 0.0, 1.0, 0.0, dr, n=NPATH, H=max(H), seed=5000 + q)
+    P0 = st["P0"]; rows = []
     for h in H:
         if i + h >= len(idx): continue
         ci = out["cps"].index(h)
         lq = np.quantile(np.log(out["cp"]["P"][ci] / P0), QS)
         real = float(np.log(idx.iloc[i + h] / idx.iloc[i]))
-        rows.append(dict(fam=fam, t0=str(dates[i].date()), h=h, real=real, iv=float(iv), rv21=rv, beta=beta, vol_now=float(np.sqrt(g["sig2_next"] * 252)),
+        rows.append(dict(fam=fam, t0=str(dates[i].date()), h=h, real=real, iv=float(iv), rv21=rv, beta=beta, vol_now=float(np.sqrt(g["sig2_next"] * 252)), k=kk,
                          **{"q%02d" % int(round(a * 100)): float(v) for a, v in zip(QS, lq)}))
     return rows
 
 if __name__ == "__main__":
     fam, outdir = sys.argv[1], sys.argv[2]; k = int(sys.argv[3]) if len(sys.argv) > 3 else 4
+    if len(sys.argv) > 5: ADJ = (float(sys.argv[4]), float(sys.argv[5]))
     os.makedirs(outdir, exist_ok=True); t = time.time()
     P = points(fam)
     with mp.get_context("fork").Pool(k) as pool:
         res = pool.map(one, [(fam, q, i) for q, i in enumerate(P)], chunksize=2)
     df = pd.DataFrame([r for rr in res for r in rr])
-    df.to_csv(os.path.join(outdir, f"vr_{fam}.csv"), index=False)
+    df.to_csv(os.path.join(outdir, f"vr_{fam}{'_adj' if ADJ else ''}.csv"), index=False)
     print(fam, "points", len(P), "rows", len(df), "%.0fs" % (time.time() - t))
