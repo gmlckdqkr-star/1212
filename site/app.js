@@ -1264,7 +1264,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.48';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v48)와 같이 올린다 */
+  var APP_VER = '1.49';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v49)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls, id) {
     if (FOLD_ALL) return details(id || 'i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -1622,8 +1622,9 @@
   function focusBlock(tk, market, opt) {
     var list = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker) && qProb(t); });
     var byKind = function (k) {
+      /* 검증 '좋음'을 먼저, 그 안에서 확률 순(빌린 검증이 확률만 높다고 맨 위에 오지 않게: 화면 중요도 규칙, 2026-12-10 최종 점검) */
       return list.filter(function (t) { return qProb(t).kind === k; })
-        .sort(function (a, b) { return qProb(b).v - qProb(a).v; }).slice(0, 3);
+        .sort(function (a, b) { return ((b.check === '좋음') - (a.check === '좋음')) || (qProb(b).v - qProb(a).v); }).slice(0, 3);
     };
     var row = function (t) {
       var p = qProb(t), w = Math.max(0, Math.min(100, p.v));
@@ -1645,8 +1646,8 @@
       if (lowP.length) h += '<p class="fcap">검증된 가격 위치가 <b>낮은 편</b>(긴 과거와 견줘 싼 쪽)</p><ol class="flist">' + lowP.map(posRow).join('') + '</ol>';
       if (highP.length) h += '<p class="fcap">검증된 가격 위치가 <b>높은 편</b>(비싼 쪽)</p><ol class="flist">' + highP.map(posRow).join('') + '</ol>';
     }
-    if (bot.length) h += '<p class="fcap">분기급 <b>바닥이 이미 형성됐을</b> 확률이 높은 순</p><ol class="flist">' + bot.map(row).join('') + '</ol>';
-    if (top.length) h += '<p class="fcap">분기급 <b>고점이 이미 형성됐을</b> 확률이 높은 순</p><ol class="flist">' + top.map(row).join('') + '</ol>';
+    if (bot.length) h += '<p class="fcap">분기급 <b>바닥이 이미 형성됐을</b> 확률이 높은 순 <small class="muted">(과거 검증 좋은 종목 먼저)</small></p><ol class="flist">' + bot.map(row).join('') + '</ol>';
+    if (top.length) h += '<p class="fcap">분기급 <b>고점이 이미 형성됐을</b> 확률이 높은 순 <small class="muted">(과거 검증 좋은 종목 먼저)</small></p><ol class="flist">' + top.map(row).join('') + '</ol>';
     var ext = sortCards(market && market.cards).filter(function (c) { return /extreme/.test(String(bandKey(c) || '')); });
     if (ext.length) {
       h += '<p class="fext"><span class="muted">극단 구간 지표</span> ' + ext.map(function (c) {
@@ -1986,7 +1987,12 @@
     if (!meta) h += '<p class="muted small">자료 기준 정보(meta)를 받지 못했습니다.</p>';
     var warns = arr(meta && meta.warnings).filter(function (w) { return isObj(w) && has(w.text); });
     if (warns.length) {
-      var wli = function (w) { return '<li>' + (w.level === 'warn' || w.level === 'error' ? '⚠ ' : 'ⓘ ') + esc(w.text) + '</li>'; };
+      /* 발행 전 검사 경고는 뒤에 붙는 기술 내용(검사 항목 이름 등)을 작은 글씨로 내린다(초보자는 앞 문장만 읽으면 되게) */
+      var wli = function (w) {
+        var tx = String(w.text), cut = w.check ? tx.indexOf(' (') : -1;
+        var body = cut > 0 ? esc(tx.slice(0, cut)) + ' <span class="muted small">' + esc(tx.slice(cut + 1)) + '</span>' : esc(tx);
+        return '<li>' + (w.level === 'warn' || w.level === 'error' ? '⚠ ' : 'ⓘ ') + body + '</li>';
+      };
       h += '<ul class="notes">' + warns.slice(0, 2).map(wli).join('') + '</ul>';
       if (warns.length > 2) h += details('warns', '알림 ' + (warns.length - 2) + '건 더', '<ul class="notes">' + warns.slice(2).map(wli).join('') + '</ul>');
     }
@@ -2607,7 +2613,7 @@
         : up ? '이번 상승의 최고가가 고점으로 굳었을 가능성입니다.'
         : '직전 저점' + (has(st.prior_low) ? '(' + fmt(st.prior_low) + ')' : '') + '이 이번 하락의 바닥으로 굳었을 가능성입니다.') +
         ' 몇 주에서 몇 달짜리 파동을 보는 숫자입니다. 가격이 싼지 비싼지는 가격 위치가 따로 보여 줍니다.</p>';
-      if (!demoted && has(p) && scn != null && p >= 60 && (up ? scn <= 4 : scn >= 7)) {
+      if (!demoted && has(p) && scn != null && p >= 60 && (up ? scn <= 3 : scn >= 8)) {
         h += '<p class="small center">' + (up
           ? '가격 위치는 낮은 편(' + fmt(scn) + '/10)인데 고점 확률이 높게 나옵니다. 낮은 수준에서 생긴 반등이 끝났을 가능성이 높다는 뜻이라 서로 어긋나지 않습니다.'
           : '가격 위치는 높은 편(' + fmt(scn) + '/10)인데 바닥 확률도 높게 나옵니다. 비싼 수준에서 생긴 작은 조정이 끝났을 가능성이 높다는 뜻이라 서로 어긋나지 않습니다.') + '</p>';
@@ -3730,7 +3736,8 @@
     var good = list.filter(function (t) { return t.check === '좋음' && qProb(t); });
     [['bot', '바닥'], ['top', '고점']].forEach(function (k) {
       var top3 = good.filter(function (t) { return qProb(t).kind === k[0]; }).sort(function (a, b) { return qProb(b).v - qProb(a).v; }).slice(0, 3);
-      if (top3.length) L.push('과거 검증이 좋은 종목 가운데 분기급 ' + k[1] + '이 이미 형성됐을 확률이 높은 곳은 ' +
+      /* '높은 곳'이라 하면 50%대도 높게 들리므로, 높은 순서로 읽기만 한다(2026-12-10 최종 점검) */
+      if (top3.length) L.push('과거 검증이 좋은 종목 가운데 분기급 ' + k[1] + '이 이미 형성됐을 확률을 높은 순으로 보면 ' +
         top3.map(function (t) { return nameOf[t.ticker] + ' ' + say(qProb(t).v); }).join(', ') + '입니다.');
     });
 
