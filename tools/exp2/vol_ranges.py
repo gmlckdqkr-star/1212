@@ -45,7 +45,7 @@ def one(args):
         beta = float(np.polyfit(x["n"], x["s"], 1)[0])
     kk = None
     if ADJ is not None:
-        from gridlab.core import voladj
+        import voladj
         kk = voladj.k_factor(g, pool, st, dr, float(iv) * (beta if fam == "SEMI" else 1.0), rv, ADJ[0], ADJ[1], seed=5000 + q)
         g = voladj.scaled(g, kk)
     out = en.simulate(g, pool, st, 0.0, 1.0, 0.0, dr, n=NPATH, H=max(H), seed=5000 + q)

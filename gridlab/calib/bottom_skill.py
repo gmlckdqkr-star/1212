@@ -114,6 +114,8 @@ def run(work, out=None):
         r["S_vs_hindsight"] = round(_S(g["y"].values, g["model"].values, g.groupby("fam")["y"].transform("mean").values), 4)
         r["members"] = sorted(g["fam"].unique().tolist())
         if r["n"] < 30: r.update(passed=False, note="표본 부족(30개 미만)")      # docs/country_bottom_plan.md
+        from . import multitest as mt                                         # 외부 검토 2차 1번: 통과해도 BH·재확인을 못 넘으면 참고만
+        if r["passed"] and mt.demoted("bottom_groups", gname): r.update(passed=False, demoted=True, note=mt.NOTE)
         res["groups"][gname] = r
         res.setdefault("rows", []).extend(g.assign(group=gname, t0=g["t0"].dt.strftime("%Y-%m-%d"))[["group", "fam", "lev", "t0", "x", "p", "model", "base", "y"]].round(4).to_dict("records"))
     if out: json.dump(res, open(out, "w"), ensure_ascii=False, indent=1)

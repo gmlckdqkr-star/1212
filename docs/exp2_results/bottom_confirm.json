@@ -1,0 +1,111 @@
+{
+ "n_events": 702,
+ "base_hold": 48.3,
+ "signals": {
+  "vix": {
+   "n": 359,
+   "n_on": 128,
+   "n_off": 231,
+   "q_on": 18,
+   "hold_on": 46.1,
+   "hold_off": 50.6,
+   "diff": -4.6,
+   "p": 0.6902,
+   "halves": [
+    -29.8,
+    -3.2
+   ],
+   "first": "2008-01-23",
+   "last": "2026-07-31",
+   "passed14": false,
+   "name": "가 VIX 기간구조 정상 복귀",
+   "placebo_false_pass": 6.5,
+   "bh": false,
+   "passed": false
+  },
+  "credit": {
+   "n": 702,
+   "n_on": 61,
+   "n_off": 641,
+   "q_on": 35,
+   "hold_on": 52.5,
+   "hold_off": 47.9,
+   "diff": 4.6,
+   "p": 0.3558,
+   "halves": [
+    3.7,
+    17.4
+   ],
+   "first": "1957-11-25",
+   "last": "2026-07-31",
+   "passed14": false,
+   "name": "나 신용 스프레드 고점에서 축소",
+   "placebo_false_pass": 2.5,
+   "bh": false,
+   "passed": false
+  },
+  "breadth": {
+   "n": 702,
+   "n_on": 134,
+   "n_off": 568,
+   "q_on": 41,
+   "hold_on": 55.2,
+   "hold_off": 46.7,
+   "diff": 8.6,
+   "p": 0.2019,
+   "halves": [
+    16.5,
+    2.0
+   ],
+   "first": "1957-11-25",
+   "last": "2026-07-31",
+   "passed14": false,
+   "name": "다 상승 업종 비율 급증",
+   "placebo_false_pass": 10.0,
+   "bh": false,
+   "passed": false
+  },
+  "fed": {
+   "n": 668,
+   "n_on": 242,
+   "n_off": 426,
+   "q_on": 32,
+   "hold_on": 48.3,
+   "hold_off": 47.9,
+   "diff": 0.5,
+   "p": 0.4938,
+   "halves": [
+    -2.3,
+    14.7
+   ],
+   "first": "1987-10-21",
+   "last": "2026-07-31",
+   "passed14": false,
+   "name": "라 연준 마지막 인상 뒤 동결·인하",
+   "placebo_false_pass": 8.0,
+   "bh": false,
+   "passed": false
+  },
+  "wsts": {
+   "n": 32,
+   "n_on": 9,
+   "n_off": 23,
+   "q_on": 7,
+   "hold_on": 33.3,
+   "hold_off": 52.2,
+   "diff": -18.8,
+   "p": 0.8421,
+   "halves": [
+    -46.2,
+    -10.0
+   ],
+   "first": "1998-01-05",
+   "last": "2025-04-09",
+   "passed14": false,
+   "name": "마 반도체 매출 증가율 반등",
+   "placebo_false_pass": 0.0,
+   "bh": false,
+   "passed": false
+  }
+ }
+}

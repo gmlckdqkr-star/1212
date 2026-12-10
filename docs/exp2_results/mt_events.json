@@ -1,0 +1,158 @@
+{
+ "foreign13_L1": {
+  "n": 351,
+  "clusters": 65,
+  "fams": 13,
+  "S": 0.0549,
+  "p": 0.0045,
+  "S_front": 0.0644,
+  "S_back": 0.0455,
+  "pairs": 54.9,
+  "pairs_pooled": 56.5,
+  "real": 47.9,
+  "mean_pred": 49.7,
+  "mean_base": 49.3,
+  "first": "1984-08-02",
+  "last": "2025-04-14",
+  "passed": true,
+  "placebo_false_pass": 16.0,
+  "placebo_pass_p_le_obs": 1.0,
+  "by_fam": {
+   "I_AEX": {
+    "n": 28,
+    "real": 42.9,
+    "pred": 48.6,
+    "S": 0.0948
+   },
+   "I_AXJO": {
+    "n": 20,
+    "real": 50.0,
+    "pred": 47.5,
+    "S": 0.1959
+   },
+   "I_BVSP": {
+    "n": 19,
+    "real": 52.6,
+    "pred": 45.8,
+    "S": 0.0459
+   },
+   "I_FCHI": {
+    "n": 33,
+    "real": 36.4,
+    "pred": 47.1,
+    "S": 0.0677
+   },
+   "I_FTSE": {
+    "n": 32,
+    "real": 59.4,
+    "pred": 51.6,
+    "S": 0.0279
+   },
+   "I_GDAXI": {
+    "n": 31,
+    "real": 45.2,
+    "pred": 52.0,
+    "S": 0.0304
+   },
+   "I_GSPTSE": {
+    "n": 31,
+    "real": 51.6,
+    "pred": 53.1,
+    "S": -0.0504
+   },
+   "I_HSI": {
+    "n": 33,
+    "real": 51.5,
+    "pred": 50.0,
+    "S": 0.0721
+   },
+   "I_IBEX": {
+    "n": 32,
+    "real": 46.9,
+    "pred": 48.3,
+    "S": -0.0195
+   },
+   "I_MXX": {
+    "n": 25,
+    "real": 56.0,
+    "pred": 52.1,
+    "S": 0.1142
+   },
+   "I_NZ50": {
+    "n": 9,
+    "real": 33.3,
+    "pred": 47.0,
+    "S": 0.2317
+   },
+   "I_SSMI": {
+    "n": 25,
+    "real": 52.0,
+    "pred": 52.1,
+    "S": 0.0692
+   },
+   "I_STI": {
+    "n": 33,
+    "real": 39.4,
+    "pred": 48.0,
+    "S": 0.0104
+   }
+  }
+ },
+ "ff6_L1": {
+  "n": 636,
+  "clusters": 163,
+  "fams": 6,
+  "S": 0.0099,
+  "p": 0.3018,
+  "S_front": 0.0168,
+  "S_back": 0.0031,
+  "pairs": 57.4,
+  "pairs_pooled": 58.5,
+  "real": 46.7,
+  "mean_pred": 40.7,
+  "mean_base": 44.9,
+  "first": "1929-08-21",
+  "last": "2025-04-09",
+  "passed": false,
+  "placebo_false_pass": 0.5,
+  "placebo_pass_p_le_obs": 0.5,
+  "by_fam": {
+   "FF_Autos": {
+    "n": 133,
+    "real": 45.1,
+    "pred": 39.6,
+    "S": -0.04
+   },
+   "FF_Food": {
+    "n": 60,
+    "real": 51.7,
+    "pred": 44.9,
+    "S": 0.0118
+   },
+   "FF_Mach": {
+    "n": 119,
+    "real": 49.6,
+    "pred": 40.5,
+    "S": -0.0135
+   },
+   "FF_Rtail": {
+    "n": 108,
+    "real": 46.3,
+    "pred": 40.8,
+    "S": 0.0351
+   },
+   "FF_Steel": {
+    "n": 128,
+    "real": 44.5,
+    "pred": 38.1,
+    "S": 0.0485
+   },
+   "FF_Util": {
+    "n": 88,
+    "real": 45.5,
+    "pred": 43.2,
+    "S": 0.0287
+   }
+  }
+ }
+}

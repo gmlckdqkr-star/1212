@@ -3,7 +3,7 @@
 import numpy as np, pandas as pd
 from . import gridlib as gl
 
-def synth_etf(Udf, rf, L, er=0.0095, spread=0.015):
+def synth_etf(Udf, rf, L, er=0.0095, spread=gl.LEV_SPREAD):
     r = Udf["r"]; rfa = rf.reindex(Udf.index).ffill().bfill()
     a = -(er + (L-1)*(rfa + spread))/252.0 if L != 1 else 0.0*rfa
     gc = np.maximum(1 + a + L*r, 0.05)

@@ -153,10 +153,10 @@ def judge_events(d, min_n, reps=2000, seed=11):
                 pairs=pairs(y, pm, d["fam"].values), pairs_pooled=pairs(y, pm), real=round(100 * y.mean(), 1), mean_pred=round(100 * pm.mean(), 1),
                 mean_base=round(100 * pb.mean(), 1), first=str(d["t0"].min().date()), last=str(d["t0"].max().date()), passed=ok)
 
-def placebo_events(d, min_n, n=200, seed=5):
-    """예측을 분기 묶음째 섞은 가짜로 틀린 통과 비율."""
+def placebo_events(d, min_n, n=200, seed=5, p_obs=None):
+    """예측을 분기 묶음째 섞은 가짜로 틀린 통과 비율. p_obs를 주면 (통과 비율, 통과하면서 p ≤ p_obs인 비율)."""
     rng = np.random.default_rng(seed); d = d.sort_values("t0").reset_index(drop=True)
-    cl = np.array([quarter(t) for t in d["t0"]]); u = np.unique(cl); ok = 0
+    cl = np.array([quarter(t) for t in d["t0"]]); u = np.unique(cl); ok = strict = 0
     for k in range(n):
         perm = dict(zip(u, rng.permutation(u)))
         # 묶음째 섞기: 각 묶음의 예측을 다른 묶음의 예측 분포에서 다시 뽑음
@@ -164,5 +164,7 @@ def placebo_events(d, min_n, n=200, seed=5):
         for c in u:
             src = np.where(cl == perm[c])[0]; dst = np.where(cl == c)[0]
             q[dst] = d["p"].values[rng.choice(src, len(dst))]
-        ok += judge_events(d.assign(p=q), min_n, reps=300, seed=k)["passed"]
-    return round(100 * ok / n, 1)
+        r = judge_events(d.assign(p=q), min_n, reps=300, seed=k)
+        ok += r["passed"]; strict += (r["passed"] and p_obs is not None and r["p"] <= p_obs)
+    if p_obs is None: return round(100 * ok / n, 1)
+    return round(100 * ok / n, 1), round(100 * strict / n, 1)

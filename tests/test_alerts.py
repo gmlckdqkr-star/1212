@@ -31,6 +31,11 @@ def test_unvalidated_ignored(tmp_path, monkeypatch):
     assert r["new"] == []
 
 
+def test_weak_pass_counts_as_validated(tmp_path, monkeypatch):
+    # 화면 '겨우 통과'와 같은 말(tickers.json check)도 자체 검증 통과로 본다
+    assert _run(tmp_path, monkeypatch, [_t(85, check="겨우 통과")])["new"] == ["bot:AAA"]
+
+
 def test_score_and_crash(tmp_path, monkeypatch):
     r = _run(tmp_path, monkeypatch, [_t(None, score=1)], crash=31)
     assert set(r["new"]) == {"cheap:AAA", "crash"}

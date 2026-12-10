@@ -7,7 +7,7 @@ pd.set_option("display.width", 280); pd.set_option("display.max_columns", 40); p
 U = gl.build_underlyings()
 rf = gl.rf_series()
 
-def synth_lev(Udf, L=3.0, er=0.0095, spread=0.015):
+def synth_lev(Udf, L=3.0, er=0.0095, spread=gl.LEV_SPREAD):
     r = Udf["r"]; rfa = rf.reindex(Udf.index).ffill().bfill()
     a = -(er + (L-1)*(rfa + spread))/252.0
     gc = np.maximum(1 + a + L*r, 0.05)

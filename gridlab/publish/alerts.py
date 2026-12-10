@@ -82,7 +82,7 @@ def conditions(tk, outlook, asof):
             continue
         href = "#/t/" + s
         nm = f"{s} {t.get('name') or ''}".strip()
-        if t.get("check") == "좋음" and t.get("check_kind") == "own":       # 빌린 검증(borrow)·검증 없음은 제외
+        if t.get("check") in ("좋음", "겨우 통과") and t.get("check_kind") == "own":       # 빌린 검증(borrow)·검증 없음은 제외
             for kind, field, word in (("bot", "p_bottom_q", "바닥"), ("top", "p_top_q", "고점")):
                 p = t.get(field)
                 if _num(p) and p >= P_ON:
