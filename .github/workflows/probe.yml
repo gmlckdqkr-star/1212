@@ -1,25 +1,36 @@
 name: probe-sources
 on:
   push:
-    branches: [claude/project-thread-bu8wdq]
-    paths: ['probe/p_*.py', '.github/workflows/probe.yml']
+    branches: [claude/simfix-1796868876]
+    paths: ['.github/workflows/probe.yml']
 permissions:
   contents: write
-concurrency: { group: probe, cancel-in-progress: true }
+concurrency: { group: probe-simfix, cancel-in-progress: true }
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
-      - run: pip install -q numpy pandas requests yfinance
-      - { name: fred3, run: python probe/p_fred3.py, timeout-minutes: 15, continue-on-error: true }
-      - name: commit result
+      - run: pip install -q -r requirements.txt && pip list 2>/dev/null | grep -iE "numpy|numba|pandas|scipy|arch|llvmlite"
+      - run: python -m gridlab.data.fetch data_raw yahoo,fred 2>&1 | tail -2
+      - name: sims
+        run: |
+          mkdir -p probe
+          for REF in 9ec496c 2c5e498 1844378 HEAD; do
+            git checkout -q $REF -- gridlab config
+            echo "== $REF"
+            GRIDLAB_OUT=work_$REF python -m gridlab.core.run_sim VOO 20000 2>&1 | head -4 | cut -c1-200
+            git checkout -q HEAD -- gridlab config
+          done 2>&1 | tee probe/res_simfix.txt
+      - name: commit
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add probe/res_*.json || true
-          git commit -m "probe result [skip ci]" && git pull --rebase -q && git push
+          git add probe/res_simfix.txt || true
+          git commit -m "probe result [skip ci]" || exit 0
+          git pull --rebase -q && git push
