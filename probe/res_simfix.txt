@@ -1,20 +1,7 @@
-== 9ec496c
-VOO simulated n=20000 H=2520 in 1.8s
-Traceback (most recent call last):
-  File "<frozen runpy>", line 198, in _run_module_as_main
-  File "<frozen runpy>", line 88, in _run_code
-== 2c5e498
-VOO simulated n=20000 H=2520 in 1.8s
-Traceback (most recent call last):
-  File "<frozen runpy>", line 198, in _run_module_as_main
-  File "<frozen runpy>", line 88, in _run_code
-== 1844378
-VOO simulated n=20000 H=2520 in 1.8s
-Traceback (most recent call last):
-  File "<frozen runpy>", line 198, in _run_module_as_main
-  File "<frozen runpy>", line 88, in _run_code
 == HEAD
-VOO simulated n=20000 H=2520 in 1.8s
+VOO simulated n=20000 H=2520 in 3.0s
 Traceback (most recent call last):
   File "<frozen runpy>", line 198, in _run_module_as_main
   File "<frozen runpy>", line 88, in _run_code
+  File "/home/runner/work/1212/1212/gridlab/core/run_sim.py", line 57, in <module>
+    quick_summary(out)
