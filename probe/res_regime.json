@@ -1,0 +1,1723 @@
+{
+ "asof": "2026-12-09",
+ "targets": [
+  "SOXX",
+  "QQQM",
+  "VOO",
+  "SCHD",
+  "IWM",
+  "VEA",
+  "EWJ",
+  "MCHI",
+  "INDA",
+  "VGK",
+  "EWY",
+  "EWT",
+  "XLE",
+  "XLV",
+  "XLF",
+  "TLT",
+  "GLDM"
+ ],
+ "reps": 1000,
+ "seed": 11,
+ "per": {
+  "SOXX": {
+   "n": 518,
+   "first": "1982-10",
+   "last": "2025-11",
+   "mid": "2004-05",
+   "stats": {
+    "d_old": 0.0737,
+    "d_new": -0.0211,
+    "rate": -0.0119,
+    "rate_h1": 0.1854,
+    "rate_h2": -0.3157,
+    "trend": null,
+    "trend_h1": null,
+    "trend_h2": -0.2283
+   },
+   "hit_old": 54.3,
+   "hit_new": 48.8,
+   "hit_old_h1": 52.1,
+   "hit_new_h1": 42.3,
+   "hit_old_h2": 60.6,
+   "hit_new_h2": 60.7,
+   "rho_old": -0.045,
+   "rho_new": 0.046,
+   "decades": {
+    "1960s": {
+     "hit": null,
+     "n": 0
+    },
+    "1970s": {
+     "hit": null,
+     "n": 0
+    },
+    "1980s": {
+     "hit": 59.9,
+     "n": 87
+    },
+    "1990s": {
+     "hit": 79.0,
+     "n": 120
+    },
+    "2000s": {
+     "hit": null,
+     "n": 120
+    },
+    "2010s": {
+     "hit": null,
+     "n": 120
+    },
+    "2020s": {
+     "hit": null,
+     "n": 71
+    }
+   },
+   "now": {
+    "date": "2026-12-08",
+    "score_old": 2,
+    "score_new": 1,
+    "rate": "오르는 때",
+    "trend": "5년 오름"
+   },
+   "cond": {
+    "rate0": {
+     "hit": 52.5,
+     "n": 303,
+     "lo": 73,
+     "hi": 108,
+     "diff": 0.07
+    },
+    "rate1": {
+     "hit": 58.5,
+     "n": 215,
+     "lo": 40,
+     "hi": 79,
+     "diff": 0.0819
+    },
+    "trend0": {
+     "hit": null,
+     "n": 88,
+     "lo": 26,
+     "hi": 9,
+     "diff": null
+    },
+    "trend1": {
+     "hit": 49.0,
+     "n": 430,
+     "lo": 87,
+     "hi": 178,
+     "diff": 0.0222
+    }
+   },
+   "p_old": 0.2488,
+   "p_new": 0.5574,
+   "pass_old": false,
+   "pass_new": false
+  },
+  "QQQM": {
+   "n": 365,
+   "first": "1995-07",
+   "last": "2025-11",
+   "mid": "2010-09",
+   "stats": {
+    "d_old": -0.0817,
+    "d_new": -0.0533,
+    "rate": -0.1665,
+    "rate_h1": -0.0338,
+    "rate_h2": null,
+    "trend": null,
+    "trend_h1": null,
+    "trend_h2": null
+   },
+   "hit_old": 48.8,
+   "hit_new": 49.8,
+   "hit_old_h1": 35.9,
+   "hit_new_h1": 43.2,
+   "hit_old_h2": 72.3,
+   "hit_new_h2": 75.5,
+   "rho_old": 0.016,
+   "rho_new": 0.002,
+   "decades": {
+    "1960s": {
+     "hit": null,
+     "n": 0
+    },
+    "1970s": {
+     "hit": null,
+     "n": 0
+    },
+    "1980s": {
+     "hit": null,
+     "n": 0
+    },
+    "1990s": {
+     "hit": null,
+     "n": 54
+    },
+    "2000s": {
+     "hit": null,
+     "n": 120
+    },
+    "2010s": {
+     "hit": null,
+     "n": 120
+    },
+    "2020s": {
+     "hit": 74.0,
+     "n": 71
+    }
+   },
+   "now": {
+    "date": "2026-12-08",
+    "score_old": 2,
+    "score_new": 3,
+    "rate": "오르는 때",
+    "trend": "5년 오름"
+   },
+   "cond": {
+    "rate0": {
+     "hit": 42.9,
+     "n": 207,
+     "lo": 60,
+     "hi": 64,
+     "diff": -0.149
+    },
+    "rate1": {
+     "hit": 59.7,
+     "n": 158,
+     "lo": 28,
+     "hi": 59,
+     "diff": 0.0175
+    },
+    "trend0": {
+     "hit": null,
+     "n": 52,
+     "lo": 17,
+     "hi": 0,
+     "diff": null
+    },
+    "trend1": {
+     "hit": 40.6,
+     "n": 313,
+     "lo": 71,
+     "hi": 123,
+     "diff": -0.156
+    }
+   },
+   "p_old": 0.8002,
+   "p_new": 0.7532,
+   "pass_old": false,
+   "pass_new": false
+  },
+  "VOO": {
+   "n": 793,
+   "first": "1959-11",
+   "last": "2025-11",
+   "mid": "1992-11",
+   "stats": {
+    "d_old": 0.0086,
+    "d_new": -0.0067,
+    "rate": -0.0949,
+    "rate_h1": 0.0945,
+    "rate_h2": -0.1052,
+    "trend": null,
+    "trend_h1": null,
+    "trend_h2": null
+   },
+   "hit_old": 55.6,
+   "hit_new": 52.4,
+   "hit_old_h1": 65.0,
+   "hit_new_h1": 59.8,
+   "hit_old_h2": 46.0,
+   "hit_new_h2": 45.1,
+   "rho_old": -0.055,
+   "rho_new": -0.026,
+   "decades": {
+    "1960s": {
+     "hit": 65.5,
+     "n": 120
+    },
+    "1970s": {
+     "hit": 62.7,
+     "n": 120
+    },
+    "1980s": {
+     "hit": 77.5,
+     "n": 120
+    },
+    "1990s": {
+     "hit": null,
+     "n": 120
+    },
+    "2000s": {
+     "hit": null,
+     "n": 120
+    },
+    "2010s": {
+     "hit": 77.0,
+     "n": 120
+    },
+    "2020s": {
+     "hit": 70.7,
+     "n": 71
+    }
+   },
+   "now": {
+    "date": "2026-12-08",
+    "score_old": 3,
+    "score_new": 4,
+    "rate": "오르는 때",
+    "trend": "5년 오름"
+   },
+   "cond": {
+    "rate0": {
+     "hit": 45.5,
+     "n": 354,
+     "lo": 77,
+     "hi": 144,
+     "diff": -0.0543
+    },
+    "rate1": {
+     "hit": 60.5,
+     "n": 401,
+     "lo": 119,
+     "hi": 115,
+     "diff": 0.0406
+    },
+    "trend0": {
+     "hit": null,
+     "n": 62,
+     "lo": 33,
+     "hi": 1,
+     "diff": null
+    },
+    "trend1": {
+     "hit": 51.3,
+     "n": 731,
+     "lo": 179,
+     "hi": 262,
+     "diff": -0.0162
+    }
+   },
+   "p_old": 0.4166,
+   "p_new": 0.6314,
+   "pass_old": false,
+   "pass_new": false
+  },
+  "SCHD": {
+   "n": 277,
+   "first": "2002-11",
+   "last": "2025-11",
+   "mid": "2014-05",
+   "stats": {
+    "d_old": 0.1052,
+    "d_new": 0.0649,
+    "rate": 0.1587,
+    "rate_h1": null,
+    "rate_h2": 0.3158,
+    "trend": null,
+    "trend_h1": null,
+    "trend_h2": null
+   },
+   "hit_old": 67.3,
+   "hit_new": 66.1,
+   "hit_old_h1": null,
+   "hit_new_h1": 66.2,
+   "hit_old_h2": 75.2,
+   "hit_new_h2": 70.0,
+   "rho_old": -0.142,
+   "rho_new": -0.092,
+   "decades": {
+    "1960s": {
+     "hit": null,
+     "n": 0
+    },
+    "1970s": {
+     "hit": null,
+     "n": 0
+    },
+    "1980s": {
+     "hit": null,
+     "n": 0
+    },
+    "1990s": {
+     "hit": null,
+     "n": 0
+    },
+    "2000s": {
+     "hit": null,
+     "n": 86
+    },
+    "2010s": {
+     "hit": null,
+     "n": 120
+    },
+    "2020s": {
+     "hit": 83.0,
+     "n": 71
+    }
+   },
+   "now": {
+    "date": "2026-12-08",
+    "score_old": 7,
+    "score_new": 5,
+    "rate": "오르는 때",
+    "trend": "5년 오름"
+   },
+   "cond": {
+    "rate0": {
+     "hit": 79.1,
+     "n": 147,
+     "lo": 18,
+     "hi": 61,
+     "diff": 0.1846
+    },
+    "rate1": {
+     "hit": 53.5,
+     "n": 130,
+     "lo": 18,
+     "hi": 60,
+     "diff": 0.0258
+    },
+    "trend0": {
+     "hit": null,
+     "n": 38,
+     "lo": 7,
+     "hi": 15,
+     "diff": null
+    },
+    "trend1": {
+     "hit": 62.6,
+     "n": 239,
+     "lo": 29,
+     "hi": 106,
+     "diff": 0.0831
+    }
+   },
+   "p_old": 0.025,
+   "p_new": 0.0809,
+   "pass_old": true,
+   "pass_new": true
+  },
+  "IWM": {
+   "n": 341,
+   "first": "1997-07",
+   "last": "2025-11",
+   "mid": "2011-09",
+   "stats": {
+    "d_old": 0.1157,
+    "d_new": 0.1091,
+    "rate": 0.0865,
+    "rate_h1": 0.1406,
+    "rate_h2": 0.2466,
+    "trend": null,
+    "trend_h1": null,
+    "trend_h2": null
+   },
+   "hit_old": 63.9,
+   "hit_new": 65.5,
+   "hit_old_h1": 63.5,
+   "hit_new_h1": 66.5,
+   "hit_old_h2": 66.4,
+   "hit_new_h2": 66.5,
+   "rho_old": -0.215,
+   "rho_new": -0.191,
+   "decades": {
+    "1960s": {
+     "hit": null,
+     "n": 0
+    },
+    "1970s": {
+     "hit": null,
+     "n": 0
+    },
+    "1980s": {
+     "hit": null,
+     "n": 0
+    },
+    "1990s": {
+     "hit": null,
+     "n": 30
+    },
+    "2000s": {
+     "hit": 52.8,
+     "n": 120
+    },
+    "2010s": {
+     "hit": null,
+     "n": 120
+    },
+    "2020s": {
+     "hit": 77.6,
+     "n": 71
+    }
+   },
+   "now": {
+    "date": "2026-12-08",
+    "score_old": 4,
+    "score_new": 3,
+    "rate": "오르는 때",
+    "trend": "5년 오름"
+   },
+   "cond": {
+    "rate0": {
+     "hit": 65.8,
+     "n": 195,
+     "lo": 66,
+     "hi": 48,
+     "diff": 0.1435
+    },
+    "rate1": {
+     "hit": 59.5,
+     "n": 146,
+     "lo": 31,
+     "hi": 64,
+     "diff": 0.057
+    },
+    "trend0": {
+     "hit": null,
+     "n": 21,
+     "lo": 18,
+     "hi": 0,
+     "diff": null
+    },
+    "trend1": {
+     "hit": 56.1,
+     "n": 320,
+     "lo": 79,
+     "hi": 112,
+     "diff": 0.0488
+    }
+   },
+   "p_old": 0.0699,
+   "p_new": 0.042,
+   "pass_old": true,
+   "pass_new": true
+  },
+  "VEA": {
+   "n": 309,
+   "first": "2000-03",
+   "last": "2025-11",
+   "mid": "2013-01",
+   "stats": {
+    "d_old": -0.0035,
+    "d_new": 0.0377,
+    "rate": -0.0563,
+    "rate_h1": null,
+    "rate_h2": 0.0652,
+    "trend": null,
+    "trend_h1": -0.2386,
+    "trend_h2": null
+   },
+   "hit_old": 49.2,
+   "hit_new": 55.7,
+   "hit_old_h1": 36.7,
+   "hit_new_h1": 41.7,
+   "hit_old_h2": 77.0,
+   "hit_new_h2": 83.6,
+   "rho_old": 0.054,
+   "rho_new": 0.027,
+   "decades": {
+    "1960s": {
+     "hit": null,
+     "n": 0
+    },
+    "1970s": {
+     "hit": null,
+     "n": 0
+    },
+    "1980s": {
+     "hit": null,
+     "n": 0
+    },
+    "1990s": {
+     "hit": null,
+     "n": 0
+    },
+    "2000s": {
+     "hit": 33.0,
+     "n": 118
+    },
+    "2010s": {
+     "hit": null,
+     "n": 120
+    },
+    "2020s": {
+     "hit": 73.5,
+     "n": 71
+    }
+   },
+   "now": {
+    "date": "2026-12-08",
+    "score_old": 6,
+    "score_new": 6,
+    "rate": "오르는 때",
+    "trend": "5년 오름"
+   },
+   "cond": {
+    "rate0": {
+     "hit": 46.3,
+     "n": 172,
+     "lo": 39,
+     "hi": 28,
+     "diff": -0.0243
+    },
+    "rate1": {
+     "hit": 55.7,
+     "n": 137,
+     "lo": 19,
+     "hi": 68,
+     "diff": 0.032
+    },
+    "trend0": {
+     "hit": null,
+     "n": 64,
+     "lo": 11,
+     "hi": 17,
+     "diff": null
+    },
+    "trend1": {
+     "hit": 45.6,
+     "n": 245,
+     "lo": 47,
+     "hi": 79,
+     "diff": -0.0328
+    }
+   },
+   "p_old": 0.5465,
+   "p_new": 0.2837,
+   "pass_old": false,
+   "pass_new": false
+  },
+  "EWJ": {
+   "n": 540,
+   "first": "1980-12",
+   "last": "2025-11",
+   "mid": "2003-06",
+   "stats": {
+    "d_old": -0.0592,
+    "d_new": -0.0188,
+    "rate": -0.1307,
+    "rate_h1": -0.3376,
+    "rate_h2": 0.0439,
+    "trend": -0.2536,
+    "trend_h1": -0.5405,
+    "trend_h2": -0.0475
+   },
+   "hit_old": 45.4,
+   "hit_new": 49.6,
+   "hit_old_h1": 33.5,
+   "hit_new_h1": 42.0,
+   "hit_old_h2": 72.8,
+   "hit_new_h2": 67.2,
+   "rho_old": 0.101,
+   "rho_new": 0.032,
+   "decades": {
+    "1960s": {
+     "hit": null,
+     "n": 0
+    },
+    "1970s": {
+     "hit": null,
+     "n": 0
+    },
+    "1980s": {
+     "hit": null,
+     "n": 109
+    },
+    "1990s": {
+     "hit": null,
+     "n": 120
+    },
+    "2000s": {
+     "hit": 49.8,
+     "n": 120
+    },
+    "2010s": {
+     "hit": null,
+     "n": 120
+    },
+    "2020s": {
+     "hit": null,
+     "n": 71
+    }
+   },
+   "now": {
+    "date": "2026-12-08",
+    "score_old": 5,
+    "score_new": 4,
+    "rate": "오르는 때",
+    "trend": "5년 오름"
+   },
+   "cond": {
+    "rate0": {
+     "hit": 38.9,
+     "n": 307,
+     "lo": 85,
+     "hi": 75,
+     "diff": -0.1531
+    },
+    "rate1": {
+     "hit": 46.9,
+     "n": 233,
+     "lo": 29,
+     "hi": 90,
+     "diff": -0.0224
+    },
+    "trend0": {
+     "hit": 60.1,
+     "n": 177,
+     "lo": 61,
+     "hi": 23,
+     "diff": 0.0953
+    },
+    "trend1": {
+     "hit": 34.3,
+     "n": 363,
+     "lo": 53,
+     "hi": 142,
+     "diff": -0.1583
+    }
+   },
+   "p_old": 0.7692,
+   "p_new": 0.6014,
+   "pass_old": false,
+   "pass_new": false
+  },
+  "MCHI": {
+   "n": 270,
+   "first": "2003-06",
+   "last": "2025-11",
+   "mid": "2014-09",
+   "stats": {
+    "d_old": 0.1153,
+    "d_new": 0.0297,
+    "rate": 0.1592,
+    "rate_h1": 0.0258,
+    "rate_h2": 0.3003,
+    "trend": null,
+    "trend_h1": null,
+    "trend_h2": null
+   },
+   "hit_old": 63.7,
+   "hit_new": 53.0,
+   "hit_old_h1": 51.2,
+   "hit_new_h1": null,
+   "hit_old_h2": 72.6,
+   "hit_new_h2": 60.0,
+   "rho_old": -0.034,
+   "rho_new": 0.024,
+   "decades": {
+    "1960s": {
+     "hit": null,
+     "n": 0
+    },
+    "1970s": {
+     "hit": null,
+     "n": 0
+    },
+    "1980s": {
+     "hit": null,
+     "n": 0
+    },
+    "1990s": {
+     "hit": null,
+     "n": 0
+    },
+    "2000s": {
+     "hit": 58.3,
+     "n": 79
+    },
+    "2010s": {
+     "hit": null,
+     "n": 120
+    },
+    "2020s": {
+     "hit": 61.7,
+     "n": 71
+    }
+   },
+   "now": {
+    "date": "2026-12-08",
+    "score_old": 2,
+    "score_new": 4,
+    "rate": "오르는 때",
+    "trend": "5년 내림"
+   },
+   "cond": {
+    "rate0": {
+     "hit": 72.8,
+     "n": 140,
+     "lo": 76,
+     "hi": 15,
+     "diff": 0.2019
+    },
+    "rate1": {
+     "hit": 54.4,
+     "n": 130,
+     "lo": 70,
+     "hi": 18,
+     "diff": 0.0427
+    },
+    "trend0": {
+     "hit": null,
+     "n": 63,
+     "lo": 43,
+     "hi": 5,
+     "diff": null
+    },
+    "trend1": {
+     "hit": 60.4,
+     "n": 207,
+     "lo": 103,
+     "hi": 28,
+     "diff": 0.0962
+    }
+   },
+   "p_old": 0.2503,
+   "p_new": 0.4006,
+   "pass_old": false,
+   "pass_new": false
+  },
+  "INDA": {
+   "n": 222,
+   "first": "2007-06",
+   "last": "2025-11",
+   "mid": "2016-09",
+   "stats": {
+    "d_old": 0.2362,
+    "d_new": 0.1678,
+    "rate": 0.1301,
+    "rate_h1": null,
+    "rate_h2": null,
+    "trend": null,
+    "trend_h1": null,
+    "trend_h2": null
+   },
+   "hit_old": 71.7,
+   "hit_new": 62.1,
+   "hit_old_h1": 72.6,
+   "hit_new_h1": 61.8,
+   "hit_old_h2": 83.5,
+   "hit_new_h2": null,
+   "rho_old": -0.257,
+   "rho_new": -0.172,
+   "decades": {
+    "1960s": {
+     "hit": null,
+     "n": 0
+    },
+    "1970s": {
+     "hit": null,
+     "n": 0
+    },
+    "1980s": {
+     "hit": null,
+     "n": 0
+    },
+    "1990s": {
+     "hit": null,
+     "n": 0
+    },
+    "2000s": {
+     "hit": null,
+     "n": 31
+    },
+    "2010s": {
+     "hit": 75.0,
+     "n": 120
+    },
+    "2020s": {
+     "hit": null,
+     "n": 71
+    }
+   },
+   "now": {
+    "date": "2026-12-08",
+    "score_old": 7,
+    "score_new": 9,
+    "rate": "오르는 때",
+    "trend": "5년 오름"
+   },
+   "cond": {
+    "rate0": {
+     "hit": 71.6,
+     "n": 125,
+     "lo": 36,
+     "hi": 29,
+     "diff": 0.2989
+    },
+    "rate1": {
+     "hit": 81.4,
+     "n": 97,
+     "lo": 14,
+     "hi": 41,
+     "diff": 0.1688
+    },
+    "trend0": {
+     "hit": null,
+     "n": 33,
+     "lo": 13,
+     "hi": 0,
+     "diff": null
+    },
+    "trend1": {
+     "hit": 66.8,
+     "n": 189,
+     "lo": 37,
+     "hi": 70,
+     "diff": 0.2113
+    }
+   },
+   "p_old": 0.0361,
+   "p_new": 0.0649,
+   "pass_old": true,
+   "pass_new": true
+  },
+  "VGK": {
+   "n": 308,
+   "first": "2000-04",
+   "last": "2025-11",
+   "mid": "2013-02",
+   "stats": {
+    "d_old": 0.0024,
+    "d_new": 0.0914,
+    "rate": null,
+    "rate_h1": null,
+    "rate_h2": null,
+    "trend": -0.252,
+    "trend_h1": -0.3551,
+    "trend_h2": null
+   },
+   "hit_old": 47.8,
+   "hit_new": 63.2,
+   "hit_old_h1": 37.6,
+   "hit_new_h1": 55.3,
+   "hit_old_h2": null,
+   "hit_new_h2": 77.9,
+   "rho_old": 0.04,
+   "rho_new": 0.005,
+   "decades": {
+    "1960s": {
+     "hit": null,
+     "n": 0
+    },
+    "1970s": {
+     "hit": null,
+     "n": 0
+    },
+    "1980s": {
+     "hit": null,
+     "n": 0
+    },
+    "1990s": {
+     "hit": null,
+     "n": 0
+    },
+    "2000s": {
+     "hit": 35.2,
+     "n": 117
+    },
+    "2010s": {
+     "hit": null,
+     "n": 120
+    },
+    "2020s": {
+     "hit": null,
+     "n": 71
+    }
+   },
+   "now": {
+    "date": "2026-12-08",
+    "score_old": 7,
+    "score_new": 7,
+    "rate": "오르는 때",
+    "trend": "5년 오름"
+   },
+   "cond": {
+    "rate0": {
+     "hit": 49.5,
+     "n": 172,
+     "lo": 33,
+     "hi": 46,
+     "diff": 0.0259
+    },
+    "rate1": {
+     "hit": null,
+     "n": 136,
+     "lo": 10,
+     "hi": 83,
+     "diff": null
+    },
+    "trend0": {
+     "hit": 82.1,
+     "n": 53,
+     "lo": 12,
+     "hi": 21,
+     "diff": 0.1647
+    },
+    "trend1": {
+     "hit": 34.8,
+     "n": 255,
+     "lo": 31,
+     "hi": 108,
+     "diff": -0.0873
+    }
+   },
+   "p_old": 0.5165,
+   "p_new": 0.0699,
+   "pass_old": false,
+   "pass_new": false
+  },
+  "EWY": {
+   "n": 229,
+   "first": "2006-11",
+   "last": "2025-11",
+   "mid": "2016-05",
+   "stats": {
+    "d_old": 0.0431,
+    "d_new": -0.0389,
+    "rate": 0.0647,
+    "rate_h1": null,
+    "rate_h2": 0.0116,
+    "trend": null,
+    "trend_h1": null,
+    "trend_h2": null
+   },
+   "hit_old": 64.2,
+   "hit_new": 60.7,
+   "hit_old_h1": 77.9,
+   "hit_new_h1": 76.7,
+   "hit_old_h2": 58.4,
+   "hit_new_h2": 49.1,
+   "rho_old": -0.202,
+   "rho_new": -0.147,
+   "decades": {
+    "1960s": {
+     "hit": null,
+     "n": 0
+    },
+    "1970s": {
+     "hit": null,
+     "n": 0
+    },
+    "1980s": {
+     "hit": null,
+     "n": 0
+    },
+    "1990s": {
+     "hit": null,
+     "n": 0
+    },
+    "2000s": {
+     "hit": null,
+     "n": 38
+    },
+    "2010s": {
+     "hit": 75.2,
+     "n": 120
+    },
+    "2020s": {
+     "hit": 54.2,
+     "n": 71
+    }
+   },
+   "now": {
+    "date": "2026-12-08",
+    "score_old": 6,
+    "score_new": 2,
+    "rate": "오르는 때",
+    "trend": "5년 오름"
+   },
+   "cond": {
+    "rate0": {
+     "hit": 64.2,
+     "n": 128,
+     "lo": 49,
+     "hi": 19,
+     "diff": 0.0794
+    },
+    "rate1": {
+     "hit": 66.7,
+     "n": 101,
+     "lo": 34,
+     "hi": 28,
+     "diff": 0.0147
+    },
+    "trend0": {
+     "hit": null,
+     "n": 40,
+     "lo": 27,
+     "hi": 0,
+     "diff": null
+    },
+    "trend1": {
+     "hit": 58.5,
+     "n": 189,
+     "lo": 56,
+     "hi": 47,
+     "diff": -0.0229
+    }
+   },
+   "p_old": 0.4412,
+   "p_new": 0.615,
+   "pass_old": false,
+   "pass_new": false
+  },
+  "EWT": {
+   "n": 222,
+   "first": "2007-06",
+   "last": "2025-11",
+   "mid": "2016-09",
+   "stats": {
+    "d_old": 0.1732,
+    "d_new": 0.1403,
+    "rate": 0.0549,
+    "rate_h1": null,
+    "rate_h2": 0.1521,
+    "trend": null,
+    "trend_h1": null,
+    "trend_h2": null
+   },
+   "hit_old": 72.0,
+   "hit_new": 68.7,
+   "hit_old_h1": 89.1,
+   "hit_new_h1": 84.4,
+   "hit_old_h2": 64.4,
+   "hit_new_h2": 58.8,
+   "rho_old": -0.324,
+   "rho_new": -0.306,
+   "decades": {
+    "1960s": {
+     "hit": null,
+     "n": 0
+    },
+    "1970s": {
+     "hit": null,
+     "n": 0
+    },
+    "1980s": {
+     "hit": null,
+     "n": 0
+    },
+    "1990s": {
+     "hit": null,
+     "n": 0
+    },
+    "2000s": {
+     "hit": null,
+     "n": 31
+    },
+    "2010s": {
+     "hit": 85.2,
+     "n": 120
+    },
+    "2020s": {
+     "hit": 58.2,
+     "n": 71
+    }
+   },
+   "now": {
+    "date": "2026-12-08",
+    "score_old": 3,
+    "score_new": 1,
+    "rate": "오르는 때",
+    "trend": "5년 오름"
+   },
+   "cond": {
+    "rate0": {
+     "hit": 66.8,
+     "n": 125,
+     "lo": 43,
+     "hi": 37,
+     "diff": 0.1968
+    },
+    "rate1": {
+     "hit": 80.3,
+     "n": 97,
+     "lo": 29,
+     "hi": 35,
+     "diff": 0.1419
+    },
+    "trend0": {
+     "hit": null,
+     "n": 20,
+     "lo": 17,
+     "hi": 1,
+     "diff": null
+    },
+    "trend1": {
+     "hit": 69.0,
+     "n": 202,
+     "lo": 55,
+     "hi": 71,
+     "diff": 0.1336
+    }
+   },
+   "p_old": 0.1116,
+   "p_new": 0.1281,
+   "pass_old": false,
+   "pass_new": false
+  },
+  "XLE": {
+   "n": 518,
+   "first": "1982-10",
+   "last": "2025-11",
+   "mid": "2004-05",
+   "stats": {
+    "d_old": 0.0187,
+    "d_new": 0.0695,
+    "rate": -0.071,
+    "rate_h1": -0.0859,
+    "rate_h2": -0.0298,
+    "trend": null,
+    "trend_h1": null,
+    "trend_h2": null
+   },
+   "hit_old": 51.9,
+   "hit_new": 57.3,
+   "hit_old_h1": 51.2,
+   "hit_new_h1": 52.6,
+   "hit_old_h2": 53.8,
+   "hit_new_h2": 62.3,
+   "rho_old": -0.061,
+   "rho_new": -0.093,
+   "decades": {
+    "1960s": {
+     "hit": null,
+     "n": 0
+    },
+    "1970s": {
+     "hit": null,
+     "n": 0
+    },
+    "1980s": {
+     "hit": null,
+     "n": 87
+    },
+    "1990s": {
+     "hit": 51.0,
+     "n": 120
+    },
+    "2000s": {
+     "hit": 47.9,
+     "n": 120
+    },
+    "2010s": {
+     "hit": 60.0,
+     "n": 120
+    },
+    "2020s": {
+     "hit": 85.1,
+     "n": 71
+    }
+   },
+   "now": {
+    "date": "2026-12-08",
+    "score_old": 7,
+    "score_new": 5,
+    "rate": "오르는 때",
+    "trend": "5년 오름"
+   },
+   "cond": {
+    "rate0": {
+     "hit": 48.5,
+     "n": 303,
+     "lo": 121,
+     "hi": 96,
+     "diff": 0.0056
+    },
+    "rate1": {
+     "hit": 64.5,
+     "n": 215,
+     "lo": 40,
+     "hi": 81,
+     "diff": 0.0766
+    },
+    "trend0": {
+     "hit": null,
+     "n": 54,
+     "lo": 39,
+     "hi": 1,
+     "diff": null
+    },
+    "trend1": {
+     "hit": 50.9,
+     "n": 464,
+     "lo": 122,
+     "hi": 176,
+     "diff": 0.0081
+    }
+   },
+   "p_old": 0.4276,
+   "p_new": 0.1538,
+   "pass_old": false,
+   "pass_new": false
+  },
+  "XLV": {
+   "n": 206,
+   "first": "2008-10",
+   "last": "2025-11",
+   "mid": "2017-05",
+   "stats": {
+    "d_old": -0.0371,
+    "d_new": 0.0038,
+    "rate": -0.0127,
+    "rate_h1": null,
+    "rate_h2": null,
+    "trend": null,
+    "trend_h1": null,
+    "trend_h2": null
+   },
+   "hit_old": 39.7,
+   "hit_new": 50.1,
+   "hit_old_h1": null,
+   "hit_new_h1": 50.2,
+   "hit_old_h2": 70.2,
+   "hit_new_h2": 64.6,
+   "rho_old": 0.113,
+   "rho_new": 0.023,
+   "decades": {
+    "1960s": {
+     "hit": null,
+     "n": 0
+    },
+    "1970s": {
+     "hit": null,
+     "n": 0
+    },
+    "1980s": {
+     "hit": null,
+     "n": 0
+    },
+    "1990s": {
+     "hit": null,
+     "n": 0
+    },
+    "2000s": {
+     "hit": null,
+     "n": 15
+    },
+    "2010s": {
+     "hit": 32.6,
+     "n": 120
+    },
+    "2020s": {
+     "hit": null,
+     "n": 71
+    }
+   },
+   "now": {
+    "date": "2026-12-08",
+    "score_old": 8,
+    "score_new": 7,
+    "rate": "오르는 때",
+    "trend": "5년 오름"
+   },
+   "cond": {
+    "rate0": {
+     "hit": 39.2,
+     "n": 109,
+     "lo": 18,
+     "hi": 34,
+     "diff": -0.0263
+    },
+    "rate1": {
+     "hit": 49.6,
+     "n": 97,
+     "lo": 31,
+     "hi": 21,
+     "diff": -0.0136
+    },
+    "trend0": {
+     "hit": null,
+     "n": 12,
+     "lo": 3,
+     "hi": 0,
+     "diff": null
+    },
+    "trend1": {
+     "hit": 37.6,
+     "n": 194,
+     "lo": 46,
+     "hi": 55,
+     "diff": -0.0476
+    }
+   },
+   "p_old": 0.7447,
+   "p_new": 0.5624,
+   "pass_old": false,
+   "pass_new": false
+  },
+  "XLF": {
+   "n": 518,
+   "first": "1982-10",
+   "last": "2025-11",
+   "mid": "2004-05",
+   "stats": {
+    "d_old": 0.0103,
+    "d_new": -0.0173,
+    "rate": -0.1429,
+    "rate_h1": 0.0432,
+    "rate_h2": -0.1278,
+    "trend": null,
+    "trend_h1": null,
+    "trend_h2": 0.1107
+   },
+   "hit_old": 52.6,
+   "hit_new": 48.7,
+   "hit_old_h1": 53.3,
+   "hit_new_h1": 49.1,
+   "hit_old_h2": 49.9,
+   "hit_new_h2": 46.0,
+   "rho_old": 0.004,
+   "rho_new": 0.05,
+   "decades": {
+    "1960s": {
+     "hit": null,
+     "n": 0
+    },
+    "1970s": {
+     "hit": null,
+     "n": 0
+    },
+    "1980s": {
+     "hit": 65.0,
+     "n": 87
+    },
+    "1990s": {
+     "hit": 53.0,
+     "n": 120
+    },
+    "2000s": {
+     "hit": null,
+     "n": 120
+    },
+    "2010s": {
+     "hit": 48.3,
+     "n": 120
+    },
+    "2020s": {
+     "hit": 76.0,
+     "n": 71
+    }
+   },
+   "now": {
+    "date": "2026-12-08",
+    "score_old": 6,
+    "score_new": 6,
+    "rate": "오르는 때",
+    "trend": "5년 오름"
+   },
+   "cond": {
+    "rate0": {
+     "hit": 44.0,
+     "n": 303,
+     "lo": 94,
+     "hi": 79,
+     "diff": -0.0486
+    },
+    "rate1": {
+     "hit": 64.7,
+     "n": 215,
+     "lo": 66,
+     "hi": 51,
+     "diff": 0.0943
+    },
+    "trend0": {
+     "hit": null,
+     "n": 63,
+     "lo": 40,
+     "hi": 6,
+     "diff": null
+    },
+    "trend1": {
+     "hit": 55.1,
+     "n": 455,
+     "lo": 120,
+     "hi": 124,
+     "diff": 0.0164
+    }
+   },
+   "p_old": 0.4456,
+   "p_new": 0.6234,
+   "pass_old": false,
+   "pass_new": false
+  },
+  "TLT": {
+   "n": 357,
+   "first": "1996-03",
+   "last": "2025-11",
+   "mid": "2011-01",
+   "stats": {
+    "d_old": 0.0121,
+    "d_new": -0.0081,
+    "rate": null,
+    "rate_h1": null,
+    "rate_h2": null,
+    "trend": null,
+    "trend_h1": null,
+    "trend_h2": null
+   },
+   "hit_old": 52.9,
+   "hit_new": 47.2,
+   "hit_old_h1": 57.2,
+   "hit_new_h1": 47.8,
+   "hit_old_h2": 54.2,
+   "hit_new_h2": 53.8,
+   "rho_old": -0.033,
+   "rho_new": 0.021,
+   "decades": {
+    "1960s": {
+     "hit": null,
+     "n": 0
+    },
+    "1970s": {
+     "hit": null,
+     "n": 0
+    },
+    "1980s": {
+     "hit": null,
+     "n": 0
+    },
+    "1990s": {
+     "hit": null,
+     "n": 46
+    },
+    "2000s": {
+     "hit": 64.0,
+     "n": 120
+    },
+    "2010s": {
+     "hit": 70.2,
+     "n": 120
+    },
+    "2020s": {
+     "hit": null,
+     "n": 71
+    }
+   },
+   "now": {
+    "date": "2026-12-08",
+    "score_old": 4,
+    "score_new": 5,
+    "rate": "오르는 때",
+    "trend": "5년 내림"
+   },
+   "cond": {
+    "rate0": {
+     "hit": 62.6,
+     "n": 199,
+     "lo": 34,
+     "hi": 83,
+     "diff": 0.0632
+    },
+    "rate1": {
+     "hit": null,
+     "n": 158,
+     "lo": 91,
+     "hi": 5,
+     "diff": null
+    },
+    "trend0": {
+     "hit": null,
+     "n": 39,
+     "lo": 27,
+     "hi": 0,
+     "diff": null
+    },
+    "trend1": {
+     "hit": 57.8,
+     "n": 318,
+     "lo": 98,
+     "hi": 88,
+     "diff": 0.0305
+    }
+   },
+   "p_old": 0.4136,
+   "p_new": 0.5994,
+   "pass_old": false,
+   "pass_new": false
+  },
+  "GLDM": {
+   "n": 185,
+   "first": "2010-07",
+   "last": "2025-11",
+   "mid": "2018-03",
+   "stats": {
+    "d_old": -0.2549,
+    "d_new": -0.1751,
+    "rate": -0.018,
+    "rate_h1": -0.1675,
+    "rate_h2": null,
+    "trend": null,
+    "trend_h1": null,
+    "trend_h2": null
+   },
+   "hit_old": 14.2,
+   "hit_new": 23.6,
+   "hit_old_h1": 22.9,
+   "hit_new_h1": 31.6,
+   "hit_old_h2": null,
+   "hit_new_h2": null,
+   "rho_old": 0.522,
+   "rho_new": 0.417,
+   "decades": {
+    "1960s": {
+     "hit": null,
+     "n": 0
+    },
+    "1970s": {
+     "hit": null,
+     "n": 0
+    },
+    "1980s": {
+     "hit": null,
+     "n": 0
+    },
+    "1990s": {
+     "hit": null,
+     "n": 0
+    },
+    "2000s": {
+     "hit": null,
+     "n": 0
+    },
+    "2010s": {
+     "hit": 16.2,
+     "n": 114
+    },
+    "2020s": {
+     "hit": null,
+     "n": 71
+    }
+   },
+   "now": {
+    "date": "2026-12-08",
+    "score_old": 3,
+    "score_new": 3,
+    "rate": "오르는 때",
+    "trend": "5년 오름"
+   },
+   "cond": {
+    "rate0": {
+     "hit": 12.4,
+     "n": 94,
+     "lo": 19,
+     "hi": 43,
+     "diff": -0.2616
+    },
+    "rate1": {
+     "hit": 15.8,
+     "n": 91,
+     "lo": 16,
+     "hi": 40,
+     "diff": -0.2436
+    },
+    "trend0": {
+     "hit": null,
+     "n": 48,
+     "lo": 3,
+     "hi": 20,
+     "diff": null
+    },
+    "trend1": {
+     "hit": 7.1,
+     "n": 137,
+     "lo": 32,
+     "hi": 63,
+     "diff": -0.3355
+    }
+   },
+   "p_old": 0.997,
+   "p_new": 0.987,
+   "pass_old": false,
+   "pass_new": false
+  }
+ },
+ "rate": {
+  "delta": -0.0034,
+  "n_tickers": 15,
+  "p": 0.9231,
+  "h1": -0.015,
+  "h1_n": 9,
+  "h2": 0.0506,
+  "h2_n": 11,
+  "same_sign": 0.6,
+  "c1": false,
+  "c2": false,
+  "c3": false,
+  "passed": false,
+  "good": "오르는 때"
+ },
+ "trend": {
+  "delta": -0.2528,
+  "n_tickers": 2,
+  "p": 0.0371,
+  "h1": -0.3781,
+  "h1_n": 3,
+  "h2": -0.055,
+  "h2_n": 3,
+  "same_sign": 1.0,
+  "c1": true,
+  "c2": true,
+  "c3": true,
+  "passed": true,
+  "good": "5년 내림"
+ },
+ "new": {
+  "diff_new": 0.0221,
+  "diff_old": 0.0281,
+  "p_new": 0.1528,
+  "p_old": 0.1618,
+  "n_tickers": 17,
+  "hit_old": 53.84,
+  "hit_new": 54.26,
+  "hit_n": 17,
+  "hit_old_h1": 53.46,
+  "hit_new_h1": 53.91,
+  "hit_old_h2": 63.84,
+  "hit_new_h2": 61.66,
+  "pass_old": 3,
+  "pass_new": 3,
+  "c1": false,
+  "c2": false,
+  "c3": true,
+  "passed": false
+ },
+ "decades": {
+  "1960s": {
+   "hit": 65.5,
+   "n_tickers": 1
+  },
+  "1970s": {
+   "hit": 62.7,
+   "n_tickers": 1
+  },
+  "1980s": {
+   "hit": 67.46666666666667,
+   "n_tickers": 3
+  },
+  "1990s": {
+   "hit": 61.0,
+   "n_tickers": 3
+  },
+  "2000s": {
+   "hit": 48.71428571428571,
+   "n_tickers": 7
+  },
+  "2010s": {
+   "hit": 59.96666666666667,
+   "n_tickers": 9
+  },
+  "2020s": {
+   "hit": 71.4,
+   "n_tickers": 10
+  }
+ },
+ "null_seconds": 285,
+ "seconds": 288
+}
