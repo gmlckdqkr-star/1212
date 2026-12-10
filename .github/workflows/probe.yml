@@ -2,7 +2,7 @@ name: probe-sources
 on:
   push:
     branches: [claude/project-thread-sm80sd]
-    paths: ['tools/sent_check.py', 'probe/p_*.py', '.github/workflows/probe.yml']
+    paths: ['tools/sent_check.py', 'gridlab/macro/sentiment.py', '.github/workflows/probe.yml']
 permissions:
   contents: write
 concurrency: { group: probe-sent, cancel-in-progress: true }
@@ -15,25 +15,23 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
       - run: pip install -q -r requirements.txt && pip install -q xlrd openpyxl
-      - { name: wsts, run: python probe/p_wsts.py, continue-on-error: true }
       - name: fetch
-        if: false
         run: |
           set -o pipefail
-          python -m gridlab.data.fetch data_raw yahoo,fred,wsts 2>&1 | tail -5
-      - name: sent
-        if: false
+          python -m gridlab.data.fetch data_raw yahoo,fred,wsts,sent 2>&1 | tail -5
+      - name: build
         run: |
           set -o pipefail
-          mkdir -p probe
-          python tools/sent_check.py probe/res_sent.json --backfill 2>&1 | tail -80
+          export GRIDLAB_ASOF=$(python -c "import pandas as pd; print(str(pd.read_csv('data_raw/yf_SPY.csv', index_col=0).index[-1])[:10])")
+          time python -m gridlab.macro.sentiment 2>&1 | tail -30
+          cp work/macro_sent.json probe/res_sentbuild.json
       - name: commit result
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add data_hist/cboe_equity_pc_daily.csv || true
-          git add probe/res_sent.json probe/res_wsts.json || true
+          git add probe/res_sentbuild.json || true
           git commit -m "probe result [skip ci]" || exit 0
           git stash -u || true
           git pull --rebase -q && git push
