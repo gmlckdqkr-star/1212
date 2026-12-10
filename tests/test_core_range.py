@@ -58,3 +58,14 @@ def test_checks_flag_bad_hit():
     errs = []
     ck._check_ranks(errs, "SOXL.q.bottom", {"rank": [{"rank": None, "prob": 100}], "p50_price": [24.6, 12.5]})
     assert any("구간 순서" in e for e in errs)
+
+def test_own_ticker_gate(tmp_path, monkeypatch):
+    # 실제 2026-12-10 결과: 묶음은 합격이지만 중국(MCHI) 새 저점은 45%(예전 64%), 에너지(XLE)는 10건뿐
+    own = dict(GOOD, by_ticker={"EWJ": {"n": 38, "cov": 71, "cov_mid50": 61}, "MCHI": {"n": 33, "cov": 45, "cov_mid50": 64},
+                                "XLE": {"n": 10, "cov": 30, "cov_mid50": 70}, "VGK": {"n": 26, "cov": 65, "cov_mid50": 58}})
+    bj = _bj(tmp_path, monkeypatch, {"OWN": {"newlow": own}})
+    assert bj._core_pass("EWJ", "newlow")["hit"] == 71                # 자기 기록으로 적중 표시
+    assert bj._core_pass("VGK", "newlow")["hit"] == 65
+    assert bj._core_pass("MCHI", "newlow") is None                    # 48% 미만, 예전보다 나쁨
+    assert bj._core_pass("XLE", "newlow") is None                     # 15건 미만
+    assert bj._core_pass("EWY", "newlow") is None                     # 자기 기록 없음

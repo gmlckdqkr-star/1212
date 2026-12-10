@@ -116,12 +116,15 @@ def core_ranges():
                     if a["rbt"] <= 0 or nl.sum() < 100: continue
                     lo, hi = po.short_interval(sb[nl], np.ones(int(nl.sum())), po.CORE_NEWLOW_M); l5, h5 = np.quantile(sb[nl], [0.25, 0.75])
                 hit = bool(lo * (1 - 1e-4) <= r <= hi * (1 + 1e-4)); hit50 = bool(l5 * (1 - 1e-4) <= r <= h5 * (1 + 1e-4))
-                R.append((str(a["t0"])[:10], a["lev"], hit, float(np.log(hi / lo) / np.log(h5 / l5)) if h5 > l5 else 1.0, hit50))
+                R.append((str(a["t0"])[:10], a["lev"], hit, float(np.log(hi / lo) / np.log(h5 / l5)) if h5 > l5 else 1.0, hit50, a.get("U", "")))
             if len(R) < 8: continue
             R.sort(); h = len(R) // 2; L3 = [x[2] for x in R if x[1] == "L3"]
             res[kind] = dict(n=len(R), cov=round(100 * np.mean([x[2] for x in R])), first=round(100 * np.mean([x[2] for x in R[:h]])),
                              second=round(100 * np.mean([x[2] for x in R[h:]])), n_L3=len(L3), cov_L3=round(100 * np.mean(L3)) if L3 else None,
                              width_vs_50=round(float(np.median([x[3] for x in R])), 2), cov_mid50=round(100 * np.mean([x[4] for x in R])))
+            if fam == "OWN":                                  # 나라·업종은 종목마다 따로도(2026-12-10: 중국·에너지 새 저점은 묶음과 달리 미달)
+                res[kind]["by_ticker"] = {u: dict(n=len(G), cov=round(100 * np.mean([x[2] for x in G])), cov_mid50=round(100 * np.mean([x[4] for x in G])))
+                                          for u in sorted(set(x[5] for x in R)) for G in [[x for x in R if x[5] == u]]}
         out[fam] = res
     return out
 
