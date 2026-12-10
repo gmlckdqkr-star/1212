@@ -20,10 +20,11 @@ jobs:
       - name: sims
         run: |
           mkdir -p probe
-          for REF in 9ec496c 2c5e498 1844378 HEAD; do
+          python -c "import pandas as pd; print(pd.read_csv('data_raw/yf__IRX.csv').tail(3).to_string())"
+          for REF in HEAD; do
             git checkout -q $REF -- gridlab config
             echo "== $REF"
-            GRIDLAB_OUT=work_$REF python -m gridlab.core.run_sim VOO 20000 2>&1 | head -4 | cut -c1-200
+            GRIDLAB_OUT=work_$REF python -m gridlab.core.run_sim VOO 20000 2>&1 | head -6 | cut -c1-200
             git checkout -q HEAD -- gridlab config
           done 2>&1 | tee probe/res_simfix.txt
       - name: commit

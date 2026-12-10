@@ -155,7 +155,7 @@ def build_underlyings(verbose=False):
     _abroad = {c[0] for v in _cfgT.values() for c in pre_chain(v) if c[3]}       # 환율로 달러 환산하는 현지 지수
     T = {t: load(t, t in _abroad) for t in _tk + [x for x in ["^SOX","^NDX","^GSPC","QQQ","SPY","GLD","GC=F","^IRX","VYM","DVY","AQMIX","ASFYX"] + [c[0] for v in _cfgT.values() for c in pre_chain(v)]
                                            if x not in _tk and _os.path.exists(f"{DATA}/yf_{x.replace('^','_').replace('=','_')}.csv")]}
-    rf = (T["^IRX"]["Close"]/100.0)
+    rf = (T["^IRX"]["Close"]/100.0).dropna()      # 야후가 마지막 날 값을 비워 줄 때가 있다(2026-12-09): 빈 값이 기대수익·비용을 모두 NaN으로 만들어 계산이 멈췄음
     U = {}
     # --- SEMI (SOXX TR; pre-2001 ^SOX price)
     a = _frame(T["SOXX"]["Adj Close"].pct_change(), _intraday(T["SOXX"]))
