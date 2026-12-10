@@ -1253,7 +1253,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.38';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v38)와 같이 올린다 */
+  var APP_VER = '1.39';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v39)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls) {
     if (FOLD_ALL) return details('i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -2157,39 +2157,53 @@
     return null;
   }
   /* 2026-12-10 Hee "큰 틀을 고정하고 정보가 모두 나오게": 분기급·대단위급을 한 칸에 나란히. 버튼과 상관없이 늘 같은 모양 */
-  function bothCol(fd, kind) {
-    var nm = kind === 'big' ? '대단위급' : '분기급', span = kind === 'big' ? '1~5년' : '몇 주~몇 달';
-    var h = '<div class="bcol' + (kind === 'big' ? ' refonly' : '') + '"><p class="bname">' + nm + ' <small class="muted">' + span + '</small></p>';
-    if (!isObj(fd)) return h + '<p class="bnum">–</p><p class="blab muted">' + (kind === 'big' ? '계산 준비 중' : '자료 없음') + '</p></div>';
-    var ph = phaseOf(fd), up = ph === 'up';
-    var st = isObj(fd.state) ? fd.state : {};
-    var forced = kind === 'q' && st.forced === true;
+  /* 2026-12-10 Hee: 분기급·대단위급 각각 고점·바닥이 다 필요 → 2×2 고정 칸(열: 분기급·대단위급, 줄: 고점·바닥).
+     지금 파동 쪽(하락이면 바닥, 상승이면 고점)은 '이미 생겼을 확률', 반대쪽은 '다음 예상 범위(50%)' */
+  function cellCur(fd, kind, up) {
     var pin = isObj(up ? fd.p_top_in : fd.p_bottom_in) ? (up ? fd.p_top_in : fd.p_bottom_in) : {};
-    var p = pin.value;
-    var demoted = kind === 'q' && pin.demoted === true, base = demoted && has(pin.base) ? pin.base : null;
-    var tag = forced ? '고점 대비 조정 중' : ph ? (up ? '상승 중' : '하락 중') : null;
-    if (tag) h += '<p class="phase ' + (up ? 'pup' : 'pdown') + '">' + tag + '</p>';
-    var what = kind === 'big' ? (up ? '대고점' : '대바닥') : (up ? '고점' : '바닥');
+    var p = pin.value, demoted = kind === 'q' && pin.demoted === true, base = demoted && has(pin.base) ? pin.base : null;
     var num, lab, bdg = '';
-    if (demoted && base != null) { num = pct(base); lab = '저점이 지켜진 과거 비율'; bdg = badge('과거 평균', 'muted'); }
-    else if (demoted) { num = '–'; lab = what + ' 확률 검증 안 됨'; bdg = badge('참고만', 'muted'); }
+    if (demoted && base != null) { num = pct(base); lab = '이미 생겼을 확률'; bdg = badge('과거 평균', 'muted'); }
+    else if (demoted) { num = '–'; lab = '확률 검증 안 됨'; bdg = badge('참고만', 'muted'); }
     else {
-      num = has(p) ? pct(p) : '–'; lab = what + '이 이미 생겼을 확률';
+      num = has(p) ? pct(p) : '–'; lab = '이미 생겼을 확률';
       if (kind === 'big') bdg = badge('참고만', 'muted');
       if (fd.small_sample) bdg += badge('표본 적음', 'warn');
     }
-    return h + '<p class="bnum">' + num + '</p><p class="blab">' + lab + '</p>' + (bdg ? '<p class="badges">' + bdg + '</p>' : '') + '</div>';
+    return '<div class="gcell cur"><p class="bnum">' + num + '</p><p class="blab">' + lab + '</p>' + (bdg ? '<p class="badges">' + bdg + '</p>' : '') + '</div>';
+  }
+  function cellNext(fd, up) {
+    var side = isObj(up ? fd.bottom : fd.top) ? (up ? fd.bottom : fd.top) : {};
+    var r = arr(side.p50_price).length === 2 ? side.p50_price : arr(side.p80_price).length === 2 ? side.p80_price : null;
+    var w = has(side.median_when) ? side.median_when : has(side.newlow_median_when) ? side.newlow_median_when : null;
+    return '<div class="gcell nxt"><p class="brng">' + (r ? fmt(r[0]) + '~' + fmt(r[1]) : '–') + '</p><p class="blab">다음 가격 범위' + (r && side.p50_price !== r ? '(80%)' : '') + '</p>' +
+      (w ? '<p class="blab small">' + esc(String(w).replace(/\s*(상순|중순|하순)$/, '')) + '쯤</p>' : '') + '</div>';
+  }
+  function gridCol(fd, kind) {
+    /* 한 열의 세 칸: 방향, 고점, 바닥 */
+    if (!isObj(fd)) { var none = '<div class="gcell"><p class="blab">' + (kind === 'big' ? '계산 준비 중' : '자료 없음') + '</p></div>'; return ['<div class="gcell"></div>', none, '<div class="gcell"></div>']; }
+    var ph = phaseOf(fd), up = ph === 'up', st = isObj(fd.state) ? fd.state : {};
+    var tag = kind === 'q' && st.forced === true ? '조정 중' : ph ? (up ? '상승 중' : '하락 중') : '';
+    return ['<div class="gcell">' + (tag ? '<p class="phase ' + (up ? 'pup' : 'pdown') + '">' + tag + '</p>' : '') + '</div>',
+      up ? cellCur(fd, kind, true) : cellNext(fd, false),
+      up ? cellNext(fd, true) : cellCur(fd, kind, false)];
   }
   function bothBlock(t, info, meta) {
     var q = isObj(t.quarterly) ? t.quarterly : null;
     var src = bigSource(t, info, meta), b = isObj(src.d) ? src.d : null;
-    var h = '<section class="card bothcard" aria-label="분기급과 대단위급"><div class="bcols">' + bothCol(q, 'q') + bothCol(b, 'big') + '</div>';
+    var cq = gridCol(q, 'q'), cb = gridCol(b, 'big');
+    var h = '<section class="card bothcard" id="both" aria-label="분기급과 대단위급의 고점과 바닥"><div class="fgrid">' +
+      '<div></div><p class="bname">분기급<br><small class="muted">몇 주~몇 달</small></p><p class="bname refonly">대단위급<br><small class="muted">1~5년</small></p>' +
+      '<div></div>' + cq[0] + cb[0].replace('class="gcell', 'class="gcell refonly') +
+      '<p class="grow">고점</p>' + cq[1] + cb[1].replace('class="gcell', 'class="gcell refonly') +
+      '<p class="grow">바닥</p>' + cq[2] + cb[2].replace('class="gcell', 'class="gcell refonly') + '</div>';
     var pq = q ? phaseOf(q) : null, pb = b ? phaseOf(b) : null;
     if (pq && pb) {
       var qd = pq !== 'up' ? '내려오는 중' : '오르는 중', bd = pb !== 'up' ? '내려오는 흐름' : '오르는 흐름';
       h += '<p class="muted small center bsum">짧게 보면 ' + qd + ', 길게 보면 ' + bd + '입니다.' +
         ((pq === 'up') !== (pb === 'up') ? ' 서로 틀린 게 아니라 보는 기간이 다릅니다.' : '') + '</p>';
     }
+    h += '<p class="muted small center">지금 파동 쪽은 확률, 반대쪽은 다음 가격 범위(절반 확률로 들어올 구간)입니다.</p>';
     return h + '</section>';
   }
 
