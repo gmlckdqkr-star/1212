@@ -87,7 +87,9 @@ def drop_open_bar(df, now=None):
     뉴욕 시각 16:20 전에 받은 '오늘' 줄만 해당한다(마감 직후 값이 덜 굳는 20분도 같이 뺌). 일찍 끝나는 날은 조금 늦게 반영될 뿐이다."""
     now = now if now is not None else pd.Timestamp.now(tz="America/New_York")
     if len(df) and str(df.index[-1])[:10] == now.strftime("%Y-%m-%d") and (now.hour, now.minute) < (16, 20):
-        return df.iloc[:-1]
+        df = df.iloc[:-1]
+    while len(df) and "Close" in df.columns and pd.isna(df["Close"].iloc[-1]):     # 끝의 빈 줄(장 마감 직후 야후가 값 없이 먼저 만들어 두는 줄)도 뺀다.
+        df = df.iloc[:-1]                                                          # 2026-12-10 01:38Z: 이런 줄 때문에 시뮬 가격이 모두 NaN이 되어 계산이 멈췄음
     return df
 
 def fetch_yahoo(d, st):
