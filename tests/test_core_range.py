@@ -69,3 +69,10 @@ def test_own_ticker_gate(tmp_path, monkeypatch):
     assert bj._core_pass("MCHI", "newlow") is None                    # 48% 미만, 예전보다 나쁨
     assert bj._core_pass("XLE", "newlow") is None                     # 15건 미만
     assert bj._core_pass("EWY", "newlow") is None                     # 자기 기록 없음
+
+def test_checks_accept_own_ticker_15():
+    # 2026-12-10 실제: 대만(EWT) 새 저점 자기 기록 17건 65% → _core_pass는 합격인데 검사가 20건 기준으로 막아 발행이 멈췄음
+    from gridlab.publish import checks as ck
+    errs = []
+    ck._check_ranks(errs, "EWT.q.bottom", {"rank": [{"rank": None, "prob": 100}], "newlow_p50_price": [72.9, 84.2], "newlow_p50_hit": {"hit": 65, "n": 17, "fam": "EWT"}})
+    assert errs == []

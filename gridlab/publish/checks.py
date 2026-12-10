@@ -87,9 +87,9 @@ def _check_ranks(errs, where, block):
         v = block.get(key)
         if v and len(v) == 2 and v[0] > v[1] * 1.0001:
             errs.append(f"{where}.{key}: 구간 순서 이상 {v}")
-    for key in ("p50_hit", "newlow_p50_hit"):                 # 바닥 핵심 범위(docs/range_narrow_plan.md): 합격 기준 아래로 붙으면 안 됨
+    for key in ("p50_hit", "newlow_p50_hit"):                 # 바닥 핵심 범위(docs/range_narrow_plan.md): 합격 기준 아래로 붙으면 안 됨(나라·업종 종목 자기 기록은 15건부터, build_json._core_pass와 같게)
         h = block.get(key)
-        if h and (h.get("hit", 0) < 48 or h.get("n", 0) < 20):
+        if h and (h.get("hit", 0) < 48 or h.get("n", 0) < 15):
             errs.append(f"{where}.{key}: 합격 기준 미달인데 핵심 범위가 붙음 {h}")
 
 
