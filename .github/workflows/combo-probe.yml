@@ -1,0 +1,37 @@
+name: combo-probe
+# 임시(docs/combo_plan.md 검증을 한 번 돌림). 합치기 전에 지운다.
+on:
+  push:
+    branches: [claude/project-thread-p4vb68]
+    paths: ['tools/combo_check.py', 'gridlab/macro/combo.py', '.github/workflows/combo-probe.yml']
+permissions:
+  contents: write
+concurrency: { group: probe-combo, cancel-in-progress: true }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11', cache: 'pip' }
+      - run: pip install -q -r requirements.txt
+      - name: restore last raw data (매일 계산이 남긴 것)
+        uses: actions/cache/restore@v4
+        with: { path: data_raw, key: 'raw-combo-${{ github.run_id }}', restore-keys: 'raw-' }
+      - name: combo
+        env: { GRIDLAB_DATA: data_raw }
+        run: |
+          set -o pipefail
+          ls data_raw | wc -l; ls data_raw | grep -E "ff49|gpr|GSPC|SPY" || true
+          mkdir -p probe
+          python tools/combo_check.py probe/res_combo.json 2>&1 | tail -40
+      - name: commit result
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add probe/res_combo.json || true
+          git commit -m "probe result [skip ci]" || exit 0
+          git stash -u || true
+          git pull --rebase -q origin claude/project-thread-p4vb68 && git push origin HEAD:claude/project-thread-p4vb68
