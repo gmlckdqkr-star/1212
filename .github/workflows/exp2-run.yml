@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 20
       matrix:
-        fam: ["SEMI", "NDX", "SPX", "I_IXIC", "I_DJI", "I_RUT", "I_N225", "I_KS11", "I_TWII", "I_BSESN", "I_GDAXI", "I_FTSE", "I_HSI", "I_FCHI", "I_SSMI", "I_AXJO", "I_GSPTSE", "I_AEX", "I_IBEX", "I_MXX", "I_BVSP", "I_STI", "I_NZ50", "FF_Autos", "FF_Steel", "FF_Mach", "FF_Rtail", "FF_Util", "FF_Food", "VR_SEMI", "VR_NDX", "VR_SPX"]
+        fam: ["FF_Autos", "FF_Steel", "FF_Mach", "FF_Rtail", "FF_Util", "FF_Food"]  # 2회차: 업종만(베타 기간 보완)
     env: { GRIDLAB_DATA: data_raw, GRIDLAB_ASOF: '2026-12-09', GRIDLAB_OUT: work }
     steps:
       - uses: actions/checkout@v4

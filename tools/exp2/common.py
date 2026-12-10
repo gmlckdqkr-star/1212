@@ -81,6 +81,20 @@ def setup():
             info[name] = dict(theta=th, x0=X0, bust=BUST[th], kind="ff6", ratio=round(v / vs, 2))
     except Exception as e:
         print("FF parse failed", e)
+    # 업종(1926~)은 SPX(1950~)가 없는 시기가 있어 베타를 SPX1928(긴 S&P 가격)로 잰다. 계획에 없던 기술 보완(결과와 무관).
+    from gridlab.core import config as cfg
+    if not getattr(cfg, "_exp2_beta", False):
+        orig = cfg.beta_vs_spx
+        def beta2(Uname, asof=None, years=10):
+            a = U[Uname]["logr"]; b = U["SPX"]["logr"]
+            if asof is not None: a = a.loc[:asof]; b = b.loc[:asof]
+            if not Uname.startswith("FF_") or len(pd.DataFrame({"a": a, "b": b}).dropna()) >= 252 * years: return orig(Uname, asof, years)
+            b = U["SPX1928"]["logr"]
+            if asof is not None: b = b.loc[:asof]
+            x = pd.DataFrame({"a": a, "b": b}).dropna().iloc[-252 * years:]
+            w = x.resample("W-FRI").sum()
+            return float(np.polyfit(w["b"], w["a"], 1)[0])
+        cfg.beta_vs_spx = beta2; cfg._exp2_beta = True
     _ready.update(info)
     return info
 
