@@ -1253,7 +1253,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.37';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v37)와 같이 올린다 */
+  var APP_VER = '1.38';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v38)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls) {
     if (FOLD_ALL) return details('i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -2145,15 +2145,60 @@
     return { d: t.big, note: note };
   }
 
-  function heroBlock(fd, kind, sc, pos) {
-    var up = fd.phase === 'up';
+  /* 파동 방향: 대단위급 SOXL처럼 phase가 비어 있으면 바닥 확률만 있는 것으로 하락 중이라 본다 */
+  function phaseOf(fd) {
+    if (!isObj(fd)) return null;
+    if (has(fd.phase)) return fd.phase;
+    if (isObj(fd.p_bottom_in) && !isObj(fd.p_top_in)) return 'down';
+    if (isObj(fd.p_top_in) && !isObj(fd.p_bottom_in)) return 'up';
+    return null;
+  }
+  /* 2026-12-10 Hee "큰 틀을 고정하고 정보가 모두 나오게": 분기급·대단위급을 한 칸에 나란히. 버튼과 상관없이 늘 같은 모양 */
+  function bothCol(fd, kind) {
+    var nm = kind === 'big' ? '대단위급' : '분기급', span = kind === 'big' ? '1~5년' : '몇 주~몇 달';
+    var h = '<div class="bcol' + (kind === 'big' ? ' refonly' : '') + '"><p class="bname">' + nm + ' <small class="muted">' + span + '</small></p>';
+    if (!isObj(fd)) return h + '<p class="bnum">–</p><p class="blab muted">' + (kind === 'big' ? '계산 준비 중' : '자료 없음') + '</p></div>';
+    var ph = phaseOf(fd), up = ph === 'up';
+    var st = isObj(fd.state) ? fd.state : {};
+    var forced = kind === 'q' && st.forced === true;
+    var pin = isObj(up ? fd.p_top_in : fd.p_bottom_in) ? (up ? fd.p_top_in : fd.p_bottom_in) : {};
+    var p = pin.value;
+    var demoted = kind === 'q' && pin.demoted === true, base = demoted && has(pin.base) ? pin.base : null;
+    var tag = forced ? '고점 대비 조정 중' : ph ? (up ? '상승 중' : '하락 중') : null;
+    if (tag) h += '<p class="phase ' + (up ? 'pup' : 'pdown') + '">' + tag + '</p>';
+    var what = kind === 'big' ? (up ? '대고점' : '대바닥') : (up ? '고점' : '바닥');
+    var num, lab, bdg = '';
+    if (demoted && base != null) { num = pct(base); lab = '저점이 지켜진 과거 비율'; bdg = badge('과거 평균', 'muted'); }
+    else if (demoted) { num = '–'; lab = what + ' 확률 검증 안 됨'; bdg = badge('참고만', 'muted'); }
+    else {
+      num = has(p) ? pct(p) : '–'; lab = what + '이 이미 생겼을 확률';
+      if (kind === 'big') bdg = badge('참고만', 'muted');
+      if (fd.small_sample) bdg += badge('표본 적음', 'warn');
+    }
+    return h + '<p class="bnum">' + num + '</p><p class="blab">' + lab + '</p>' + (bdg ? '<p class="badges">' + bdg + '</p>' : '') + '</div>';
+  }
+  function bothBlock(t, info, meta) {
+    var q = isObj(t.quarterly) ? t.quarterly : null;
+    var src = bigSource(t, info, meta), b = isObj(src.d) ? src.d : null;
+    var h = '<section class="card bothcard" aria-label="분기급과 대단위급"><div class="bcols">' + bothCol(q, 'q') + bothCol(b, 'big') + '</div>';
+    var pq = q ? phaseOf(q) : null, pb = b ? phaseOf(b) : null;
+    if (pq && pb) {
+      var qd = pq !== 'up' ? '내려오는 중' : '오르는 중', bd = pb !== 'up' ? '내려오는 흐름' : '오르는 흐름';
+      h += '<p class="muted small center bsum">짧게 보면 ' + qd + ', 길게 보면 ' + bd + '입니다.' +
+        ((pq === 'up') !== (pb === 'up') ? ' 서로 틀린 게 아니라 보는 기간이 다릅니다.' : '') + '</p>';
+    }
+    return h + '</section>';
+  }
+
+  function heroBlock(fd, kind, sc, pos, noHero) {
+    var up = phaseOf(fd) === 'up';
     var p = up ? get(fd, 'p_top_in.value') : get(fd, 'p_bottom_in.value');
     var pin = isObj(up ? fd.p_top_in : fd.p_bottom_in) ? (up ? fd.p_top_in : fd.p_bottom_in) : {};
     var demoted = kind === 'q' && pin.demoted === true, base = demoted && has(pin.base) ? pin.base : null;
     var st = isObj(fd.state) ? fd.state : {};
     var forced = kind === 'q' && st.forced === true;
     var tag = null;
-    if (kind === 'big' && has(fd.phase)) tag = up ? '대단위급 상승 중' : '대단위급 하락 중';
+    if (kind === 'big' && phaseOf(fd)) tag = up ? '대단위급 상승 중' : '대단위급 하락 중';
     else if (kind === 'q' && (has(fd.phase) || forced)) tag = forced ? '고점 대비 조정 중' : up ? '분기급 상승 중' : '분기급 하락 중';
     var badges = '';
     if (fd.small_sample) badges += badge('검증 표본 적음', 'warn');
@@ -2172,6 +2217,10 @@
         (kind === 'big' ? ' <span class="muted">(' + (up ? '대고점' : '대바닥') + ' 기준 · 참고만)</span>' : '') + '</p>' +
         '<p class="hero-num">' + (has(p) ? pct(p) : '–') + '</p>' + (badges ? '<p class="badges">' + badges + '</p>' : '') + '</div>';
     }
+    /* 큰 숫자는 위의 나란히 칸(bothBlock)이 보여 주므로, 여기서는 그 숫자의 설명만 남긴다 */
+    if (noHero) h = '<p class="dethead">' + (kind === 'big' ? '대단위급' : '분기급') + ' 자세히 · ' + (up ? (kind === 'big' ? '대고점' : '고점') : (kind === 'big' ? '대바닥' : '바닥')) + ' 확률 ' +
+      (demoted ? (base != null ? pct(base) + ' (과거 평균)' : '검증 안 됨') : (has(p) ? pct(p) : '–')) + '</p>' +
+      (demoted ? '<p class="muted small center refonly">지금 상황에 맞춘 계산값 ' + (has(p) ? pct(p) : '–') + ' · ' + (base != null ? '과거에 늘 평균만 말하는 것보다 낫지 않아 크게 보이지 않습니다' : up ? '상승 중 고점 확률은 과거 검증을 거친 적이 없습니다' : '검증할 긴 과거 자료가 없습니다') + '</p>' : '');
     if (kind === 'big' && isObj(fd.extreme) && has(fd.extreme.price)) {
       h += '<p class="state">' + (up ? '지금까지 최고 ' : '지금까지 최저 ') + fmt(fd.extreme.price) + (has(fd.extreme.date) ? ' (' + esc(fd.extreme.date) + ')' : '') + '</p>';
       if (has(fd.d)) h += '<p class="muted small center">기준: ' + (up ? '고점에서 ' + Math.round(fd.d * 100) + '% 떨어지면 대고점 확정'
@@ -2222,12 +2271,12 @@
       top += '<div class="card"><p class="na big">' + (kind === 'big' ? '대단위급 계산 준비 중' : '분기급 자료 없음') + '</p>' +
         (kind === 'big' && has(get(t, 'lines.big')) && t.lines.big !== '대단위급 계산 준비 중' ? '<p class="muted">' + esc(t.lines.big) + '</p>' : '') + '</div>';
     } else {
-      top += '<div class="card herocard">' + safe(function () { return heroBlock(fd, kind, t.scorecard, t.score); }) +
+      top += '<div class="card herocard">' + safe(function () { return heroBlock(fd, kind, t.scorecard, t.score, true); }) +
         (kind === 'big' && bigNote ? '<p class="muted small">' + bigNote + ' · <a href="#/info">정보 탭에서 변경</a></p>' : '') +
         (kind === 'big' && fd.generic ? '<p class="muted small">경로모형과 과거 대사이클을 반반 섞은 값입니다 (판단값 가정 없음).</p>' : '') + '</div>';
       if (SIMPLE) {
         /* 심플: 후보 표는 그리지 않는다(예상 범위는 가격 차트 아래에 있다) */
-      } else if (fd.phase === 'up') {
+      } else if (phaseOf(fd) === 'up') {
         h += section(kind === 'big' ? '대고점 후보 (이번 상승)' : '고점 후보 (이번 상승)', safe(function () { return topBlock(fd.top); }));
         h += section(kind === 'big' ? '다음 대바닥 후보' : '다음 바닥 후보', safe(function () { return bottomBlock(fd.bottom, kind); }));
       } else {
@@ -2296,11 +2345,12 @@
     var fb = frameBlock(t, info, meta);
     /* 2026-12-09(C): 검증된 가격 위치 점수가 가장 엄하게 검증된 숫자라 맨 위로. 참고만이면 예전처럼 아래에 접어 둔다 */
     if (psc && psc.validated) h += '<section class="card possec" id="pos"><h2>가격 위치 점수 <small class="muted">검증됨</small></h2>' + safe(function () { return posBlock(psc); }) + '</section>';
-    /* 2026-12-10 Hee: 버튼이 바꾸는 칸 바로 위에 둔다(가격 위치 점수가 위로 올라가며 버튼과 내용이 떨어져 있었음) */
+    /* 2026-12-10 Hee: 분기급·대단위급 큰 숫자는 늘 나란히 보이고, 버튼은 그 아래 자세한 설명·후보·표만 바꾼다 */
+    h += safe(function () { return bothBlock(t, info, meta); });
     h += '<div class="seg segframe" role="group" aria-label="파동 단위 선택">' +
       '<button type="button" data-act="frame" data-v="q" aria-pressed="' + (state.frame === 'q') + '">분기급</button>' +
       '<button type="button" data-act="frame" data-v="big" aria-pressed="' + (state.frame === 'big') + '">대단위급</button></div>' +
-      '<p class="muted small segnote">누르면 바로 아래 확률·후보·표만 바뀝니다</p>';
+      '<p class="muted small segnote">아래 자세한 설명·후보·표를 어느 쪽으로 볼지 고릅니다</p>';
     h += '<div id="frametop">' + fb.top + '</div>';
     h += '<section class="card" id="pricesec"><h2>가격 차트</h2>' + safe(function () { return priceChart(t); }, '가격 차트 자료 없음') + '</section>';
     h += '<div id="frame">' + fb.rest + '</div>';
