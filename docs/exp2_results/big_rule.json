@@ -1,0 +1,81 @@
+{
+ "n_fams_events": 29,
+ "n_events_all": 438,
+ "ga": {
+  "n": 427,
+  "clusters": 102,
+  "fams": 29,
+  "S": 0.0528,
+  "p": 0.1249,
+  "S_front": 0.1758,
+  "S_back": -0.0579,
+  "pairs": 63.3,
+  "pairs_pooled": 62.2,
+  "real": 34.7,
+  "mean_pred": 24.7,
+  "mean_base": 28.8,
+  "first": "1929-10-31",
+  "last": "2025-05-14",
+  "passed": false,
+  "placebo_false_pass": 12.5,
+  "pooled_hold_rate": 34.7,
+  "bins": [
+   {
+    "lo": 0.1,
+    "hi": 0.2,
+    "n": 103,
+    "pred": 17.4,
+    "real": 24.3
+   },
+   {
+    "lo": 0.2,
+    "hi": 0.35,
+    "n": 302,
+    "pred": 26.0,
+    "real": 36.1
+   },
+   {
+    "lo": 0.35,
+    "hi": 1.01,
+    "n": 22,
+    "pred": 40.7,
+    "real": 63.6
+   }
+  ]
+ },
+ "na": {
+  "n_legs_test": 146,
+  "n_fams": 28,
+  "soxl_legs": 7,
+  "mult_q": [
+   8.31,
+   11.21,
+   16.65,
+   35.56,
+   118.12
+  ],
+  "days_q": [
+   282,
+   302,
+   332,
+   415,
+   456
+  ],
+  "mult_hit50": 34.9,
+  "mult_hit80": 63.7,
+  "days_hit50": 8.2,
+  "days_hit80": 11.0,
+  "band_mult_8_5_21": 30.8,
+  "band_days_279_454": 11.0,
+  "passed": false,
+  "pooled": {
+   "n": 154,
+   "mult_med": 16.9,
+   "mult_q25": 8.5,
+   "mult_q75": 40.7,
+   "months_med": 53.1,
+   "months_q25": 18.0,
+   "months_q75": 88.6
+  }
+ }
+}

@@ -5,7 +5,7 @@ from .. import settings as S
 import numpy as np, pandas as pd
 from . import gridlib as gl, cgarch as cg, engine as en, config as cf, cycles as cy
 
-def synth_lev(Udf, rf, L=3.0, er=0.0095, spread=0.015):
+def synth_lev(Udf, rf, L=3.0, er=0.0095, spread=gl.LEV_SPREAD):
     r = Udf["r"]; rfa = rf.reindex(Udf.index).ffill().bfill()
     a = -(er + (L-1)*(rfa + spread))/252.0
     gc = np.maximum(1 + a + L*r, 0.05)

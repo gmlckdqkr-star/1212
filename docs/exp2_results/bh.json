@@ -1,0 +1,197 @@
+{
+ "m": 273,
+ "q": 0.1,
+ "threshold": 0.0010989010989010991,
+ "ref_no_legends": {
+  "m": 98,
+  "threshold": 0.009183673469387756,
+  "kept": [
+   "gr_oil_jump",
+   "age_oil_late",
+   "age_grain_late",
+   "pre_P1",
+   "sent_aaii_fix_lo",
+   "sent_naaim_q10_lo",
+   "sent_breadth_q10_lo",
+   "bot_COUNTRY",
+   "bot_SECTOR"
+  ]
+ },
+ "ref_within_family": {
+  "가격 위치 점수": {
+   "m": 23,
+   "kept": []
+  },
+  "거인들의 규칙(앱에 안 넣음)": {
+   "m": 175,
+   "kept": []
+  },
+  "바닥 확률 구별력": {
+   "m": 4,
+   "kept": [
+    "bot_L1",
+    "bot_COUNTRY",
+    "bot_SECTOR"
+   ]
+  },
+  "반도체 가격·업황": {
+   "m": 12,
+   "kept": []
+  },
+  "세계 위험 신호": {
+   "m": 10,
+   "kept": [
+    "gr_oil_jump",
+    "gr_grain_jump"
+   ]
+  },
+  "세계 위험 신호(켜진 지 몇 달째)": {
+   "m": 2,
+   "kept": [
+    "age_oil_late",
+    "age_grain_late"
+   ]
+  },
+  "시장 국면": {
+   "m": 3,
+   "kept": []
+  },
+  "심리 쏠림": {
+   "m": 37,
+   "kept": [
+    "sent_aaii_fix_lo",
+    "sent_naaim_q10_lo",
+    "sent_breadth_q10_lo"
+   ]
+  },
+  "여러 지표 합치기": {
+   "m": 2,
+   "kept": []
+  },
+  "큰 하락 전조": {
+   "m": 5,
+   "kept": [
+    "pre_P1"
+   ]
+  }
+ },
+ "ref_with_this_round": {
+  "m": 282,
+  "threshold": 0.0010638297872340428,
+  "kept": [
+   "sent_naaim_q10_lo",
+   "sent_breadth_q10_lo",
+   "bot_SECTOR"
+  ]
+ },
+ "passed_signals": [
+  {
+   "id": "gr_oil_jump",
+   "name": "유가 급등(WTI)",
+   "p": 0.00395,
+   "p_old": 0.007,
+   "bh": false
+  },
+  {
+   "id": "gr_grain_jump",
+   "name": "곡물값 급등",
+   "p": 0.01405,
+   "p_old": 0.01,
+   "bh": false
+  },
+  {
+   "id": "age_oil_late",
+   "name": "유가 급등 후기(6개월째+)",
+   "p": 0.007,
+   "p_old": null,
+   "bh": false
+  },
+  {
+   "id": "age_grain_late",
+   "name": "곡물값 급등 후기(6개월째+)",
+   "p": 0.004,
+   "p_old": null,
+   "bh": false
+  },
+  {
+   "id": "sent_breadth_q10_lo",
+   "name": "breadth_q10_lo",
+   "p": 5e-05,
+   "p_old": 0.0,
+   "bh": true
+  },
+  {
+   "id": "bot_L1",
+   "name": "바닥 확률 1배 묶음(반도체·나스닥100·S&P500)",
+   "p": 0.0639,
+   "p_old": null,
+   "bh": false
+  },
+  {
+   "id": "bot_COUNTRY",
+   "name": "바닥 확률 나라 묶음(6개)",
+   "p": 0.008,
+   "p_old": null,
+   "bh": false
+  },
+  {
+   "id": "bot_SECTOR",
+   "name": "바닥 확률 업종 묶음(3개)",
+   "p": 0.00075,
+   "p_old": 0.001,
+   "bh": true
+  },
+  {
+   "id": "score_EWT",
+   "name": "EWT 가격 위치(싼 점수 뒤 1년 수익 > 비싼 점수)",
+   "p": 0.0902,
+   "p_old": null,
+   "bh": false
+  },
+  {
+   "id": "score_INDA",
+   "name": "INDA 가격 위치(싼 점수 뒤 1년 수익 > 비싼 점수)",
+   "p": 0.0361,
+   "p_old": null,
+   "bh": false
+  },
+  {
+   "id": "score_IWM",
+   "name": "IWM 가격 위치(싼 점수 뒤 1년 수익 > 비싼 점수)",
+   "p": 0.0719,
+   "p_old": null,
+   "bh": false
+  },
+  {
+   "id": "score_SCHD",
+   "name": "SCHD 가격 위치(싼 점수 뒤 1년 수익 > 비싼 점수)",
+   "p": 0.022,
+   "p_old": null,
+   "bh": false
+  },
+  {
+   "id": "score_country20",
+   "name": "나라 ETF 20개 묶음 가격 위치",
+   "p": 0.072,
+   "p_old": null,
+   "bh": false
+  }
+ ],
+ "kept_all": [
+  {
+   "id": "sent_naaim_q10_lo",
+   "p": 0.0,
+   "passed": false
+  },
+  {
+   "id": "sent_breadth_q10_lo",
+   "p": 5e-05,
+   "passed": true
+  },
+  {
+   "id": "bot_SECTOR",
+   "p": 0.00075,
+   "passed": true
+  }
+ ]
+}

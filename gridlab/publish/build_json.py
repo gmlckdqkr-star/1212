@@ -265,7 +265,8 @@ def q_skill(t):
     fr = [f for f in sk.get("families", []) if f["fam"] == FAM[t] and f["lev"] in need]
     passed = all(g["passed"] for g in gs); Sm = min(g["S"] for g in gs)
     pairs = [g.get("pairs") for g in gs if g.get("pairs") is not None]
-    return dict(status="passed" if passed else "failed", passed=passed, weak=bool(passed and Sm < 0.10), S=round(Sm, 3),
+    dem = (not passed) and any(g.get("demoted") for g in gs) and all(g["passed"] or g.get("demoted") for g in gs)   # 외부 검토 2차 1번: 기준은 넘었지만 참고만
+    return dict(status="demoted" if dem else "passed" if passed else "failed", passed=passed, weak=bool(passed and Sm < 0.10), S=round(Sm, 3),
                 better_pct=round(Sm * 100), pairs=min(pairs) if pairs else None, n=min(g["n"] for g in gs), groups=[grp] if grp else need,
                 note=next((g.get("note") for g in gs if g.get("note")), None),
                 base=round(sum(f["real"] for f in fr) / len(fr)) if fr else None, n_family=min(f["n"] for f in fr) if fr else None,
@@ -282,12 +283,15 @@ def scorecard(t):
     if fam not in ("SEMI", "NDX", "SPX"):          # 나라·업종 자체 검증(docs/country_bottom_plan.md): bottom_skill.json의 그 종목 줄로 성적표
         sk = q_skill(t); fr = [f for f in ((_j("bottom_skill.json") or {}).get("families") or []) if f["fam"] == fam]
         if not fr or sk["status"] == "pending": return dict(kind="pending", title="검증 결과 준비 중", text="이 종목 자료로 한 과거 검증이 아직 끝나지 않았습니다.", skill=sk)
-        f = fr[0]; grade = {"passed": "겨우 통과" if sk.get("weak") else "통과", "failed": "미통과"}.get(sk["status"], "준비 중")
+        f = fr[0]; grade = {"passed": "겨우 통과" if sk.get("weak") else "통과", "failed": "미통과", "demoted": "참고만"}.get(sk["status"], "준비 중")
         grp = "나라" if sk["groups"] == ["COUNTRY"] else "업종"
         lead = (f"이 종목 자신의 긴 자료로 과거 비슷한 하락 {f['n']}번을 시험했습니다({f['first'][:4]}~{f['last'][:4]}). "
                 + (f"{grp}별 묶음 전체({sk['n']}번)로 보면 이 확률은 늘 과거 평균만 말하는 것보다 약 {sk['better_pct']}% 더 잘 맞았습니다"
                    f"(가려낸 비율 {sk['pairs']}%). " + ("차이가 작아 크게 믿을 숫자는 아닙니다. " if sk.get("weak") else "")
                    if sk["passed"] else
+                   f"{grp}별 묶음 전체({sk['n']}번)로 보면 이 확률이 과거 평균보다 조금 나았지만, 여러 번 시험 걸러 내기나 다른 자료 재확인을 넘지 못해 우연일 수 있는 수준이라 "
+                   f"큰 숫자 대신 이 종목의 과거 평균({round(f['real'])}%)을 보여 줍니다. "
+                   if sk["status"] == "demoted" else
                    f"{grp}별 묶음 전체({sk['n']}번)로 보면 이 확률은 늘 과거 평균만 말하는 것보다 낫지 않았습니다"
                    + (f"({sk['note']})" if sk.get("note") else f"(가려낸 비율 {sk['pairs']}%)") + f". 그래서 큰 숫자 대신 이 종목의 과거 평균({round(f['real'])}%)을 보여 줍니다. "))
         return dict(kind="own", family=NAMES.get(t, t), grade=grade, skill=sk, n=f["n"], period=[f["first"][:4], f["last"][:4]],
@@ -303,7 +307,7 @@ def scorecard(t):
     hp, hr, cv = g("hold_pred"), g("hold_real"), g("cov80_bottom_price")
     gap = None if hp is None or hr is None else abs(hp - hr)
     sk = q_skill(t)                                  # 2026-12-09: 평균만 맞는 것은 '좋음'이 아님. 구별력 검증으로 등급을 정한다
-    grade = {"passed": "겨우 통과" if sk.get("weak") else "통과", "failed": "미통과"}.get(sk["status"], "준비 중")
+    grade = {"passed": "겨우 통과" if sk.get("weak") else "통과", "failed": "미통과", "demoted": "참고만"}.get(sk["status"], "준비 중")
     widened = bool(((_j("calibration.json") or {}).get("intervals") or {}).get(fam, {}).get("bottom_price"))
     own = not kind.startswith("borrow")
     out = dict(kind="own" if own else "borrow", family=_FAMK.get(fam, fam), grade=grade, skill=sk, n=int(rows["n_instances"].max()),
@@ -316,6 +320,10 @@ def scorecard(t):
         lead = (f"과거 비슷한 하락 {sk['n']}번으로 시험했을 때, 이 확률은 늘 과거 평균만 말하는 것보다 약 {sk['better_pct']}% 더 잘 맞았습니다. "
                 f"바닥이었던 때와 아니었던 때를 가려낸 비율은 {sk['pairs']}%입니다(동전 던지기는 50%). "
                 + ("기준은 넘었지만 차이가 작아, 크게 믿을 숫자는 아닙니다. " if sk.get("weak") else ""))
+    elif sk["status"] == "demoted":
+        lead = (f"과거 비슷한 하락 {sk['n']}번으로 시험했을 때 이 확률은 과거 평균보다 조금 나았지만(가려낸 비율 {sk['pairs']}%), 여러 번 시험 걸러 내기나 "
+                "다른 자료 재확인을 넘지 못해 우연일 수 있는 수준이었습니다. 그래서 큰 숫자 대신 과거 평균"
+                + (f"({sk['base']}%)" if sk.get("base") is not None else "") + "을 보여 주고, 계산값은 참고만 하세요. ")
     elif sk["status"] == "failed":
         lead = (f"과거 비슷한 하락 {sk['n']}번으로 시험했을 때, 이 확률은 늘 과거 평균만 말하는 것보다 낫지 않았습니다"
                 f"(가려낸 비율 {sk['pairs']}%, 동전 던지기는 50%). 그래서 큰 숫자 대신 과거 평균"
@@ -461,6 +469,24 @@ def _big_cycles_calc(t):
 _SUBNAME = {"H": "H 지금 저점이 대바닥 (S1 안)", "N1": "N1 저점을 조금 깨고 바닥 (S1 안)", "N2": "N2 통상 약세장, 덜 깊은 쪽 (S2 안)",
             "N3": "N3 통상 약세장, 더 깊은 쪽 (S2 안)", "N4": "N4 깊은 침체, 덜 깊은 쪽 (S3 안)", "N5": "N5 깊은 침체, 더 깊은 쪽 (S3 안)"}
 
+def _big_rule(t, out, g):
+    """외부 검토 2차 6번(docs/big_rule_plan.md·big_rule_result.md): SOXL 대단위급 판단값이 여러 지수 3배 합성 검증을 통과하지 못하면
+    (가) '대바닥 확률' 큰 숫자 = 같은 상태(대약세장 안 첫 1.5배 반등 뒤) 과거 사건의 유지 비율, 지금 계산값은 작게 참고만,
+    (나) 다음 대고점 곁에 모은 상승 다리의 배수·기간 한 줄. 숫자는 docs/big_rule_result.json에 고정(매일 다시 시험하지 않음)."""
+    if t != "SOXL": return
+    try: r = json.load(open(os.path.join(S.ROOT, "docs", "big_rule_result.json"), encoding="utf-8"))
+    except Exception: return
+    ga, na = r.get("ga") or {}, r.get("na") or {}
+    if ga and not ga.get("passed") and (g.get("cycle_state") or {}).get("phase", "down") != "up":
+        out["p_bottom_in"].update(demoted=True, base=int(round(ga["pooled_hold_rate"])), base_n=ga["n"],
+                                  base_label="여러 지수 3배 합성에서 같은 상태 뒤 저점이 대바닥으로 남은 비율",
+                                  base_note=f"여러 지수의 3배 합성 가격으로 같은 상태(대약세장 안에서 저점 대비 처음 1.5배 반등)였던 {ga['n']}번 중 그 저점이 대바닥으로 남은 비율입니다. "
+                                            "지금 상황에 맞춘 계산값은 이 비율보다 나은지 검증되지 않아 참고만 합니다.")
+    pl = na.get("pooled") or {}
+    if na and not na.get("passed") and pl:
+        out["top"]["pooled_note"] = (f"여러 지수 3배 합성 {pl['n']}번의 대바닥 뒤 다음 대고점: 바닥의 중앙 {pl['mult_med']:g}배(50% 범위 {pl['mult_q25']:g}~{pl['mult_q75']:g}배), "
+                                     f"{round(pl['months_med'])}개월({round(pl['months_q25'])}~{round(pl['months_q75'])}개월) 뒤. 위 가격·시점 범위는 반도체 과거 7번으로 만든 판단값이라 참고만 하세요.")
+
 def big(t, tag=""):
     g = _j(f"integrated_{t}{tag}.json")
     if g is None: return None
@@ -492,6 +518,7 @@ def big(t, tag=""):
         touch_down=[dict(level=sig(x["level"]), p=int(round(x["p_le"]))) for x in g["touch_bottom"]],
         assumptions=dict(F=g["F"], p_rec=g["p_rec"], hold_share_of_top_bin=g["hold_share_of_top_bin"], preset="2026-12 판단값"),
     )
+    _big_rule(t, out, g)
     if cs:
         out["cycle"] = dict(asof=cs["asof"], low=sig(cs["low"]), low_date=cs["low_date"], top=sig(cs["top"]), top_date=cs["top_date"],
                             rebound_high=sig(cs["rebound_high"]), rebound_date=cs["rebound_date"], confirm_level=sig(cs["confirm_level"]), valid=True)
@@ -602,13 +629,18 @@ def score_of(t):
     s = (_j("score.json") or {}).get(t)
     if not s: return None
     if s.get("score") is None: return dict(score=None, reason=s.get("reason"))
-    v = s.get("validation") or {}
+    v = dict(s.get("validation") or {})
+    from ..calib import multitest as mt                  # 외부 검토 2차 1번: BH·재확인을 못 넘은 '검증됨'은 참고만
+    if v.get("passed") and mt.demoted("score", t): v.update(passed=False, demoted=True, reason="기준은 넘었지만 여러 번 시험 걸러 내기나 다른 자료 재확인을 넘지 못해 우연일 수 있음")
     out = dict(score=s["score"], pct=s["pct"], asof=s.get("asof"), parts=s.get("parts"), synthetic=bool(s.get("synthetic")), leverage=s.get("leverage"),
                validated=bool(v.get("passed")), validation=v, history=s.get("history", [])[-360:], long=s.get("long"))
     out["label"] = "쌈" if s["score"] <= 3 else "비쌈" if s["score"] >= 8 else "중간"
     if v.get("passed"):
         out["text"] = (f"과거 {v['n']}개월 검증에서 점수가 낮을 때(1~3) 1년 뒤 평균 수익률이 높을 때(8~10)보다 {v['diff_low_high']}%p 높았습니다. "
                        "평균의 차이일 뿐이고, 낮은 점수에서도 크게 잃은 해가 있었습니다(표의 '나쁜 경우').")
+    elif v.get("demoted"):
+        out["text"] = (f"과거 {v['n']}개월 검증에서 점수가 낮을 때(1~3) 1년 뒤 평균 수익률이 높을 때(8~10)보다 {v['diff_low_high']}%p 높았지만, "
+                       "여러 번 시험 걸러 내기나 다른 자료 재확인을 넘지 못해 우연일 수 있는 수준이라 참고만 하세요. 사고팔 근거로 쓰지 마세요.")
     else:
         out["text"] = ("이 점수는 '지금 가격이 자기 과거에 비해 어디쯤인가'만 보여 줍니다. 과거 검증에서 점수가 낮다고 1년 뒤 수익률이 뚜렷하게 높지 않았습니다"
                        + (f"({v['reason']})." if v.get("reason") else ".") + " 사고팔 근거로 쓰지 마세요.")
@@ -621,7 +653,12 @@ def publish_macro(asof):
     e = _j("macro_econ.json"); i = _j("macro_intl.json"); g = _j("macro_global.json")
     if e:
         if i: e["intl"] = i
-        if g: e["global_risk"] = g          # 세계 위험 신호(docs/global_risk_plan.md)
+        if g:                               # 세계 위험 신호(docs/global_risk_plan.md)
+            from ..calib import multitest as mt   # 외부 검토 2차 1번: BH를 못 넘은 통과 신호는 참고만(흐린 칸, 홈·심플·브리핑에서 뺌)
+            for it in g.get("items") or []:
+                if it.get("passed") and mt.demoted("global_risk", it.get("id")): it.update(passed=False, demoted=True, demote_note=mt.NOTE)
+            g["items"] = sorted(g.get("items") or [], key=lambda it: not it.get("passed"))
+            e["global_risk"] = g
         json.dump(e, open(os.path.join(SITE_DATA, "econ.json"), "w"), ensure_ascii=False, separators=(",", ":"), default=float)
 
 SRC_NAMES = {"yahoo": "야후 파이낸스(가격·VIX·윌셔5000)", "nasdaq": "Nasdaq.com(종가 교차검증)", "fred": "FRED(미국 경제지표)", "oecd_money": "OECD 통화량",
@@ -678,10 +715,12 @@ def changes_vs_previous(summary, asof):
     return _changes(base["rows"], summary), base
 
 def _check(sc):
-    """목록용 확률 검증 표시: 좋음 = 자기 자료로 구별력 검증 통과, 빌림 = 빌려 쓴 검증으로 통과(흐리게), 미통과, none(검증 없음), pending."""
-    st = (sc.get("skill") or {}).get("status")
+    """목록용 확률 검증 표시: 좋음 = 자기 자료로 구별력 검증 통과, 겨우 통과 = 통과했지만 개선이 작음(S < 0.10, 종목 화면 등급과 같은 말),
+    빌림 = 빌려 쓴 검증으로 통과(흐리게), 미통과, none(검증 없음), pending. (2026-12-10 외부 검토 2차 7번: VOO가 화면 '겨우 통과', 목록 '좋음'으로 달랐음)"""
+    sk = sc.get("skill") or {}; st = sk.get("status")
     if sc["kind"] in ("none", "pending") or st is None: return sc["kind"] if sc["kind"] in ("none", "pending") else "pending"
-    if st == "passed": return "좋음" if sc["kind"] == "own" else "빌림"
+    if st == "passed": return ("겨우 통과" if sk.get("weak") else "좋음") if sc["kind"] == "own" else "빌림"
+    if st == "demoted": return "참고만"
     return "미통과" if st == "failed" else "pending"
 
 def main():

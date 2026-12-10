@@ -1,0 +1,541 @@
+{
+ "plan": "docs/multitest_plan.md",
+ "asof": "2026-12-09",
+ "made": "2026-12-10",
+ "rule": "검증됨 = BH(10%, 장부의 p 있는 가설 전체) 통과 + 쓰지 않은 자료 재확인 통과. 하나라도 못 넘으면 참고만.",
+ "bh": {
+  "m": 273,
+  "q": 0.1,
+  "threshold": 0.0010989010989010991,
+  "kept": [
+   {
+    "id": "sent_naaim_q10_lo",
+    "p": 0.0,
+    "passed": false
+   },
+   {
+    "id": "sent_breadth_q10_lo",
+    "p": 5e-05,
+    "passed": true
+   },
+   {
+    "id": "bot_SECTOR",
+    "p": 0.00075,
+    "passed": true
+   }
+  ],
+  "ref_no_legends": {
+   "m": 98,
+   "threshold": 0.009183673469387756,
+   "kept": [
+    "gr_oil_jump",
+    "age_oil_late",
+    "age_grain_late",
+    "pre_P1",
+    "sent_aaii_fix_lo",
+    "sent_naaim_q10_lo",
+    "sent_breadth_q10_lo",
+    "bot_COUNTRY",
+    "bot_SECTOR"
+   ]
+  },
+  "ref_with_this_round": {
+   "m": 282,
+   "threshold": 0.0010638297872340428,
+   "kept": [
+    "sent_naaim_q10_lo",
+    "sent_breadth_q10_lo",
+    "bot_SECTOR"
+   ]
+  },
+  "recomputed_p": {
+   "oil_jump": {
+    "n": 826,
+    "n_on": 126,
+    "diff": 0.2405,
+    "p_1000": 0.007,
+    "p_20000": 0.00395
+   },
+   "grain_jump": {
+    "n": 1066,
+    "n_on": 102,
+    "diff": 0.1975,
+    "p_1000": 0.01,
+    "p_20000": 0.01405
+   },
+   "breadth_q10_lo": {
+    "n": 1129,
+    "n_on": 62,
+    "diff": 0.0978,
+    "p_20000": 5e-05
+   },
+   "sector_bottom": {
+    "n": 72,
+    "S": 0.1562,
+    "p_20000": 0.00075
+   }
+  }
+ },
+ "replication": {
+  "oil": {
+   "name": "유가 급등",
+   "n": 5530,
+   "n_on": 1020,
+   "months_on": 104,
+   "on": 0.2961,
+   "off": 0.1814,
+   "p": 0.1469,
+   "halves": [
+    0.0922,
+    0.1268
+   ],
+   "passed": false,
+   "first": "1979-06-30",
+   "last": "2025-11-30",
+   "each": {
+    "^AEX": {
+     "n_on": 74,
+     "on": 0.311,
+     "off": 0.207
+    },
+    "^AXJO": {
+     "n_on": 74,
+     "on": 0.149,
+     "off": 0.065
+    },
+    "^BVSP": {
+     "n_on": 74,
+     "on": 0.297,
+     "off": 0.293
+    },
+    "^FCHI": {
+     "n_on": 78,
+     "on": 0.269,
+     "off": 0.231
+    },
+    "^FTSE": {
+     "n_on": 89,
+     "on": 0.236,
+     "off": 0.114
+    },
+    "^GDAXI": {
+     "n_on": 81,
+     "on": 0.346,
+     "off": 0.205
+    },
+    "^GSPTSE": {
+     "n_on": 104,
+     "on": 0.279,
+     "off": 0.126
+    },
+    "^HSI": {
+     "n_on": 89,
+     "on": 0.528,
+     "off": 0.251
+    },
+    "^IBEX": {
+     "n_on": 74,
+     "on": 0.311,
+     "off": 0.26
+    },
+    "^MXX": {
+     "n_on": 74,
+     "on": 0.297,
+     "off": 0.176
+    },
+    "^NZ50": {
+     "n_on": 52,
+     "on": 0.231,
+     "off": 0.063
+    },
+    "^SSMI": {
+     "n_on": 76,
+     "on": 0.211,
+     "off": 0.18
+    },
+    "^STI": {
+     "n_on": 81,
+     "on": 0.333,
+     "off": 0.184
+    }
+   }
+  },
+  "grain": {
+   "name": "곡물값 급등",
+   "n": 5530,
+   "n_on": 820,
+   "months_on": 73,
+   "on": 0.361,
+   "off": 0.1749,
+   "p": 0.0735,
+   "halves": [
+    0.0484,
+    0.3221
+   ],
+   "passed": true,
+   "first": "1979-06-30",
+   "last": "2025-11-30",
+   "each": {
+    "^AEX": {
+     "n_on": 60,
+     "on": 0.467,
+     "off": 0.183
+    },
+    "^AXJO": {
+     "n_on": 60,
+     "on": 0.267,
+     "off": 0.047
+    },
+    "^BVSP": {
+     "n_on": 60,
+     "on": 0.367,
+     "off": 0.28
+    },
+    "^FCHI": {
+     "n_on": 60,
+     "on": 0.5,
+     "off": 0.195
+    },
+    "^FTSE": {
+     "n_on": 70,
+     "on": 0.171,
+     "off": 0.129
+    },
+    "^GDAXI": {
+     "n_on": 70,
+     "on": 0.457,
+     "off": 0.189
+    },
+    "^GSPTSE": {
+     "n_on": 73,
+     "on": 0.178,
+     "off": 0.151
+    },
+    "^HSI": {
+     "n_on": 70,
+     "on": 0.586,
+     "off": 0.254
+    },
+    "^IBEX": {
+     "n_on": 60,
+     "on": 0.433,
+     "off": 0.24
+    },
+    "^MXX": {
+     "n_on": 60,
+     "on": 0.183,
+     "off": 0.201
+    },
+    "^NZ50": {
+     "n_on": 47,
+     "on": 0.34,
+     "off": 0.044
+    },
+    "^SSMI": {
+     "n_on": 60,
+     "on": 0.5,
+     "off": 0.133
+    },
+    "^STI": {
+     "n_on": 70,
+     "on": 0.271,
+     "off": 0.199
+    }
+   }
+  },
+  "breadth": {
+   "name": "업종 폭 극단 비관",
+   "n": 5608,
+   "n_on": 260,
+   "months_on": 25,
+   "on": 0.1629,
+   "off": 0.0391,
+   "p": 0.0035,
+   "halves": [
+    0.0973,
+    0.1476
+   ],
+   "passed": true,
+   "first": "1979-06-30",
+   "last": "2026-05-31",
+   "each": {
+    "^AEX": {
+     "n_on": 18,
+     "on": 0.121,
+     "off": 0.038
+    },
+    "^AXJO": {
+     "n_on": 18,
+     "on": 0.116,
+     "off": 0.026
+    },
+    "^BVSP": {
+     "n_on": 18,
+     "on": 0.335,
+     "off": 0.075
+    },
+    "^FCHI": {
+     "n_on": 19,
+     "on": 0.119,
+     "off": 0.024
+    },
+    "^FTSE": {
+     "n_on": 24,
+     "on": 0.094,
+     "off": 0.03
+    },
+    "^GDAXI": {
+     "n_on": 23,
+     "on": 0.159,
+     "off": 0.048
+    },
+    "^GSPTSE": {
+     "n_on": 25,
+     "on": 0.102,
+     "off": 0.038
+    },
+    "^HSI": {
+     "n_on": 23,
+     "on": 0.205,
+     "off": 0.036
+    },
+    "^IBEX": {
+     "n_on": 18,
+     "on": 0.151,
+     "off": 0.034
+    },
+    "^MXX": {
+     "n_on": 18,
+     "on": 0.231,
+     "off": 0.063
+    },
+    "^NZ50": {
+     "n_on": 14,
+     "on": 0.123,
+     "off": 0.043
+    },
+    "^SSMI": {
+     "n_on": 19,
+     "on": 0.108,
+     "off": 0.037
+    },
+    "^STI": {
+     "n_on": 23,
+     "on": 0.258,
+     "off": 0.024
+    }
+   }
+  },
+  "placebo_crash": 10.0,
+  "placebo_ret": 16.5,
+  "placebo_ret_strict": {
+   "n": 200,
+   "pass_rate": 16.5,
+   "share_p_le_0035": 3.0,
+   "share_pass_and_p_le_0035": 3.0,
+   "share_diff_ge_12pp": 0.0
+  },
+  "bottom_foreign13_L1": {
+   "n": 351,
+   "clusters": 65,
+   "fams": 13,
+   "S": 0.0549,
+   "p": 0.0045,
+   "S_front": 0.0644,
+   "S_back": 0.0455,
+   "pairs": 54.9,
+   "real": 47.9,
+   "mean_pred": 49.7,
+   "mean_base": 49.3,
+   "first": "1984-08-02",
+   "last": "2025-04-14",
+   "passed": true,
+   "placebo_false_pass": 16.0,
+   "placebo_pass_p_le_obs": 1.0
+  },
+  "bottom_ff6_L1": {
+   "n": 636,
+   "clusters": 163,
+   "fams": 6,
+   "S": 0.0099,
+   "p": 0.3018,
+   "S_front": 0.0168,
+   "S_back": 0.0031,
+   "pairs": 57.4,
+   "real": 46.7,
+   "mean_pred": 40.7,
+   "mean_base": 44.9,
+   "first": "1929-08-21",
+   "last": "2025-04-09",
+   "passed": false,
+   "placebo_false_pass": 0.5,
+   "placebo_pass_p_le_obs": 0.5
+  },
+  "score_iwm_ff_small": {
+   "src": "파마·프렌치 시가총액 하위 30% 일별(배당 포함)",
+   "start": "1926-07-01",
+   "end": "1987-09-09",
+   "n": 614,
+   "diff": -1.1,
+   "p": 0.4785214785214785,
+   "spearman": 0.043,
+   "hit": 48.7,
+   "passed": false
+  },
+  "score_country_11": {
+   "indices": [
+    "^GDAXI",
+    "^FTSE",
+    "^HSI",
+    "^FCHI",
+    "^SSMI",
+    "^AXJO",
+    "^GSPTSE",
+    "^AEX",
+    "^IBEX",
+    "^MXX",
+    "^STI"
+   ],
+   "start": "1993-07-12",
+   "last_score": "2009-06-30",
+   "n_month_ends": 134,
+   "stat": -2.66,
+   "p": 0.7270854788877446,
+   "n_used": 6,
+   "each": {
+    "^GDAXI": null,
+    "^FTSE": null,
+    "^HSI": 18.9,
+    "^FCHI": null,
+    "^SSMI": -8.1,
+    "^AXJO": -11.6,
+    "^GSPTSE": null,
+    "^AEX": null,
+    "^IBEX": -0.6,
+    "^MXX": -17.3,
+    "^STI": 2.7
+   },
+   "passed": false
+  },
+  "score_SCHD": "일별 배당 포트폴리오 자료 없음 → 재확인 불가",
+  "score_INDA": "더 이른 일별 자료 없음 → 재확인 불가",
+  "score_EWT": "더 이른 일별 자료 없음 → 재확인 불가"
+ },
+ "signals": [
+  {
+   "id": "sent_breadth_q10_lo",
+   "name": "업종 폭 극단 비관 → 6개월 뒤 상승",
+   "bh": true,
+   "rep": true,
+   "verdict": "검증됨"
+  },
+  {
+   "id": "bot_SECTOR",
+   "name": "바닥 확률 업종 묶음(에너지·금융·헬스케어)",
+   "bh": true,
+   "rep": false,
+   "verdict": "참고만"
+  },
+  {
+   "id": "gr_oil_jump",
+   "name": "유가 급등 → 1년 안 −20%",
+   "bh": false,
+   "rep": false,
+   "verdict": "참고만"
+  },
+  {
+   "id": "gr_grain_jump",
+   "name": "곡물값 급등 → 1년 안 −20%",
+   "bh": false,
+   "rep": true,
+   "verdict": "참고만"
+  },
+  {
+   "id": "bot_L1",
+   "name": "바닥 확률 1배 묶음(반도체·나스닥100·S&P500)",
+   "bh": false,
+   "rep": true,
+   "verdict": "참고만"
+  },
+  {
+   "id": "bot_COUNTRY",
+   "name": "바닥 확률 나라 묶음(6개)",
+   "bh": false,
+   "rep": true,
+   "verdict": "참고만"
+  },
+  {
+   "id": "score_IWM",
+   "name": "가격 위치 IWM",
+   "bh": false,
+   "rep": false,
+   "verdict": "참고만"
+  },
+  {
+   "id": "score_SCHD",
+   "name": "가격 위치 SCHD",
+   "bh": false,
+   "rep": null,
+   "verdict": "참고만"
+  },
+  {
+   "id": "score_INDA",
+   "name": "가격 위치 INDA",
+   "bh": false,
+   "rep": null,
+   "verdict": "참고만"
+  },
+  {
+   "id": "score_EWT",
+   "name": "가격 위치 EWT",
+   "bh": false,
+   "rep": null,
+   "verdict": "참고만"
+  },
+  {
+   "id": "score_country20",
+   "name": "가격 위치 나라 ETF 20개 묶음",
+   "bh": false,
+   "rep": false,
+   "verdict": "참고만"
+  },
+  {
+   "id": "age_oil_late/age_grain_late",
+   "name": "유가·곡물 켜진 지 6개월+ (유가·곡물 신호에 딸린 것)",
+   "bh": false,
+   "rep": null,
+   "verdict": "참고만"
+  },
+  {
+   "id": "lev_L2",
+   "name": "이번 차례 2번: 2배 바닥 확률(늘린 표본, 자체 기준 통과)",
+   "bh": false,
+   "rep": null,
+   "verdict": "참고만"
+  }
+ ],
+ "verdict": {
+  "bottom_groups": {
+   "L1": "참고만",
+   "COUNTRY": "참고만",
+   "SECTOR": "참고만",
+   "L2": "참고만"
+  },
+  "score": {
+   "IWM": "참고만",
+   "SCHD": "참고만",
+   "INDA": "참고만",
+   "EWT": "참고만"
+  },
+  "score_group": {
+   "country20": "참고만"
+  },
+  "global_risk": {
+   "oil_jump": "참고만",
+   "grain_jump": "참고만"
+  },
+  "sentiment": {
+   "breadth_q10_lo": "검증됨"
+  }
+ }
+}

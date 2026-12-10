@@ -294,6 +294,10 @@ def build_underlyings(verbose=False):
 
 def raw(t):
     build_underlyings(); return _cache["T"][t]
+# 레버리지 합성 차입 스프레드(단기금리 위 덧붙는 비용). 1.5% → 0.15%: 외부 검토 2차 3번 덤 기준(docs/lev_cost_plan.md·lev_cost_result.md),
+# 실제 SOXL·TQQQ·QLD·USD 앞 절반에서 맞춘 값의 가운데값이 뒤 절반에서 4개 중 3개 더 잘 맞음.
+LEV_SPREAD = 0.0015
+
 def rf_series():
     build_underlyings(); return _cache["rf"]
 

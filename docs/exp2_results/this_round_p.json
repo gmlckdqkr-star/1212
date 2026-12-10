@@ -1,0 +1,65 @@
+[
+ {
+  "id": "lev_L1",
+  "family": "이번 차례(외부 검토 2차)",
+  "name": "바닥 확률 늘린 표본 L1",
+  "p": 0.034,
+  "passed": true
+ },
+ {
+  "id": "lev_L2",
+  "family": "이번 차례(외부 검토 2차)",
+  "name": "바닥 확률 늘린 표본 L2",
+  "p": 0.022,
+  "passed": true
+ },
+ {
+  "id": "lev_L3",
+  "family": "이번 차례(외부 검토 2차)",
+  "name": "바닥 확률 늘린 표본 L3",
+  "p": 0.1629,
+  "passed": false
+ },
+ {
+  "id": "conf_vix",
+  "family": "이번 차례(외부 검토 2차)",
+  "name": "가 VIX 기간구조 정상 복귀",
+  "p": 0.6902,
+  "passed": false
+ },
+ {
+  "id": "conf_credit",
+  "family": "이번 차례(외부 검토 2차)",
+  "name": "나 신용 스프레드 고점에서 축소",
+  "p": 0.3558,
+  "passed": false
+ },
+ {
+  "id": "conf_breadth",
+  "family": "이번 차례(외부 검토 2차)",
+  "name": "다 상승 업종 비율 급증",
+  "p": 0.2019,
+  "passed": false
+ },
+ {
+  "id": "conf_fed",
+  "family": "이번 차례(외부 검토 2차)",
+  "name": "라 연준 마지막 인상 뒤 동결·인하",
+  "p": 0.4938,
+  "passed": false
+ },
+ {
+  "id": "conf_wsts",
+  "family": "이번 차례(외부 검토 2차)",
+  "name": "마 반도체 매출 증가율 반등",
+  "p": 0.8421,
+  "passed": false
+ },
+ {
+  "id": "big_ga",
+  "family": "이번 차례(외부 검토 2차)",
+  "name": "SOXL 대단위급 대바닥 확률 구별력",
+  "p": 0.1249,
+  "passed": false
+ }
+]
