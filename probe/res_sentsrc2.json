@@ -1,0 +1,88 @@
+{
+ "cboe_2019-10-07": {
+  "status": 200,
+  "equity_pc": "0.70"
+ },
+ "cboe_2019-12-02": {
+  "status": 200,
+  "equity_pc": "0.66"
+ },
+ "cboe_2020-03-16": {
+  "status": 200,
+  "equity_pc": "1.10"
+ },
+ "cboe_2021-06-01": {
+  "status": 200,
+  "equity_pc": "0.42"
+ },
+ "cboe_2023-06-01": {
+  "status": 200,
+  "equity_pc": "0.58"
+ },
+ "cboe_2025-01-02": {
+  "status": 200,
+  "equity_pc": "0.80"
+ },
+ "cboe_2026-12-09": {
+  "status": 403,
+  "equity_pc": null
+ },
+ "naaim_.org/programs/naaim-exposure-index/feed/": {
+  "status": 200,
+  "links": []
+ },
+ "naaim_https://naaim.org/wp-sitemap.xml": {
+  "status": 200,
+  "links": []
+ },
+ "naaim_n/wp/v2/media?search=USE_Data&per_page=5": {
+  "status": 200,
+  "links": [
+   "https:\\/\\/naaim.org\\/wp-content\\/uploads\\/2026\\/08\\/USE_Data-since-Inception_2026-08-19.xlsx",
+   "https:\\/\\/naaim.org\\/wp-content\\/uploads\\/2026\\/07\\/USE_Data-since-Inception_2026-07-29.xlsx",
+   "https:\\/\\/naaim.org\\/wp-content\\/uploads\\/2026\\/07\\/USE_Data-since-Inception_2026-07-22.xlsx",
+   "https:\\/\\/naaim.org\\/wp-content\\/uploads\\/2026\\/07\\/USE_Data-since-Inception_2026-07-15.xlsx",
+   "https:\\/\\/naaim.org\\/wp-content\\/uploads\\/2026\\/07\\/USE_Data-since-Inception_2026-07-08.xlsx"
+  ]
+ },
+ "naaim_n/wp/v2/media?search=exposure&per_page=5": {
+  "status": 200,
+  "links": []
+ },
+ "fredname_A34KVS": {
+  "status": 200,
+  "title": "Manufacturers' Value of Shipments: Electromedical, Measuring, and Control Instrument Manufacturing (A34KVS) | FRED | St. Louis Fed"
+ },
+ "fredname_PCU33441333441314": {
+  "status": 200,
+  "title": "Producer Price Index by Industry: Semiconductors and Related Device Manufacturing: All Other Integrated Microcircuits (DISCONTINUED) (PCU3344133344131"
+ },
+ "fredname_PCU3344133344137": {
+  "status": 200,
+  "title": "Producer Price Index by Industry: Semiconductors and Related Device Manufacturing: Diodes and Rectifiers (PCU3344133344137) | FRED | St. Louis Fed"
+ },
+ "fredname_PCU334413334413A": {
+  "status": 200,
+  "title": "Producer Price Index by Industry: Semiconductor and Related Device Manufacturing: Other Semiconductor Devices, Including Transistors, Diodes, and Semi"
+ },
+ "fredname_PCU334413334413P": {
+  "status": 200,
+  "title": "Producer Price Index by Industry: Semiconductor and Related Device Manufacturing: Primary Products (PCU334413334413P) | FRED | St. Louis Fed"
+ },
+ "fredname_PCU3344133344131": {
+  "status": 200,
+  "title": "Producer Price Index by Industry: Semiconductor and Related Device Manufacturing: Integrated Circuit Packages (PCU3344133344131) | FRED | St. Louis Fe"
+ },
+ "fredname_PCU33441333441312": {
+  "status": 200,
+  "title": "Producer Price Index by Industry: Semiconductor and Related Device Manufacturing: Microprocessors (Including Microcontrollers) (PCU33441333441312) | F"
+ },
+ "fredname_PCU334413334413SM": {
+  "status": 200,
+  "title": "Producer Price Index by Industry: Semiconductor and Related Device Manufacturing: Secondary Products and Miscellaneous Receipts (PCU334413334413SM) | "
+ },
+ "fredname_PCU334413334413M": {
+  "status": 200,
+  "title": "Producer Price Index by Industry: Semiconductor and Related Device Manufacturing: Miscellaneous Receipts (PCU334413334413M) | FRED | St. Louis Fed"
+ }
+}
