@@ -27,6 +27,25 @@ def wquant(x, w, qs):
     o = np.argsort(x); x = x[o]; w = w[o]; cw = np.cumsum(w); cw = cw/cw[-1]
     return np.interp(qs, cw, x)
 
+# 바닥 '핵심 범위'(2026-12-10 Hee "범위가 너무 넓어", docs/range_narrow_plan.md).
+# 순차 백테스트에서 가운데 50%(분위수 0.25~0.75)는 실제 바닥을 74~78%나 담아 쓸데없이 넓었다.
+# 바닥 전체: 가운데 0.35~0.65가 실제 57~62%를 담음(4개 묶음 모두 합격). 새 저점이 나온다면: 확률 50%를 담는 가장 짧은 구간이 실제 50~63%.
+CORE_BOTTOM_C = 0.15          # 바닥 전체: 분위수 0.5±0.15
+CORE_NEWLOW_M = 0.50          # 새 저점이 나온다면: 확률 0.50을 담는 가장 짧은 구간(로그 가격)
+
+def short_interval(x, w, m):
+    """가중 표본에서 확률 m을 담는 가장 짧은 구간(로그 가격 기준) [lo, hi]."""
+    x = np.asarray(x, dtype=float); w = np.asarray(w, dtype=float)
+    o = np.argsort(x); lx = np.log(np.maximum(x[o], 1e-12)); c = np.cumsum(w[o]); c = c/c[-1]
+    c0 = np.concatenate([[0.0], c[:-1]])
+    j = np.searchsorted(c, c0 + m - 1e-12, side="left"); ok = j < len(lx)
+    i = np.nonzero(ok)[0]; j = j[ok]
+    k = int(np.argmin(lx[j] - lx[i]))
+    return [float(np.exp(lx[i[k]])), float(np.exp(lx[j[k]]))]
+
+def core_bottom(x, w):
+    return [float(v) for v in wquant(x, w, [0.5 - CORE_BOTTOM_C, 0.5 + CORE_BOTTOM_C])]
+
 def load_sim(ticker, tag=""):
     return pickle.load(open(f"{S.OUT}/sim_{ticker}{tag}.pkl", "rb"))
 

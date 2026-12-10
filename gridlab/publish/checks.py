@@ -83,10 +83,14 @@ def _check_ranks(errs, where, block):
         if None not in (lo, md, hi):
             if lo < 0 or not (lo <= md * 1.0001 and md <= hi * 1.0001):
                 errs.append(f"{where} {r.get('rank')}순위: 가격 순서 이상 {lo}/{md}/{hi}")
-    for key in ("p80_price", "newlow_p80_price"):
+    for key in ("p80_price", "newlow_p80_price", "p50_price", "newlow_p50_price"):
         v = block.get(key)
         if v and len(v) == 2 and v[0] > v[1] * 1.0001:
             errs.append(f"{where}.{key}: 구간 순서 이상 {v}")
+    for key in ("p50_hit", "newlow_p50_hit"):                 # 바닥 핵심 범위(docs/range_narrow_plan.md): 합격 기준 아래로 붙으면 안 됨
+        h = block.get(key)
+        if h and (h.get("hit", 0) < 48 or h.get("n", 0) < 20):
+            errs.append(f"{where}.{key}: 합격 기준 미달인데 핵심 범위가 붙음 {h}")
 
 
 def _check_big_scenarios(errs, where, b):

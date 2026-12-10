@@ -69,6 +69,40 @@ def _cal_interval(d, fam, kind):
     return [sig(_qlev(d, lo)), sig(_qlev(d, hi))], dict(levels=[lo, hi], coverage_raw80=it["coverage_raw80"], n=it["n"])
 
 FAM = {k: (None if v.get("calib", "none") == "none" else v["calib"].replace("borrow_", "")) for k, v in _TK.items()}
+
+_CORE = None
+def _core_cov():
+    """바닥 핵심 범위의 순차 백테스트 적중(calibrate.core_ranges). 주간 보정 파일에 없으면 이번 실행에서 백테스트 캐시로 바로 잰다."""
+    global _CORE
+    if _CORE is None:
+        c = (_j("calibration.json") or {}).get("core")
+        if not c or "error" in c:
+            try:
+                from ..calib.calibrate import core_ranges
+                c = core_ranges()
+            except Exception as e:
+                print(f"  core_ranges: {e!r}", flush=True); c = {}
+        _CORE = c or {}
+    return _CORE
+
+def _core_pass(t, kind):
+    """합격 기준(docs/range_narrow_plan.md): 표본 20건 이상, 실제 적중 48% 이상, 날짜 앞·뒤 절반 각 40% 이상, 2·3배 종목은 3배만 40% 이상.
+    합격이면 적중 정보, 아니면 None(지금까지의 가운데 50%를 그대로 씀)."""
+    fam = FAM.get(t)
+    if fam is None: return None
+    fam = fam if fam in ("SEMI", "NDX", "SPX") else "OWN"
+    r = (_core_cov().get(fam) or {}).get(kind)
+    if not r or r["n"] < 20 or r["cov"] < 48 or min(r["first"], r["second"]) < 40: return None
+    if (_TK[t].get("L") or 1) >= 2 and (r.get("cov_L3") is None or r["cov_L3"] < 40): return None
+    return dict(hit=int(r["cov"]), n=int(r["n"]), fam=fam)
+
+def _bottom_p50(t, B, key_core, key_q, kind):
+    """바닥 50% 칸: 합격한 핵심 범위(더 좁고 실제로 절반 넘게 맞은 범위)가 있으면 그것, 없으면 가운데 50%."""
+    ok = _core_pass(t, kind)
+    v = B.get(key_core)
+    if ok and v and len(v) == 2 and v[0] > 0 and v[1] >= v[0]:
+        return [sig(v[0]), sig(v[1])], ok
+    return _q(B[key_q], "0.25", "0.75"), None
 CALIB_KIND = {k: v.get("calib", "none") for k, v in _TK.items()}
 GROUPS = {k: v.get("group", "") for k, v in _TK.items()}
 
@@ -298,6 +332,7 @@ def quarterly(t):
     gf = (_j("grid_fair.json") or {}).get(t, {}).get("fair")
     price = r["price"]
     peak_date = T["prior_top_date"]; peak = T["prior_top"]
+    b50 = _bottom_p50(t, B, "core_price", "all_price_q", "bottom"); n50 = _bottom_p50(t, B, "newlow_core_price", "newlow_price_q", "newlow")
     out = dict(
         theta=r["theta"],
         phase="down", validation={"none": "none"}.get(CALIB_KIND[t], "borrow" if CALIB_KIND[t].startswith("borrow") else "own"),
@@ -310,7 +345,7 @@ def quarterly(t):
                          close_basis=p100(B["p_hold_close_M1"]), before_calib=p100(B.get("p_hold_ref_method", B["p_hold"])), calib_method=B.get("calib_method")),
         bottom=dict(rank=_rank(B["cells"], "bottom"),
                     p80_price=_cal_interval(B["all_price_q"], fam, "bottom_price")[0], p80_calib=_cal_interval(B["all_price_q"], fam, "bottom_price")[1], newlow_p80_price=_q(B["newlow_price_q"]),
-                    p50_price=_q(B["all_price_q"], "0.25", "0.75"), newlow_p50_price=_q(B["newlow_price_q"], "0.25", "0.75"),
+                    p50_price=b50[0], p50_hit=b50[1], newlow_p50_price=n50[0], newlow_p50_hit=n50[1],
                     newlow_p80_when=span(B["newlow_t_q"]["0.1"], B["newlow_t_q"]["0.9"]), newlow_median_when=xun(B["newlow_t_q"]["0.5"]),
                     confirm_p80_when=span(B["conf_t_q"]["0.1"], B["conf_t_q"]["0.9"])),
         top=dict(rank=_rank(T["cells"], "top"), p80_price=_cal_interval(T["price_q"], fam, "top_price_mix" if T["w_M4"] > 0 else "top_price_M1")[0],
@@ -353,7 +388,7 @@ def reasons_q(q):
         R.append(f"바닥 확률 {p['value']}%는 경로 시뮬레이션 값입니다.")
     if q.get("fair"):
         f = q["fair"]; R.append(f"적정가 중간값 {f['mid']} 대비 현재가 괴리 {f['gap_pct']:+d}% (방법별 범위 {f['spread_ratio']}배 차이{' → 불확실성 큼' if q['uncertain'] else ''}).")
-    t = q["top"]; R.append(f"다음 분기급 고점 80% 구간 {t['p80_price'][0]}~{t['p80_price'][1]}, 시점 {t['p80_when']}.")
+    t = q["top"]; R.append(f"다음 분기급 고점 50% 구간 {t['p50_price'][0]}~{t['p50_price'][1]}, 시점 {t['p80_when']}.")
     return R
 
 def big_generic(g):
@@ -485,8 +520,10 @@ def chart(t, q, b):
                     piv.append(dict(frame="big", type=ty, date=r[k + "_date"], price=sig(r[k]), confirmed=bool(r["confirmed"]) or ty == "bottom"))
     out["pivots"] = piv
     if q:
-        out["boxes"] = [dict(frame="q", type="bottom", p=q["bottom"].get("newlow_p80_price") or q["bottom"]["p80_price"], when=q["bottom"].get("newlow_p80_when") or q["bottom"].get("p80_when")),
-                        dict(frame="q", type="top", p=q["top"]["p80_price"], when=q["top"]["p80_when"])]
+        # 차트 상자: 50% 범위(2026-12-10 Hee "범위가 너무 넓어"). 80%는 '가격·시점 범위 자세히'에만.
+        out["boxes"] = [dict(frame="q", type="bottom", p=q["bottom"].get("newlow_p50_price") or q["bottom"].get("p50_price") or q["bottom"]["p80_price"],
+                             when=q["bottom"].get("newlow_p80_when") or q["bottom"].get("p80_when")),
+                        dict(frame="q", type="top", p=q["top"].get("p50_price") or q["top"]["p80_price"], when=q["top"]["p80_when"])]
     return out
 
 # ---------------- 시장 전망 확률 네 가지 ----------------
@@ -668,7 +705,7 @@ def main():
             else: ql = f"{head} (바닥 확률은 검증할 과거가 없어 참고만)"
         lines = dict(quarterly=ql,
                      big=bl,
-                     next_top=nb or (f"다음 분기급 고점 80% 구간 {q['top']['p80_price'][0]}~{q['top']['p80_price'][1]}" if q['top'].get('p80_price') else "다음 고점 자료 없음"))
+                     next_top=nb or (f"다음 분기급 고점 50% 구간 {q['top']['p50_price'][0]}~{q['top']['p50_price'][1]}" if q['top'].get('p50_price') else "다음 고점 자료 없음"))
         doc = dict(ticker=t, name=NAMES[t], asof=asof, price=sig(price), chg_1d=round((price / prev - 1) * 100, 1), lines=lines,
                    quarterly=q, big=b, chart=chart(t, q, b), scorecard=scorecard(t), score=score_of(t), history=_history(t), disclaimer=DISCLAIMER)
         if b:
