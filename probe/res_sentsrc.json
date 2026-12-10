@@ -1,0 +1,618 @@
+{
+ "aaii_xls_plain": {
+  "url": "https://www.aaii.com/files/surveys/sentiment.xls",
+  "status": 403,
+  "bytes": 966,
+  "ctype": "text/html",
+  "sec": 0.2,
+  "head": "<html style=\"height:100%\"><head><META NAME=\"ROBOTS\" CONTENT=\"NOINDEX, NOFOLLOW\"><meta name=\"format-d"
+ },
+ "aaii_xls_browser": {
+  "url": "https://www.aaii.com/files/surveys/sentiment.xls",
+  "status": 200,
+  "bytes": 1321472,
+  "ctype": "application/vnd.ms-excel",
+  "sec": 0.2,
+  "head": "ÐÏ\u0011à¡±\u001aá\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000>\u0000\u0003\u0000þÿ\t\u0000\u0006\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0015\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0010\u0000\u0000ö\t\u0000\u0000\u0001\u0000\u0000\u0000þÿÿÿ\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000d\u0000\u0000\u0000å\u0000\u0000\u0000f\u0001\u0000\u0000ç\u0001\u0000\u0000h\u0002\u0000\u0000",
+  "saved": "aaii_sentiment.xls"
+ },
+ "aaii_page": {
+  "url": "https://www.aaii.com/sentimentsurvey/sent_results",
+  "status": 200,
+  "bytes": 46125,
+  "ctype": "text/html;charset=UTF-8",
+  "sec": 0.3,
+  "head": "<!DOCTYPE html>\n<html lang=\"en\">\n    <head><script src=\"/I-Mornices-To-can-And-blowt-Thund-dish-your",
+  "saved": "aaii_page.html"
+ },
+ "aaii_page2": {
+  "url": "https://www.aaii.com/sentimentsurvey",
+  "status": 200,
+  "bytes": 93895,
+  "ctype": "text/html;charset=UTF-8",
+  "sec": 0.4,
+  "head": "<!DOCTYPE html>\n<html lang=\"en\">\n    <head><script src=\"/I-Mornices-To-can-And-blowt-Thund-dish-your"
+ },
+ "naaim_page": {
+  "url": "https://naaim.org/programs/naaim-exposure-index/",
+  "status": 200,
+  "bytes": 144728,
+  "ctype": "text/html; charset=UTF-8",
+  "sec": 0.2,
+  "head": "<!DOCTYPE html>\n<html dir=\"ltr\" lang=\"en-US\" prefix=\"og: https://ogp.me/ns#\" class=\"no-js no-svg\">\n<",
+  "saved": "naaim_page.html"
+ },
+ "naaim_links": [],
+ "cboe_totalpc": {
+  "url": "https://cdn.cboe.com/resources/options/volume_and_call_put_ratios/totalpc.csv",
+  "status": 200,
+  "bytes": 139830,
+  "ctype": "text/csv",
+  "sec": 0.1,
+  "head": "Volume and Put/Call Ratio data is compiled for the convenience of site visitors and is furnished wit",
+  "saved": "cboe_totalpc.csv"
+ },
+ "cboe_equitypc": {
+  "url": "https://cdn.cboe.com/resources/options/volume_and_call_put_ratios/equitypc.csv",
+  "status": 200,
+  "bytes": 135696,
+  "ctype": "text/csv",
+  "sec": 0.1,
+  "head": "Cboe Volume and Put/Call Ratio data is compiled for the convenience of site visitors and is furnishe",
+  "saved": "cboe_equitypc.csv"
+ },
+ "cboe_indexpc": {
+  "url": "https://cdn.cboe.com/resources/options/volume_and_call_put_ratios/indexpc.csv",
+  "status": 200,
+  "bytes": 133796,
+  "ctype": "text/csv",
+  "sec": 0.1,
+  "head": "Cboe Volume and Put/Call Ratio data is compiled for the convenience of site visitors and is furnishe",
+  "saved": "cboe_indexpc.csv"
+ },
+ "cboe_totalpcarchive": {
+  "url": "https://cdn.cboe.com/resources/options/volume_and_call_put_ratios/totalpcarchive.csv",
+  "status": 200,
+  "bytes": 87307,
+  "ctype": "text/csv",
+  "sec": 0.1,
+  "head": "Cboe Volume and Put/Call Ratio data is provided for informational purposes only. The volume data ref",
+  "saved": "cboe_totalpcarchive.csv"
+ },
+ "cboe_equitypcarchive": {
+  "url": "https://cdn.cboe.com/resources/options/volume_and_call_put_ratios/equitypcarchive.csv",
+  "status": 200,
+  "bytes": 84114,
+  "ctype": "text/csv",
+  "sec": 0.1,
+  "head": "Cboe Volume and Put/Call Ratio data is provided for informational purposes only. The volume data ref",
+  "saved": "cboe_equitypcarchive.csv"
+ },
+ "cboe_daily_page": {
+  "url": "https://www.cboe.com/us/options/market_statistics/daily/",
+  "status": 200,
+  "bytes": 456831,
+  "ctype": "text/html; charset=utf-8",
+  "sec": 1.0,
+  "head": "<!DOCTYPE html><html lang=\"en\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=dev"
+ },
+ "cboe_daily_json": {
+  "url": "https://cdn.cboe.com/data/us/options/market_statistics/daily/2026-12-08_daily_options",
+  "status": 200,
+  "bytes": 7656,
+  "ctype": "application/json",
+  "sec": 0.1,
+  "head": "{\n  \"ratios\": [\n    {\n      \"name\": \"TOTAL PUT/CALL RATIO\",\n      \"value\": \"0.92\"\n    },\n    {\n     ",
+  "saved": "cboe_daily.json"
+ },
+ "cboe_hist_page": {
+  "url": "https://www.cboe.com/us/options/market_statistics/historical_data/",
+  "status": 200,
+  "bytes": 630348,
+  "ctype": "text/html; charset=utf-8",
+  "sec": 2.6,
+  "head": "<!DOCTYPE html>\n\n\n\n\n\n\n\n\n\n\n<html lang=\"en-us\">\n<head>\n    \n           \n\n\n\n\n\n    <script src=\"https://"
+ },
+ "yahoo__CPC": {
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5ECPC?range=5y&interval=1d",
+  "status": 404,
+  "bytes": 108,
+  "ctype": "application/json;charset=utf-8",
+  "sec": 0.2,
+  "head": "{\"chart\":{\"result\":null,\"error\":{\"code\":\"Not Found\",\"description\":\"No data found, symbol may be deli"
+ },
+ "yahoo__CPCE": {
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5ECPCE?range=5y&interval=1d",
+  "status": 404,
+  "bytes": 108,
+  "ctype": "application/json;charset=utf-8",
+  "sec": 0.1,
+  "head": "{\"chart\":{\"result\":null,\"error\":{\"code\":\"Not Found\",\"description\":\"No data found, symbol may be deli"
+ },
+ "yahoo_^CPC": {
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/^CPC?range=5y&interval=1d",
+  "status": 404,
+  "bytes": 108,
+  "ctype": "application/json;charset=utf-8",
+  "sec": 0.1,
+  "head": "{\"chart\":{\"result\":null,\"error\":{\"code\":\"Not Found\",\"description\":\"No data found, symbol may be deli"
+ },
+ "yahoo_^CPCE": {
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/^CPCE?range=5y&interval=1d",
+  "status": 404,
+  "bytes": 108,
+  "ctype": "application/json;charset=utf-8",
+  "sec": 0.1,
+  "head": "{\"chart\":{\"result\":null,\"error\":{\"code\":\"Not Found\",\"description\":\"No data found, symbol may be deli"
+ },
+ "yahoo_^PCCE": {
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/^PCCE?range=5y&interval=1d",
+  "status": 404,
+  "bytes": 108,
+  "ctype": "application/json;charset=utf-8",
+  "sec": 0.1,
+  "head": "{\"chart\":{\"result\":null,\"error\":{\"code\":\"Not Found\",\"description\":\"No data found, symbol may be deli"
+ },
+ "finra_page": {
+  "url": "https://www.finra.org/rules-guidance/key-topics/margin-accounts/margin-statistics",
+  "status": 200,
+  "bytes": 88196,
+  "ctype": "text/html; charset=utf-8",
+  "sec": 0.4,
+  "head": "<!DOCTYPE html>\n<html lang=\"en\" dir=\"ltr\" prefix=\"og: https://ogp.me/ns#\">\n  <head>\n                "
+ },
+ "finra_links": [
+  "/sites/default/files/2021-03/margin-statistics.xlsx"
+ ],
+ "finra_xlsx0": {
+  "url": "https://www.finra.org/sites/default/files/2021-03/margin-statistics.xlsx",
+  "status": 200,
+  "bytes": 20993,
+  "ctype": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "sec": 0.1,
+  "head": "PK\u0003\u0004\u0014\u0000\u0006\u0000\b\u0000\u0000\u0000!\u0000bîh^\u0001\u0000\u0000\u0004\u0000\u0000\u0013\u0000\b\u0002[Content_Types].xml ¢\u0004\u0002( \u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+  "saved": "finra_margin.xlsx"
+ },
+ "yale_conf": {
+  "url": "https://som.yale.edu/centers/international-center-for-finance/data/stock-market-confidence-indices/united-states",
+  "status": 200,
+  "bytes": 144107,
+  "ctype": "text/html; charset=utf-8",
+  "sec": 0.4,
+  "head": "<!--\n                                               som.yale.edu\n\n _    ,      _      ()            "
+ },
+ "fred_UMCSENT": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=UMCSENT",
+  "status": 200,
+  "bytes": 13454,
+  "ctype": "application/csv",
+  "sec": 0.1,
+  "head": "observation_date,UMCSENT\n1952-11-01,86.2\n1952-12-01,\n1953-01-01,\n1953-02-01,90.7\n1953-03-01,\n1953-04",
+  "first": "1952-11-01,86.2",
+  "last": "2026-10-01,48.0",
+  "rows": 888
+ },
+ "fred_PCU334413334413": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCU334413334413",
+  "status": 200,
+  "bytes": 13334,
+  "ctype": "application/csv",
+  "sec": 0.1,
+  "head": "observation_date,PCU334413334413\n1967-01-01,163.600\n1967-02-01,162.400\n1967-03-01,162.400\n1967-04-01",
+  "first": "1967-01-01,163.600",
+  "last": "2026-10-01,28.852",
+  "rows": 718
+ },
+ "fred_PCU3344133344131": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCU3344133344131",
+  "status": 200,
+  "bytes": 11152,
+  "ctype": "application/csv",
+  "sec": 0.2,
+  "head": "observation_date,PCU3344133344131\n1975-12-01,369.400\n1976-01-01,357.300\n1976-02-01,355.300\n1976-03-0",
+  "first": "1975-12-01,369.400",
+  "last": "2026-10-01,20.205",
+  "rows": 611
+ },
+ "fred_PCU33441333441312": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCU33441333441312",
+  "status": 200,
+  "bytes": 7440,
+  "ctype": "application/csv",
+  "sec": 0.2,
+  "head": "observation_date,PCU33441333441312\n1981-06-01,308726.1\n1981-07-01,306760.4\n1981-08-01,306760.4\n1981-",
+  "first": "1981-06-01,308726.1",
+  "last": "2015-03-01,46.1",
+  "rows": 406
+ },
+ "fred_PCU334413334413P": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCU334413334413P",
+  "status": 200,
+  "bytes": 10055,
+  "ctype": "application/csv",
+  "sec": 0.0,
+  "head": "observation_date,PCU334413334413P\n1981-06-01,181.000\n1981-07-01,180.500\n1981-08-01,180.800\n1981-09-0",
+  "first": "1981-06-01,181.000",
+  "last": "2026-10-01,27.750",
+  "rows": 545
+ },
+ "fred_WPU117801": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=WPU117801",
+  "status": 404,
+  "bytes": 29435,
+  "ctype": "text/html; charset=UTF-8",
+  "sec": 0.2,
+  "head": "<!DOCTYPE html>\r\n<html lang=\"en\">\r\n<head>\r\n    <meta charset=\"utf-8\">\r\n    <meta http-equiv=\"X-UA-Co"
+ },
+ "fred_WPU1178": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=WPU1178",
+  "status": 200,
+  "bytes": 13373,
+  "ctype": "application/csv",
+  "sec": 0.2,
+  "head": "observation_date,WPU1178\n1965-12-01,55.400\n1966-01-01,55.600\n1966-02-01,56.000\n1966-03-01,56.300\n196",
+  "first": "1965-12-01,55.400",
+  "last": "2026-10-01,93.613",
+  "rows": 731
+ },
+ "fred_WPU11780101": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=WPU11780101",
+  "status": 404,
+  "bytes": 29435,
+  "ctype": "text/html; charset=UTF-8",
+  "sec": 0.2,
+  "head": "<!DOCTYPE html>\r\n<html lang=\"en\">\r\n<head>\r\n    <meta charset=\"utf-8\">\r\n    <meta http-equiv=\"X-UA-Co"
+ },
+ "fred_IPG3344S": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=IPG3344S",
+  "status": 200,
+  "bytes": 12199,
+  "ctype": "application/csv",
+  "sec": 0.1,
+  "head": "observation_date,IPG3344S\n1972-01-01,0.0222\n1972-02-01,0.0218\n1972-03-01,0.0218\n1972-04-01,0.0222\n19",
+  "first": "1972-01-01,0.0222",
+  "last": "2026-10-01,136.2966",
+  "rows": 658
+ },
+ "fred_IPG3344N": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=IPG3344N",
+  "status": 200,
+  "bytes": 12198,
+  "ctype": "application/csv",
+  "sec": 0.2,
+  "head": "observation_date,IPG3344N\n1972-01-01,0.0222\n1972-02-01,0.0218\n1972-03-01,0.0222\n1972-04-01,0.0223\n19",
+  "first": "1972-01-01,0.0222",
+  "last": "2026-10-01,139.1541",
+  "rows": 658
+ },
+ "fred_CAPUTLG3344S": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CAPUTLG3344S",
+  "status": 200,
+  "bytes": 12532,
+  "ctype": "application/csv",
+  "sec": 0.2,
+  "head": "observation_date,CAPUTLG3344S\n1972-01-01,82.6276\n1972-02-01,80.6499\n1972-03-01,79.9542\n1972-04-01,80",
+  "first": "1972-01-01,82.6276",
+  "last": "2026-10-01,80.3482",
+  "rows": 658
+ },
+ "fred_CAPG3344S": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CAPG3344S",
+  "status": 200,
+  "bytes": 12279,
+  "ctype": "application/csv",
+  "sec": 0.2,
+  "head": "observation_date,CAPG3344S\n1972-01-01,0.0268\n1972-02-01,0.0271\n1972-03-01,0.0273\n1972-04-01,0.0276\n1",
+  "first": "1972-01-01,0.0268",
+  "last": "2026-10-01,169.6324",
+  "rows": 658
+ },
+ "fred_IPHITEK2S": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=IPHITEK2S",
+  "status": 200,
+  "bytes": 13321,
+  "ctype": "application/csv",
+  "sec": 0.2,
+  "head": "observation_date,IPHITEK2S\n1967-01-01,0.0311\n1967-02-01,0.0312\n1967-03-01,0.0311\n1967-04-01,0.0310\n1",
+  "first": "1967-01-01,0.0311",
+  "last": "2026-10-01,144.3671",
+  "rows": 718
+ },
+ "fred_A34SNO": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=A34SNO",
+  "status": 200,
+  "bytes": 7113,
+  "ctype": "application/csv",
+  "sec": 0.2,
+  "head": "observation_date,A34SNO\n1992-02-01,19538\n1992-03-01,19720\n1992-04-01,19017\n1992-05-01,20433\n1992-06-",
+  "first": "1992-02-01,19538",
+  "last": "2026-10-01,31185",
+  "rows": 417
+ },
+ "fred_A34SVS": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=A34SVS",
+  "status": 200,
+  "bytes": 7130,
+  "ctype": "application/csv",
+  "sec": 0.2,
+  "head": "observation_date,A34SVS\n1992-01-01,22394\n1992-02-01,21884\n1992-03-01,22437\n1992-04-01,23033\n1992-05-",
+  "first": "1992-01-01,22394",
+  "last": "2026-10-01,35082",
+  "rows": 418
+ },
+ "fred_A34KVS": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=A34KVS",
+  "status": 200,
+  "bytes": 6715,
+  "ctype": "application/csv",
+  "sec": 0.2,
+  "head": "observation_date,A34KVS\n1992-01-01,3612\n1992-02-01,3371\n1992-03-01,3681\n1992-04-01,3645\n1992-05-01,3",
+  "first": "1992-01-01,3612",
+  "last": "2026-10-01,10235",
+  "rows": 418
+ },
+ "fred_A34SNOT": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=A34SNOT",
+  "status": 404,
+  "bytes": 29435,
+  "ctype": "text/html; charset=UTF-8",
+  "sec": 0.1,
+  "head": "<!DOCTYPE html>\r\n<html lang=\"en\">\r\n<head>\r\n    <meta charset=\"utf-8\">\r\n    <meta http-equiv=\"X-UA-Co"
+ },
+ "fred_A34HNO": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=A34HNO",
+  "status": 200,
+  "bytes": 6696,
+  "ctype": "application/csv",
+  "sec": 0.2,
+  "head": "observation_date,A34HNO\n1992-02-01,3411\n1992-03-01,3711\n1992-04-01,3745\n1992-05-01,3735\n1992-06-01,3",
+  "first": "1992-02-01,3411",
+  "last": "2026-10-01,6103",
+  "rows": 417
+ },
+ "fred_IR3344": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=IR3344",
+  "status": 404,
+  "bytes": 29435,
+  "ctype": "text/html; charset=UTF-8",
+  "sec": 0.2,
+  "head": "<!DOCTYPE html>\r\n<html lang=\"en\">\r\n<head>\r\n    <meta charset=\"utf-8\">\r\n    <meta http-equiv=\"X-UA-Co"
+ },
+ "fred_IQ3344": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=IQ3344",
+  "status": 404,
+  "bytes": 29435,
+  "ctype": "text/html; charset=UTF-8",
+  "sec": 0.2,
+  "head": "<!DOCTYPE html>\r\n<html lang=\"en\">\r\n<head>\r\n    <meta charset=\"utf-8\">\r\n    <meta http-equiv=\"X-UA-Co"
+ },
+ "fred_PCU334413334413A": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCU334413334413A",
+  "status": 200,
+  "bytes": 11045,
+  "ctype": "application/csv",
+  "sec": 0.2,
+  "head": "observation_date,PCU334413334413A\n1976-06-01,116.500\n1976-07-01,116.000\n1976-08-01,116.000\n1976-09-0",
+  "first": "1976-06-01,116.500",
+  "last": "2026-10-01,50.663",
+  "rows": 605
+ },
+ "fred_PCU3344133344132": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCU3344133344132",
+  "status": 404,
+  "bytes": 29435,
+  "ctype": "text/html; charset=UTF-8",
+  "sec": 0.2,
+  "head": "<!DOCTYPE html>\r\n<html lang=\"en\">\r\n<head>\r\n    <meta charset=\"utf-8\">\r\n    <meta http-equiv=\"X-UA-Co"
+ },
+ "fred_PCU3344133344133": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCU3344133344133",
+  "status": 404,
+  "bytes": 29435,
+  "ctype": "text/html; charset=UTF-8",
+  "sec": 0.2,
+  "head": "<!DOCTYPE html>\r\n<html lang=\"en\">\r\n<head>\r\n    <meta charset=\"utf-8\">\r\n    <meta http-equiv=\"X-UA-Co"
+ },
+ "fred_PCU33441333441311": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCU33441333441311",
+  "status": 404,
+  "bytes": 29435,
+  "ctype": "text/html; charset=UTF-8",
+  "sec": 0.1,
+  "head": "<!DOCTYPE html>\r\n<html lang=\"en\">\r\n<head>\r\n    <meta charset=\"utf-8\">\r\n    <meta http-equiv=\"X-UA-Co"
+ },
+ "fredsearch_semiconductor+price": {
+  "url": "https://fred.stlouisfed.org/searchresults/?st=semiconductor+price",
+  "status": 200,
+  "bytes": 154561,
+  "ctype": "text/html; charset=UTF-8",
+  "sec": 0.2,
+  "head": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\">\n  ",
+  "ids": [
+   "PCU33443344",
+   "PCU3344133441",
+   "PCU334413334413A",
+   "PCU334413334413",
+   "IZ3344",
+   "COINDUSZ3344",
+   "PCU3344133344131",
+   "PCU333242333242",
+   "PCU3332423332420",
+   "WPU11660638",
+   "WPS117847",
+   "WPU11784711",
+   "WPU117847",
+   "IY3344",
+   "IR21320",
+   "PCU33441333441312",
+   "COOASZ3344",
+   "IR213",
+   "ID8541",
+   "PCU334413334413P",
+   "COCHNZ3344",
+   "IR213COM",
+   "PCU333242333242P",
+   "IQ21320",
+   "IP8541",
+   "PCU334413334413SM",
+   "COPRIMZ3344",
+   "IREXPETCOM",
+   "PCU3344133344137",
+   "PCU333242333242M",
+   "PCU333242333242S",
+   "COJPNZ3344",
+   "IP8486",
+   "PCU334413334413M",
+   "WPU11785602",
+   "PCU33441333441314",
+   "ID8486",
+   "IR2EXCOM",
+   "IREXFUELCO",
+   "Y012RG3A086NBEA"
+  ]
+ },
+ "fredsearch_DRAM": {
+  "url": "https://fred.stlouisfed.org/searchresults/?st=DRAM",
+  "status": 200,
+  "bytes": 41961,
+  "ctype": "text/html; charset=UTF-8",
+  "sec": 0.2,
+  "head": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\">\n  ",
+  "ids": []
+ },
+ "fredsearch_memory+chips": {
+  "url": "https://fred.stlouisfed.org/searchresults/?st=memory+chips",
+  "status": 200,
+  "bytes": 87789,
+  "ctype": "text/html; charset=UTF-8",
+  "sec": 0.2,
+  "head": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\">\n  ",
+  "ids": [
+   "APU0000718311",
+   "PCU3211133211135",
+   "WPS085",
+   "WPS0851",
+   "WPS085105",
+   "WPU085",
+   "WPU0851",
+   "WPU085105",
+   "WPU08510505",
+   "APU0000702421",
+   "PCU3119193119197",
+   "PCU3119193119191",
+   "WPU02890172",
+   "WPU028901723",
+   "APU0200718311",
+   "PCU3119193119194",
+   "APU0100718311",
+   "APU0300718311",
+   "APU0400718311",
+   "WPU028901722",
+   "WPU028901721",
+   "APU0100702421",
+   "APU0200702421",
+   "APU0300702421",
+   "APU0400702421",
+   "IP4407"
+  ]
+ },
+ "fredsearch_semiconductor+shipments": {
+  "url": "https://fred.stlouisfed.org/searchresults/?st=semiconductor+shipments",
+  "status": 200,
+  "bytes": 54887,
+  "ctype": "text/html; charset=UTF-8",
+  "sec": 0.2,
+  "head": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\">\n  ",
+  "ids": [
+   "A34GVS",
+   "U34GVS",
+   "AIES333242RCTUS",
+   "AIES334413RCTUS",
+   "AIES3344RCTUS"
+  ]
+ },
+ "ff49": {
+  "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/49_Industry_Portfolios_daily_CSV.zip",
+  "status": 200,
+  "bytes": 4180758,
+  "ctype": "application/x-zip-compressed",
+  "sec": 1.2,
+  "head": "PK\u0003\u0004\u0014\u0000\u0000\u0000\b\u0000J]øUPÊ?\u0000fC\u0001 \u0000\u0000\u000049_Industry_Portfolios_Daily.csvLÑÚ0\u0010Eßøù\t\u0002ÔRå\u0011XènU´¤ÝçI2ÄÖ\u001a\u001dÛ°",
+  "files": [
+   "49_Industry_Portfolios_Daily.csv"
+  ]
+ },
+ "wsts_page": {
+  "url": "https://www.wsts.org/67/Historical-Billings-Report",
+  "status": 200,
+  "bytes": 11672,
+  "ctype": "text/html; charset=UTF-8",
+  "sec": 1.2,
+  "head": "<!doctype html>\n<html lang=\"en\">\n<head>\n\t<meta charset=\"utf-8\">\n<meta http-equiv=\"Cache-Control\" con"
+ },
+ "sia_page": {
+  "url": "https://www.semiconductors.org/resources/?fwp_resource_type=global-sales-report",
+  "status": 200,
+  "bytes": 66727,
+  "ctype": "text/html; charset=UTF-8",
+  "sec": 2.4,
+  "head": "<!DOCTYPE html>\n<html lang=\"en-US\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"wid"
+ },
+ "dramx": {
+  "url": "https://www.dramexchange.com/",
+  "status": 200,
+  "bytes": 183109,
+  "ctype": "text/html; charset=utf-8",
+  "sec": 1.1,
+  "head": "<!DOCTYPE html>\r\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"english\" lang=\"english\">\r\n<hea"
+ },
+ "trendforce_dram": {
+  "url": "https://www.trendforce.com/price/dram/dram_spot",
+  "status": 200,
+  "bytes": 177516,
+  "ctype": "text/html; charset=UTF-8",
+  "sec": 0.7,
+  "head": "<!DOCTYPE html>\n<!--[if lt IE 10]> <html  lang=\"en\" class=\"iex\"> <![endif]-->\n<!--[if (gt IE 10)|!(I",
+  "saved": "tf_dram.html"
+ },
+ "trendforce_flash": {
+  "url": "https://www.trendforce.com/price/flash/flash_spot",
+  "status": 200,
+  "bytes": 180126,
+  "ctype": "text/html; charset=UTF-8",
+  "sec": 0.7,
+  "head": "<!DOCTYPE html>\n<!--[if lt IE 10]> <html  lang=\"en\" class=\"iex\"> <![endif]-->\n<!--[if (gt IE 10)|!(I"
+ },
+ "yahoo_^SOX": {
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/^SOX?range=1mo&interval=1d",
+  "status": 200,
+  "bytes": 3111,
+  "ctype": "application/json;charset=utf-8",
+  "sec": 0.1,
+  "head": "{\"chart\":{\"result\":[{\"meta\":{\"currency\":\"USD\",\"symbol\":\"^SOX\",\"exchangeName\":\"NIM\",\"isCMEFuture\":fal"
+ },
+ "yahoo_MU": {
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/MU?range=1mo&interval=1d",
+  "status": 200,
+  "bytes": 3417,
+  "ctype": "application/json;charset=utf-8",
+  "sec": 0.1,
+  "head": "{\"chart\":{\"result\":[{\"meta\":{\"currency\":\"USD\",\"symbol\":\"MU\",\"exchangeName\":\"NMS\",\"isCMEFuture\":false"
+ },
+ "yahoo_005930.KS": {
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/005930.KS?range=1mo&interval=1d",
+  "status": 200,
+  "bytes": 2727,
+  "ctype": "application/json;charset=utf-8",
+  "sec": 0.1,
+  "head": "{\"chart\":{\"result\":[{\"meta\":{\"currency\":\"KRW\",\"symbol\":\"005930.KS\",\"exchangeName\":\"KSC\",\"isCMEFuture"
+ },
+ "yahoo_000660.KS": {
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/000660.KS?range=1mo&interval=1d",
+  "status": 200,
+  "bytes": 2825,
+  "ctype": "application/json;charset=utf-8",
+  "sec": 0.1,
+  "head": "{\"chart\":{\"result\":[{\"meta\":{\"currency\":\"KRW\",\"symbol\":\"000660.KS\",\"exchangeName\":\"KSC\",\"isCMEFuture"
+ }
+}
