@@ -39,9 +39,11 @@ def short(x, w, m):
 def inside(r, lo, hi):
     return (r >= lo * (1 - 1e-4)) and (r <= hi * (1 + 1e-4))
 
+OWN = ("EWJ", "EWY", "EWT", "INDA", "MCHI", "VGK", "XLE", "XLF", "XLV")     # 나라·업종 자체 백테스트(1배만)
 def load(fam):
     A = []
-    for f in sorted(glob.glob(f"{W}/btarr_{fam}_F_part*.pkl")): A += pickle.load(open(f, "rb"))
+    for g in (OWN if fam == "OWN" else (fam,)):
+        for f in sorted(glob.glob(f"{W}/btarr_{g}_F_part*.pkl")): A += pickle.load(open(f, "rb"))
     return sorted(A, key=lambda a: (a["lev"], a["t0"]))
 
 def samples(a, kind, w4):
@@ -65,10 +67,10 @@ def samples(a, kind, w4):
     return x, w, float(a["rt"])
 
 res = {}
-for fam in ("SEMI", "NDX", "SPX"):
+for fam in ("SEMI", "NDX", "SPX", "OWN"):
     A = load(fam)
     if not A: continue
-    w4 = float((cal.get("top_weight") or {}).get(fam, {}).get("w", 0.5))
+    w4 = float((cal.get("top_weight") or {}).get(fam if fam != "OWN" else "SPX", {}).get("w", 0.5))
     res[fam] = {"w4": w4}
     for kind in ("bottom", "newlow", "top_M1", "top_MIX"):
         recs = []
