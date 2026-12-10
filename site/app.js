@@ -1253,7 +1253,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.37';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v37)와 같이 올린다 */
+  var APP_VER = '1.38';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v38)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls) {
     if (FOLD_ALL) return details('i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -1974,6 +1974,9 @@
       cap.push('색칠한 줄이 지금 점수대');
       h += '<p class="muted small">' + cap.join(' · ') + '</p>';
       if (sc.synthetic) h += '<p class="muted small">ⓘ 레버리지 ETF는 기초지수로 만든 비슷한 가격 흐름으로 검증했습니다.</p>';
+      /* 가격 위치 점수에만 쓰는 더 옛 구간(docs/history_ext_plan.md). 바닥 확률·적정가·차트는 원래 자료 그대로 */
+      if (isObj(sc.long) && sc.long.used && has(sc.long.until)) h += '<p class="muted small">ⓘ ' + esc(String(sc.long.until).slice(0, 4)) + '년 전은 ' + esc(sc.long.name || '') +
+        '로 ' + esc(String(sc.long.start || '').slice(0, 4)) + '년까지 이어 검증했습니다' + (typeof sc.long.corr_m === 'number' ? '(겹친 기간 월별 움직임 일치도 ' + fmt(Math.round(sc.long.corr_m * 100)) + '%)' : '') + '. 이 점수에만 쓰고 다른 계산은 원래 자료 그대로입니다.</p>';
       if (!ok && has(v.reason) && String(sc.text || '').indexOf(v.reason) < 0) h += '<p class="muted small">' + esc(v.reason) + '</p>';
     }
     var hp = tsPts(sc.history);

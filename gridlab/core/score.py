@@ -28,6 +28,7 @@ GROUPS = [(1, 2), (3, 4), (5, 6), (7, 8), (9, 10)]
 
 def series_for(t):
     c = cf.CFG[t]; U = gl.build_underlyings()[c["U"]]; L = float(cf.LEVN.get(t, 1))
+    U, _ = gl.long_extend(t, cf._T[t], U)               # 더 옛 구간(실제 업종·펀드 수익률, 겹친 기간 상관 0.90 이상일 때만). docs/history_ext_plan.md
     idx = U["idx"]
     s = idx if L == 1 else synth_lev(U, gl.rf_series(), L=L)["Close"]
     return idx, s
@@ -142,6 +143,16 @@ def _null_job(a):
     r = sn.path_null(lu, ls, pos, reps=NULL_REPS, seed=NULL_SEED)
     return t, (None if r["p"] is None else dict(p=round(float(r["p"]), 4), reps=NULL_REPS, seed=NULL_SEED, reps_ok=int(r["reps_ok"])))
 
+def _long_note(t):
+    """더 옛 구간을 이었으면 화면에 알릴 내용(어디서부터 무엇으로, 겹친 기간에 얼마나 같았나). 안 이었으면 None, 잇기를 시도했다 버렸으면 그 까닭."""
+    _, info = gl.long_extend(t, cf._T[t], gl.build_underlyings()[cf.CFG[t]["U"]])
+    if not info: return None
+    used = [x for x in info if x["used"]]
+    ov = (used[-1] if used else info[-1]).get("overlap") or {}
+    return dict(used=bool(used), name=cf._T[t].get("long_name"), src=info[-1]["src"], start=used[-1]["start"] if used else None, until=used[0]["until"] if used else None,
+                corr_m=ov.get("corr_m"), cum_actual=ov.get("cum_actual"), cum_synth=ov.get("cum_synth"), add=(used[-1] if used else info[-1]).get("add"),
+                why=None if used else info[-1].get("why"))
+
 def run(jobs=None):
     out = {}; tabs = {}; todo = []; nulls = {}; base = {}
     for t in cf.ORDER:
@@ -175,7 +186,7 @@ def run(jobs=None):
                           parts=dict(gap_pct=round(float(np.expm1(last["gap"])) * 100, 1), gap_rank=round(float(last["pct_gap"]) * 100),
                                      dd_pct=round(float(np.expm1(last["dd"])) * 100, 1), dd_rank=round(float(last["pct_dd"]) * 100)),
                           synthetic=L != 1, leverage=L, underlying=cf.CFG[t]["U"],
-                          history=[[d.strftime("%Y-%m-%d"), int(s)] for d, s in zip(h["date"], h["score"])],
+                          history=[[d.strftime("%Y-%m-%d"), int(s)] for d, s in zip(h["date"], h["score"])], long=_long_note(t),
                           validation=validate(df, nulls.get(t, dict(p=None))))      # 대조 결과가 없으면 통과시키지 않는다(옛 p로 물러서지 않음)
         except Exception as ex:
             out[t] = dict(score=None, reason="계산 실패: " + repr(ex)[:80])

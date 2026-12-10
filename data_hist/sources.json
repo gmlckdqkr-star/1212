@@ -1,0 +1,47 @@
+{
+ "source": "Kenneth R. French Data Library (Dartmouth), value-weighted daily returns",
+ "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/",
+ "fetched": "2026-12-10",
+ "files": {
+  "ff_Chips": {
+   "file": "49_Industry_Portfolios_daily_CSV.zip",
+   "table": "49_Industry_Portfolios_Daily.csv",
+   "column": "Chips",
+   "first": "1973-01-02",
+   "last": "2026-10-30",
+   "rows": 13572
+  },
+  "ff_Enrgy": {
+   "file": "12_Industry_Portfolios_daily_CSV.zip",
+   "table": "12_Industry_Portfolios_Daily.csv",
+   "column": "Enrgy",
+   "first": "1973-01-02",
+   "last": "2026-10-30",
+   "rows": 13572
+  },
+  "ff_Hlth": {
+   "file": "12_Industry_Portfolios_daily_CSV.zip",
+   "table": "12_Industry_Portfolios_Daily.csv",
+   "column": "Hlth",
+   "first": "1973-01-02",
+   "last": "2026-10-30",
+   "rows": 13572
+  },
+  "ff_Money": {
+   "file": "12_Industry_Portfolios_daily_CSV.zip",
+   "table": "12_Industry_Portfolios_Daily.csv",
+   "column": "Money",
+   "first": "1973-01-02",
+   "last": "2026-10-30",
+   "rows": 13572
+  },
+  "ff_DevExUS": {
+   "file": "Developed_ex_US_3_Factors_Daily_CSV.zip",
+   "table": "Developed_ex_US_3_Factors_Daily.csv",
+   "column": "Mkt-RF+RF",
+   "first": "1990-07-02",
+   "last": "2026-10-30",
+   "rows": 9480
+  }
+ }
+}

@@ -94,6 +94,57 @@ def overlap_monthly(newer_r, proxy_r):
     return dict(start=str(m.index[0][0]) + "-" + str(m.index[0][1]).zfill(2), n_days=int(round(len(r) * 21)), n_months=int(len(r)), corr_m=round(float(r["a"].corr(r["b"])), 3),
                 te_ann=round(float((r["a"] - r["b"]).std() * np.sqrt(12) * 100), 1), cum_actual=cum("a"), cum_synth=cum("b"), vol_actual=vol("a"), vol_synth=vol("b"))
 
+# ---- 가격 위치 점수와 그 검증에만 쓰는 더 옛 구간(tickers.yaml의 long, docs/history_ext_plan.md) ----
+LONG_MIN_CORR = 0.90            # 겹친 기간 월간 수익률 상관이 이보다 낮으면 잇지 않는다(미리 정함)
+LONG_FF_START = "1973-01-01"    # 파마·프렌치 업종 자료를 쓰기 시작하는 날(CRSP에 나스닥 종목이 1972-12에 들어옴)
+HIST = os.path.join(S.ROOT, "data_hist")
+
+def long_chain(v):
+    p = v.get("long") if isinstance(v, dict) else None
+    return [(str(c[0]), "match" if len(c) > 1 and c[1] == "match" else float(c[1]) if len(c) > 1 else 0.0, str(c[2]) if len(c) > 2 else "tr") for c in (p or [])]
+
+def _long_returns(src, mode):
+    """이을 자료의 일별 수익률. ff_ = 저장소 data_hist/의 파마·프렌치 수익률(배당 포함), 그 밖에는 야후 자료."""
+    if src.startswith("ff_"):
+        f = os.path.join(HIST, f"{src}.csv")
+        if not os.path.exists(f): return None
+        x = pd.read_csv(f)
+        r = pd.Series(pd.to_numeric(x["r"], errors="coerce").values, index=pd.to_datetime(x["date"].astype(str))).dropna().sort_index()
+        r = r[~r.index.duplicated(keep="last")]
+        return r.loc[LONG_FF_START:ASOF]
+    if not os.path.exists(f"{DATA}/yf_{src.replace('^','_').replace('=','_')}.csv"): return None
+    return pre_returns(load(src), 0.0, mode).dropna()
+
+def long_extend(t, v, U):
+    """U(그 종목 기초 계열)의 시작 전을 long 자료로 잇는다. 돌려주는 것: (늘린 계열, 잇기 기록 목록). GRIDLAB_NO_LONG=1이면 늘리지 않는다(전·후 비교용)."""
+    key = ("long", t)
+    if key in _cache: return _cache[key]
+    chain = long_chain(v); info = []
+    if not chain or os.environ.get("GRIDLAB_NO_LONG"):
+        _cache[key] = (U, info); return _cache[key]
+    a = U[["r", "lo", "hi", "rc", "valid"]].copy()
+    for src, add, mode in chain:
+        r = _long_returns(src, mode)
+        if r is not None: r = r[r.abs() < 0.5]
+        if r is None or len(r) < 500:
+            info.append(dict(src=src, used=False, why="자료 없음")); break
+        addv = match_add(a["r"], r) if add == "match" else float(add)
+        rr = r + addv / 252
+        ov = overlap_monthly(a["r"], rr)
+        ok = bool(ov and ov["corr_m"] >= LONG_MIN_CORR and rr.index[0] < a.index[0])
+        info.append(dict(src=src, used=ok, add=round(addv, 4), start=str(rr.index[0].date()), until=str(a.index[0].date()), overlap=ov,
+                         why=None if ok else ("겹친 기간이 짧음" if not ov else "겹친 기간 월간 상관 %.3f < %.2f" % (ov["corr_m"], LONG_MIN_CORR) if ov["corr_m"] < LONG_MIN_CORR else "더 옛 구간 없음")))
+        if not ok: break
+        nan = np.full(len(rr), np.nan)
+        b = _frame(rr, pd.DataFrame({"lo": nan, "hi": nan, "rc": nan, "valid": False}, index=rr.index))
+        a = _splice(a, b)
+    if any(x["used"] for x in info):
+        a = a.loc[:ASOF].copy(); a["logr"] = np.log1p(a["r"]); a["idx"] = np.exp(a["logr"].cumsum())
+    else:
+        a = U
+    _cache[key] = (a, info)
+    return _cache[key]
+
 _cache = {}
 def build_underlyings(verbose=False):
     if "U" in _cache: return _cache["U"]
