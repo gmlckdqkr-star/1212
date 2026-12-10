@@ -76,3 +76,9 @@ def test_checks_accept_own_ticker_15():
     errs = []
     ck._check_ranks(errs, "EWT.q.bottom", {"rank": [{"rank": None, "prob": 100}], "newlow_p50_price": [72.9, 84.2], "newlow_p50_hit": {"hit": 65, "n": 17, "fam": "EWT"}})
     assert errs == []
+
+def test_own_ticker_bottom_not_compared_to_wide_old(tmp_path, monkeypatch):
+    # 실제: 일본 바닥 좁힌 범위 64%, 예전 50%는 83%(지나치게 넓음) → 좁힌 범위를 써야 함
+    bj = _bj(tmp_path, monkeypatch, {"OWN": {"bottom": dict(GOOD, by_ticker={"EWJ": {"n": 77, "cov": 64, "cov_mid50": 83}, "VGK": {"n": 39, "cov": 51, "cov_mid50": 77}})}})
+    assert bj._core_pass("EWJ", "bottom")["hit"] == 64
+    assert bj._core_pass("VGK", "bottom")["hit"] == 51
