@@ -562,7 +562,7 @@ def score_of(t):
     if s.get("score") is None: return dict(score=None, reason=s.get("reason"))
     v = s.get("validation") or {}
     out = dict(score=s["score"], pct=s["pct"], asof=s.get("asof"), parts=s.get("parts"), synthetic=bool(s.get("synthetic")), leverage=s.get("leverage"),
-               validated=bool(v.get("passed")), validation=v, history=s.get("history", [])[-360:])
+               validated=bool(v.get("passed")), validation=v, history=s.get("history", [])[-360:], long=s.get("long"))
     out["label"] = "쌈" if s["score"] <= 3 else "비쌈" if s["score"] >= 8 else "중간"
     if v.get("passed"):
         out["text"] = (f"과거 {v['n']}개월 검증에서 점수가 낮을 때(1~3) 1년 뒤 평균 수익률이 높을 때(8~10)보다 {v['diff_low_high']}%p 높았습니다. "
