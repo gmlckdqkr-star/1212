@@ -2715,12 +2715,11 @@
     var ln = it.missing ? { word: '자료 없음', cls: 'muted' } : sentLean(it);
     var ok = arr(it.sigs).filter(function (g) { return isObj(g) && g.passed === true; });
     var h = '<li class="grrow"><p class="grhead"><b>' + esc(it.name || it.id) + '</b> ' + badge(ln.word, ln.cls) + '</p>';
-    if (has(it.text)) h += '<p class="muted small">' + esc(it.text) + (has(it.asof) ? ' <span class="muted">(' + esc(String(it.asof).slice(0, 10)) + ')</span>' : '') + '</p>';
+    if (has(it.text)) h += '<p class="muted small">' + esc(it.text) + (has(it.asof) && ['naaim', 'fg', 'breadth', 'pc'].indexOf(it.id) >= 0 ? ' <span class="muted">(' + esc(String(it.asof).slice(0, 10)) + ')</span>' : '') + '</p>';
     if (ok.length) h += ok.map(function (g) {
       return '<p class="small">' + esc(sentSigTitle(it, g).replace(String(it.name || it.id).replace(/\(.*$/, '').trim() + ' ', '')) + (has(g.thr) ? ' <span class="muted">(지금 기준 ' + fmt(g.thr) + ' 이하)</span>' : '') + ': ' + (g.on ? badge('켜짐', 'good') : badge('꺼짐', 'muted')) +
         ' 과거 켜진 뒤 6개월 S&amp;P500 평균 <b>' + sgn(g.mean_on) + '%</b> <span class="muted">(평소 ' + sgn(g.mean_off) + '%' + (has(g.since) ? ', ' + esc(String(g.since).slice(0, 4)) + '년~' : '') + ')</span></p>';
     }).join('');
-    else if (!it.missing) h += '<p class="small muted">7:3·과거 30%·극단 10% 모두 과거 검증 미통과: 쏠린 뒤 6개월이 평소와 뚜렷하게 다르지 않았거나, 횟수가 적었습니다.</p>';
     return h + '</li>';
   }
   function sentBlock(sm) {
@@ -2730,7 +2729,7 @@
     var h = '';
     if (has(sm.answer)) h += '<p class="small sitnote"><b>“7:3이면 반전하나?”</b> 과거 자료로 본 답: ' + esc(sm.answer) + '</p>';
     h += ok.length ? '<ul class="plain grlist">' + ok.map(sentRow).join('') + '</ul>' : '<p class="muted">과거 검증을 통과한 심리 신호가 없습니다.</p>';
-    if (ref.length) h += '<details class="fold sub refonly" data-k="sentref"><summary><span>지금 심리 값 ' + ref.length + '개 (검증 미통과, 참고만)</span></summary><div class="fold-body"><ul class="plain grlist">' + ref.map(sentRow).join('') + '</ul></div></details>';
+    if (ref.length) h += '<details class="fold sub refonly" data-k="sentref"><summary><span>지금 심리 값 ' + ref.length + '개 (검증 미통과, 참고만)</span></summary><div class="fold-body"><p class="small muted">아래 값은 7:3·과거 30%·극단 10% 모두 과거 검증을 통과하지 못했습니다(쏠린 뒤 6개월이 평소와 뚜렷하게 다르지 않았거나 횟수가 적었음). 지금 어느 쪽인지만 보세요.</p><ul class="plain grlist">' + ref.map(sentRow).join('') + '</ul></div></details>';
     var se = arr(sm.semis).filter(isObj);
     if (se.length) {
       var sp = se.filter(function (x) { return x.passed === true; }).length;

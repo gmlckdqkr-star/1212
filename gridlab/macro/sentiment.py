@@ -122,10 +122,10 @@ def sent_series():
     """id → (월말 계열, 출처 설명, 원자료 꼬리 정보)."""
     out = {}
     s, df = aaii(); out["aaii"] = (_me(s), "AAII 주간 투자자 심리 조사(강세÷(강세+약세))", df)
-    out["naaim"] = (_me(naaim()), "NAAIM 운용사 주식 노출 지수", None)
+    nm = naaim(); out["naaim"] = (_me(nm), "NAAIM 운용사 주식 노출 지수", nm)
     m, pc = putcall(); out["pc"] = (m, "CBOE 주식 풋/콜 비율 → 콜 비율, 월말 10거래일 평균", pc)
-    out["fg"] = (_me(feargreed()), "앱 자체 근사 공포탐욕(야후·FRED)", None)
-    out["breadth"] = (_me(breadth()), "파마·프렌치 49업종 일별 수익률로 계산", None)
+    fg = feargreed(); out["fg"] = (_me(fg), "앱 자체 근사 공포탐욕(야후·FRED)", fg)
+    br = breadth(); out["breadth"] = (_me(br), "파마·프렌치 49업종 일별 수익률로 계산", br)
     out["mich"] = (michigan(), "FRED UMCSENT", None)
     g, lv = margin(); out["margin"] = (g.dropna() if g is not None else None, "FINRA 증권 신용 융자 잔고", lv)
     return out
@@ -330,6 +330,8 @@ def buckets(x, lag, tg, edges=None):
 # ---------------- 화면용 ----------------
 def _fmt_now(sid, x, extra):
     v = float(x.iloc[-1]); when = x.index[-1].strftime("%Y-%m")
+    if sid in ("naaim", "fg", "breadth") and isinstance(extra, pd.Series) and len(extra.dropna()):
+        e = extra.dropna(); v = float(e.iloc[-1]); x = e                  # 화면의 '지금'은 월말 값이 아니라 마지막 관측일 값
     if sid == "aaii" and extra is not None and len(extra):
         last = extra.iloc[-1]; d = extra.index[-1].strftime("%m-%d")
         return dict(value=round(v, 1), asof=extra.index[-1].strftime("%Y-%m-%d"),
