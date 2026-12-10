@@ -79,7 +79,7 @@ for fam in ("SEMI", "NDX", "SPX", "OWN"):
             if s is None: continue
             x, w, r = s
             lo50, hi50 = central(x, w, 0.25); base = np.log(hi50 / lo50)
-            row = dict(lev=a["lev"], t0=str(a["t0"])[:10], base_w=float(base))
+            row = dict(lev=a["lev"], U=a.get("U", ""), t0=str(a["t0"])[:10], base_w=float(base))
             for cc in CS:
                 lo, hi = central(x, w, cc); row[f"c{cc}"] = inside(r, lo, hi); row[f"cw{cc}"] = float(np.log(hi / lo) / base) if base > 0 else 1.0
             for m in MS:
@@ -87,9 +87,10 @@ for fam in ("SEMI", "NDX", "SPX", "OWN"):
             recs.append(row)
         if not recs: continue
         out = {}
-        for grp in ("all", "L3", "L1"):
-            R = [x for x in recs if grp == "all" or x["lev"] == grp]
-            if len(R) < 6: continue
+        grps = ["all", "L3", "L1"] + (sorted(set(x["U"] for x in recs)) if fam == "OWN" else [])     # 나라·업종은 종목마다 따로도
+        for grp in grps:
+            R = [x for x in recs if grp == "all" or x["lev"] == grp or x["U"] == grp]
+            if len(R) < 5: continue
             R = sorted(R, key=lambda x: x["t0"]); h = len(R) // 2
             g = dict(n=len(R))
             for key, grid in (("c", CS), ("m", MS)):
