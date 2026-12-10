@@ -909,3 +909,24 @@ details.fold.mfold[open] > summary::after { content: "▴"; }
 .alertmore .alerts2 { margin: 6px 0 4px; }
 .mrowlink { grid-template-columns: minmax(0, 1fr) auto auto minmax(2.6em, auto); }
 .mrb { white-space: nowrap; }
+
+/* 지금 상황 한눈에 (2026-12-10): 검증된 숫자만 이어 읽기. 크기는 키우지 않고 순서로 강조 */
+.sit .sitkick { margin: 12px 0 2px; }
+.sit .sitkick:first-of-type { margin-top: 6px; }
+.sit .sitverd { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.4; }
+.sit .sitverd.warn, .onesit b.warn { color: var(--warn); }
+.sit .sitnote { margin: 2px 0 4px; color: var(--muted); }
+.sit .sitfacts { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; }
+.sit .sitfacts a { text-decoration: none; color: var(--text); }
+.sit .sitrows { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.sit .sitrows a { display: block; text-decoration: none; color: var(--text); padding: 6px 0; border-top: 1px solid var(--line); }
+.sit .sitrows li:first-child a { border-top: 0; }
+.sit .sithead { margin: 0; }
+.sit .sithead .badge { margin-left: 4px; vertical-align: 1px; }
+.sit .sitread { margin: 2px 0 0; line-height: 1.55; }
+.sit .sitmix { margin: 10px 0 0; color: var(--muted); }
+.sit .sitparts { margin: 4px 0 6px; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.sit .sitmk { margin: 8px 0 0; }
+.sit .sitmk a { text-decoration: none; }
+.sit .sithow li { margin: 4px 0; line-height: 1.55; }
+.onesit { margin: 6px 0 0; }
