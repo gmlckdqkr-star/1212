@@ -850,3 +850,9 @@ details.fold.sub > .fold-body { padding: 0 0 6px; }
 .grlist .grrow:last-child { border-bottom: 0; }
 .grlist .grrow p { margin: 2px 0; }
 .grhead .badge { margin-left: 4px; }
+
+/* 2026-12-10: 분기급/대단위급 버튼은 바꾸는 칸 바로 위. 누르면 바뀐 칸을 잠깐 밝힌다 */
+.seg.segframe { margin: 4px 0 2px; }
+.segnote { margin: 0 0 10px; text-align: center; }
+@keyframes frameflash { from { box-shadow: 0 0 0 2px var(--accent); } to { box-shadow: 0 0 0 0 transparent; } }
+#frametop.flash > .card, #frame.flash > .card { animation: frameflash 0.9s ease-out; }
