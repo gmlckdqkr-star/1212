@@ -15,6 +15,10 @@
      1% 이상 움직였고 바뀐 폭이 가격 1%당 12%p 이하(바닥 확률은 오르면 오르고 내리면 내림,
      고점 확률은 그 반대). 직전 저점 바로 위에서는 가격 2~3%만 올라도 '바닥 이미 지남'
      확률이 크게 오른다(2026-12 EWY: 144→147 22→35%, 147→151 35→58%, 1%당 6~9%p).
+     거꾸로 가격이 기준선(바닥 확률은 직전 저점, 고점 확률은 이번 상승의 최고가) 쪽으로 다가가면
+     남은 거리가 좁을수록 확률이 가파르게 바뀐다. 그래서 남은 거리 중 좁힌 몫이 f이면
+     100×f %p까지는 가격으로 설명된다고 본다(2026-12-10 SCHD 35.2→34.3, 직전 저점 33.9,
+     거리 71% 좁힘에 76→39%; XLF 56.2→54.7, 저점 54.4, 84% 좁힘에 41→8%).
   7. 대단위급 시나리오: S1~S4 합 100, S1≈H+N1·S2≈N2+N3·S3≈N4+N5, H≈대바닥 이미 형성 확률,
      S1~S4≈앙상블 줄 (차이 각 1 이하)
      (가격이 5% 넘게 움직였거나 파동 상태가 바뀌었으면 원인 있음으로 본다)
@@ -35,8 +39,19 @@ CAUSE_MIN_MOVE_PCT = 1.0      # 이보다 작은 가격 변화는 원인으로 �
 CAUSE_MAX_PP_PER_PCT = 12.0   # 가격 1%당 이보다 크게 바뀌면 가격으로 설명되지 않는다
 
 
-def _explained_by_price(kind, pp, p, px0, px1):
-    """확률 변화가 가격 움직임으로 설명되는지(방향과 크기 모두)."""
+def _gap_closed(px0, px1, ref):
+    """가격이 기준선(ref) 쪽으로 움직였을 때, 처음 남은 거리 중 좁힌 몫(0~1). 멀어졌으면 0."""
+    if not ref or ref <= 0 or px0 == px1:
+        return 0.0
+    gap0 = px0 - ref
+    if gap0 == 0 or (px1 - px0) * gap0 > 0:        # 이미 기준선 위치이거나 기준선에서 멀어짐
+        return 0.0
+    return min(1.0, abs(px1 - px0) / abs(gap0))
+
+
+def _explained_by_price(kind, pp, p, px0, px1, ref=None):
+    """확률 변화가 가격 움직임으로 설명되는지(방향과 크기 모두).
+    ref: 바닥 확률이면 직전 저점, 고점 확률이면 이번 상승의 최고가(없으면 거리 규칙은 안 씀)."""
     if not (px0 and px1):
         return False
     mv = (px1 / px0 - 1) * 100
@@ -46,7 +61,8 @@ def _explained_by_price(kind, pp, p, px0, px1):
     same_dir = (d > 0) == (mv > 0)
     if kind == "top":
         same_dir = not same_dir
-    return same_dir and abs(d) <= CAUSE_MAX_PP_PER_PCT * abs(mv)
+    allowed = max(CAUSE_MAX_PP_PER_PCT * abs(mv), 100.0 * _gap_closed(px0, px1, ref))
+    return same_dir and abs(d) <= allowed
 
 
 def _load(d, name):
@@ -167,7 +183,8 @@ def check_ticker(doc, prev_doc, now):
             moved = px0 and px1 and abs(px1 / px0 - 1) * 100 > CAUSE_PRICE_PCT
             st0 = (pq.get("state") or {}).get("direction")
             st1 = (q.get("state") or {}).get("direction")
-            if not moved and st0 == st1 and not _explained_by_price(kind, pp, p, px0, px1):
+            ref = (pq.get("state") or {}).get("prior_low" if kind == "bottom" else "run_high")
+            if not moved and st0 == st1 and not _explained_by_price(kind, pp, p, px0, px1, ref):
                 name = "바닥" if kind == "bottom" else "고점"
                 mv = f"{(px1 / px0 - 1) * 100:+.1f}%" if px0 and px1 else "?"
                 errs.append(f"{t}: 분기급 {name} 확률 {pp}% → {p}% (가격 {mv}로는 설명 안 되고 파동 변화 없이 {JUMP_PP}%p 초과)")
