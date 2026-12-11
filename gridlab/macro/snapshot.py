@@ -177,37 +177,11 @@ def past_regimes(df):
     return dict(quadrant=q, since=str(df.index[0].year), rows=rows, note="그 달에 실제로 발표돼 있던 값만으로 국면을 판정했습니다(발표 시차 반영).")
 
 def calendar():
-    ev = []; today = S.ASOF
-    def add(d, e, src, stale=False):
-        if d >= today - pd.Timedelta(days=1): ev.append(dict(date=d.strftime("%Y-%m-%d"), event=e, source=src, stale=stale))
-    f = os.path.join(S.DATA, "cal_fomc.html")
-    if os.path.exists(f):
-        h = open(f, encoding="utf-8", errors="ignore").read()
-        parts = re.split(r"(\d{4}) FOMC Meetings", h)
-        for yr, yb in zip(parts[1::2], parts[2::2]):
-            for mo, days in re.findall(r'fomc-meeting__month[^>]*>\s*<strong>([A-Za-z/]+)</strong>.*?fomc-meeting__date[^>]*>\s*([\d\-–]+)', yb, flags=re.S):
-                try:
-                    d = pd.Timestamp(f"{mo.split('/')[-1][:3]} {re.split(r'[-–]', days)[-1]} {yr}")
-                    add(d, "FOMC 결과 발표", "연준")
-                except Exception:
-                    pass
-    f = os.path.join(S.DATA, "cal_bea.html")
-    if os.path.exists(f):
-        h = open(f, encoding="utf-8", errors="ignore").read()
-        txt = re.sub(r"<[^>]+>", " ", h); txt = re.sub(r"\s+", " ", txt)
-        for m in re.finditer(r"([A-Z][a-z]+ \d{1,2})\s+\d{1,2}:\d{2} [AP]M\s+[A-Za-z ]*?(GDP|Personal Income and Outlays)[^A-Z]{0,80}", txt):
-            try:
-                d = pd.Timestamp(f"{m.group(1)} {today.year}")
-                if d < today - pd.Timedelta(days=30): d = d + pd.DateOffset(years=1)
-                add(d, "GDP 발표" if m.group(2) == "GDP" else "개인소득·PCE 물가", "BEA")
-            except Exception:
-                pass
-    man = cfg("calendar_manual.yaml"); upd = man.get("updated")
-    future = [e for e in man.get("events") or [] if pd.Timestamp(e["date"]) >= today]
-    stale = upd is None or (today - pd.Timestamp(str(upd))).days > 60 or len(future) < 3
-    for e in future: add(pd.Timestamp(e["date"]), e["event"], e.get("source", "수동"), stale)
-    ev = sorted({(e["date"], e["event"]): e for e in ev}.values(), key=lambda e: e["date"])[:12]
-    return ev, stale
+    """예전 화면용 목록(econ.json calendar). 일정 읽기는 publish/events.py 하나로 한다. 새 화면은 events.json을 쓴다."""
+    from ..publish import events as EV
+    ev = [dict(date=e["date"], event=e["title"], source=e["src"], stale=False) for e in EV.econ_events(S.DATA, S.ASOF)
+          if e["kind"] not in ("holiday", "early") and pd.Timestamp(e["date"]) >= S.ASOF][:12]
+    return ev, EV.manual_stale(S.ASOF)
 
 def _preset_p_rec():
     """SOXL 대단위급 계산(중립 가정)에 실제로 쓰는 침체 확률(%). 프로빗이 검증을 통과하지 못하면 이 값을 쓴다."""

@@ -954,3 +954,20 @@ details.fold.mfold[open] > summary::after { content: "▴"; }
 .onesit { margin: 6px 0 0; }
 .consyn { margin: 2px 0 4px; font-size: 16px; font-weight: 600; line-height: 1.55; }
 .consynnote { margin: 0 0 6px; }
+
+/* 다가오는 일정 (2026-12-11) */
+ul.evlist { list-style: none; padding: 0; margin: 0; }
+ul.evlist li.ev { display: grid; grid-template-columns: 3.6em 1fr; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+ul.evlist li.ev:last-child { border-bottom: 0; }
+.evdd { font-size: 13px; color: var(--muted); white-space: nowrap; padding-top: 2px; }
+li.ev.near .evdd { color: var(--accent); font-weight: 700; }
+.evb { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.evt { font-weight: 600; font-size: 15px; }
+li.ev:not(.big) .evt { font-weight: 500; }
+.evw { font-size: 14px; color: var(--muted); }
+.evn { line-height: 1.4; }
+.evk { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 8px; border: 1px solid var(--line); color: var(--muted); vertical-align: 1px; }
+.evk.earn { color: var(--accent); border-color: currentColor; }
+.evk.holiday, .evk.early { opacity: .8; }
+.coearn { font-size: 14px; margin: 6px 0 0; }
+.evlink { display: block; margin: 4px 0 12px; }

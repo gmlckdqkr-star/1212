@@ -1,6 +1,8 @@
 # 자동으로 받지 못하는 일정(BLS: 웹에서 403). 출처: bls.gov/schedule (2026-12-07 확인).
-# updated 이후 60일이 지나거나 남은 일정이 3개 미만이면 화면에 "일정 갱신 필요"가 뜬다.
-updated: 2026-12-07
+# 휴장·일찍 마감: NYSE 발표(ICE 보도자료 "NYSE Group Announces 2026, 2027 and 2028 Holiday and Early Closings Calendar", 2026-12-11 확인).
+# 앞으로 남은 BLS 일정이 3개 미만이면 화면에 "일정 갱신 필요"가 뜬다(gridlab/publish/events.py manual_stale).
+# kind를 적지 않으면 제목으로 정한다(CPI·고용·JOLTS). time은 뉴욕 시각(적지 않으면 CPI·고용 08:30, JOLTS 10:00).
+updated: 2026-12-11
 events:
   - {date: "2026-12-10", event: "CPI (2026-11)", source: BLS}
   - {date: "2027-01-13", event: "CPI (2026-12)", source: BLS}
@@ -39,3 +41,16 @@ events:
   - {date: "2027-10-05", event: "JOLTS 구인 (2027-08)", source: BLS}
   - {date: "2027-11-02", event: "JOLTS 구인 (2027-09)", source: BLS}
   - {date: "2027-12-01", event: "JOLTS 구인 (2027-10)", source: BLS}
+  - {date: "2026-12-24", event: "미국 증시 일찍 마감", source: NYSE, kind: early, time: "13:00"}
+  - {date: "2026-12-25", event: "미국 증시 휴장 (크리스마스)", source: NYSE, kind: holiday}
+  - {date: "2027-01-01", event: "미국 증시 휴장 (새해)", source: NYSE, kind: holiday}
+  - {date: "2027-01-18", event: "미국 증시 휴장 (마틴 루서 킹 데이)", source: NYSE, kind: holiday}
+  - {date: "2027-02-15", event: "미국 증시 휴장 (대통령의 날)", source: NYSE, kind: holiday}
+  - {date: "2027-03-26", event: "미국 증시 휴장 (성금요일)", source: NYSE, kind: holiday}
+  - {date: "2027-05-31", event: "미국 증시 휴장 (현충일)", source: NYSE, kind: holiday}
+  - {date: "2027-06-18", event: "미국 증시 휴장 (노예해방기념일 대체)", source: NYSE, kind: holiday}
+  - {date: "2027-07-05", event: "미국 증시 휴장 (독립기념일 대체)", source: NYSE, kind: holiday}
+  - {date: "2027-09-06", event: "미국 증시 휴장 (노동절)", source: NYSE, kind: holiday}
+  - {date: "2027-11-25", event: "미국 증시 휴장 (추수감사절)", source: NYSE, kind: holiday}
+  - {date: "2027-11-26", event: "미국 증시 일찍 마감", source: NYSE, kind: early, time: "13:00"}
+  - {date: "2027-12-24", event: "미국 증시 휴장 (크리스마스 대체)", source: NYSE, kind: holiday}

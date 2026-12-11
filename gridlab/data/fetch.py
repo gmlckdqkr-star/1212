@@ -5,7 +5,7 @@
   nasdaq_<티커>.csv      Nasdaq.com 종가 (교차검증용, 최근 1년)
   fred_<계열>.csv         FRED 계열
   oecd_money.csv, oecd_cpi.csv, ecb_<이름>.csv, bis_cbpol.csv, bis_reer.csv
-  cnn_fg.json, wsts_hist.xlsx, cal_fomc.html, cal_bea.html
+  cnn_fg.json, wsts_hist.xlsx, cal_fomc.html, cal_bea.html, earn_dates.json(다음 실적 발표일)
   _status.json           출처별 성공 여부, 마지막 성공 시각, 최신 관측일
 """
 import io, json, os, re, time
@@ -313,6 +313,54 @@ def fetch_calendars(d, st):
         except Exception as e:
             st.fail("cal:" + nm, e)
 
+def fetch_earnings(d, st, days=75):
+    """주요 기업(config/companies.yaml 후보)의 다음 실적 발표일. 결과: earn_dates.json
+    · 야후(yfinance calendar): 회사별 다음 발표일. 날짜가 둘(범위)이면 회사가 아직 확정하지 않은 추정.
+    · 나스닥 실적 달력(api.nasdaq.com, 가격 교차검증에 이미 쓰는 곳): 앞으로 days일 동안 날짜별 목록에서 후보 기업만. 장 시작 전/마감 뒤 구분이 있다.
+    둘 다 실패하면 이전 파일을 그대로 둔다."""
+    syms = list(COMPANIES)
+    out = dict(fetched_at=pd.Timestamp.utcnow().isoformat(timespec="minutes"), yahoo={}, nasdaq={})
+    try:
+        import yfinance as yf
+        for t in syms:
+            try:
+                cal = yf.Ticker(t).calendar or {}
+                ds = [str(x)[:10] for x in (cal.get("Earnings Date") or []) if x is not None]
+                if ds: out["yahoo"][t] = sorted(set(ds))
+            except Exception:
+                pass
+            time.sleep(0.3)
+        if out["yahoo"]: st.ok("earn:yahoo", pd.Timestamp.utcnow().date())
+        else: st.fail("earn:yahoo", "no dates")
+    except Exception as e:
+        st.fail("earn:yahoo", e)
+    try:
+        start = pd.Timestamp.now(tz="America/New_York").normalize().tz_localize(None)
+        bad = 0
+        for day in pd.bdate_range(start - pd.Timedelta(days=3), start + pd.Timedelta(days=days)):
+            ds = day.strftime("%Y-%m-%d")
+            try:
+                j = _get(f"https://api.nasdaq.com/api/calendar/earnings?date={ds}", headers=UA_BROWSER, tries=1).json()
+                for r in ((j.get("data") or {}).get("rows") or []):
+                    sym = str(r.get("symbol") or "").strip().upper()
+                    if sym in COMPANIES and sym not in out["nasdaq"]:
+                        out["nasdaq"][sym] = dict(date=ds, time=str(r.get("time") or ""), fq=str(r.get("fiscalQuarterEnding") or ""))
+                bad = 0
+            except Exception:
+                bad += 1
+                if bad >= 4: raise RuntimeError("nasdaq calendar unreachable")
+            time.sleep(0.5)
+        st.ok("earn:nasdaq", pd.Timestamp.utcnow().date())
+    except Exception as e:
+        st.fail("earn:nasdaq", e)
+    f = os.path.join(d, "earn_dates.json")
+    try: prev = json.load(open(f)) if os.path.exists(f) else {}
+    except Exception: prev = {}
+    for k in ("yahoo", "nasdaq"):          # 한쪽이 실패하면 그쪽은 이전에 받은 것을 쓴다(지난 날짜는 화면 만들 때 걸러짐)
+        if not out[k] and prev.get(k): out[k] = prev[k]; out[k + "_old"] = True
+    if out["yahoo"] or out["nasdaq"]:
+        json.dump(out, open(os.path.join(d, "earn_dates.json"), "w"), indent=1)
+
 def fetch_news(d, st):
     """뉴스 제목·링크·시각만 모은다(본문은 받지 않음). 결과: news_raw.json"""
     import xml.etree.ElementTree as ET
@@ -362,7 +410,7 @@ def fetch_edgar(d, st):
 
 def fetch_all(d, parts=None):
     os.makedirs(d, exist_ok=True); st = Status(d)
-    jobs = dict(yahoo=fetch_yahoo, nasdaq=fetch_nasdaq, fred=fetch_fred, oecd=fetch_oecd, ecb=fetch_ecb, bis=fetch_bis, cnn=fetch_cnn, wsts=fetch_wsts, gpr=fetch_gpr, cal=fetch_calendars, news=fetch_news, edgar=fetch_edgar, sent=fetch_sent)
+    jobs = dict(yahoo=fetch_yahoo, nasdaq=fetch_nasdaq, fred=fetch_fred, oecd=fetch_oecd, ecb=fetch_ecb, bis=fetch_bis, cnn=fetch_cnn, wsts=fetch_wsts, gpr=fetch_gpr, cal=fetch_calendars, earn=fetch_earnings, news=fetch_news, edgar=fetch_edgar, sent=fetch_sent)
     for k, f in jobs.items():
         if parts and k not in parts: continue
         t = time.time(); f(d, st); st.save()

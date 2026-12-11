@@ -1266,7 +1266,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.53';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v52)와 같이 올린다 */
+  var APP_VER = '1.54';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v54)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls, id) {
     if (FOLD_ALL) return details(id || 'i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -1933,7 +1933,7 @@
   }
 
   async function viewSimple() {
-    var r = await Promise.all([load('meta'), load('tickers'), load('market'), load('news'), load('alerts'), load('econ'), load('outlook')]);
+    var r = await Promise.all([load('meta'), load('tickers'), load('market'), load('news'), load('alerts'), load('econ'), load('outlook'), load('events')]);
     var meta = r[0], tk = r[1], market = r[2], news = r[3], alerts = r[4], grOn = grOnNow(isObj(r[5]) && r[5].global_risk);
     var sm = null;
     try { sm = sitMarket(r[6], r[5], r[2]); } catch (e) { sm = null; }
@@ -1984,13 +1984,23 @@
     if (grOn.length && !con) h += '<button type="button" class="onerow" data-act="godetail" data-v="#/econ@gr"><i class="onedot bad" aria-hidden="true"></i><span class="onelab">위험</span><span class="onenm">' + esc(grOn.map(function (it) { return it.name + (grAge(it) ? ' ' + grAge(it) : ' 켜짐'); }).join(', ')) + '</span><b class="oneword">›</b></button>';
     var nd = isObj(news) ? arr(news.days).filter(isObj)[0] : null;
     if (nd && nd.big) h += '<button type="button" class="onerow" data-act="godetail" data-v="#/news"><i class="onedot bad" aria-hidden="true"></i><span class="onelab">뉴스</span><span class="onenm">' + esc(String(nd.date || '').slice(5)) + ' 시장이 크게 움직임</span><b class="oneword">›</b></button>';
+    /* 다음 일정 한 줄(2026-12-11): 7일 안 가장 가까운 일정, 없으면 가장 가까운 큰 일정(금리·물가·고용) */
+    try {
+      var evl = evItems(r[7], r[5]);
+      var nx = evl.filter(function (x) { return evWhen(x).n <= 7; })[0] || evl.filter(function (x) { return x.big; })[0];
+      if (nx) {
+        var nw = evWhen(nx);
+        h += '<button type="button" class="onerow" data-act="godetail" data-v="#/econ/cal"><i class="onedot none" aria-hidden="true"></i><span class="onelab">일정</span>' +
+          '<span class="onenm">' + esc(nx.title || '') + ' <small class="muted">' + nw.when.replace(/<[^>]*>/g, '') + '</small></span><b class="oneword">' + esc(nw.dd) + '</b></button>';
+      }
+    } catch (e) { if (window.console && console.warn) console.warn('events', e); }
     h += '</section><p class="onehint muted small">줄을 누르면 자세히 보기로 넘어갑니다.</p>';
     return h + footer(meta);
   }
 
   async function viewHome() {
-    var r = await Promise.all([load('meta'), load('tickers'), load('market'), load('econ'), load('outlook'), load('news'), load('alerts')]);
-    var meta = r[0], tk = r[1], market = r[2], econ = r[3], outlook = r[4], news = r[5];
+    var r = await Promise.all([load('meta'), load('tickers'), load('market'), load('econ'), load('outlook'), load('news'), load('alerts'), load('events')]);
+    var meta = r[0], tk = r[1], market = r[2], econ = r[3], outlook = r[4], news = r[5], events = r[7];
     var h = '<h1 class="sr">홈</h1>' + alertBlock(r[6]);
     /* 1. 자료 시각과 경고 — 경고가 없으면 한 줄로만 */
     var staleH = staleHours(meta);
@@ -2056,6 +2066,9 @@
       }
       return sectorRows(list);
     }) + '</section>';
+
+    /* 3-1. 다가오는 일정(7일 안, 최대 4개) — 2026-12-11 Hee: 지난 일정 말고 앞으로의 일정을 빨리 */
+    try { h += evHomeBlock(events, econ); } catch (e) { if (window.console && console.warn) console.warn('events', e); }
 
     /* 4. 시장 전망 — 예측 검증이 '평소 빈도 수준'인 카드는 흐리게 */
     try { h += outlookBlock(outlook); } catch (e) { if (window.console && console.warn) console.warn('outlook', e); }
@@ -3102,21 +3115,7 @@
         (has(pr.n) ? '<p>같은 국면이었던 달: <b>' + fmt(pr.n) + '개월</b>' + (pr.n < 5 ? ' ' + badge('표본 적음', 'warn') : '') + '</p>' : '') +
         tb + '<p class="muted small">숫자는 수익률 중앙값입니다.</p>';
     }));
-    h += section('다가오는 일정', safe(function () {
-      var cal = arr(e.calendar).filter(isObj);
-      if (!cal.length) return Array.isArray(e.calendar) ? '<p class="muted">등록된 일정이 없습니다.</p>' : null;
-      var asof = (meta && meta.asof) || e.asof;
-      var li = function (c) {
-        var past = has(asof) && has(c.date) && String(c.date) < String(asof);
-        var stale = c.stale === true || past;
-        return '<li><span class="cd">' + fmt(c.date) + '</span><span class="ce">' + esc(c.event || '–') +
-          (has(c.source) ? ' <span class="muted small">' + esc(c.source) + '</span>' : '') +
-          (stale ? ' ' + badge('일정 갱신 필요', 'warn') : '') + '</span></li>';
-      };
-      /* 가까운 다섯 개만 펼쳐 두고 나머지는 접는다 */
-      return '<ul class="cal">' + cal.slice(0, 5).map(li).join('') + '</ul>' +
-        (cal.length > 5 ? subFold('calmore', '그 뒤 일정 ' + (cal.length - 5) + '개', '<ul class="cal">' + cal.slice(5).map(li).join('') + '</ul>') : '');
-    }));
+    h += '<a class="more evlink" href="#/econ/cal">다가오는 경제 발표·실적 발표 일정 보기 ›</a>';
     if (recLow) h += recH;          /* 검증 못 넘은 침체 확률은 맨 아래, 흐리게 */
     return h;
   }
@@ -3287,6 +3286,110 @@
     return h + simpleNote() + footer(meta);
   }
 
+  /* ---------------- 다가오는 일정 (events.json, 2026-12-11 Hee "다 지난 내용") ----------------
+     시각은 휴대폰 시각으로 바꿔 보여 주고, 이미 지난 일정은 자료를 새로 받기 전이라도 여기서 바로 뺀다. */
+  var EV_KIND = { fomc: '금리', cpi: '물가', pce: '물가', jobs: '고용', jolts: '고용', gdp: '성장', earn: '실적', holiday: '휴장', early: '휴장' };
+  var WD = '일월화수목금토';
+  function evItems(ev, econ) {
+    var now = Date.now();
+    var list = isObj(ev) ? arr(ev.items).filter(isObj) : [];
+    if (!list.length && isObj(econ)) {       /* events.json이 아직 없을 때(첫 배포 직후): 예전 경제 일정 목록 */
+      list = arr(econ.calendar).filter(isObj).map(function (c) { return { date: c.date, title: c.event, src: c.source, kind: '' }; });
+    }
+    return list.filter(function (x) {
+      if (!has(x.date)) return false;
+      var end = has(x.end) ? Date.parse(x.end) : Date.parse(x.date + 'T23:59:00-05:00');
+      return !(end < now);
+    });
+  }
+  function evDayDiff(d) {          /* 휴대폰 날짜로 오늘부터 며칠 뒤인가 */
+    var t = new Date(); t.setHours(0, 0, 0, 0);
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    return Math.round((x - t) / 86400000);
+  }
+  function evDday(n) { return n <= 0 ? '오늘' : n === 1 ? '내일' : n === 2 ? '모레' : n + '일 뒤'; }
+  function evClock(d) {
+    var h = d.getHours(), m = d.getMinutes();
+    if (h === 0) return '0시' + (m ? ' ' + m + '분' : '');      /* '밤 12시'는 어느 날 밤인지 헷갈려서 */
+    var part = h < 6 ? '새벽' : h < 12 ? '오전' : h < 18 ? '오후' : '밤';
+    var hh = h % 12 === 0 ? 12 : h % 12;
+    return part + ' ' + hh + '시' + (m ? ' ' + m + '분' : '');
+  }
+  function evDate(d) { return (d.getMonth() + 1) + '월 ' + d.getDate() + '일(' + WD[d.getDay()] + ')'; }
+  /* → { when: '12월 17일(목) 새벽 4시', dd: '6일 뒤', n: 6 } */
+  function evWhen(x) {
+    if (has(x.at)) {
+      var d = new Date(x.at);
+      if (!isNaN(d)) { var n = evDayDiff(d); return { when: evDate(d) + ' ' + evClock(d) + (x.approx ? '쯤' : ''), dd: evDday(n), n: n }; }
+    }
+    var p = String(x.date).split('-'), u = new Date(+p[0], +p[1] - 1, +p[2]);
+    var n2 = evDayDiff(u);
+    return { when: evDate(u) + ' <span class="muted small">미국 날짜</span>', dd: n2 < 0 ? '오늘' : evDday(n2), n: n2 };
+  }
+  function evLine(x, opt) {
+    var w = evWhen(x), kind = EV_KIND[x.kind] || '';
+    var near = w.n <= 1;
+    return '<li class="ev' + (x.big ? ' big' : '') + (near ? ' near' : '') + '"><span class="evdd">' + esc(w.dd) + '</span><span class="evb">' +
+      '<b class="evt">' + (kind ? '<span class="evk ' + esc(x.kind) + '">' + kind + '</span> ' : '') + esc(x.title || '–') +
+      (x.est ? ' ' + badge('날짜 추정', 'warn') : '') + '</b>' +
+      '<span class="evw">' + w.when + (has(x.when) ? ' · ' + esc(x.when) : '') + '</span>' +
+      (opt && opt.note && has(x.note) ? '<span class="evn muted small">' + esc(x.note) + '</span>' : '') + '</span></li>';
+  }
+  /* 홈: 7일 안 일정(최대 max개). 3개가 안 되면 가까운 순으로 3개까지 채운다 */
+  function evSoon(list, max) {
+    var soon = list.filter(function (x) { return evWhen(x).n <= 7; });
+    return (soon.length >= 3 ? soon : list.slice(0, 3)).slice(0, max);
+  }
+  function evHomeBlock(ev, econ) {
+    var list = evItems(ev, econ);
+    if (!list.length) return '';
+    var pick = evSoon(list, 4);
+    return '<section class="card evcard"><h2>다가오는 일정</h2><ul class="evlist">' + pick.map(function (x) { return evLine(x); }).join('') + '</ul>' +
+      '<a class="more" href="#/econ/cal">일정 모두 보기 ›</a></section>';
+  }
+  function evView(ev, econ) {
+    var list = evItems(ev, econ);
+    var h = '<p class="muted small">이미 지난 일정은 자동으로 빠집니다. 시각은 이 휴대폰 시각(한국이면 한국 시각)입니다.</p>';
+    if (!list.length) return h + na('다가오는 일정 자료가 아직 없습니다. 다음 자동 실행 뒤에 채워집니다.');
+    var wk = list.filter(function (x) { return evWhen(x).n <= 7; });
+    var later = list.slice(wk.length);
+    if (wk.length) h += section('이번 주 (7일 안)', '<ul class="evlist">' + wk.map(function (x) { return evLine(x, { note: true }); }).join('') + '</ul>');
+    if (later.length) {
+      var first = later.slice(0, wk.length ? 6 : 10), rest = later.slice(first.length);
+      h += section(wk.length ? '그 뒤' : '다가오는 일정', '<ul class="evlist">' + first.map(function (x) { return evLine(x, { note: !SIMPLE }); }).join('') + '</ul>' +
+        (rest.length ? subFold('evmore', '더 뒤의 일정 ' + rest.length + '개', '<ul class="evlist">' + rest.map(function (x) { return evLine(x); }).join('') + '</ul>') : ''));
+    }
+    if (isObj(ev)) {
+      var warn = [];
+      if (ev.econ_stale) warn.push('경제 발표 일정(BLS)이 얼마 남지 않았습니다. 일정 목록을 새로 넣어야 합니다.');
+      if (ev.earn_old) warn.push('이번에 실적 발표일을 새로 받지 못해 이전에 받은 날짜를 보여 줍니다.');
+      if (warn.length) h += '<ul class="notes">' + warn.map(function (w) { return '<li>⚠ ' + esc(w) + '</li>'; }).join('') + '</ul>';
+      h += '<p class="muted small">' + (has(ev.note) ? esc(ev.note) + ' ' : '') + (has(ev.generated_at) ? '일정 확인 ' + esc(fmtUtcLocal(ev.generated_at)) : '') + '</p>';
+    }
+    return h;
+  }
+  function fmtUtcLocal(iso) {
+    var d = new Date(iso);
+    return isNaN(d) ? String(iso) : evDate(d) + ' ' + evClock(d);
+  }
+  /* 기업 카드: 다음 실적 발표 / 막 발표했는데 공시 자료에 아직 없음 */
+  function coJustReported(c, ev) {
+    var rec = isObj(ev) && isObj(ev.recent_earn) ? ev.recent_earn[String(c.ticker || '')] : null;
+    return has(rec) && (!has(c.filed) || String(rec) > String(c.filed));
+  }
+  function coEarnLine(c, ev) {
+    if (!isObj(ev)) return '';
+    var tk = String(c.ticker || ''), out = '';
+    var rec = isObj(ev.recent_earn) ? ev.recent_earn[tk] : null;
+    if (coJustReported(c, ev)) {
+      var p = String(rec).split('-');
+      out += '<p class="warnline">' + (+p[1]) + '월 ' + (+p[2]) + '일(미국 날짜)에 새 실적을 발표했습니다. 아래 숫자는 정식 보고서가 공시 자료에 올라오면(보통 며칠~몇 주) 바뀝니다.</p>';
+    }
+    var nx = evItems(ev).filter(function (x) { return x.kind === 'earn' && x.tk === tk; })[0];
+    if (nx) { var w = evWhen(nx); out += '<p class="coearn"><span class="muted">다음 실적 발표</span> <b>' + w.when + '</b> <span class="muted small">' + esc(w.dd) + (nx.est ? ' · 날짜 추정' : '') + '</span></p>'; }
+    return out;
+  }
+
   /* ---------------- 주요 기업 재무 (표시 전용) ---------------- */
   var coCtx = null;      /* 종목 기호 → 기업 자료 (칸을 눌러 차트를 열 때 쓴다) */
   var CO_MET = { rev_yoy: ['매출 성장률', '%'], op_margin: ['영업이익률', '%'], net_margin: ['순이익률', '%'], per: ['후행 PER', '배'] };
@@ -3304,7 +3407,7 @@
     var h = src ? icCreate({ kind: 'co', srcs: [src], pers: CO_PERS, def: 'all', unit: m[1], name: (c.name || c.ticker || '') + ' ' + m[0] }) : null;
     return '<h4>' + esc(m[0]) + ' 추이' + (m[1] ? ' (' + esc(m[1]) + ')' : '') + '</h4>' + (h || na('추이 자료 없음'));
   }
-  function companiesView(f) {
+  function companiesView(f, ev) {
     var list = isObj(f) ? arr(f.companies).filter(isObj) : [];
     if (!list.length) return na('기업 재무 자료가 아직 없습니다. 다음 자동 실행 뒤에 채워집니다.');
     var capTxt = function (v) { return typeof v !== 'number' ? '' : (v >= 1000 ? '약 ' + fmt(Math.round(v / 100) / 10) + '조 달러' : '약 ' + fmt(Math.round(v / 10) * 100) + '억 달러'); };
@@ -3324,7 +3427,8 @@
         (SIMPLE ? '' : coCell('순이익률', has(c.net_margin) ? fmt(c.net_margin) + '<small>%</small>' : '–', '', s.net_margin, tk, 'net_margin')) +
         coCell('후행 PER', per, has(c.per_pctile) ? (pr && has(pr.since) ? esc(pr.since) + '년 이후 ' : '') + '백분위 ' + fmt(c.per_pctile) : '', s.per, tk, 'per') + '</div>' +
         (SIMPLE || !tk ? '' : '<div class="cochart" id="cc-' + esc(tk) + '" hidden></div>') +
-        (typeof c.lag_days === 'number' && c.lag_days > 120 ? '<p class="warnline">다음 분기 보고서가 공시 자료에 아직 없습니다. 아래는 ' + esc(c.period || '') + ' 분기까지의 값입니다.</p>' : '') +
+        coEarnLine(c, ev) +
+        (typeof c.lag_days === 'number' && c.lag_days > 120 && !coJustReported(c, ev) ? '<p class="warnline">다음 분기 보고서가 공시 자료에 아직 없습니다. 아래는 ' + esc(c.period || '') + ' 분기까지의 값입니다.</p>' : '') +
         '<p class="muted small">' + (has(c.period) ? esc(c.period) + ' 분기까지' : '') + (has(c.filed) ? ' · 공시 ' + esc(c.filed) : '') +
         (pr && !SIMPLE ? ' · PER ' + esc(pr.since || '') + '년부터 보통 ' + fmt(pr.low) + '~' + fmt(pr.high) + '배(가운데 ' + fmt(pr.mid) + ')' : '') + '</p></article>';
     };
@@ -3341,12 +3445,14 @@
   async function viewEcon(sub) {
     var r = await Promise.all([load('econ'), load('meta')]);
     var e = r[0], meta = r[1];
-    sub = sub === 'intl' ? 'intl' : sub === 'co' ? 'co' : 'us';
+    sub = sub === 'intl' ? 'intl' : sub === 'co' ? 'co' : sub === 'cal' ? 'cal' : 'us';
     var h = '<h1>경제</h1><div class="seg" role="tablist" aria-label="경제 화면">' +
       '<a role="tab" href="#/econ" aria-selected="' + (sub === 'us') + '">미국</a>' +
+      '<a role="tab" href="#/econ/cal" aria-selected="' + (sub === 'cal') + '">일정</a>' +
       '<a role="tab" href="#/econ/intl" aria-selected="' + (sub === 'intl') + '">주요국</a>' +
       '<a role="tab" href="#/econ/co" aria-selected="' + (sub === 'co') + '">주요 기업</a></div>';
-    if (sub === 'co') return h + companiesView(await load('fundamentals')) + footer(meta);
+    if (sub === 'co') { var rc = await Promise.all([load('fundamentals'), load('events')]); return h + companiesView(rc[0], rc[1]) + footer(meta); }
+    if (sub === 'cal') return h + evView(await load('events'), e) + footer(meta);
     if (!isObj(e)) {
       h += section(sub === 'us' ? '미국 스냅샷' : '주요국 비교', na());
     } else {

@@ -62,9 +62,20 @@ jobs:
           print("week=" + dt.date.today().strftime("%G-W%V"))
           PY
       - name: restore last raw data (fallback when a source fails)
-        if: steps.d.outputs.skip != 'true'
         uses: actions/cache/restore@v4
         with: { path: data_raw, key: 'raw-${{ github.run_id }}', restore-keys: 'raw-' }
+      # 2026-12-11 Hee "일정이 다 지난 내용": 오늘 계산이 이미 끝나 건너뛰는 차례에도 일정(경제 발표·실적 발표일)만은 새로 받는다(1~3분).
+      - name: refresh schedules only (gridlab/publish/events.py)
+        if: steps.d.outputs.skip == 'true'
+        timeout-minutes: 10
+        continue-on-error: true
+        run: |
+          python -m gridlab.publish.events --fetch data_raw site/data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add site/data/events.json
+          git commit -m "data: schedules $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]" || exit 0
+          git pull --rebase -q -X ours && git push
       - name: restore this week's backtest
         id: bt
         if: steps.d.outputs.skip != 'true'
@@ -94,6 +105,10 @@ jobs:
       - name: checks before publishing
         if: steps.d.outputs.skip != 'true' && steps.run.outcome == 'success'
         run: python -m gridlab.publish.checks work/site_new site/data
+      - name: schedules (also when checks keep the previous results)
+        if: steps.d.outputs.skip != 'true'
+        continue-on-error: true
+        run: python -m gridlab.publish.events data_raw site/data
       - name: forward record (실전 기록장, gridlab/publish/track.py)
         if: steps.d.outputs.skip != 'true' && steps.run.outcome == 'success'
         continue-on-error: true
@@ -122,6 +137,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add run_log
+          git add site/data/events.json 2>/dev/null || true
           [ "${{ steps.run.outcome }}" = "success" ] && git add site/data && git add track data_hist/cboe_equity_pc_daily.csv 2>/dev/null || true
           git commit -m "data: update $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]" || exit 0
           git pull --rebase -q -X ours && git push
