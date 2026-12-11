@@ -1,157 +1,157 @@
 {
  "yahoo:SOXL": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:21+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:USD": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:21+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:SOXX": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:21+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:QQQM": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:QLD": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:21+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:TQQQ": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:21+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:SPY": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:SCHD": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:GDE": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:^SOX": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:^NDX": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:^GSPC": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:QQQ": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:GLD": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:GC=F": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:^IRX": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:VYM": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:DVY": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:^VIX": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:^VIX3M": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:^W5000": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
+  "last_success": "2026-12-11T23:22+00:00",
   "last_obs": "2026-12-10"
  },
  "yahoo:^TNX": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:^VXN": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:TLT": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:RSP": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "nasdaq:SOXL": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
+  "last_success": "2026-12-11T23:23+00:00",
   "last_obs": "2026-12-10"
  },
  "nasdaq:USD": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
+  "last_success": "2026-12-11T23:23+00:00",
   "last_obs": "2026-12-10"
  },
  "nasdaq:SOXX": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
+  "last_success": "2026-12-11T23:23+00:00",
   "last_obs": "2026-12-10"
  },
  "nasdaq:QQQM": {
   "ok": true,
-  "last_success": "2026-12-11T07:33+00:00",
+  "last_success": "2026-12-11T23:23+00:00",
   "last_obs": "2026-12-10"
  },
  "nasdaq:QLD": {
   "ok": true,
-  "last_success": "2026-12-11T07:33+00:00",
+  "last_success": "2026-12-11T23:23+00:00",
   "last_obs": "2026-12-10"
  },
  "nasdaq:TQQQ": {
   "ok": true,
-  "last_success": "2026-12-11T07:33+00:00",
+  "last_success": "2026-12-11T23:23+00:00",
   "last_obs": "2026-12-10"
  },
  "nasdaq:SPY": {
@@ -161,362 +161,362 @@
  },
  "nasdaq:SCHD": {
   "ok": true,
-  "last_success": "2026-12-11T07:33+00:00",
+  "last_success": "2026-12-11T23:23+00:00",
   "last_obs": "2026-12-10"
  },
  "nasdaq:GDE": {
   "ok": true,
-  "last_success": "2026-12-11T07:34+00:00",
+  "last_success": "2026-12-11T23:24+00:00",
   "last_obs": "2026-12-10"
  },
  "fred:GDP": {
   "ok": true,
-  "last_success": "2026-12-11T07:34+00:00",
+  "last_success": "2026-12-11T23:24+00:00",
   "last_obs": "2026-07-01"
  },
  "fred:NCBEILQ027S": {
   "ok": true,
-  "last_success": "2026-12-11T07:34+00:00",
+  "last_success": "2026-12-11T23:24+00:00",
   "last_obs": "2026-07-01"
  },
  "fred:BAMLH0A0HYM2": {
   "ok": true,
-  "last_success": "2026-12-11T07:34+00:00",
-  "last_obs": "2026-12-09"
+  "last_success": "2026-12-11T23:25+00:00",
+  "last_obs": "2026-12-10"
  },
  "fred:BAA10Y": {
   "ok": true,
-  "last_success": "2026-12-11T07:34+00:00",
-  "last_obs": "2026-12-09"
+  "last_success": "2026-12-11T23:25+00:00",
+  "last_obs": "2026-12-10"
  },
  "fred:DGS10": {
   "ok": true,
-  "last_success": "2026-12-11T07:34+00:00",
-  "last_obs": "2026-12-09"
+  "last_success": "2026-12-11T23:25+00:00",
+  "last_obs": "2026-12-10"
  },
  "fred:T10Y2Y": {
   "ok": true,
-  "last_success": "2026-12-11T07:35+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:25+00:00",
+  "last_obs": "2026-12-11"
  },
  "fred:T10Y3M": {
   "ok": true,
-  "last_success": "2026-12-11T07:35+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:25+00:00",
+  "last_obs": "2026-12-11"
  },
  "fred:DGS2": {
   "ok": true,
-  "last_success": "2026-12-11T07:35+00:00",
-  "last_obs": "2026-12-09"
+  "last_success": "2026-12-11T23:25+00:00",
+  "last_obs": "2026-12-10"
  },
  "fred:DFII10": {
   "ok": true,
-  "last_success": "2026-12-11T07:35+00:00",
-  "last_obs": "2026-12-09"
+  "last_success": "2026-12-11T23:26+00:00",
+  "last_obs": "2026-12-10"
  },
  "fred:DFEDTARU": {
   "ok": true,
-  "last_success": "2026-12-11T07:35+00:00",
-  "last_obs": "2026-12-09"
+  "last_success": "2026-12-11T23:26+00:00",
+  "last_obs": "2026-12-11"
  },
  "fred:MORTGAGE30US": {
   "ok": true,
-  "last_success": "2026-12-11T07:36+00:00",
+  "last_success": "2026-12-11T23:26+00:00",
   "last_obs": "2026-12-10"
  },
  "fred:USREC": {
   "ok": true,
-  "last_success": "2026-12-11T07:36+00:00",
+  "last_success": "2026-12-11T23:26+00:00",
   "last_obs": "2026-11-01"
  },
  "fred:UNRATE": {
   "ok": true,
-  "last_success": "2026-12-11T07:36+00:00",
+  "last_success": "2026-12-11T23:26+00:00",
   "last_obs": "2026-11-01"
  },
  "fred:NFCI": {
   "ok": true,
-  "last_success": "2026-12-11T07:36+00:00",
+  "last_success": "2026-12-11T23:26+00:00",
   "last_obs": "2026-12-04"
  },
  "fred:A191RL1Q225SBEA": {
   "ok": true,
-  "last_success": "2026-12-11T07:36+00:00",
+  "last_success": "2026-12-11T23:27+00:00",
   "last_obs": "2026-07-01"
  },
  "fred:GDPNOW": {
   "ok": true,
-  "last_success": "2026-12-11T07:36+00:00",
+  "last_success": "2026-12-11T23:27+00:00",
   "last_obs": "2026-10-01"
  },
  "fred:INDPRO": {
   "ok": true,
-  "last_success": "2026-12-11T07:36+00:00",
+  "last_success": "2026-12-11T23:27+00:00",
   "last_obs": "2026-10-01"
  },
  "fred:RSAFS": {
   "ok": true,
-  "last_success": "2026-12-11T07:37+00:00",
+  "last_success": "2026-12-11T23:27+00:00",
   "last_obs": "2026-10-01"
  },
  "fred:CFNAI": {
   "ok": true,
-  "last_success": "2026-12-11T07:37+00:00",
+  "last_success": "2026-12-11T23:27+00:00",
   "last_obs": "2026-10-01"
  },
  "fred:UMCSENT": {
   "ok": true,
-  "last_success": "2026-12-11T07:37+00:00",
+  "last_success": "2026-12-11T23:27+00:00",
   "last_obs": "2026-10-01"
  },
  "fred:CPIAUCSL": {
   "ok": true,
-  "last_success": "2026-12-11T07:37+00:00",
+  "last_success": "2026-12-11T23:28+00:00",
   "last_obs": "2026-11-01"
  },
  "fred:CPILFESL": {
   "ok": true,
-  "last_success": "2026-12-11T07:37+00:00",
+  "last_success": "2026-12-11T23:28+00:00",
   "last_obs": "2026-11-01"
  },
  "fred:PCEPI": {
   "ok": true,
-  "last_success": "2026-12-11T07:37+00:00",
+  "last_success": "2026-12-11T23:28+00:00",
   "last_obs": "2026-10-01"
  },
  "fred:PCEPILFE": {
   "ok": true,
-  "last_success": "2026-12-11T07:38+00:00",
+  "last_success": "2026-12-11T23:28+00:00",
   "last_obs": "2026-10-01"
  },
  "fred:T10YIE": {
   "ok": true,
-  "last_success": "2026-12-11T07:38+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:28+00:00",
+  "last_obs": "2026-12-11"
  },
  "fred:DCOILWTICO": {
   "ok": true,
-  "last_success": "2026-12-11T07:38+00:00",
+  "last_success": "2026-12-11T23:28+00:00",
   "last_obs": "2026-12-08"
  },
  "fred:PAYEMS": {
   "ok": true,
-  "last_success": "2026-12-11T07:38+00:00",
+  "last_success": "2026-12-11T23:29+00:00",
   "last_obs": "2026-11-01"
  },
  "fred:ICSA": {
   "ok": true,
-  "last_success": "2026-12-11T07:38+00:00",
+  "last_success": "2026-12-11T23:29+00:00",
   "last_obs": "2026-12-05"
  },
  "fred:JTSJOL": {
   "ok": true,
-  "last_success": "2026-12-11T07:38+00:00",
+  "last_success": "2026-12-11T23:29+00:00",
   "last_obs": "2026-10-01"
  },
  "fred:SAHMREALTIME": {
   "ok": true,
-  "last_success": "2026-12-11T07:39+00:00",
+  "last_success": "2026-12-11T23:29+00:00",
   "last_obs": "2026-11-01"
  },
  "fred:M2SL": {
   "ok": true,
-  "last_success": "2026-12-11T07:39+00:00",
+  "last_success": "2026-12-11T23:29+00:00",
   "last_obs": "2026-10-01"
  },
  "fred:WM2NS": {
   "ok": true,
-  "last_success": "2026-12-11T07:39+00:00",
+  "last_success": "2026-12-11T23:29+00:00",
   "last_obs": "2026-11-02"
  },
  "fred:WALCL": {
   "ok": true,
-  "last_success": "2026-12-11T07:39+00:00",
+  "last_success": "2026-12-11T23:30+00:00",
   "last_obs": "2026-12-09"
  },
  "fred:WRESBAL": {
   "ok": true,
-  "last_success": "2026-12-11T07:39+00:00",
+  "last_success": "2026-12-11T23:30+00:00",
   "last_obs": "2026-12-09"
  },
  "fred:RRPONTSYD": {
   "ok": true,
-  "last_success": "2026-12-11T07:39+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:30+00:00",
+  "last_obs": "2026-12-11"
  },
  "fred:WTREGEN": {
   "ok": true,
-  "last_success": "2026-12-11T07:39+00:00",
+  "last_success": "2026-12-11T23:30+00:00",
   "last_obs": "2026-12-09"
  },
  "fred:STLFSI4": {
   "ok": true,
-  "last_success": "2026-12-11T07:40+00:00",
+  "last_success": "2026-12-11T23:30+00:00",
   "last_obs": "2026-12-04"
  },
  "fred:DRTSCILM": {
   "ok": true,
-  "last_success": "2026-12-11T07:40+00:00",
+  "last_success": "2026-12-11T23:30+00:00",
   "last_obs": "2026-10-01"
  },
  "fred:DTWEXBGS": {
   "ok": true,
-  "last_success": "2026-12-11T07:40+00:00",
+  "last_success": "2026-12-11T23:30+00:00",
   "last_obs": "2026-12-04"
  },
  "fred:DEXUSEU": {
   "ok": true,
-  "last_success": "2026-12-11T07:40+00:00",
+  "last_success": "2026-12-11T23:31+00:00",
   "last_obs": "2026-12-04"
  },
  "fred:DEXJPUS": {
   "ok": true,
-  "last_success": "2026-12-11T07:41+00:00",
+  "last_success": "2026-12-11T23:31+00:00",
   "last_obs": "2026-12-04"
  },
  "fred:DEXCHUS": {
   "ok": true,
-  "last_success": "2026-12-11T07:41+00:00",
+  "last_success": "2026-12-11T23:31+00:00",
   "last_obs": "2026-12-04"
  },
  "fred:DEXKOUS": {
   "ok": true,
-  "last_success": "2026-12-11T07:41+00:00",
+  "last_success": "2026-12-11T23:31+00:00",
   "last_obs": "2026-12-04"
  },
  "fred:DEXUSUK": {
   "ok": true,
-  "last_success": "2026-12-11T07:41+00:00",
+  "last_success": "2026-12-11T23:32+00:00",
   "last_obs": "2026-12-04"
  },
  "fred:DTB3": {
   "ok": true,
-  "last_success": "2026-12-11T07:41+00:00",
-  "last_obs": "2026-12-09"
+  "last_success": "2026-12-11T23:32+00:00",
+  "last_obs": "2026-12-10"
  },
  "oecd_money:USA": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:34+00:00",
   "last_obs": "2026-10"
  },
  "oecd_money:EA20": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:34+00:00",
   "last_obs": "2026-10"
  },
  "oecd_money:JPN": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:34+00:00",
   "last_obs": "2026-10"
  },
  "oecd_money:CHN": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:34+00:00",
   "last_obs": "2026-10"
  },
  "oecd_money:KOR": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:34+00:00",
   "last_obs": "2026-09"
  },
  "oecd_money:GBR": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:34+00:00",
   "last_obs": "2026-10"
  },
  "oecd_cpi:USA": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
-  "last_obs": "2026-11"
+  "last_success": "2026-12-11T23:34+00:00",
+  "last_obs": "2026-09"
  },
  "oecd_cpi:EA20": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:35+00:00",
   "last_obs": "2025-12"
  },
  "oecd_cpi:JPN": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:35+00:00",
   "last_obs": "2021-06"
  },
  "oecd_cpi:CHN": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:35+00:00",
   "last_obs": "2026-11"
  },
  "oecd_cpi:KOR": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:35+00:00",
   "last_obs": "2026-11"
  },
  "oecd_cpi:GBR": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:35+00:00",
   "last_obs": "2026-10"
  },
  "ecb:M3": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:35+00:00",
   "last_obs": "2026-10"
  },
  "ecb:M2": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:35+00:00",
   "last_obs": "2026-10"
  },
  "ecb:HICP": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:35+00:00",
   "last_obs": "2026-10"
  },
  "bis:US": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:35+00:00",
   "last_obs": "2026-11"
  },
  "bis:XM": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:35+00:00",
   "last_obs": "2026-11"
  },
  "bis:JP": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:35+00:00",
   "last_obs": "2026-11"
  },
  "bis:CN": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:35+00:00",
   "last_obs": "2026-11"
  },
  "bis:KR": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:35+00:00",
   "last_obs": "2026-10"
  },
  "bis:GB": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:35+00:00",
   "last_obs": "2026-11"
  },
  "cnn_fg": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:35+00:00",
   "last_obs": "2026-12-11"
  },
  "wsts": {
   "ok": true,
-  "last_success": "2026-12-11T07:45+00:00",
+  "last_success": "2026-12-11T23:35+00:00",
   "last_obs": "Oct 2026"
  },
  "cal:fomc": {
   "ok": true,
-  "last_success": "2026-12-11T07:45+00:00",
+  "last_success": "2026-12-11T23:35+00:00",
   "last_obs": null
  },
  "cal:bea": {
   "ok": true,
-  "last_success": "2026-12-11T07:45+00:00",
+  "last_success": "2026-12-11T23:35+00:00",
   "last_obs": null
  },
  "yahoo:DIA": {
@@ -526,38 +526,38 @@
  },
  "yahoo:XLE": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:XLV": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:^RUT": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:IWM": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:HG=F": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:CL=F": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:BTC-USD": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "nasdaq:DIA": {
   "ok": true,
@@ -566,7 +566,7 @@
  },
  "nasdaq:TLT": {
   "ok": true,
-  "last_success": "2026-12-11T07:33+00:00",
+  "last_success": "2026-12-11T23:24+00:00",
   "last_obs": "2026-12-10"
  },
  "nasdaq:GLD": {
@@ -576,32 +576,32 @@
  },
  "nasdaq:XLE": {
   "ok": true,
-  "last_success": "2026-12-11T07:33+00:00",
+  "last_success": "2026-12-11T23:24+00:00",
   "last_obs": "2026-12-10"
  },
  "nasdaq:XLV": {
   "ok": true,
-  "last_success": "2026-12-11T07:33+00:00",
+  "last_success": "2026-12-11T23:24+00:00",
   "last_obs": "2026-12-10"
  },
  "yahoo:EFA": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:DBMF": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:DX-Y.NYB": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "nasdaq:IWM": {
   "ok": true,
-  "last_success": "2026-12-11T07:33+00:00",
+  "last_success": "2026-12-11T23:23+00:00",
   "last_obs": "2026-12-10"
  },
  "nasdaq:EFA": {
@@ -611,697 +611,697 @@
  },
  "nasdaq:DBMF": {
   "ok": true,
-  "last_success": "2026-12-11T07:34+00:00",
+  "last_success": "2026-12-11T23:24+00:00",
   "last_obs": "2026-12-10"
  },
  "fred:BAA": {
   "ok": true,
-  "last_success": "2026-12-11T07:40+00:00",
+  "last_success": "2026-12-11T23:31+00:00",
   "last_obs": "2026-11-01"
  },
  "fred:GS10": {
   "ok": true,
-  "last_success": "2026-12-11T07:40+00:00",
+  "last_success": "2026-12-11T23:31+00:00",
   "last_obs": "2026-11-01"
  },
  "yahoo:XLF": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:SHLD": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:RSST": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:AQMIX": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
+  "last_success": "2026-12-11T23:22+00:00",
   "last_obs": "2026-12-10"
  },
  "yahoo:ASFYX": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
+  "last_success": "2026-12-11T23:22+00:00",
   "last_obs": "2026-12-10"
  },
  "yahoo:ITA": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:NVDA": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:MSFT": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:AAPL": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:AMZN": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:GOOGL": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:META": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:AVGO": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:TSLA": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:AMD": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:MU": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "nasdaq:XLF": {
   "ok": true,
-  "last_success": "2026-12-11T07:33+00:00",
+  "last_success": "2026-12-11T23:24+00:00",
   "last_obs": "2026-12-10"
  },
  "nasdaq:SHLD": {
   "ok": true,
-  "last_success": "2026-12-11T07:33+00:00",
+  "last_success": "2026-12-11T23:24+00:00",
   "last_obs": "2026-12-10"
  },
  "nasdaq:RSST": {
   "ok": true,
-  "last_success": "2026-12-11T07:34+00:00",
+  "last_success": "2026-12-11T23:24+00:00",
   "last_obs": "2026-12-10"
  },
  "news:fed": {
   "ok": true,
-  "last_success": "2026-12-11T07:47+00:00",
-  "last_obs": "2026-12-10T16:45:00Z"
+  "last_success": "2026-12-11T23:45+00:00",
+  "last_obs": "2026-12-11T16:00:00Z"
  },
  "news:g_market": {
   "ok": true,
-  "last_success": "2026-12-11T07:47+00:00",
-  "last_obs": "2026-12-11T04:15:23Z"
+  "last_success": "2026-12-11T23:45+00:00",
+  "last_obs": "2026-12-11T23:28:00Z"
  },
  "news:g_fed": {
   "ok": true,
-  "last_success": "2026-12-11T07:47+00:00",
-  "last_obs": "2026-12-11T07:31:45Z"
+  "last_success": "2026-12-11T23:45+00:00",
+  "last_obs": "2026-12-11T23:38:02Z"
  },
  "news:g_semi": {
   "ok": true,
-  "last_success": "2026-12-11T07:47+00:00",
-  "last_obs": "2026-12-11T07:29:40Z"
+  "last_success": "2026-12-11T23:45+00:00",
+  "last_obs": "2026-12-11T23:22:09Z"
  },
  "news:mw": {
   "ok": true,
-  "last_success": "2026-12-11T07:47+00:00",
-  "last_obs": "2026-12-11T00:16:00Z"
+  "last_success": "2026-12-11T23:45+00:00",
+  "last_obs": "2026-12-11T23:20:00Z"
  },
  "edgar:NVDA": {
   "ok": true,
-  "last_success": "2026-12-11T07:47+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-10-25"
  },
  "edgar:MSFT": {
   "ok": true,
-  "last_success": "2026-12-11T07:47+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:AAPL": {
   "ok": true,
-  "last_success": "2026-12-11T07:47+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-09-26"
  },
  "edgar:AMZN": {
   "ok": true,
-  "last_success": "2026-12-11T07:47+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:GOOGL": {
   "ok": true,
-  "last_success": "2026-12-11T07:47+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:META": {
   "ok": true,
-  "last_success": "2026-12-11T07:47+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:AVGO": {
   "ok": true,
-  "last_success": "2026-12-11T07:47+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-08-02"
  },
  "edgar:TSLA": {
   "ok": true,
-  "last_success": "2026-12-11T07:47+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:AMD": {
   "ok": true,
-  "last_success": "2026-12-11T07:47+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-09-26"
  },
  "edgar:MU": {
   "ok": true,
-  "last_success": "2026-12-11T07:47+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-09-03"
  },
  "yahoo:VOO": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:VEA": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:GLDM": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:LLY": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:WMT": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:JPM": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:V": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:ORCL": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:MA": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:XOM": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:NFLX": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:COST": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:JNJ": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:PLTR": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:HD": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:PG": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:23+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:ABBV": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:23+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:CSCO": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:23+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:IBM": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:23+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:INTC": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:23+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:QCOM": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:23+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:UNH": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:23+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:CVX": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:23+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:AMAT": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:23+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:LRCX": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:23+00:00",
+  "last_obs": "2026-12-11"
  },
  "nasdaq:VOO": {
   "ok": true,
-  "last_success": "2026-12-11T07:33+00:00",
+  "last_success": "2026-12-11T23:23+00:00",
   "last_obs": "2026-12-10"
  },
  "nasdaq:VEA": {
   "ok": true,
-  "last_success": "2026-12-11T07:33+00:00",
+  "last_success": "2026-12-11T23:23+00:00",
   "last_obs": "2026-12-10"
  },
  "nasdaq:GLDM": {
   "ok": true,
-  "last_success": "2026-12-11T07:33+00:00",
+  "last_success": "2026-12-11T23:24+00:00",
   "last_obs": "2026-12-10"
  },
  "edgar:LLY": {
   "ok": true,
-  "last_success": "2026-12-11T07:47+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:WMT": {
   "ok": true,
-  "last_success": "2026-12-11T07:47+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-10-31"
  },
  "edgar:JPM": {
   "ok": true,
-  "last_success": "2026-12-11T07:47+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:V": {
   "ok": true,
-  "last_success": "2026-12-11T07:47+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:ORCL": {
   "ok": true,
-  "last_success": "2026-12-11T07:47+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-08-31"
  },
  "edgar:MA": {
   "ok": true,
-  "last_success": "2026-12-11T07:47+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:XOM": {
   "ok": true,
-  "last_success": "2026-12-11T07:48+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-03-31"
  },
  "edgar:NFLX": {
   "ok": true,
-  "last_success": "2026-12-11T07:48+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:COST": {
   "ok": true,
-  "last_success": "2026-12-11T07:48+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-08-30"
  },
  "edgar:JNJ": {
   "ok": true,
-  "last_success": "2026-12-11T07:48+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-09-27"
  },
  "edgar:PLTR": {
   "ok": true,
-  "last_success": "2026-12-11T07:48+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:HD": {
   "ok": true,
-  "last_success": "2026-12-11T07:48+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-11-01"
  },
  "edgar:PG": {
   "ok": true,
-  "last_success": "2026-12-11T07:48+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:ABBV": {
   "ok": true,
-  "last_success": "2026-12-11T07:48+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:CSCO": {
   "ok": true,
-  "last_success": "2026-12-11T07:48+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-10-24"
  },
  "edgar:IBM": {
   "ok": true,
-  "last_success": "2026-12-11T07:48+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:INTC": {
   "ok": true,
-  "last_success": "2026-12-11T07:48+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-09-26"
  },
  "edgar:QCOM": {
   "ok": true,
-  "last_success": "2026-12-11T07:48+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-09-27"
  },
  "edgar:UNH": {
   "ok": true,
-  "last_success": "2026-12-11T07:48+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:CVX": {
   "ok": true,
-  "last_success": "2026-12-11T07:48+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-09-30"
  },
  "edgar:AMAT": {
   "ok": true,
-  "last_success": "2026-12-11T07:48+00:00",
-  "last_obs": "2026-07-26"
+  "last_success": "2026-12-11T23:45+00:00",
+  "last_obs": "2026-10-25"
  },
  "edgar:LRCX": {
   "ok": true,
-  "last_success": "2026-12-11T07:48+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-09-27"
  },
  "reer:US": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:35+00:00",
   "last_obs": "2026-10"
  },
  "reer:XM": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:35+00:00",
   "last_obs": "2026-10"
  },
  "reer:JP": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:35+00:00",
   "last_obs": "2026-10"
  },
  "reer:CN": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:35+00:00",
   "last_obs": "2026-10"
  },
  "reer:KR": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:35+00:00",
   "last_obs": "2026-10"
  },
  "reer:GB": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:35+00:00",
   "last_obs": "2026-10"
  },
  "fred:HOUST": {
   "ok": true,
-  "last_success": "2026-12-11T07:41+00:00",
+  "last_success": "2026-12-11T23:32+00:00",
   "last_obs": "2026-10-01"
  },
  "fred:PERMIT": {
   "ok": true,
-  "last_success": "2026-12-11T07:41+00:00",
+  "last_success": "2026-12-11T23:32+00:00",
   "last_obs": "2026-10-01"
  },
  "fred:GACDFSA066MSFRBPHI": {
   "ok": true,
-  "last_success": "2026-12-11T07:42+00:00",
+  "last_success": "2026-12-11T23:32+00:00",
   "last_obs": "2026-11-01"
  },
  "fred:WTISPLC": {
   "ok": true,
-  "last_success": "2026-12-11T07:42+00:00",
+  "last_success": "2026-12-11T23:32+00:00",
   "last_obs": "2026-11-01"
  },
  "fred:DFEDTAR": {
   "ok": true,
-  "last_success": "2026-12-11T07:42+00:00",
+  "last_success": "2026-12-11T23:32+00:00",
   "last_obs": "2008-12-15"
  },
  "fred:RETAIL": {
   "ok": true,
-  "last_success": "2026-12-11T07:42+00:00",
+  "last_success": "2026-12-11T23:33+00:00",
   "last_obs": "2001-04-01"
  },
  "yahoo:EWJ": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:MCHI": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:INDA": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:VGK": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:EWY": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:EWT": {
   "ok": true,
-  "last_success": "2026-12-11T07:31+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "nasdaq:EWJ": {
   "ok": true,
-  "last_success": "2026-12-11T07:33+00:00",
+  "last_success": "2026-12-11T23:23+00:00",
   "last_obs": "2026-12-10"
  },
  "nasdaq:MCHI": {
   "ok": true,
-  "last_success": "2026-12-11T07:33+00:00",
+  "last_success": "2026-12-11T23:23+00:00",
   "last_obs": "2026-12-10"
  },
  "nasdaq:INDA": {
   "ok": true,
-  "last_success": "2026-12-11T07:33+00:00",
+  "last_success": "2026-12-11T23:23+00:00",
   "last_obs": "2026-12-10"
  },
  "nasdaq:VGK": {
   "ok": true,
-  "last_success": "2026-12-11T07:33+00:00",
+  "last_success": "2026-12-11T23:23+00:00",
   "last_obs": "2026-12-10"
  },
  "nasdaq:EWY": {
   "ok": true,
-  "last_success": "2026-12-11T07:33+00:00",
+  "last_success": "2026-12-11T23:23+00:00",
   "last_obs": "2026-12-10"
  },
  "nasdaq:EWT": {
   "ok": true,
-  "last_success": "2026-12-11T07:33+00:00",
+  "last_success": "2026-12-11T23:24+00:00",
   "last_obs": "2026-12-10"
  },
  "fred:DFEDTARL": {
   "ok": true,
-  "last_success": "2026-12-11T07:35+00:00",
-  "last_obs": "2026-12-09"
+  "last_success": "2026-12-11T23:26+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:^N225": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
+  "last_success": "2026-12-11T23:22+00:00",
   "last_obs": "2026-12-10"
  },
  "yahoo:FXI": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:^HSCE": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
+  "last_success": "2026-12-11T23:22+00:00",
   "last_obs": "2026-12-10"
  },
  "yahoo:EPI": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
-  "last_obs": "2026-12-10"
+  "last_success": "2026-12-11T23:22+00:00",
+  "last_obs": "2026-12-11"
  },
  "yahoo:^BSESN": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
+  "last_success": "2026-12-11T23:22+00:00",
   "last_obs": "2026-12-10"
  },
  "yahoo:VEURX": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
+  "last_success": "2026-12-11T23:22+00:00",
   "last_obs": "2026-12-10"
  },
  "yahoo:^KS11": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
+  "last_success": "2026-12-11T23:22+00:00",
   "last_obs": "2026-12-10"
  },
  "yahoo:^TWII": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
+  "last_success": "2026-12-11T23:22+00:00",
   "last_obs": "2026-12-10"
  },
  "fred:DEXHKUS": {
   "ok": true,
-  "last_success": "2026-12-11T07:43+00:00",
+  "last_success": "2026-12-11T23:34+00:00",
   "last_obs": "2026-12-04"
  },
  "fred:DEXINUS": {
   "ok": true,
-  "last_success": "2026-12-11T07:43+00:00",
+  "last_success": "2026-12-11T23:34+00:00",
   "last_obs": "2026-12-04"
  },
  "fred:DEXTAUS": {
   "ok": true,
-  "last_success": "2026-12-11T07:44+00:00",
+  "last_success": "2026-12-11T23:34+00:00",
   "last_obs": "2026-12-04"
  },
  "fred:TB3MS": {
   "ok": true,
-  "last_success": "2026-12-11T07:42+00:00",
+  "last_success": "2026-12-11T23:33+00:00",
   "last_obs": "2026-11-01"
  },
  "fred:GS2": {
   "ok": true,
-  "last_success": "2026-12-11T07:42+00:00",
+  "last_success": "2026-12-11T23:33+00:00",
   "last_obs": "2026-11-01"
  },
  "fred:WPU012": {
   "ok": true,
-  "last_success": "2026-12-11T07:43+00:00",
+  "last_success": "2026-12-11T23:33+00:00",
   "last_obs": "2026-10-01"
  },
  "fred:WPU0652": {
   "ok": true,
-  "last_success": "2026-12-11T07:43+00:00",
+  "last_success": "2026-12-11T23:33+00:00",
   "last_obs": "2026-10-01"
  },
  "gpr": {
   "ok": true,
-  "last_success": "2026-12-11T07:45+00:00",
+  "last_success": "2026-12-11T23:35+00:00",
   "last_obs": "2026-11-01"
  },
  "yahoo:VUSTX": {
   "ok": true,
-  "last_success": "2026-12-11T07:32+00:00",
+  "last_success": "2026-12-11T23:22+00:00",
   "last_obs": "2026-12-10"
  },
  "fred:PCU334413334413": {
   "ok": true,
-  "last_success": "2026-12-11T07:43+00:00",
+  "last_success": "2026-12-11T23:33+00:00",
   "last_obs": "2026-10-01"
  },
  "fred:IPG3344S": {
   "ok": true,
-  "last_success": "2026-12-11T07:43+00:00",
+  "last_success": "2026-12-11T23:34+00:00",
   "last_obs": "2026-10-01"
  },
  "fred:CAPUTLG3344S": {
   "ok": true,
-  "last_success": "2026-12-11T07:43+00:00",
+  "last_success": "2026-12-11T23:34+00:00",
   "last_obs": "2026-10-01"
  },
  "aaii": {
   "ok": true,
-  "last_success": "2026-12-11T07:48+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": null
  },
  "naaim": {
   "ok": true,
-  "last_success": "2026-12-11T07:48+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-08-19"
  },
  "cboe_pc": {
   "ok": true,
-  "last_success": "2026-12-11T07:48+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-12-10"
  },
  "finra": {
   "ok": true,
-  "last_success": "2026-12-11T07:48+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": null
  },
  "ff49": {
   "ok": true,
-  "last_success": "2026-12-11T07:48+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": null
  },
  "earn:yahoo": {
   "ok": true,
-  "last_success": "2026-12-11T07:45+00:00",
+  "last_success": "2026-12-11T23:35+00:00",
   "last_obs": "2026-12-11"
  },
  "earn:nasdaq": {
   "ok": true,
-  "last_success": "2026-12-11T07:47+00:00",
+  "last_success": "2026-12-11T23:45+00:00",
   "last_obs": "2026-12-11"
  }
 }
