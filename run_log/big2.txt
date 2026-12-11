@@ -7,9 +7,9 @@
   2026-06-22 top         302.000  SOXX-eq 218.2 | x41.8 in 302 trading days (14.4 mo) ; SOXX ratio 4.09 ; SOXX top vs prior SOXX top: 
   2026-11-25 bottom?      24.610  SOXX-eq 128.0 | -91.9% in 110 trading days (5.2 mo)
 bottom_date  bottom   top_date      top   mult  days  soxx_ratio  confirmed
- 1994-05-17  302.96 1995-08-17  4322.29  14.27   317        2.68       True
- 1996-07-16  228.12 1997-08-21  3455.19  15.15   279        2.64       True
- 1998-10-08  137.34 2000-03-14 19762.43 143.89   360        6.48       True
+ 1994-05-17  302.96 1995-08-17  4322.30  14.27   317        2.68       True
+ 1996-07-16  228.12 1997-08-21  3455.20  15.15   279        2.64       True
+ 1998-10-08  137.34 2000-03-14 19762.48 143.89   360        6.48       True
  2002-10-08    1.98 2004-01-20    17.38   8.76   322        2.64       True
  2008-11-21    0.12 2020-01-24    22.07 176.93  2810       12.19       True
  2020-03-18    3.57 2022-01-04    74.21  20.81   454        3.17       True
@@ -17,14 +17,14 @@ bottom_date  bottom   top_date      top   mult  days  soxx_ratio  confirmed
  2025-04-07    7.23 2026-06-22   302.00  41.77   302        4.09       True
 
 Big-frame zigzag x4.0 / -75% on SOXL (synthetic before 2010-03):
-  1994-05-17 bottom      302.964  SOXX-eq 1.2
-  1995-08-17 top        4322.292  SOXX-eq 3.3 | x14.3 in 317 trading days (15.1 mo) ; SOXX ratio 2.68 ; SOXX top vs prior SOXX top: 
-  1996-07-16 bottom      228.117  SOXX-eq 1.7 | -94.7% in 230 trading days (11.0 mo)
-  1997-08-21 top        3455.187  SOXX-eq 4.4 | x15.1 in 279 trading days (13.3 mo) ; SOXX ratio 2.64 ; SOXX top vs prior SOXX top: 
+  1994-05-17 bottom      302.965  SOXX-eq 1.2
+  1995-08-17 top        4322.304  SOXX-eq 3.3 | x14.3 in 317 trading days (15.1 mo) ; SOXX ratio 2.68 ; SOXX top vs prior SOXX top: 
+  1996-07-16 bottom      228.118  SOXX-eq 1.7 | -94.7% in 230 trading days (11.0 mo)
+  1997-08-21 top        3455.197  SOXX-eq 4.4 | x15.1 in 279 trading days (13.3 mo) ; SOXX ratio 2.64 ; SOXX top vs prior SOXX top: 
   1998-10-08 bottom      137.343  SOXX-eq 2.1 | -96.0% in 285 trading days (13.6 mo)
-  2000-03-14 top       19762.427  SOXX-eq 13.7 | x143.9 in 360 trading days (17.1 mo) ; SOXX ratio 6.48 ; SOXX top vs prior SOXX top: 
+  2000-03-14 top       19762.483  SOXX-eq 13.7 | x143.9 in 360 trading days (17.1 mo) ; SOXX ratio 6.48 ; SOXX top vs prior SOXX top: 
   2001-09-27 bottom       28.199  SOXX-eq 4.3 | -99.9% in 385 trading days (18.3 mo)
-  2001-12-05 top         112.966  SOXX-eq 6.9 | x4.0 in 48 trading days (2.3 mo) ; SOXX ratio 1.63 ; SOXX top vs prior SOXX top: 
+  2001-12-05 top         112.967  SOXX-eq 6.9 | x4.0 in 48 trading days (2.3 mo) ; SOXX ratio 1.63 ; SOXX top vs prior SOXX top: 
   2002-10-08 bottom        1.983  SOXX-eq 2.4 | -98.2% in 211 trading days (10.0 mo)
   2002-12-02 top           9.243  SOXX-eq 4.2 | x4.7 in 38 trading days (1.8 mo) ; SOXX ratio 1.72 ; SOXX top vs prior SOXX top: 
   2003-02-10 bottom        2.261  SOXX-eq 2.9 | -75.5% in 47 trading days (2.2 mo)
