@@ -1266,7 +1266,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.54';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v54)와 같이 올린다 */
+  var APP_VER = '1.55';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v55)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls, id) {
     if (FOLD_ALL) return details(id || 'i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -2347,7 +2347,8 @@
     var v = isObj(sc.validation) ? sc.validation : null;
     if (v && typeof v.hit === 'number') {
       h += '<p class="phit">과거 적중률 <b>' + fmt(v.hit) + '%</b> <span class="muted small">점수가 낮았던 달이 높았던 달보다 1년 뒤 수익이 좋았던 비율입니다. 50%면 동전 던지기와 같습니다' +
-        (v.hit < 50 ? '. 50%보다 낮으니 과거에는 오히려 반대였습니다.' : '.') + '</span></p>';
+        /* 2026-12-13 점검: 49%처럼 50과 거의 같은 값에 '오히려 반대'라고 적어, 아래 표(낮은 점수 쪽 평균이 더 높음)와 어긋났다 */
+        (v.hit <= 45 ? '. 50%보다 뚜렷이 낮으니 과거에는 오히려 반대였습니다.' : !ok && v.hit < 55 ? '. 이 종목은 50%와 거의 같아 동전 던지기 수준입니다.' : '.') + '</span></p>';
     }
     h += posScale(sc.score);
     if (has(sc.text)) h += '<p class="sctext">' + esc(sc.text) + '</p>';
