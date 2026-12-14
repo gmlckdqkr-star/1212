@@ -22,7 +22,7 @@ OUT = os.path.join(ROOT, "docs", "exp3_results")
 
 def nm(f, L): return f if L == 1 else f"{f}x{L}"
 def fam_theta(): return {c["U"]: c["theta"] for c in cf.CFG.values()}
-def fam_bigd(): return {c["U"]: c["big_d"] for t, c in cf.CFG.items() if cf.LEVN.get(t, 1) == 1}
+def fam_bigd(): return {c["U"]: cf.BIG_D[t] for t, c in cf.CFG.items() if cf.LEVN.get(t, 1) == 1}
 
 
 def build(U, rf, fams, L, theta):
@@ -101,13 +101,13 @@ def ztest(W, on):
                 D_h1=dh(h1), D_h2=dh(~h1), on_resid=float(r[on].mean()), off_resid=float(r[~on].mean()), on_y=float(W["y"].values[on].mean()), off_y=float(W["y"].values[~on].mean()))
 
 
-def z_signals(U, W, theta, bigd, spx_name="SPX"):
+def z_signals(U, W, theta, bigd, spx_name="SPX", spx_theta=None):
     """Z1(대단위급 상승 중), Z2(S&P500 확정 하락 중), Z3(깊은 하락, C 상태만). W: P1 전체 걸어가며 예측 줄."""
     z1 = np.zeros(len(W), bool); ok1 = np.zeros(len(W), bool); z3 = np.zeros(len(W), bool)
     spx_on = None
     if spx_name in U:
         v = U[spx_name]["idx"].values.astype(float); e = ht.etf_frame_1x(U[spx_name])
-        m, forced = ht.track_q(v, e["Low"].values.astype(float), theta[spx_name])[:2]
+        m, forced = ht.track_q(v, e["Low"].values.astype(float), spx_theta or theta[spx_name])[:2]
         spx_on = pd.Series((m == 0) & ~forced, index=U[spx_name].index)
     for f, idx in W.groupby("fam").groups.items():
         e = ht.etf_frame_1x(U[f]); v = U[f]["idx"].values.astype(float); i = W.loc[idx, "i"].values
@@ -169,7 +169,7 @@ def main():
     res["tables"]["T8"] = evaluate(ht.walk(T1))
     tick = [t for t in cf.CFG if os.path.exists(os.path.join(S.DATA, f"yf_{t}.csv"))]
     frames = {t: cyc.extended_etf(t, cf.CFG[t]["U"], cf.LEVN.get(t, 1), tr_basis=cf.CFG[t].get("tr_basis", False)) for t in tick}
-    BB, BT = big_days(tick, frames, {t: cf.CFG[t]["big_d"] for t in tick})
+    BB, BT = big_days(tick, frames, {t: cf.BIG_D[t] for t in tick})
     res["tables"]["T9"] = evaluate(ht.walk(BB)); res["tables"]["T10"] = evaluate(ht.walk(BT))
     res["z"] = z_signals(U, W1, theta, bigd)
     res["all_P1"] = evaluate(W1)
@@ -188,7 +188,7 @@ def main():
     d13 = {f: round(round(1.6 * th13[f] / 0.05) * 0.05, 2) for f in F13}
     RBB, RBT = big_days(F13, {f: ht.etf_frame_1x(U[f]) for f in F13}, d13)
     res["rep"]["RBIGB"] = evaluate(ht.walk(RBB)); res["rep"]["RBIGT"] = evaluate(ht.walk(RBT))
-    res["z_rep"] = z_signals(U, RW1, th13, d13, spx_name="SPX")
+    res["z_rep"] = z_signals(U, RW1, th13, d13, spx_name="SPX", spx_theta=theta["SPX"])
     # ---- 판정
     res["verdict"] = {}
     for g in list(GROUPS) + ["T8", "T9", "T10"]:
