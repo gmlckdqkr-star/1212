@@ -102,7 +102,13 @@ def main():
     if "calib" in steps and os.environ.get("GRIDLAB_CALIB", "1") != "0":
         subprocess.run([sys.executable, "-m", "gridlab.calib.calibrate"], cwd=ROOT, stdout=open(f"{logs}/calib.txt", "w"), stderr=subprocess.STDOUT)
         print("  calib -> done", flush=True)
-    if "finalize" in steps: sh("finalize", *TICKERS, log=f"{logs}/finalize.txt")
+    if "finalize" in steps:
+        try:  # 지금 위치의 과거 비율 표(docs/state_table_plan.md) → work/hold_table.json. 실패하면 표 없이(예전 방식) 계속
+            subprocess.run([sys.executable, "-m", "gridlab.calib.hold_now"], cwd=ROOT, stdout=open(f"{logs}/hold_now.txt", "w"), stderr=subprocess.STDOUT, check=True)
+            print("  hold_now -> done", flush=True)
+        except Exception as e:
+            note(f"  hold table failed, continuing without it: {e}")
+        sh("finalize", *TICKERS, log=f"{logs}/finalize.txt")
     if "touch" in steps: sh("touch_tables", log=f"{logs}/touch.txt")
     if "sensitivity" in steps: sh("sensitivity", log=f"{logs}/sensitivity.txt")
     if "report" in steps: sh("build_report", log=f"{logs}/report.txt")

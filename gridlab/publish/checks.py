@@ -177,6 +177,8 @@ def check_ticker(doc, prev_doc, now):
         pq = prev_doc.get("quarterly") or {}
         pp = (pq.get("p_bottom_in") or pq.get("p_top_in") or {}).get("value")
         if pq.get("phase", "down") != q.get("phase", "down"): pp = None      # 파동 방향이 바뀌면 비교 대상이 아님
+        tb0 = ((pq.get("p_bottom_in") or {}).get("table") or {}).get("used"); tb1 = ((q.get("p_bottom_in") or {}).get("table") or {}).get("used")
+        if bool(tb0) != bool(tb1): pp = None                                  # 계산 방식이 바뀐 날(과거 비율 표 ↔ 예전 방식)은 비교 대상이 아님
         if pp is not None and p is not None and abs(p - pp) > JUMP_PP:
             kind = "bottom" if q.get("p_bottom_in") else "top"
             px0, px1 = prev_doc.get("price"), doc.get("price")

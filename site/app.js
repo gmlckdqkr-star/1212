@@ -128,6 +128,7 @@
      앱에 나오는 말을 처음 보는 사람도 알 수 있게 1~2문장으로. 분류마다 접힌 칸. */
   var GLOSSARY = [
     ['표시 읽는 법', [
+      ['과거 비율', '바닥(또는 고점)이 "이미 생겼을 확률" 옆에 붙는 표시입니다. 과거에 지금과 같은 위치(저점에서 확정선까지 올라온 정도)에 있었던 날들 가운데, 그 저점이 끝내 지켜진 비율을 그대로 센 숫자입니다. 그때그때 알 수 있던 자료만으로 내 본 값이 실제와 맞았는지 검증을 통과했습니다. 얼마나 올라왔는지만 보고 낸 숫자라 바닥을 미리 알려 주지는 않습니다.'],
       ['백분위', '과거 기록 가운데 지금 값보다 낮았던 비율입니다. 90이면 과거의 90%보다 높은, 역사적으로 높은 편이라는 뜻입니다.'],
       ['수준 5칸', '왼쪽부터 극단 낮음(하위 5%)·낮음(5~20%)·보통·높음(80~95%)·극단 높음(상위 5%)이고, 지금 위치 한 칸만 칠합니다. 공포탐욕지수만 CNN 구간(25·45·55·75)을 씁니다.'],
       ['우호 · 중립 · 부담', '그 지표가 지금 주식시장에 좋은 쪽인지 나쁜 쪽인지입니다. 과거에 같은 구간(낮은·가운데·높은 3분의 1)이었을 때 1년 뒤 S&P500(반도체 매출은 반도체지수) 수익률이 근거이고, 과거 기간을 반으로 나눠 봐도 같은 방향일 때만 자료로 정합니다. 막대는 오른쪽일수록 우호적이며, 위의 수준 5칸과는 다른 눈금입니다.'],
@@ -152,7 +153,7 @@
       ['가격 위치 점수(1~10)', '그 종목의 긴 과거 가격과 견줘 1이면 싼 편, 10이면 비싼 편입니다. 기초지수가 자기 추세보다 얼마나 위·아래인지와 3년 고점 대비 하락폭을 섞어 매깁니다. 그래서 \'적정가와 괴리율\' 칸의 숫자와는 다릅니다.'],
       ['80% 구간', '과거 검증에서 실제 값이 약 80% 들어온 범위입니다. 실제 포함 비율이 80%에 가까울수록 잘 맞은 것입니다.'],
       ['50% 구간', '실제 값이 절반쯤 들어오는 범위입니다. 고점은 계산 결과의 가운데 절반(25%~75%)입니다. 바닥은 가운데 절반이 과거 검증에서 실제 바닥을 74~78%나 담을 만큼 넓어서, 더 좁게 잡고도 실제로 절반 넘게(57~63%) 들어온 범위를 씁니다. 옆에 ‘과거 적중’으로 그 비율을 적습니다. 더 넓은 80% 구간은 옆에 작게 적습니다(80% 구간이 50% 구간을 다 담지 못하면 적지 않습니다).'],
-      ['확률 검증 통과·겨우 통과·참고만·미통과', '바닥 확률이 과거 비슷한 하락에서, 늘 과거 평균만 말하는 것보다 더 잘 맞았는지 본 등급입니다(구별력 검증, 기준은 결과를 보기 전에 정함). ‘참고만’은 첫 시험은 넘었지만 여러 번 시험 걸러 내기를 못 넘은 것입니다. 통과하지 못한 종목은 큰 숫자 대신 과거 평균을 보여 주고, 계산값은 후보 표에만 작게 남깁니다.'],
+      ['확률 검증 통과·겨우 통과·참고만·미통과', '바닥 확률이 과거 비슷한 하락에서, 늘 과거 평균만 말하는 것보다 더 잘 맞았는지 본 등급입니다(구별력 검증, 기준은 결과를 보기 전에 정함). ‘참고만’은 첫 시험은 넘었지만 여러 번 시험 걸러 내기를 못 넘은 것입니다. 통과하지 못한 종목은 큰 숫자 대신 과거 평균을 보여 주고, 계산값은 후보 표에만 작게 남깁니다. 2026년 12월부터 큰 숫자는 ‘과거 비율’(지금 위치를 반영해 센 값)이고, 이 값이 검증을 통과한 종목에 ‘통과’가 붙습니다.'],
       ['과거 평균(저점이 지켜진 비율)', '과거 비슷한 하락(저점에서 처음 반등했을 때)에서 그 저점이 끝내 바닥으로 남은 비율입니다. 지금 상황을 따로 따지지 않은 평균이라, 확률 계산이 평균보다 낫지 않은 종목에 대신 보여 줍니다.'],
       ['실전 기록장', '앱이 매일 낸 숫자를 그날그날 기록해 두고, 결과가 나오면 자동으로 채점한 성적입니다. 과거 자료로 다시 계산한 검증과 달리 실제로 낸 숫자만 채점하고, 기록은 나중에 고칠 수 없습니다.'],
       ['빌려 씀', '그 종목의 자료가 짧아, 같은 계열 지수로 한 검증 결과를 대신 쓴다는 표시입니다.'],
@@ -1267,7 +1268,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.57';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v57)와 같이 올린다 */
+  var APP_VER = '1.58';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v58)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls, id) {
     if (FOLD_ALL) return details(id || 'i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -2572,11 +2573,13 @@
   function cellCur(fd, kind, up) {
     var pin = isObj(up ? fd.p_top_in : fd.p_bottom_in) ? (up ? fd.p_top_in : fd.p_bottom_in) : {};
     var p = pin.value, demoted = pin.demoted === true, base = demoted && has(pin.base) ? pin.base : null;
+    var tb = isObj(pin.table) && pin.table.used === true;   /* 신뢰도 높이기 3차: 지금 위치의 과거 비율(검증 통과) */
     var num, lab, bdg = '';
-    if (demoted && base != null) { num = pct(base); lab = '이미 생겼을 확률'; bdg = badge('과거 평균', 'muted'); }
+    if (demoted && base != null) { num = pct(base); lab = '이미 생겼을 확률'; bdg = badge(tb ? '과거 비율' : '과거 평균', tb ? 'good' : 'muted') + (tb && fd.small_sample ? badge('표본 적음', 'warn') : ''); }
     else if (demoted) { num = '–'; lab = '확률 검증 안 됨'; bdg = badge('참고만', 'muted'); }
     else {
       num = has(p) ? pct(p) : '–'; lab = '이미 생겼을 확률';
+      if (kind === 'q' && tb) bdg = badge('과거 비율', 'good');
       if (kind === 'big') bdg = badge('참고만', 'muted');
       if (fd.small_sample) bdg += badge('표본 적음', 'warn');
     }
@@ -2623,6 +2626,8 @@
     var p = up ? get(fd, 'p_top_in.value') : get(fd, 'p_bottom_in.value');
     var pin = isObj(up ? fd.p_top_in : fd.p_bottom_in) ? (up ? fd.p_top_in : fd.p_bottom_in) : {};
     var demoted = pin.demoted === true, base = demoted && has(pin.base) ? pin.base : null;   /* 대단위급(SOXL)도 검증 미통과면 과거 비율(외부 검토 2차 6번) */
+    var ptb = isObj(pin.table) ? pin.table : null, tbUsed = !!(ptb && ptb.used === true);
+    var calcWhy = tbUsed ? '과거와 견줘 검증된 적이 없어 참고만 합니다' : base != null ? '과거에 늘 평균만 말하는 것보다 낫지 않아 크게 보이지 않습니다' : up ? '상승 중 고점 확률은 과거 검증을 거친 적이 없습니다' : '검증할 긴 과거 자료가 없습니다';
     var st = isObj(fd.state) ? fd.state : {};
     var forced = kind === 'q' && st.forced === true;
     var tag = null;
@@ -2635,10 +2640,9 @@
     if (demoted) {
       /* 구별력 검증 미통과·검증 없음(2026-12-09): 큰 숫자는 과거 평균, 계산값은 작게 '참고만' */
       h = '<div class="hero">' + (tag ? '<p class="phase ' + (up ? 'pup' : 'pdown') + '">' + tag + '</p>' : '') +
-        (base != null ? '<p class="hero-label">' + esc(pin.base_label || '과거 비슷한 하락에서 저점이 지켜진 비율') + '</p><p class="hero-num">' + pct(base) + '</p><p class="badges">' + badge('과거 평균', 'muted') + '</p>'
+        (base != null ? '<p class="hero-label">' + esc(pin.base_label || '과거 비슷한 하락에서 저점이 지켜진 비율') + '</p><p class="hero-num">' + pct(base) + '</p><p class="badges">' + badge(tbUsed ? '과거 비율' : '과거 평균', tbUsed ? 'good' : 'muted') + '</p>'
           : '<p class="hero-label">' + (up ? '고점' : '바닥') + ' 확률은 검증되지 않아 참고만</p>') +
-        '<p class="muted small center refonly">지금 상황에 맞춘 계산값 ' + (has(p) ? pct(p) : '–') + ' · ' +
-        (base != null ? '과거에 늘 평균만 말하는 것보다 낫지 않아 크게 보이지 않습니다' : up ? '상승 중 고점 확률은 과거 검증을 거친 적이 없습니다' : '검증할 긴 과거 자료가 없습니다') + '</p>' +
+        '<p class="muted small center refonly">' + (tbUsed ? '경로 계산값 ' : '지금 상황에 맞춘 계산값 ') + (has(p) ? pct(p) : '–') + ' · ' + calcWhy + '</p>' +
         (has(pin.base_note) ? '<p class="muted small center">' + esc(pin.base_note) + '</p>' : '') + '</div>';
     } else {
       h = '<div class="hero' + (kind === 'big' ? ' refonly' : '') + '">' + (tag ? '<p class="phase ' + (up ? 'pup' : 'pdown') + '">' + tag + '</p>' : '') +
@@ -2648,8 +2652,9 @@
     }
     /* 큰 숫자는 위의 나란히 칸(bothBlock)이 보여 주므로, 여기서는 그 숫자의 설명만 남긴다 */
     if (noHero) h = '<p class="dethead">' + (kind === 'big' ? '대단위급' : '분기급') + ' 자세히 · ' + (up ? (kind === 'big' ? '대고점' : '고점') : (kind === 'big' ? '대바닥' : '바닥')) + ' 확률 ' +
-      (demoted ? (base != null ? pct(base) + ' (과거 평균)' : '검증 안 됨') : (has(p) ? pct(p) : '–')) + '</p>' +
-      (demoted ? '<p class="muted small center refonly">지금 상황에 맞춘 계산값 ' + (has(p) ? pct(p) : '–') + ' · ' + (base != null ? '과거에 늘 평균만 말하는 것보다 낫지 않아 크게 보이지 않습니다' : up ? '상승 중 고점 확률은 과거 검증을 거친 적이 없습니다' : '검증할 긴 과거 자료가 없습니다') + '</p>' : '');
+      (demoted ? (base != null ? pct(base) + (tbUsed ? ' (과거 비율)' : ' (과거 평균)') : '검증 안 됨') : (has(p) ? pct(p) + (tbUsed ? ' (과거 비율)' : '') : '–')) + '</p>' +
+      (demoted ? '<p class="muted small center refonly">' + (tbUsed ? '경로 계산값 ' : '지금 상황에 맞춘 계산값 ') + (has(p) ? pct(p) : '–') + ' · ' + calcWhy + '</p>' +
+        (tbUsed && has(pin.base_note) ? '<p class="muted small center">' + esc(pin.base_note) + '</p>' : '') : '');
     if (kind === 'big' && isObj(fd.extreme) && has(fd.extreme.price)) {
       h += '<p class="state">' + (up ? '지금까지 최고 ' : '지금까지 최저 ') + fmt(fd.extreme.price) + (has(fd.extreme.date) ? ' (' + esc(fd.extreme.date) + ')' : '') + '</p>';
       if (has(fd.d)) h += '<p class="muted small center">기준: ' + (up ? '고점에서 ' + Math.round(fd.d * 100) + '% 떨어지면 대고점 확정'
@@ -2668,9 +2673,11 @@
       }
       if (parts.length) h += '<p class="state">' + parts.join(' · ') + '</p>';
       if (has(st.direction)) h += '<p class="muted small center">' + esc(st.direction) + '</p>';
+      if (!up && has(st.down_confirm_p)) h += '<p class="muted small center">과거에 고점에서 이만큼 내려온 조정 가운데 분기급 하락으로 이어진 비율 ' + pct(st.down_confirm_p) + '</p>';
       /* 이 확률(몇 주~몇 달 파동)과 가격 위치(긴 과거와 견준 수준)는 보는 기간이 다르다는 점을 밝힌다 */
       var scn = isObj(pos) && typeof pos.score === 'number' ? pos.score : null;
-      h += '<p class="muted small center">' + (demoted && base != null ? '과거 비슷한 하락(저점에서 처음 반등했을 때)에서 그 저점이 끝내 바닥으로 남은 비율입니다. 지금 이 종목 상황을 따로 따진 숫자는 아닙니다.'
+      h += '<p class="muted small center">' + (tbUsed && !demoted && !up ? '과거에 지금과 같은 위치(저점에서 확정선까지 ' + (has(ptb.x_pct) ? fmt(ptb.x_pct) + '% ' : '') + '올라온 상태)였던 날들 가운데 그 저점이 끝내 바닥으로 남은 비율입니다. 얼마나 올라왔는지만 보고 낸 숫자라 바닥을 미리 알려 주지는 않고, 새 저점을 찍으면 다시 낮아집니다.' + (ptb.capped ? ' 90%를 넘는 값은 90%로 보여 줍니다.' : '')
+        : demoted && base != null ? '과거 비슷한 하락(저점에서 처음 반등했을 때)에서 그 저점이 끝내 바닥으로 남은 비율입니다. 지금 이 종목 상황을 따로 따진 숫자는 아닙니다.' + (ptb && ptb.used === false && has(ptb.value) ? ' 같은 위치의 과거 비율은 ' + pct(ptb.value) + '로 나오지만, 깊은 조정의 새 저점 근처에서는 실제보다 높게 나오는 값이라 쓰지 않습니다.' : '')
         : up ? '이번 상승의 최고가가 고점으로 굳었을 가능성입니다.'
         : '직전 저점' + (has(st.prior_low) ? '(' + fmt(st.prior_low) + ')' : '') + '이 이번 하락의 바닥으로 굳었을 가능성입니다.') +
         ' 몇 주에서 몇 달짜리 파동을 보는 숫자입니다. 가격이 싼지 비싼지는 가격 위치가 따로 보여 줍니다.</p>';
@@ -2689,7 +2696,7 @@
   function rankNote(fd, up) {
     var pin = up ? fd.p_top_in : fd.p_bottom_in;
     if (!isObj(pin) || pin.demoted !== true) return '';
-    return '<p class="muted small">표의 확률은 지금 상황에 맞춘 계산값이라 참고만 하세요' + (has(pin.base) ? '. 위 큰 숫자(과거 평균 ' + pct(pin.base) + ')와 다를 수 있습니다' : '') + '.</p>';
+    return '<p class="muted small">표의 확률은 지금 상황에 맞춘 계산값이라 참고만 하세요' + (has(pin.base) ? '. 위 큰 숫자(' + (isObj(pin.table) && pin.table.used === true ? '과거 비율 ' : '과거 평균 ') + pct(pin.base) + ')와 다를 수 있습니다' : '') + '.</p>';
   }
   function frameBlock(t, info, meta) {
     var kind = state.frame;

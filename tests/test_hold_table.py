@@ -77,3 +77,37 @@ def test_table_uses_only_past():
     assert ok.any() and abs(A.D.sum() - len(want)) < 1e-6 and abs(A.Y.sum() - want["y"].sum()) < 1e-6
     W = ht.walk(B); assert len(W) > 500 and W["p"].between(0, 1).all()
     tab = ht.now_table(B, "S0", "C", t); assert tab is not None and np.all(np.diff(tab["curve"]) >= -1e-12)
+
+
+def test_hold_now_lookup(tmp_path, monkeypatch):
+    """매일 쓰는 조회: 상태 고르기(C / F / 깊이 칸), 표시 상한 90%, 깊이로 못 나눈 묶음의 '참고만' 구역, 통과 못 한 묶음은 None."""
+    import json
+    from gridlab import settings as S
+    from gridlab.calib import hold_now as hn
+    cur = lambda a: dict(curve=[a + 0.08 * k for k in range(11)], const=0.5, n_fam=50, n_pool=900)
+    H = dict(asof=str(S.ASOF.date()), tickers={
+        "AAA": dict(group="T1", passed=True, split=True, q={"C": cur(0.15), "F0": cur(0.15), "F4": cur(0.05)}, top=cur(0.0)),
+        "BBB": dict(group="T4", passed=True, split=False, q={"C": cur(0.1), "F": cur(0.2)}, top=None),
+        "CCC": dict(group="T5", passed=False, split=False, q={"C": cur(0.1)}, top=None)})
+    monkeypatch.setattr(S, "OUT", str(tmp_path)); json.dump(H, open(tmp_path / "hold_table.json", "w")); hn._H.clear()
+    a = hn.lookup_bottom("AAA", False, 0.25, 1.4); assert a["state"] == "C" and abs(a["p"] - 0.39) < 1e-9 and not a["ref_only"]
+    assert hn.lookup_bottom("AAA", True, 0.0, 0.05)["state"] == "F0" and hn.lookup_bottom("AAA", True, 0.0, 0.80)["state"] == "F4"
+    assert hn.lookup_bottom("AAA", True, 0.5, 0.30) is None                    # 그 깊이 칸 표가 없으면 쓰지 않는다
+    top = hn.lookup_bottom("AAA", False, 1.0, 1.2); assert top["p"] == hn.CAP and top["raw"] > hn.CAP
+    b = hn.lookup_bottom("BBB", True, 0.10, 0.70); assert b["state"] == "F" and b["ref_only"]
+    assert not hn.lookup_bottom("BBB", True, 0.30, 0.70)["ref_only"] and not hn.lookup_bottom("BBB", True, 0.10, 0.30)["ref_only"]
+    assert hn.lookup_bottom("CCC", False, 0.5, 1.2) is None and hn.lookup_bottom("ZZZ", False, 0.5, 1.2) is None
+    assert abs(hn.lookup_top("AAA", 0.45)["p"] - 0.40) < 1e-9 and hn.lookup_top("BBB", 0.4) is None
+    assert hn.group_of("SEMI", 3) == "T2" and hn.group_of("USDU", 2) == "T3" and hn.group_of("XLE", 1) == "T5" and hn.group_of("TLT", 1) == "T7" and hn.group_of("NEWFAM", 1) is None
+    hn._H.clear()
+
+
+def test_table_check_label_and_verdict_file():
+    from gridlab.publish import build_json as B
+    from gridlab.calib import hold_now as hn
+    assert B._check(dict(kind="own", skill=dict(status="table"))) == "좋음"
+    V = hn.verdict(); assert all(V["groups"][g]["passed"] for g in ("T1", "T2", "T3", "T4", "T5", "T6", "T7"))
+    assert [g for g, v in V["groups"].items() if not v["split"]] == ["T4", "T5"] and V["top"]["passed"] and V["big_bottom"]["passed"] and V["big_top"]["passed"]
+    b = dict(generic=True, phase="up", extreme=dict(date="2026-10-30"), p_top_in=dict(value=38), p_bottom_in=None)
+    assert B._bigp(b, "p_top_in") == 38 and B._bigp(b, "p_bottom_in") is None
+    b["p_top_in"].update(table=dict(used=True), base=11); assert B._bigp(b, "p_top_in") == 11

@@ -66,3 +66,10 @@ def test_top_near_run_high():
 if __name__ == "__main__":
     for k, f in list(globals().items()):
         if k.startswith("test_"): f(); print("ok", k)
+
+def test_method_change_day_not_compared():
+    # 신뢰도 높이기 3차: 계산 방식이 '과거 비율 표'로 바뀐 날은 전날 값과 견주지 않는다(가격 변화 없이 58 → 12여도 통과). 그다음 날부터는 다시 견준다.
+    new = _doc("2026-12-15", 147.2, 12); new["quarterly"]["p_bottom_in"]["table"] = {"value": 12, "used": True}
+    assert _jump_errs(_doc("2026-12-14", 147.0, 58), new) == []
+    nxt = _doc("2026-12-16", 147.3, 60); nxt["quarterly"]["p_bottom_in"]["table"] = {"value": 60, "used": True}
+    assert len(_jump_errs(new, nxt)) == 1
