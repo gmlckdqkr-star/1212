@@ -73,3 +73,28 @@ def test_method_change_day_not_compared():
     assert _jump_errs(_doc("2026-12-14", 147.0, 58), new) == []
     nxt = _doc("2026-12-16", 147.3, 60); nxt["quarterly"]["p_bottom_in"]["table"] = {"value": 60, "used": True}
     assert len(_jump_errs(new, nxt)) == 1
+
+
+def _tdoc(asof, price, p, x, forced=True, depth=8, low="2026-12-01"):
+    d = _doc(asof, price, p)
+    d["quarterly"]["p_bottom_in"]["table"] = dict(value=p, used=True, x_pct=x, depth_pct=depth, forced=forced)
+    d["quarterly"]["state"]["prior_low_date"] = low
+    return d
+
+def test_table_days_judged_by_position():
+    """2026-12-14: 과거 비율 표를 쓰는 날끼리는 가격이 아니라 위치(x)로 설명되는지 본다."""
+    # 얕은 조정: 가격은 0.3% 올랐을 뿐인데 위치가 5% → 85%로 바뀌어 확률 33 → 66% (가격 규칙이면 막혔을 날)
+    assert _jump_errs(_tdoc("2026-12-14", 100.0, 33, 5), _tdoc("2026-12-15", 100.3, 66, 85)) == []
+    # 같은 자리인데 답이 30%p 달라짐 → 막힘
+    e = _jump_errs(_tdoc("2026-12-14", 100.0, 33, 40), _tdoc("2026-12-15", 100.1, 63, 41))
+    assert len(e) == 1 and "위치" in e[0]
+    # 위치는 올랐는데 확률이 크게 내림 → 막힘
+    assert len(_jump_errs(_tdoc("2026-12-14", 100.0, 60, 40), _tdoc("2026-12-15", 101.0, 35, 55))) == 1
+    # 위치가 조금 바뀌었는데 너무 크게 바뀜(5%p 움직임에 40%p) → 막힘
+    assert len(_jump_errs(_tdoc("2026-12-14", 100.0, 30, 40), _tdoc("2026-12-15", 100.5, 70, 45))) == 1
+    # 새 저점(직전 저점 날짜 바뀜)·조정 깊이 바뀜·확정 하락으로 바뀜 → 견주지 않음
+    assert _jump_errs(_tdoc("2026-12-14", 100.0, 70, 80), _tdoc("2026-12-15", 97.0, 15, 0, low="2026-12-15")) == []
+    assert _jump_errs(_tdoc("2026-12-14", 100.0, 70, 80), _tdoc("2026-12-15", 98.0, 15, 0, depth=12)) == []
+    assert _jump_errs(_tdoc("2026-12-14", 100.0, 70, 80), _tdoc("2026-12-15", 98.0, 15, 0, forced=False, depth=100)) == []
+    # 20%p 안쪽 변화는 위치가 그대로여도 통과
+    assert _jump_errs(_tdoc("2026-12-14", 100.0, 40, 40), _tdoc("2026-12-15", 100.0, 55, 40)) == []

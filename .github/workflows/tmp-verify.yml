@@ -1,4 +1,4 @@
-# 임시: 신뢰도 높이기 3차(과거 비율 표)를 넣은 코드로 전체 계산을 돌려 보고 결과를 이 브랜치의 tmp_verify/에 올린다. 배포하지 않는다. 합치기 전에 지운다.
+# 임시: 신뢰도 높이기 3차(과거 비율 표)를 넣은 코드로 전체 계산을 돌려 보고 결과를 이 브랜치의 tmp_verify/에 올린다. 배포하지 않는다. 합치기 전에 지운다. (2차 실행)
 name: tmp-verify
 on:
   push:
@@ -36,13 +36,19 @@ jobs:
       - name: checks
         if: always()
         run: python -m gridlab.publish.checks work/site_new site/data 2>&1 | tee checks.log || true
+      - name: forward record on the new data (dry run, not kept)
+        if: always()
+        run: python -m gridlab.publish.track site/data data_raw 2>&1 | tee track.log || true
       - name: commit results
         if: always()
         run: |
           mkdir -p tmp_verify/site tmp_verify/logs
           cp -f work/site_new/*.json tmp_verify/site/ 2>/dev/null || true
-          cp -f work/hold_table.json run.log checks.log tmp_verify/ 2>/dev/null || true
+          cp -f site/data/track.json tmp_verify/track.json 2>/dev/null || true
+          cp -f track/forecasts.csv tmp_verify/forecasts.csv 2>/dev/null || true
+          cp -f work/hold_table.json run.log checks.log track.log tmp_verify/ 2>/dev/null || true
           cp -f work/logs/hold_now.txt work/logs/finalize.txt tmp_verify/logs/ 2>/dev/null || true
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f tmp_verify && git commit -q -m "tmp: verify run results [skip ci]" || exit 0
+          git reset -q --hard HEAD
           git pull --rebase -q -X ours && git push
