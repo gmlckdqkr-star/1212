@@ -374,7 +374,7 @@
   function startApp() {
     booted = true;
     document.body.classList.remove('locked');
-    return route().then(function (done) { if (done && scrollTarget) afterRoute(done); });
+    return route().then(afterRoute);
   }
   function applyVerify(res, code, val) {
     if (res.ok) {
@@ -579,10 +579,15 @@
     if (!m || !withDay) return s;
     return s + ' (' + WEEK[new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()] + ')';
   }
-  function shortDate(s) {
+  /* 2026-12-15 점검: 1900년대가 '60.01.18'처럼 두 자리로 나와 2060년으로 읽혔다 → 2000년 전은 네 자리 */
+  function shortDate(s, full) {
     var m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(s || '');
     if (!m) return esc(s);
-    return m[1].slice(2) + '.' + m[2] + (m[3] ? '.' + m[3] : '');
+    return (full || +m[1] < 2000 ? m[1] : m[1].slice(2)) + '.' + m[2] + (m[3] ? '.' + m[3] : '');
+  }
+  function rangeTxt(a, b) {
+    var full = /^1\d{3}-/.test(a || '') || /^1\d{3}-/.test(b || '');      /* 한쪽이라도 2000년 전이면 둘 다 네 자리 */
+    return shortDate(a, full) + ' ~ ' + shortDate(b, full);
   }
   /* 화면 폭에 맞춘 시간 눈금 */
   function tTicks(a, b, maxN) {
@@ -646,7 +651,7 @@
     var hint = '';
     if (!seen._ichint) {
       seen._ichint = true;
-      hint = '<p class="ichint">누르면 그날 값 · 누른 채 옆으로 밀면 날짜 이동 · 두 손가락으로 벌리면 확대 · 두 번 누르면 원래대로</p>';
+      hint = '<p class="ichint">누르면 그날 값 · 옆으로 밀면 앞뒤 날짜로 이동 · 꾹 누른 채 밀면 값이 따라감 · 두 손가락으로 벌리면 확대 · 두 번 누르면 원래대로</p>';
     }
     var leg = '';
     if (o.multi && o.multi.length > 1) {
@@ -856,7 +861,7 @@
       var f0 = inner[0], f1 = inner[inner.length - 1];
       var mxv = -Infinity, mnv = Infinity;
       inner.forEach(function (p) { if (p[1] > mxv) mxv = p[1]; if (p[1] < mnv) mnv = p[1]; });
-      s += '<span class="icrng">' + shortDate(f0[4]) + ' ~ ' + shortDate(f1[4]) + '</span> ';
+      s += '<span class="icrng">' + rangeTxt(f0[4], f1[4]) + '</span> ';
       if (price) {
         var pc = pctTxt(f0[1], f1[1]);
         if (pc) s += '처음보다 <b class="' + (pc.v > 0 ? 'up' : pc.v < 0 ? 'down' : '') + '">' + pc.s + '</b>';
@@ -954,9 +959,13 @@
     }
     svg.addEventListener('pointerdown', function (e) {
       if (!ic.g || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      /* 첫 손가락(새 동작)이면 지난 동작에서 떼는 신호를 못 받은 손가락을 지운다.
+         남아 있으면 다음 한 손가락 밀기가 두 손가락 확대로 잘못 처리된다. */
+      if (e.isPrimary) { if (g) clearTimeout(g.timer); ptrs = {}; g = null; }
       var p = rel(e);
       ptrs[e.pointerId] = p;
-      if (e.pointerType === 'mouse') { try { svg.setPointerCapture(e.pointerId); } catch (er) { /* 무시 */ } }
+      /* 손가락이 차트 밖으로 나가도 떼는 신호가 이 차트로 오게 붙잡아 둔다 */
+      try { svg.setPointerCapture(e.pointerId); } catch (er) { /* 무시 */ }
       if (keys().length >= 2) { startPinch(); return; }
       g = { mode: 'pending', x0: p.x, y0: p.y, dom0: ic.dom.slice(), touch: e.pointerType !== 'mouse' };
       var gg = g;
@@ -1023,6 +1032,7 @@
     }
     svg.addEventListener('pointerup', end);
     svg.addEventListener('pointercancel', end);
+    svg.addEventListener('lostpointercapture', end);
     /* iOS: 두 손가락은 화면 확대 대신 차트 확대, 누른 채 끌 때는 화면이 움직이지 않게 */
     svg.addEventListener('touchstart', function (e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
     svg.addEventListener('touchmove', function (e) { if (e.touches.length > 1 || (g && g.mode !== 'pending')) e.preventDefault(); }, { passive: false });
@@ -1179,7 +1189,7 @@
       if (f[0] < t0) { t0 = f[0]; d0 = f[4]; }
       if (l[0] > t1) { t1 = l[0]; d1 = l[4]; }
     });
-    if (d0) s += '<span class="icrng">' + shortDate(d0) + ' ~ ' + shortDate(d1) + '</span> ';
+    if (d0) s += '<span class="icrng">' + rangeTxt(d0, d1) + '</span> ';
     if (sel != null && segs[sel].i1 - segs[sel].i0 >= 2) {
       var sg2 = segs[sel], f0 = sg2.P[sg2.i0], f1 = sg2.P[sg2.i1 - 1], mx = -Infinity, mn = Infinity;
       for (var k = sg2.i0; k < sg2.i1; k++) { mx = Math.max(mx, sg2.P[k][1]); mn = Math.min(mn, sg2.P[k][1]); }
@@ -1269,7 +1279,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.58';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v58)와 같이 올린다 */
+  var APP_VER = '1.59';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v59)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls, id) {
     if (FOLD_ALL) return details(id || 'i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -1580,7 +1590,8 @@
       else if (bp != null && bp >= SIT_HI) { read = '엇갈립니다: 길게 보면 비싸지만, ' + botw + '은 이미 났을 가능성이 높습니다.'; agree = false; }
       else { read = '길게 보면 비싼 쪽입니다. 과거에 이런 구간은 1년 뒤 성적이 평소보다 낮은 편이었습니다.'; tone = 'warn'; }
     } else if (bp != null && bp >= SIT_HI) {
-      read = botw + '이 이미 났을 가능성이 높습니다.' + (fz ? ' 고점에서 조금 내려온 조정이 끝났을 수 있다는 뜻이고, 분기급 하락이 있었던 것은 아닙니다.' : '') + (pos === 'mid' ? ' 가격은 길게 보면 중간입니다(싸지도 비싸지도 않음).' : ' 가격 위치는 검증을 통과하지 못해 넣지 않았습니다.');
+      read = botw + '이 이미 났을 가능성이 높습니다.' + (fz ? ' 고점에서 조금 내려온 조정이 끝났을 수 있다는 뜻이고, 분기급 하락이 있었던 것은 아닙니다.' : '') + (pos === 'mid' ? ' 가격은 길게 보면 중간입니다(싸지도 비싸지도 않음).' :
+        ' 바닥이 났다는 뜻이지 싸다는 뜻은 아닙니다. 싼지 비싼지는 가격 위치로 보는데' + (typeof t.score === 'number' ? ' 지금 ' + fmt(t.score) + '/10(' + posWord(t.score) + ')이고,' : '') + ' 검증을 통과하지 못해 참고만입니다.');
     } else if (tp != null && tp >= SIT_HI) {
       read = '몇 달 흐름의 고점이 이미 났을 가능성이 높습니다.' + (pos === 'mid' ? ' 가격은 길게 보면 중간입니다.' : '');
     } else {
@@ -1666,7 +1677,7 @@
       if (lowP.length) h += '<p class="fcap">검증된 가격 위치가 <b>낮은 편</b>(긴 과거와 견줘 싼 쪽)</p><ol class="flist">' + lowP.map(posRow).join('') + '</ol>';
       if (highP.length) h += '<p class="fcap">검증된 가격 위치가 <b>높은 편</b>(비싼 쪽)</p><ol class="flist">' + highP.map(posRow).join('') + '</ol>';
     }
-    if (bot.length) h += '<p class="fcap">분기급 <b>바닥이 이미 형성됐을</b> 확률이 높은 순 <small class="muted">(' + (bot.some(function (t) { return !ownOk(t.check); }) ? '과거 검증 좋은 종목 먼저' : '분기급 하락이 확정된 종목 먼저') + ')</small></p><ol class="flist">' + bot.map(row).join('') + '</ol>';
+    if (bot.length) h += '<p class="fcap">분기급 <b>바닥이 이미 형성됐을</b> 확률이 높은 순 <small class="muted">(' + (bot.some(function (t) { return !ownOk(t.check); }) ? '과거 검증 좋은 종목 먼저' : '분기급 하락이 확정된 종목 먼저') + ') · 싸다는 뜻은 아님</small></p><ol class="flist">' + bot.map(row).join('') + '</ol>';
     if (top.length) h += '<p class="fcap">분기급 <b>고점이 이미 형성됐을</b> 확률이 높은 순 <small class="muted">(과거 검증 좋은 종목 먼저)</small></p><ol class="flist">' + top.map(row).join('') + '</ol>';
     var ext = sortCards(market && market.cards).filter(function (c) { return /extreme/.test(String(bandKey(c) || '')); });
     if (ext.length) {
@@ -1853,7 +1864,8 @@
         (sk.table === true ? ' · 과거에 지금과 같은 위치였던 날들 가운데 저점이 지켜진 비율(저점에서 꽤 올라온 뒤의 숫자)' : '');
       if (has(scd.hold_pred) && has(scd.hold_real) && scd.hold_pred - scd.hold_real >= 5) sub += ' · 과거엔 실제보다 높게 나온 편(평균 ' + fmt(scd.hold_pred) + '%로 냈고 실제 ' + fmt(scd.hold_real) + '%)';
       var mean = bot ? '몇 달 단위 흐름에서 이번 하락의 바닥이 이미 지났을 가능성이 높다는 계산입니다.' : '몇 달 단위 흐름에서 이번 상승의 고점이 이미 났을 가능성이 높다는 계산입니다.';
-      if (t.score_ok && typeof t.score === 'number' && t.score > 3 && t.score < 8) mean += ' 길게 보면 가격은 중간(가격 위치 ' + t.score + '/10)입니다.';
+      if (t.score_ok && typeof t.score === 'number') mean += ' 길게 보면 가격은 ' + posWord(t.score) + '(가격 위치 ' + fmt(t.score) + '/10, 검증됨)입니다.';
+      else if (bot) mean += ' 바닥이 났다는 뜻이지 싸다는 뜻은 아닙니다' + (typeof t.score === 'number' ? '(가격 위치 ' + fmt(t.score) + '/10 ' + posWord(t.score) + ', 참고만)' : '') + '.';
       rows.push({ kind: 'q', bot: bot, weak: !!t.check_weak, nm: conName(t), tier: 3, lift: p, tk: [t.ticker], cls: bot ? 'good' : 'bad', big: p + '%', lab: bot ? '분기급 바닥이 이미 났을 확률' : '분기급 고점이 이미 났을 확률',
         title: t.ticker + ' ' + (t.name || '') + ': 몇 달 흐름의 ' + (bot ? '바닥' : '고점') + '이 지났을 가능성 높음', sub: sub, mean: mean,
         href: '#/t/' + encodeURIComponent(t.ticker) + '@both' });
@@ -2324,10 +2336,12 @@
 
   /* 가격 위치 점수: 1 = 자기 과거 중 싼 편, 10 = 비싼 편 (사고팔 신호 아님) */
   /* hit = 과거 적중률(%): 낮은 점수였던 달이 높은 점수였던 달보다 1년 뒤 수익이 좋았던 비율. 50이면 동전 던지기 */
+  /* 2026-12-15 Hee "싸다는 건 무슨 문구로 알 수 있나": 싼지 비싼지는 가격 위치로만 말한다(바닥 확률과 다름). 끊는 점은 sitTicker와 같다 */
+  function posWord(n) { return typeof n !== 'number' ? '' : n <= 3 ? '싼 편' : n >= 8 ? '비싼 편' : '중간'; }
   function posPill(score, ok, btn, hit) {
     if (typeof score !== 'number') return '';
     var ht = typeof hit === 'number' ? ' · 적중 ' + fmt(hit) + '%' : '';
-    var inner = '위치 <b>' + fmt(score) + '</b>/10 <small>' + (ok ? '검증됨' : '참고만') + ht + '</small>';
+    var inner = '가격 위치 <b>' + fmt(score) + '</b>/10 ' + posWord(score) + ' <small>' + (ok ? '검증됨' : '참고만') + ht + '</small>';
     var cls = 'ppill ' + (ok ? 'ok' : 'ref');
     return btn ? '<button type="button" class="' + cls + '" data-act="topos" aria-label="가격 위치 ' + esc(score) + '/10, ' + (ok ? '검증됨' : '참고만') + (ht ? ', 과거 적중률 ' + esc(hit) + '%' : '') + ', 설명으로 이동">' + inner + '</button>'
       : '<span class="' + cls + '">' + inner + '</span>';
@@ -2631,7 +2645,8 @@
       h += '<p class="muted small center bsum">' + ((pq === 'up') !== (pb === 'up') ? '짧게 보면 ' + qd + ', 길게 보면 ' + bd + '입니다. 서로 틀린 게 아니라 보는 기간이 다릅니다.'
         : '짧게 봐도 길게 봐도 ' + bd + '입니다.') + '</p>';
     }
-    h += '<p class="muted small center">지금 파동 쪽은 확률, 반대쪽은 다음 가격 범위(절반 확률로 들어올 구간)입니다.</p>';
+    h += '<p class="muted small center">지금 파동 쪽은 확률, 반대쪽은 다음 가격 범위(절반 확률로 들어올 구간)입니다. ' +
+      '바닥 확률은 이번 하락이 끝났는지를 보는 숫자라 <b>싸다는 뜻이 아닙니다</b>. 싼지 비싼지는 위의 ‘가격 위치’(1 싼 편 ~ 10 비싼 편)로 봅니다.</p>';
     if (b && isObj(b.top) && has(b.top.pooled_note) && pb !== 'up') h += '<p class="muted small center refonly">대단위급 ' + esc(b.top.pooled_note) + '</p>';
     return h + '</section>';
   }
@@ -2959,17 +2974,28 @@
   }
 
   /* ---------------- 경제 ---------------- */
+  /* 2026-12-15 점검: 기준금리가 '▲ 상승 · 이전 4.25 · 변화 0'으로 나와 틀린 것처럼 보였다. 화살표는 몇 칸 전(일별 21일·주별 4주·월별 3달·분기 3분기)과,
+     '이전·변화'는 바로 앞 값과 견준 것이라 → 화살표에 견준 기간을 붙이고, 범위는 소수 자리를 맞춘다(4~4.25 → 4.00~4.25) */
+  function econBack(it) {
+    var P = tsPts(isObj(it.series) ? it.series['1y'] : null), st = [];
+    for (var i = Math.max(1, P.length - 30); i < P.length; i++) st.push(P[i][0] - P[i - 1][0]);
+    if (!st.length) return '';
+    st.sort(function (x, y) { return x - y; });
+    var d = st[st.length >> 1] / DAY;
+    return d <= 4 ? '한 달 전보다' : d <= 10 ? '4주 전보다' : d <= 45 ? '3개월 전보다' : '3분기 전보다';
+  }
   function econItem(it, key) {
     if (!isObj(it)) return '';
     var meta = [];
-    if (has(it.prev)) meta.push('이전 ' + fmt(it.prev));
-    if (has(it.change)) meta.push('변화 ' + fmt(it.change));
+    if (has(it.prev)) meta.push('직전 ' + fmt(it.prev));
+    if (has(it.change)) meta.push('직전보다 ' + fmt(it.change));
     if (has(it.change_1y)) meta.push('1년 변화 ' + fmt(it.change_1y));
     if (has(it.pctile)) meta.push('백분위 ' + fmt(it.pctile));
     var canChart = isObj(it.series) && Object.keys(it.series).some(function (k) { return tsPts(it.series[k]).length >= 2; });
     var head = '<span class="iname">' + esc(it.name || it.id || '–') + '</span>' +
-      '<span class="ival">' + (Array.isArray(it.range) && it.range.length === 2 ? fmt(it.range[0]) + '~' + fmt(it.range[1]) : fmt(it.value)) + '<small>' + esc(it.unit || '') + '</small></span>' +
-      '<span class="idir">' + dirArrowWord(it.direction) + '</span>' +
+      '<span class="ival">' + (Array.isArray(it.range) && it.range.length === 2 && typeof it.range[0] === 'number' && typeof it.range[1] === 'number'
+        ? (function (r) { var n = Math.max(decs(r[0]), decs(r[1])); return r[0].toFixed(n) + '~' + r[1].toFixed(n); })(it.range) : fmt(it.value)) + '<small>' + esc(it.unit || '') + '</small></span>' +
+      '<span class="idir">' + dirArrowWord(it.direction) + (has(it.direction) && econBack(it) ? ' <small class="muted">' + econBack(it) + '</small>' : '') + '</span>' +
       '<span class="ispark">' + spark(sparkPts(it)) + '</span>' +
       '<span class="imeta">' + meta.join(' · ') + '</span>' +
       '<span class="iref">' + (has(it.ref_period) ? esc(it.ref_period) + ' 기준' : '') + '</span>';
@@ -4138,10 +4164,51 @@
     app.querySelectorAll('.tw').forEach(function (e) { e.classList.toggle('ovf', e.scrollWidth > e.clientWidth + 2); });
   }
   var scrollTarget = null;
+  /* 뒤로 가기로 돌아온 화면은 떠날 때의 자리(스크롤 위치·펼친 칸)로 돌려놓는다(2026-12-15 점검: 늘 맨 위로 가 있었다).
+     화면마다 history.state에 열쇠를 붙여 두고, 그 열쇠로 기억한 자리를 찾는다. 새로 연 화면은 맨 위(또는 @칸)부터. */
+  var SPOT = (function () { try { var x = JSON.parse(sessionStorage.getItem('gv_spot') || '{}'); return isObj(x) ? x : {}; } catch (e) { return {}; } })();
+  var spotKey = null, spotSeq = 0;
+  /* 새로 고침·앱 전환 뒤에도 자리를 기억하도록 화면을 떠날 때 이 탭의 저장소에 적는다(최근 60개만) */
+  function spotKeep() {
+    try {
+      var ks = Object.keys(SPOT);
+      ks.slice(0, Math.max(0, ks.length - 60)).forEach(function (k) { delete SPOT[k]; });
+      sessionStorage.setItem('gv_spot', JSON.stringify(SPOT));
+    } catch (e) { /* 무시 */ }
+  }
+  window.addEventListener('pagehide', spotKeep);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) spotKeep(); });
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) { /* 무시 */ }
+  function spotOpen() {
+    var out = [];
+    app.querySelectorAll('details').forEach(function (d, i) { if (d.open) out.push(i); });
+    return out;
+  }
+  function spotSave() {
+    if (spotKey) SPOT[spotKey] = { y: window.pageYOffset, open: spotOpen() };
+  }
   function afterRoute(done) {
     if (!done) return;
+    var k = history.state && history.state.gk, m = k ? SPOT[k] : null;
+    if (m) {
+      spotKey = k;
+      var ds = app.querySelectorAll('details');
+      m.open.forEach(function (i) { if (ds[i]) ds[i].open = true; });
+      window.scrollTo(0, m.y);
+      return;
+    }
+    if (!k) {
+      k = 'g' + Date.now().toString(36) + '_' + (++spotSeq);
+      try { history.replaceState({ gk: k }, '', location.href); } catch (e) { k = null; }
+    }
+    spotKey = k;
     if (!goTo(scrollTarget, false)) window.scrollTo(0, 0);
   }
+  window.addEventListener('scroll', function () {        /* 스크롤 때는 위치만(펼친 칸은 접고 펼 때 적는다) */
+    if (!spotKey) return;
+    var m = SPOT[spotKey] || (SPOT[spotKey] = { y: 0, open: spotOpen() });
+    m.y = window.pageYOffset;
+  }, { passive: true });
   /* 칸 찾기: id가 먼저, 없으면 접힌 칸 이름(data-k). 접혀 있으면 그 칸과 바깥 칸까지 모두 펼친다 */
   function findSpot(key) {
     if (!key) return null;
@@ -4540,6 +4607,7 @@
   });
   app.addEventListener('toggle', function (ev) {
     markTw();
+    spotSave();
     var d = ev.target;          /* 접힌 칸 안의 차트는 펼칠 때 폭에 맞춰 다시 그린다 */
     if (d && d.open) Object.keys(ics).forEach(function (id) { var ic = ics[id]; if (ic.root && d.contains(ic.root)) icSched(ic); });
   }, true);
