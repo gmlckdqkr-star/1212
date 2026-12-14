@@ -971,3 +971,29 @@ li.ev:not(.big) .evt { font-weight: 500; }
 .evk.holiday, .evk.early { opacity: .8; }
 .coearn { font-size: 14px; margin: 6px 0 0; }
 .evlink { display: block; margin: 4px 0 12px; }
+
+/* ---------- 복리 계산기 (정보 탭, 2026-12-13) ---------- */
+.calc { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 10px; margin: 10px 0 6px; }
+.cf { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cf label { font-size: 14px; color: var(--muted); }
+.cf input {
+  min-width: 0; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--card2); color: var(--text); font: inherit; font-size: 18px; font-weight: 600;
+}
+.cf input::placeholder { color: var(--muted); font-weight: 400; font-size: 15px; }
+.cf input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cf.auto input { border-color: var(--good); background: var(--good-bg); }
+.cf.auto label::after, .autotag { content: '자동'; font-size: 12px; font-weight: 700; color: var(--good); border: 1px solid var(--good); border-radius: 6px; padding: 0 5px; margin-left: 6px; }
+.autotag { margin-left: 0; }
+.cfnote { font-size: 13px; color: var(--muted); min-height: 1.2em; }
+.cfnote.err, .cferr { color: var(--warn); }
+.calcout { margin: 4px 0 10px; }
+.calcres { margin: 0 0 2px; font-size: 16px; }
+.calcres b { font-size: 22px; margin-left: 6px; }
+.calcsub { margin-top: 14px; }
+ul.cmplist { margin: 0; padding-left: 0; list-style: none; }
+ul.cmplist li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+ul.cmplist li:last-child { border-bottom: 0; }
+ul.cmplist .cmpres { text-align: right; font-size: 16px; }
+ul.cmplist .cmpnote { flex-basis: 100%; }
+ul.cmplist li.mine { opacity: 0.75; }

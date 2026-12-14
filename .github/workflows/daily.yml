@@ -71,9 +71,10 @@ jobs:
         continue-on-error: true
         run: |
           python -m gridlab.publish.events --fetch data_raw site/data
+          python -m gridlab.publish.growth data_raw site/data || true
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add site/data/events.json
+          git add site/data/events.json site/data/growth.json 2>/dev/null || git add site/data/events.json
           git commit -m "data: schedules $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]" || exit 0
           git pull --rebase -q -X ours && git push
       - name: restore this week's backtest
@@ -109,6 +110,11 @@ jobs:
         if: steps.d.outputs.skip != 'true'
         continue-on-error: true
         run: python -m gridlab.publish.events data_raw site/data
+      # 2026-12-13 Hee 복리 계산기: QQQ·SPY 과거 연 수익률(1~2초). 전체 계산이 실패해도 만든다.
+      - name: compound calculator returns (gridlab/publish/growth.py)
+        if: steps.d.outputs.skip != 'true'
+        continue-on-error: true
+        run: python -m gridlab.publish.growth data_raw site/data
       - name: forward record (실전 기록장, gridlab/publish/track.py)
         if: steps.d.outputs.skip != 'true' && steps.run.outcome == 'success'
         continue-on-error: true
@@ -138,6 +144,7 @@ jobs:
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add run_log
           git add site/data/events.json 2>/dev/null || true
+          git add site/data/growth.json 2>/dev/null || true
           [ "${{ steps.run.outcome }}" = "success" ] && git add site/data && git add track data_hist/cboe_equity_pc_daily.csv 2>/dev/null || true
           git commit -m "data: update $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]" || exit 0
           git pull --rebase -q -X ours && git push
