@@ -52,3 +52,33 @@ def test_summary_counts_episode_once():
 if __name__ == "__main__":
     for k, f in list(globals().items()):
         if k.startswith("test_"): f(); print("ok", k)
+
+def test_table_method_scored_apart():
+    """2026-12-14: '과거 비율'로 시작한 하락과 예전 계산값으로 시작한 하락은 따로 채점한다. 옛 기록(method 칸 없음)도 읽힌다."""
+    old = [_row(asof="2026-12-08", ticker="AAA", kind="bottom", value=30, base=50, ref=10, ref_date="2026-12-01", y=0, resolved="2026-12-10"),
+           _row(asof="2026-12-14", ticker="AAA", kind="bottom", value=20, base=45, ref=10, ref_date="2026-12-01", y=0, resolved="2026-12-10", method="table")]   # 예전에 시작한 하락은 예전 쪽
+    new = [_row(asof="2026-12-14", ticker="BBB", kind="bottom", value=80, base=45, ref=20, ref_date="2026-12-12", y=1, resolved="2026-12-20", method="table"),
+           _row(asof="2026-12-15", ticker="BBB", kind="bottom", value=85, base=45, ref=20, ref_date="2026-12-12", y=1, resolved="2026-12-20", method="table")]
+    d = pd.DataFrame(old + new)                                   # _row에는 method가 없을 수 있다 → 빈칸
+    d["method"] = d["method"].fillna("") if "method" in d else ""
+    s = tr.summary(d)
+    b = [x for x in s["items"] if x["kind"] == "bottom"]
+    assert [x["name"] for x in b] == ["바닥 확률 (과거 비율)", "바닥 확률 (예전 계산값)"]
+    assert b[0]["episodes"] == 1 and b[0]["records"] == 2 and b[0]["mean_pred"] == 80 and b[0]["held_pct"] == 100
+    assert b[1]["episodes"] == 1 and b[1]["records"] == 2 and b[1]["mean_pred"] == 30
+    assert s.get("notes")
+    s0 = tr.summary(pd.DataFrame(old[:1], columns=[c for c in tr.COLS if c != "method"]))        # method 칸이 없는 옛 기록만
+    assert [x["name"] for x in s0["items"] if x["kind"] == "bottom"] == ["바닥 확률"] and "notes" not in s0
+
+def test_today_rows_marks_table(tmp_path):
+    import json
+    q = dict(phase="down", state=dict(prior_low=10, prior_low_date="2026-12-01"),
+             p_bottom_in=dict(value=62, table=dict(value=62, base=47, used=True)))
+    json.dump(dict(asof="2026-12-14", tickers=[dict(ticker="AAA", score=None)]), open(tmp_path / "tickers.json", "w"))
+    json.dump(dict(quarterly=q), open(tmp_path / "t_AAA.json", "w"))
+    _, rows = tr.today_rows(str(tmp_path))
+    assert rows[0]["method"] == "table" and rows[0]["base"] == 47 and rows[0]["shown"] == 1
+    q["p_bottom_in"] = dict(value=30, demoted=True, base=54, table=dict(value=40, base=47, used=False))      # 참고만 구간: 예전처럼
+    json.dump(dict(quarterly=q), open(tmp_path / "t_AAA.json", "w"))
+    _, rows = tr.today_rows(str(tmp_path))
+    assert rows[0]["method"] == "" and rows[0]["base"] == 54 and rows[0]["shown"] == 0

@@ -2465,6 +2465,231 @@
 "passed": false,
 "doc": "PR #24(닫힘) legends_validation_v2",
 "note": null
+},
+{
+"family": "신뢰도 높이기 3차",
+"id": "st_T1",
+"name": "과거 비율 표: 1배 주요 지수",
+"p": 2e-05,
+"passed": true,
+"doc": "state_table_result.md",
+"note": "본페로니(0.10÷296)로 따로 판정, BH 순위 제외"
+},
+{
+"family": "신뢰도 높이기 3차",
+"id": "st_T2",
+"name": "과거 비율 표: 3배",
+"p": 2e-05,
+"passed": true,
+"doc": "state_table_result.md",
+"note": "본페로니(0.10÷296)로 따로 판정, BH 순위 제외"
+},
+{
+"family": "신뢰도 높이기 3차",
+"id": "st_T3",
+"name": "과거 비율 표: 2배",
+"p": 2e-05,
+"passed": true,
+"doc": "state_table_result.md",
+"note": "본페로니(0.10÷296)로 따로 판정, BH 순위 제외"
+},
+{
+"family": "신뢰도 높이기 3차",
+"id": "st_T4",
+"name": "과거 비율 표: 나라",
+"p": 2e-05,
+"passed": true,
+"doc": "state_table_result.md",
+"note": "본페로니(0.10÷296)로 따로 판정, BH 순위 제외"
+},
+{
+"family": "신뢰도 높이기 3차",
+"id": "st_T5",
+"name": "과거 비율 표: 업종",
+"p": 2e-05,
+"passed": true,
+"doc": "state_table_result.md",
+"note": "본페로니(0.10÷296)로 따로 판정, BH 순위 제외"
+},
+{
+"family": "신뢰도 높이기 3차",
+"id": "st_T6",
+"name": "과거 비율 표: 빌려 쓰던 6개",
+"p": 2e-05,
+"passed": true,
+"doc": "state_table_result.md",
+"note": "본페로니(0.10÷296)로 따로 판정, BH 순위 제외"
+},
+{
+"family": "신뢰도 높이기 3차",
+"id": "st_T7",
+"name": "과거 비율 표: 주식 아닌 3개",
+"p": 2e-05,
+"passed": true,
+"doc": "state_table_result.md",
+"note": "본페로니(0.10÷296)로 따로 판정, BH 순위 제외"
+},
+{
+"family": "신뢰도 높이기 3차",
+"id": "st_T8",
+"name": "조정이 분기급 하락으로 확정될 비율 표",
+"p": 2e-05,
+"passed": true,
+"doc": "state_table_result.md",
+"note": "본페로니(0.10÷296)로 따로 판정, BH 순위 제외"
+},
+{
+"family": "신뢰도 높이기 3차",
+"id": "st_T9",
+"name": "대단위급 바닥 표",
+"p": 6e-05,
+"passed": true,
+"doc": "state_table_result.md",
+"note": "본페로니(0.10÷296)로 따로 판정, BH 순위 제외"
+},
+{
+"family": "신뢰도 높이기 3차",
+"id": "st_T10",
+"name": "대단위급 고점 표",
+"p": 2e-05,
+"passed": true,
+"doc": "state_table_result.md",
+"note": "본페로니(0.10÷296)로 따로 판정, BH 순위 제외"
+},
+{
+"family": "신뢰도 높이기 3차",
+"id": "st_T1b",
+"name": "과거 비율 표: 1배 주요 지수 (조정 깊이로 나눈 판)",
+"p": 2e-05,
+"passed": true,
+"doc": "state_table_result.md",
+"note": "본페로니(0.10÷303)로 따로 판정, BH 순위 제외"
+},
+{
+"family": "신뢰도 높이기 3차",
+"id": "st_T2b",
+"name": "과거 비율 표: 3배 (조정 깊이로 나눈 판)",
+"p": 2e-05,
+"passed": true,
+"doc": "state_table_result.md",
+"note": "본페로니(0.10÷303)로 따로 판정, BH 순위 제외"
+},
+{
+"family": "신뢰도 높이기 3차",
+"id": "st_T3b",
+"name": "과거 비율 표: 2배 (조정 깊이로 나눈 판)",
+"p": 2e-05,
+"passed": true,
+"doc": "state_table_result.md",
+"note": "본페로니(0.10÷303)로 따로 판정, BH 순위 제외"
+},
+{
+"family": "신뢰도 높이기 3차",
+"id": "st_T4b",
+"name": "과거 비율 표: 나라 (조정 깊이로 나눈 판)",
+"p": 2e-05,
+"passed": false,
+"doc": "state_table_result.md",
+"note": "본페로니(0.10÷303)로 따로 판정, BH 순위 제외"
+},
+{
+"family": "신뢰도 높이기 3차",
+"id": "st_T5b",
+"name": "과거 비율 표: 업종 (조정 깊이로 나눈 판)",
+"p": 2e-05,
+"passed": false,
+"doc": "state_table_result.md",
+"note": "본페로니(0.10÷303)로 따로 판정, BH 순위 제외"
+},
+{
+"family": "신뢰도 높이기 3차",
+"id": "st_T6b",
+"name": "과거 비율 표: 빌려 쓰던 6개 (조정 깊이로 나눈 판)",
+"p": 2e-05,
+"passed": true,
+"doc": "state_table_result.md",
+"note": "본페로니(0.10÷303)로 따로 판정, BH 순위 제외"
+},
+{
+"family": "신뢰도 높이기 3차",
+"id": "st_T7b",
+"name": "과거 비율 표: 주식 아닌 3개 (조정 깊이로 나눈 판)",
+"p": 2e-05,
+"passed": true,
+"doc": "state_table_result.md",
+"note": "본페로니(0.10÷303)로 따로 판정, BH 순위 제외"
+},
+{
+"family": "신뢰도 높이기 3차",
+"id": "st_Z1",
+"name": "조건 신호: 대단위급 상승 중",
+"p": 0.6064,
+"passed": false,
+"doc": "state_table_result.md",
+"note": null
+},
+{
+"family": "신뢰도 높이기 3차",
+"id": "st_Z2",
+"name": "조건 신호: S&P500 확정 하락 중",
+"p": 0.8668,
+"passed": false,
+"doc": "state_table_result.md",
+"note": null
+},
+{
+"family": "신뢰도 높이기 3차",
+"id": "st_Z3",
+"name": "조건 신호: 깊은 하락",
+"p": 0.0602,
+"passed": false,
+"doc": "state_table_result.md",
+"note": null
+},
+{
+"family": "통화 가격 위치(원화 기준)",
+"id": "fx_usd",
+"name": "달러 가격 위치(싼 점수 뒤 3년 변화 > 비싼 점수 뒤)",
+"p": 0.007,
+"passed": true,
+"doc": "(gridlab/macro/fxpos.py, econ.json intl.reer.pos)",
+"note": "2026-12-08 시험(원화 기준 36개월 뒤 변화, 36개월 블록 재표본 2,000번). 2026-12-14 표시 점검에서 장부에 넣음. BH 순위 제외(옛 판정 고정), 다른 자료 재확인 불가 → 화면 참고만"
+},
+{
+"family": "통화 가격 위치(원화 기준)",
+"id": "fx_eur",
+"name": "유로 가격 위치(싼 점수 뒤 3년 변화 > 비싼 점수 뒤)",
+"p": 0.001,
+"passed": true,
+"doc": "(gridlab/macro/fxpos.py, econ.json intl.reer.pos)",
+"note": "2026-12-08 시험(원화 기준 36개월 뒤 변화, 36개월 블록 재표본 2,000번). 2026-12-14 표시 점검에서 장부에 넣음. BH 순위 제외(옛 판정 고정), 다른 자료 재확인 불가 → 화면 참고만"
+},
+{
+"family": "통화 가격 위치(원화 기준)",
+"id": "fx_jpy",
+"name": "엔 가격 위치(싼 점수 뒤 3년 변화 > 비싼 점수 뒤)",
+"p": 0.036,
+"passed": true,
+"doc": "(gridlab/macro/fxpos.py, econ.json intl.reer.pos)",
+"note": "2026-12-08 시험(원화 기준 36개월 뒤 변화, 36개월 블록 재표본 2,000번). 2026-12-14 표시 점검에서 장부에 넣음. BH 순위 제외(옛 판정 고정), 다른 자료 재확인 불가 → 화면 참고만"
+},
+{
+"family": "통화 가격 위치(원화 기준)",
+"id": "fx_cny",
+"name": "위안 가격 위치(싼 점수 뒤 3년 변화 > 비싼 점수 뒤)",
+"p": 0.0005,
+"passed": true,
+"doc": "(gridlab/macro/fxpos.py, econ.json intl.reer.pos)",
+"note": "2026-12-08 시험(원화 기준 36개월 뒤 변화, 36개월 블록 재표본 2,000번). 2026-12-14 표시 점검에서 장부에 넣음. BH 순위 제외(옛 판정 고정), 다른 자료 재확인 불가 → 화면 참고만 · 재표본 2,000번 가운데 0번이라 0.0005 이하로 적음"
+},
+{
+"family": "통화 가격 위치(원화 기준)",
+"id": "fx_gbp",
+"name": "파운드 가격 위치(싼 점수 뒤 3년 변화 > 비싼 점수 뒤)",
+"p": 0.155,
+"passed": false,
+"doc": "(gridlab/macro/fxpos.py, econ.json intl.reer.pos)",
+"note": "2026-12-08 시험(원화 기준 36개월 뒤 변화, 36개월 블록 재표본 2,000번). 2026-12-14 표시 점검에서 장부에 넣음. BH 순위 제외(옛 판정 고정), 다른 자료 재확인 불가 → 화면 참고만"
 }
 ],
 "no_p": [

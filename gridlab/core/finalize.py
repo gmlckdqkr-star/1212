@@ -58,7 +58,20 @@ def process(ticker, tag="", emp=None, seed=77, verbose=True):
         vals = [apply_hold(CAL, famc, lv, pM1, x_now) for lv in levs]
         if all(v[0] is not None for v in vals):
             pF = float(np.mean([v[0] for v in vals])); calib_note = " / ".join(sorted(set(v[1] for v in vals)))
-    w = np.where(hold, pF/pM1, (1-pF)/(1-pM1)); w = w/w.sum()
+    # 신뢰도 높이기 3차(docs/state_table_plan.md): 통과한 묶음은 '지금 위치의 과거 비율'(표)을 최종 확률로 쓴다. 후보·범위 가중도 같은 값.
+    tab = top_tab = None
+    if tag == "":
+        try:
+            from ..calib import hold_now
+            kq = -np.log(1 - st["theta"]); dep = float((st["Upeak"] - st["Uext"])/kq)
+            tab = hold_now.lookup_bottom(ticker, bool(st["forced"]), x_now, dep)
+            top_tab = hold_now.lookup_top(ticker, float(st["Upeak"]/kq)) if st["forced"] else None
+        except Exception as ex:
+            print(f"  hold table {ticker}: {ex!r}", flush=True)
+    if tab is not None and not tab["ref_only"]:
+        pF = float(np.clip(tab["p"], 0.01, 0.99)); calib_note = "table"
+    pm = min(max(pM1, 1e-9), 1 - 1e-9)
+    w = np.where(hold, pF/pm, (1-pF)/(1-pm)); w = w/w.sum()
     Q = [0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95]
     res = dict(ticker=ticker, asof=str(gl.ASOF.date()), price=P0, underlying=sp["Uname"], theta=st["theta"], forced=bool(st["forced"]), a_daily=sp["a"], b=sp["b"], div_yield=sp["dy"],
                drift={k: (float(v) if isinstance(v, (int, float, np.floating)) else v) for k, v in sp["drift"].items()},
@@ -69,7 +82,7 @@ def process(ticker, tag="", emp=None, seed=77, verbose=True):
                           confirm_U_pct=float(np.exp(min(st["Uext"] - np.log(1-st["theta"]), st["Upeak"]))-1)))
     # ---------- bottom
     nl = ~hold
-    B = dict(p_hold_M1=pM1, p_hold_emp=p_emp, p_hold=pF, p_hold_ref_method=pF_ref, calib_method=calib_note, p_hold_close_M1=float(holdc.mean()), p_hold_U_M1=float((piv["U_t"][0] <= 0).mean()),
+    B = dict(p_hold_M1=pM1, p_hold_emp=p_emp, p_hold=pF, p_hold_ref_method=pF_ref, calib_method=calib_note, table=tab, down_confirm_table=top_tab, p_hold_close_M1=float(holdc.mean()), p_hold_U_M1=float((piv["U_t"][0] <= 0).mean()),
              newlow_price_q=dict(zip(map(str, Q), po.wquant(bp[nl], w[nl], Q).tolist())), newlow_t_q=dict(zip(map(str, Q), [fmt_date(x) for x in po.wquant(bt[nl], w[nl], Q)])),
              all_price_q=dict(zip(map(str, Q), po.wquant(bp, w, Q).tolist())),
              core_price=po.core_bottom(bp, w), newlow_core_price=po.short_interval(bp[nl], w[nl], po.CORE_NEWLOW_M) if nl.sum() > 100 else None,

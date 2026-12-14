@@ -12,6 +12,10 @@
   crash / surge  S&P500 1년 안 −20% / +30% 확률. SPY 일중 저가·고가로 252거래일 안에 닿았는지(닿으면 바로 1, 안 닿고 지나면 0).
           (전망 계산은 배당 포함 지수 기준이라 SPY 가격으로 채점하면 조금 박하다)
 
+2026-12-14(docs/state_table_result.md): 바닥 확률이 '지금 위치의 과거 비율'(표)로 바뀌었다. 그 값으로 낸 줄은 method=table로 적고,
+base에는 그 묶음의 평균 비율(늘 평균만 말했을 때의 값)을 적어 실전에서도 평균과 견준다. 채점 요약은 표로 시작한 하락과
+그 전에 예전 계산값으로 시작한 하락을 따로 센다(방법이 다른 숫자를 한 성적으로 섞지 않는다).
+
 같은 기준일에 여러 번 계산하면 마지막 값으로 바꾼다. 같은 하락(같은 직전 저점)을 매일 기록하므로, 채점 요약은
 하락 하나를 한 번으로 센다(그 하락에서 처음 기록한 날의 값).
 
@@ -22,7 +26,7 @@ import numpy as np, pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LOG = os.path.join(ROOT, "track", "forecasts.csv")
-COLS = ["asof", "ticker", "kind", "value", "shown", "base", "ref", "ref_date", "validated", "y", "resolved"]
+COLS = ["asof", "ticker", "kind", "value", "shown", "base", "ref", "ref_date", "validated", "y", "resolved", "method"]
 H = 252
 
 
@@ -49,8 +53,10 @@ def today_rows(site):
         elif q:
             p = q.get("p_bottom_in") or {}
             if p.get("value") is not None and st.get("prior_low") is not None:
-                rows.append(dict(asof=asof, ticker=t, kind="bottom", value=p["value"], shown=int(not p.get("demoted")), base=p.get("base") if p.get("base") is not None else "",
-                                 ref=st["prior_low"], ref_date=st.get("prior_low_date") or "", validated=""))
+                tb = p.get("table") or {}; used = bool(tb.get("used")) and not p.get("demoted")      # 큰 숫자가 '지금 위치의 과거 비율'인 날
+                base = tb.get("base") if used else p.get("base")
+                rows.append(dict(asof=asof, ticker=t, kind="bottom", value=p["value"], shown=int(not p.get("demoted")), base=base if base is not None else "",
+                                 ref=st["prior_low"], ref_date=st.get("prior_low_date") or "", validated="", method="table" if used else ""))
         if x.get("score") is not None:
             rows.append(dict(asof=asof, ticker=t, kind="score", value=x["score"], shown=1, base="", ref=x.get("price"), ref_date=asof, validated=int(bool(x.get("score_ok")))))
     of = os.path.join(site, "outlook.json")
@@ -65,7 +71,10 @@ def today_rows(site):
 
 def load_log():
     if not os.path.exists(LOG): return pd.DataFrame(columns=COLS)
-    return pd.read_csv(LOG, dtype=str, keep_default_na=False)
+    d = pd.read_csv(LOG, dtype=str, keep_default_na=False)
+    for c in COLS:                                # 나중에 생긴 칸(method)이 없는 옛 기록
+        if c not in d.columns: d[c] = ""
+    return d
 
 
 def save_log(d):
@@ -91,7 +100,7 @@ def record(site, data):
     asof, rows = today_rows(site)
     rows = _exact_ref(rows, data)
     d = load_log()
-    new = pd.DataFrame(rows, columns=COLS).astype(str).replace({"None": "", "nan": ""})
+    new = pd.DataFrame(rows, columns=COLS).fillna("").astype(str).replace({"None": "", "nan": ""})
     keep = d[~((d["asof"] == asof) & d["kind"].isin(["bottom", "top", "score"]))] if len(d) else d
     keep = keep[~(keep["asof"].isin(new.loc[new["kind"].isin(["crash", "surge"]), "asof"]) & keep["kind"].isin(["crash", "surge"]))] if len(keep) else keep
     return pd.concat([keep, new], ignore_index=True)
@@ -139,21 +148,29 @@ def summary(d):
     s = dict(since=min(d["asof"]) if len(d) else None, last=max(d["asof"]) if len(d) else None,
              days=int(d.loc[d["kind"] == "score", "asof"].nunique()) if len(d) else 0, items=[])
     if not len(d): return s
+    if "method" not in d.columns: d = d.assign(method="")
     for kind, name in (("bottom", "바닥 확률"), ("top", "고점 확률")):
         x = d[d["kind"] == kind]
         if not len(x): continue
         ep = x.sort_values("asof").groupby(["ticker", "ref_date"], as_index=False).first()      # 하락(상승) 하나 = 처음 기록한 날
-        done = ep[ep["y"] != ""]
-        it = dict(kind=kind, name=name, records=int(len(x)), episodes=int(len(ep)), resolved=int(len(done)))
-        if len(done):
-            v = done["value"].map(_f) / 100; y = done["y"].map(_f); b = done["base"].map(_f)
-            it["held_pct"] = round(float(y.mean()) * 100); it["mean_pred"] = round(float(v.mean()) * 100)
-            it["bins"] = [dict(label=lb, n=int(m.sum()), held=round(float(y[m].mean()) * 100) if m.sum() else None)
-                          for lb, m in (("40% 미만", v < 0.4), ("40~60%", (v >= 0.4) & (v < 0.6)), ("60% 이상", v >= 0.6))]
-            if b.notna().sum() >= 1:
-                mb = b.notna(); bm = float(((v[mb] - y[mb]) ** 2).mean()); bb = float(((b[mb] / 100 - y[mb]) ** 2).mean())
-                it["vs_base"] = dict(n=int(mb.sum()), better_pct=round((1 - bm / bb) * 100) if bb > 0 else None)
-        s["items"].append(it)
+        parts = [(name, ep)]
+        if kind == "bottom" and (ep["method"] == "table").any():                                 # 방법이 다른 숫자는 따로 채점
+            tb = ep["method"] == "table"
+            parts = [("바닥 확률 (과거 비율)", ep[tb])] + ([("바닥 확률 (예전 계산값)", ep[~tb])] if (~tb).any() else [])
+            s["notes"] = [f"바닥 확률은 {min(x.loc[x['method'] == 'table', 'asof'])} 기록부터 ‘지금 위치의 과거 비율’입니다. 그 전에 시작된 하락은 처음 기록한 예전 계산값으로 따로 채점합니다."]
+        for nm, e in parts:
+            keys = set(zip(e["ticker"], e["ref_date"]))
+            done = e[e["y"] != ""]
+            it = dict(kind=kind, name=nm, records=int(sum(k in keys for k in zip(x["ticker"], x["ref_date"]))), episodes=int(len(e)), resolved=int(len(done)))
+            if len(done):
+                v = done["value"].map(_f) / 100; y = done["y"].map(_f); b = done["base"].map(_f)
+                it["held_pct"] = round(float(y.mean()) * 100); it["mean_pred"] = round(float(v.mean()) * 100)
+                it["bins"] = [dict(label=lb, n=int(m.sum()), held=round(float(y[m].mean()) * 100) if m.sum() else None)
+                              for lb, m in (("40% 미만", v < 0.4), ("40~60%", (v >= 0.4) & (v < 0.6)), ("60% 이상", v >= 0.6))]
+                if b.notna().sum() >= 1:
+                    mb = b.notna(); bm = float(((v[mb] - y[mb]) ** 2).mean()); bb = float(((b[mb] / 100 - y[mb]) ** 2).mean())
+                    it["vs_base"] = dict(n=int(mb.sum()), better_pct=round((1 - bm / bb) * 100) if bb > 0 else None)
+            s["items"].append(it)
     x = d[(d["kind"] == "score") & (d["y"] != "")]
     it = dict(kind="score", name="가격 위치 점수", records=int((d["kind"] == "score").sum()), resolved=int(len(x)))
     if len(x):

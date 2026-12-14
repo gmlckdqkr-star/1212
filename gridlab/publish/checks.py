@@ -22,6 +22,10 @@
   7. 대단위급 시나리오: S1~S4 합 100, S1≈H+N1·S2≈N2+N3·S3≈N4+N5, H≈대바닥 이미 형성 확률,
      S1~S4≈앙상블 줄 (차이 각 1 이하)
      (가격이 5% 넘게 움직였거나 파동 상태가 바뀌었으면 원인 있음으로 본다)
+  6-1. 과거 비율 표를 쓰는 날끼리(2026-12-14, docs/state_table_result.md): 확률은 가격이 아니라 위치(저점에서 확정선까지 온 정도 x)와
+     상태만으로 정해진다. 고점에서 1% 내려온 얕은 조정은 가격이 0.5%만 움직여도 x가 0→80%로 바뀌어 확률이 30%p 넘게 바뀌므로
+     가격 규칙으로는 멀쩡한 날이 막힌다. 그래서 상태(조정/확정 하락, 조정 깊이, 직전 저점 날짜)가 같을 때만 견주고,
+     x가 바뀐 만큼(1%p당 3%p) + 20%p를 넘거나 x와 반대 방향으로 20%p 넘게 바뀌면 실패로 본다(같은 자리인데 답이 달라진 경우).
 
 사용: python -m gridlab.publish.checks [new_dir] [site_dir]
 """
@@ -37,6 +41,7 @@ JUMP_PP = 20
 CAUSE_PRICE_PCT = 5.0
 CAUSE_MIN_MOVE_PCT = 1.0      # 이보다 작은 가격 변화는 원인으로 치지 않는다
 CAUSE_MAX_PP_PER_PCT = 12.0   # 가격 1%당 이보다 크게 바뀌면 가격으로 설명되지 않는다
+TABLE_PP_PER_X = 3.0          # 과거 비율 표: 위치(x) 1%p당 이보다 크게 바뀌면 위치로 설명되지 않는다(표 곡선의 가장 가파른 곳이 2.6%p)
 
 
 def _gap_closed(px0, px1, ref):
@@ -177,6 +182,17 @@ def check_ticker(doc, prev_doc, now):
         pq = prev_doc.get("quarterly") or {}
         pp = (pq.get("p_bottom_in") or pq.get("p_top_in") or {}).get("value")
         if pq.get("phase", "down") != q.get("phase", "down"): pp = None      # 파동 방향이 바뀌면 비교 대상이 아님
+        tb0 = ((pq.get("p_bottom_in") or {}).get("table") or {}).get("used"); tb1 = ((q.get("p_bottom_in") or {}).get("table") or {}).get("used")
+        if bool(tb0) != bool(tb1): pp = None                                  # 계산 방식이 바뀐 날(과거 비율 표 ↔ 예전 방식)은 비교 대상이 아님
+        tbl0 = (pq.get("p_bottom_in") or {}).get("table") or {}; tbl1 = (q.get("p_bottom_in") or {}).get("table") or {}
+        if pp is not None and p is not None and tb0 and tb1 and tbl0.get("x_pct") is not None and tbl1.get("x_pct") is not None:      # 6-1. 표를 쓰는 날끼리는 위치로 견준다
+            s0 = pq.get("state") or {}; s1 = q.get("state") or {}
+            same = (bool(tbl0.get("forced")) == bool(tbl1.get("forced")) and tbl0.get("depth_pct") == tbl1.get("depth_pct")
+                    and s0.get("prior_low_date") == s1.get("prior_low_date"))
+            dx = tbl1["x_pct"] - tbl0["x_pct"]; d = p - pp
+            if same and abs(d) > JUMP_PP and (abs(d) > JUMP_PP + TABLE_PP_PER_X * abs(dx) or d * dx < 0):
+                errs.append(f"{t}: 분기급 바닥 확률 {pp}% → {p}% (위치 {tbl0['x_pct']}% → {tbl1['x_pct']}%로는 설명 안 되고 상태 변화 없이 {JUMP_PP}%p 초과)")
+            pp = None
         if pp is not None and p is not None and abs(p - pp) > JUMP_PP:
             kind = "bottom" if q.get("p_bottom_in") else "top"
             px0, px1 = prev_doc.get("price"), doc.get("price")
