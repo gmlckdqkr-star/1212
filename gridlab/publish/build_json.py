@@ -404,7 +404,7 @@ def quarterly(t):
     tb = B.get("table"); dct = B.get("down_confirm_table")
     if tb:                                           # 지금 위치의 과거 비율(표). used=False면 참고만(깊은 조정의 낮은 위치, 계획서 7절)
         out["p_bottom_in"]["table"] = dict(value=p100(tb["p"]), x_pct=round(tb["x"] * 100), depth_pct=round(tb["dep"] * 100), forced=tb["state"] != "C", n_fam=tb["n_fam"], n_pool=tb["n_pool"],
-                                           base=p100(tb["const"]), used=not tb["ref_only"], capped=bool(tb["raw"] > tb["p"] + 1e-9))
+                                           base=p100(tb["const"]), used=not tb["ref_only"], capped=bool(tb["raw"] > tb["p"] + 1e-9), split=bool(tb.get("split")))
         if not tb["ref_only"]: out["validation"] = "own"
     if dct and r.get("forced"): out["state"]["down_confirm_p"] = p100(dct["p"])
     if not sk["passed"]:                             # 구별력 검증 미통과·검증 없음 → 큰 숫자 대신 과거 평균(docs/bottom_skill_plan.md)
@@ -418,7 +418,8 @@ def reasons_q(q):
     R.append(f"기초지수가 지금보다 {s['confirm_up_pct']}% 더 오르면 이번 저점이 분기급 바닥으로 확정됩니다.")
     m = p.get("calib_method"); tb = p.get("table") or {}
     if tb.get("used"):
-        R.append(f"바닥 확률 {p['value']}%: 과거에 지금과 같은 위치(저점에서 확정선까지 {tb['x_pct']}% 올라온 상태)였던 날들 가운데 그 저점이 끝내 지켜진 비율입니다. "
+        where = (f"조정 저점에서 전고점까지 {tb['x_pct']}% 되돌아온 상태" + (", 조정 깊이도 비슷한 경우" if tb.get("split") else "")) if tb.get("forced") else f"저점에서 확정선까지 {tb['x_pct']}% 올라온 상태"
+        R.append(f"바닥 확률 {p['value']}%: 과거에 지금과 같은 위치({where})였던 날들 가운데 그 저점이 끝내 지켜진 비율입니다. "
                  f"지금과 같은 상태였던 이 종목의 과거 저점 {tb['n_fam']}번을 쓰고, 표본이 적은 칸은 비슷한 종목 모음으로 보탰습니다. 경로 시뮬레이션 값은 {p['path_model']}%입니다.")
     elif p.get("demoted"):
         R.append((f"과거 비슷한 하락에서 저점이 지켜진 비율은 {p['base']}%입니다. " if p.get("base") is not None else "")
@@ -838,7 +839,7 @@ def main():
             if len(ps) > 1: doc["presets"] = ps
         json.dump(doc, open(os.path.join(SITE_DATA, f"t_{t}.json"), "w"), ensure_ascii=False, separators=(",", ":"), default=float)
         summary.append(dict(ticker=t, name=NAMES[t], price=doc["price"], chg_1d=doc["chg_1d"], lines=lines, uncertain=q["uncertain"],
-                            group=GROUPS.get(t, ""), bundle=_TK[t].get("bundle"), short_years=(doc["history"] or {}).get("years") if (doc["history"] or {}).get("short") else None, synth=bool((doc["history"] or {}).get("synthetic")), score=(doc["score"] or {}).get("score"), score_ok=bool((doc["score"] or {}).get("validated")), score_hit=((doc["score"] or {}).get("validation") or {}).get("hit"), check=_check(doc["scorecard"]), check_weak=bool((q.get("skill") or {}).get("weak")), check_kind=doc["scorecard"]["kind"], check_family=doc["scorecard"].get("family"), q_phase=q.get("phase", "down"), big_phase=(b or {}).get("phase", "down") if b else None,
+                            group=GROUPS.get(t, ""), bundle=_TK[t].get("bundle"), short_years=(doc["history"] or {}).get("years") if (doc["history"] or {}).get("short") else None, synth=bool((doc["history"] or {}).get("synthetic")), score=(doc["score"] or {}).get("score"), score_ok=bool((doc["score"] or {}).get("validated")), score_hit=((doc["score"] or {}).get("validation") or {}).get("hit"), check=_check(doc["scorecard"]), check_weak=bool((q.get("skill") or {}).get("weak")), check_kind=doc["scorecard"]["kind"], check_family=doc["scorecard"].get("family"), q_phase=q.get("phase", "down"), q_forced=bool((q.get("state") or {}).get("forced")), big_phase=(b or {}).get("phase", "down") if b else None,
                             p_bottom_q=None if qp.get("demoted") else qp.get("value"), p_top_q=None if qt.get("demoted") else qt.get("value"),
                             q_demoted=bool(qp.get("demoted") or qt.get("demoted")), p_path_q=qp.get("value", qt.get("value")), p_base_q=qp.get("base"), p_bottom_big=_bigp(b, "p_bottom_in"), p_top_big=_bigp(b, "p_top_in")))
     changes, prev_day = changes_vs_previous(summary, asof)

@@ -55,3 +55,16 @@ def test_cheap_mentions_big_bottom(tmp_path, monkeypatch):
     r = _run(tmp_path, monkeypatch, [_t(None, score=1, pbig=18)])
     a = [x for x in r["active"] if x["key"] == "cheap:AAA"][0]
     assert "바닥 이미 형성 확률은 18%" in a["text"]
+
+
+def test_pullback_not_alerted(tmp_path, monkeypatch):
+    """2026-12-14: 고점에서 조금 내려온 조정(q_forced)은 전고점 근처로 돌아올 때마다 확률이 높아지므로 바닥 징후로 알리지 않는다."""
+    t = _t(90); t["q_forced"] = True
+    r = _run(tmp_path, monkeypatch, [t])
+    assert r["new"] == [] and r["active"] == []
+    t = _t(90); t["q_forced"] = False                                   # 분기급 하락이 확정된 종목은 그대로 알림
+    assert _run(tmp_path, monkeypatch, [t])["new"] == ["bot:AAA"]
+    t = _t(90); t["q_forced"] = True                                    # 확정 뒤 다시 조정 상태가 되면 꺼지고, 다음 확정 하락에서 다시 울릴 수 있다
+    assert _run(tmp_path, monkeypatch, [t])["active"] == []
+    t = _t(85); t["q_forced"] = False
+    assert _run(tmp_path, monkeypatch, [t])["new"] == ["bot:AAA"]
