@@ -1,0 +1,227 @@
+// node ui.js <out.json> : 차트 밖의 버튼·탭·뒤로 가기·심플 전환·읽어 주기·계산기·접기·잠금 화면을 실제로 눌러 본다
+const { chromium } = require('playwright');
+const fs = require('fs');
+const base = process.env.BASE || 'http://localhost:8765/';
+const OUT = process.argv[2] || '/tmp/ui.json';
+const fails = [], notes = [], stats = { checks: 0 };
+let cur = '';
+function bad(msg, extra) { fails.push({ where: cur, msg, extra }); console.log('FAIL', cur, msg, extra ? JSON.stringify(extra).slice(0, 300) : ''); }
+function ok(c, msg, extra) { stats.checks++; if (!c) bad(msg, extra); return c; }
+(async () => {
+  const j = async (n) => (await fetch(base + 'data/' + n)).json();
+  const tk = await j('tickers.json');
+  const b = await chromium.launch();
+  const mk = async (mode) => {
+    const ctx = await b.newContext({ viewport: { width: 412, height: 860 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, serviceWorkers: 'block', locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+    await ctx.addInitScript(m => {
+      try { if (!sessionStorage.getItem('_init')) { localStorage.clear(); localStorage.setItem('gv_mode', m); sessionStorage.setItem('_init', '1'); } } catch (e) {}
+      window.__spoken = [];
+      try { const ss = window.speechSynthesis; ss.speak = u => { window.__spoken.push(u.text); }; } catch (e) {}
+      try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async s => { window.__clip = s; } }, configurable: true }); } catch (e) {}
+    }, mode);
+    return ctx;
+  };
+  const sleep = (p, ms) => p.waitForTimeout(ms);
+  const watch = p => { p.on('pageerror', e => bad('PAGEERROR ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/Service Worker|status of 404/.test(m.text())) bad('console ' + m.text().slice(0, 200)); }); };
+  const tapEl = async (p, sel, i = 0) => { const e = (await p.$$(sel))[i]; if (!e) { bad('missing ' + sel + ' #' + i); return false; } if (!(await e.isVisible())) { bad('not visible ' + sel + ' #' + i); return false; } await e.scrollIntoViewIfNeeded(); try { await e.tap({ timeout: 4000 }); } catch (er) { bad('tap failed ' + sel + ' #' + i, String(er).split('\n').filter(l => /intercepts/.test(l))[0]); return false; } await sleep(p, 250); return true; };
+  const toast = p => p.evaluate(() => { const t = document.getElementById('toast'); return t && !t.hidden ? t.textContent : ''; });
+  const h1 = p => p.evaluate(() => { const h = document.querySelector('#app h1, #app h2'); return h ? h.textContent.trim().slice(0, 40) : ''; });
+
+  // ---------- 자세히 보기 ----------
+  let ctx = await mk('detail'); let p = await ctx.newPage(); watch(p);
+  cur = 'nav';
+  await p.goto(base + 'index.html#/', { waitUntil: 'networkidle' }); await sleep(p, 400);
+  const tabs = ['#/econ', '#/market', '#/news', '#/info', '#/'];
+  for (const t of tabs) {
+    await tapEl(p, 'nav.tabs a[href="' + t + '"]'); await sleep(p, 300);
+    ok(await p.evaluate(() => location.hash) === t, 'tab did not navigate ' + t);
+    ok(await p.evaluate(t => { const a = document.querySelector('nav.tabs a[href="' + t + '"]'); return a.classList.contains('on') || a.getAttribute('aria-current') === 'page'; }, t), 'tab not marked current ' + t);
+  }
+  // 뒤로 가기: 홈 → 종목 → 뒤로
+  cur = 'home links + back';
+  await p.goto(base + 'index.html#/', { waitUntil: 'networkidle' }); await sleep(p, 300);
+  const links = await p.evaluate(() => [...document.querySelectorAll('#app a[href^="#/"]')].filter(a => a.checkVisibility()).map(a => a.getAttribute('href')));
+  const homeHead = await p.evaluate(() => document.querySelector('#app').innerText.slice(0, 80));
+  let seen = new Set();
+  for (let i = 0; i < links.length; i++) {
+    const href = links[i]; if (seen.has(href + i)) continue; seen.add(href + i);
+    await p.evaluate(() => window.scrollTo(0, 0));
+    const el = (await p.$$('#app a[href^="#/"]')).filter(Boolean);
+    const vis = []; for (const e of el) if (await e.isVisible()) vis.push(e);
+    if (!vis[i]) continue;
+    await vis[i].scrollIntoViewIfNeeded();
+    const y0 = await p.evaluate(() => scrollY);
+    try { await vis[i].tap({ timeout: 4000 }); } catch (er) { bad('home link tap failed ' + href); continue; }
+    await sleep(p, 450);
+    const h = await p.evaluate(() => location.hash);
+    ok(h === href, 'home link did not go to ' + href, { got: h });
+    const txt = await p.evaluate(() => document.querySelector('#app').innerText.length);
+    ok(txt > 100, 'page after link looks empty ' + href, { txt });
+    if (!/@|^#\/market\/./.test(href)) ok(await p.evaluate(() => scrollY) < 50, 'new page did not start at top ' + href, { y: await p.evaluate(() => scrollY) });
+    await p.goBack(); await sleep(p, 500);
+    ok(await p.evaluate(() => location.hash) === '#/', 'back did not return home from ' + href);
+    const y1 = await p.evaluate(() => scrollY);
+    ok(Math.abs(y1 - y0) <= 80, 'back from ' + href + ' did not restore scroll', { y0, y1 });
+  }
+  // 홈 버튼: 알림 닫기, 알림 끄기
+  cur = 'home buttons';
+  await p.goto(base + 'index.html#/', { waitUntil: 'networkidle' }); await sleep(p, 300);
+  const nAl = await p.evaluate(() => document.querySelectorAll('.alertc').length);
+  if (nAl) { await tapEl(p, '[data-act=alertclose]'); ok(await p.evaluate(() => document.querySelectorAll('.alertc').length) === nAl - 1, 'alert close did not remove the card'); }
+  await p.reload({ waitUntil: 'networkidle' }); await sleep(p, 300);
+  ok(await p.evaluate(n => document.querySelectorAll('.alertc').length, nAl) === Math.max(0, nAl - 1), 'closed alert came back after reload');
+  if (await p.$('[data-act=alert][data-v=off]')) {
+    await tapEl(p, '[data-act=alert][data-v=off]');
+    ok(/껐/.test(await toast(p)), 'alert off: no toast');
+    ok(await p.evaluate(() => document.querySelectorAll('.alertc').length) === 0, 'alert off: banner still shown');
+  }
+  // 정보 탭: 알림 다시 켜기, 닫은 알림 다시 보기, 가정, 모드, 복사
+  cur = 'info';
+  await p.goto(base + 'index.html#/info', { waitUntil: 'networkidle' }); await sleep(p, 400);
+  await p.evaluate(() => document.querySelectorAll('#app details').forEach(d => d.open = true)); await sleep(p, 150);
+  if (await p.$('[data-act=alert][data-v=on]')) { await tapEl(p, '[data-act=alert][data-v=on]'); ok(/켰/.test(await toast(p)), 'alert on: no toast'); }
+  await p.evaluate(() => document.querySelectorAll('#app details').forEach(d => d.open = true)); await sleep(p, 150);
+  if (await p.$('[data-act=alertreset]')) { await tapEl(p, '[data-act=alertreset]'); ok(/다시/.test(await toast(p)), 'alert reset: no toast'); }
+  await p.evaluate(() => document.querySelectorAll('#app details').forEach(d => d.open = true)); await sleep(p, 150);
+  const presets = await p.evaluate(() => [...document.querySelectorAll('[data-act=preset]')].map(x => x.dataset.v));
+  for (let i = 0; i < presets.length; i++) { await tapEl(p, '[data-act=preset]', i); ok(await p.evaluate(i => document.querySelectorAll('[data-act=preset]')[i].getAttribute('aria-pressed') === 'true', i), 'preset not pressed ' + presets[i]); }
+  if (await p.$('[data-act=copylink]')) { await tapEl(p, '[data-act=copylink]'); ok(/복사/.test(await toast(p)) || await p.$('.hinturl'), 'copylink: no feedback'); }
+  if (await p.$('[data-act=copy]')) { await tapEl(p, '[data-act=copy]'); ok(/복사|요약문/.test(await toast(p)), 'copy summary: no feedback', { t: await toast(p) }); }
+  // 계산기
+  cur = 'info calculator';
+  await p.evaluate(() => document.querySelectorAll('#app details').forEach(d => d.open = true)); await sleep(p, 150);
+  const fill = async (k, v) => { const e = await p.$('#cf-' + k); await e.scrollIntoViewIfNeeded(); await e.tap(); await e.fill(''); await e.type(v, { delay: 5 }); await sleep(p, 150); };
+  await tapEl(p, '[data-act=calcclear]');
+  await fill('p', '1000만'); await fill('r', '7'); await fill('n', '10');
+  let f = await p.evaluate(() => document.getElementById('cf-f').value);
+  let out = await p.evaluate(() => document.getElementById('calcout').innerText);
+  ok(/1,9|19,6|1,96/.test(f) || f.replace(/,/g, '') > 15000000, 'calculator did not fill final amount', { f });
+  ok(out.length > 10, 'calculator output empty', { out });
+  ok(await p.evaluate(() => document.querySelector('.cf[data-k=f]').classList.contains('auto')), 'auto-filled field not marked');
+  const cmp = await p.evaluate(() => document.getElementById('calccmp').innerText);
+  ok(/QQQ|SPY/.test(cmp), 'QQQ/SPY comparison empty', { cmp: cmp.slice(0, 80) });
+  await fill('n', '20');
+  const f2 = await p.evaluate(() => document.getElementById('cf-f').value);
+  ok(f2 !== f && f2.replace(/,/g, '') > f.replace(/,/g, ''), 'changing years did not update final amount', { f, f2 });
+  await tapEl(p, '[data-act=calctax][data-v=off]');
+  const f3 = await p.evaluate(() => document.getElementById('cf-f').value);
+  ok(f3.replace(/,/g, '') > f2.replace(/,/g, ''), 'tax off did not raise final amount', { f2, f3 });
+  await tapEl(p, '[data-act=calctax][data-v=on]');
+  // 다른 칸 자동 계산: 시작·최종·기간 → 수익률
+  await tapEl(p, '[data-act=calcclear]');
+  ok(await p.evaluate(() => ['p', 'r', 'n', 'f'].every(k => document.getElementById('cf-' + k).value === '')), 'clear did not empty fields');
+  await fill('p', '1000만'); await fill('f', '2000만'); await fill('n', '10');
+  const r = await p.evaluate(() => document.getElementById('cf-r').value);
+  ok(r && +r > 6 && +r < 9, 'calculator did not solve rate', { r });
+  await fill('n', 'abc');
+  ok((await p.evaluate(() => document.getElementById('cfn-n').innerText)).length > 0, 'bad input: no message');
+  // 금액 칸 쉼표
+  await tapEl(p, '[data-act=calcclear]');
+  await fill('p', '5000000'); await p.evaluate(() => document.getElementById('cf-r').focus()); await sleep(p, 150);
+  ok(await p.evaluate(() => document.getElementById('cf-p').value) === '5,000,000', 'amount not reformatted with commas', { v: await p.evaluate(() => document.getElementById('cf-p').value) });
+  // 새로 고침 뒤에도 남는지
+  await p.reload({ waitUntil: 'networkidle' }); await sleep(p, 400);
+  ok(await p.evaluate(() => document.getElementById('cf-p') && document.getElementById('cf-p').value) === '5,000,000', 'calculator value not kept after reload');
+  // 모드 전환(정보 탭 버튼)
+  cur = 'mode';
+  await p.evaluate(() => document.querySelectorAll('#app details').forEach(d => d.open = true)); await sleep(p, 150);
+  if (await p.$('#app [data-act=mode][data-v=simple]')) { await tapEl(p, '#app [data-act=mode][data-v=simple]'); ok(await p.evaluate(() => document.body.classList.contains('simple')), 'info mode button did not switch to simple'); }
+  await tapEl(p, 'header [data-mode=detail]');
+  ok(await p.evaluate(() => !document.body.classList.contains('simple') && document.querySelector('header [data-mode=detail]').getAttribute('aria-pressed') === 'true'), 'header detail button did not switch');
+  await tapEl(p, 'header [data-mode=simple]');
+  ok(await p.evaluate(() => document.body.classList.contains('simple') && document.querySelector('header [data-mode=simple]').getAttribute('aria-pressed') === 'true'), 'header simple button did not switch');
+  await p.goto(base + 'index.html#/', { waitUntil: 'networkidle' }); await sleep(p, 300);
+  const sTxt = await p.evaluate(() => document.querySelector('#app').innerText);
+  ok(/그래서 지금은/.test(sTxt), 'simple home not shown after switching', { t: sTxt.slice(0, 60) });
+  // 심플 홈의 링크·버튼 전부
+  cur = 'simple home';
+  const sl = await p.evaluate(() => [...document.querySelectorAll('#app a[href^="#/"], #app [data-act]')].filter(a => a.checkVisibility()).map(a => a.getAttribute('href') || ('act:' + a.dataset.act + ':' + (a.dataset.v || ''))));
+  for (let i = 0; i < sl.length; i++) {
+    await p.goto(base + 'index.html#/', { waitUntil: 'networkidle' }); await sleep(p, 250);
+    await p.evaluate(() => { localStorage.setItem('gv_mode', 'simple'); });
+    const els = []; for (const e of await p.$$('#app a[href^="#/"], #app [data-act]')) if (await e.isVisible() && await e.evaluate((a, w) => (a.getAttribute('href') || ('act:' + a.dataset.act + ':' + (a.dataset.v || ''))) === w, sl[i])) els.push(e);
+    if (!els.length) { notes.push({ where: cur, msg: 'simple item gone', want: sl[i] }); continue; }
+    els[i] = els[0];
+    await els[i].scrollIntoViewIfNeeded(); try { await els[i].tap({ timeout: 4000 }); } catch (er) { bad('simple tap failed ' + sl[i]); continue; } await sleep(p, 450);
+    const h = await p.evaluate(() => location.hash);
+    if (sl[i].startsWith('#')) ok(h === sl[i] || sl[i] === '#/', 'simple link did not navigate ' + sl[i], { h });
+    if (sl[i].startsWith('act:godetail')) ok(await p.evaluate(() => !document.body.classList.contains('simple')), 'godetail did not switch to detail');
+    if (sl[i].startsWith('act:godetail') || sl[i].startsWith('act:mode')) { await p.evaluate(() => { localStorage.setItem('gv_mode', 'simple'); }); await p.reload({ waitUntil: 'networkidle' }); }
+  }
+  // 읽어 주기
+  cur = 'speak';
+  await p.goto(base + 'index.html#/', { waitUntil: 'networkidle' }); await sleep(p, 300);
+  await tapEl(p, '#speak'); await sleep(p, 1200);
+  const spoken = await p.evaluate(() => window.__spoken.join(' '));
+  ok(spoken.length > 50, 'speak: nothing spoken', { spoken: spoken.slice(0, 80) });
+  ok(await p.evaluate(() => document.getElementById('speak').getAttribute('aria-pressed')) === 'true', 'speak button not pressed while speaking');
+  await tapEl(p, '#speak'); await sleep(p, 300);
+  ok(await p.evaluate(() => document.getElementById('speak').getAttribute('aria-pressed')) === 'false', 'speak button did not stop');
+  // 새로 고침
+  cur = 'refresh';
+  await tapEl(p, '#refresh'); await sleep(p, 900);
+  ok(/새로/.test(await toast(p)), 'refresh: no toast', { t: await toast(p) });
+  ok((await p.evaluate(() => document.querySelector('#app').innerText.length)) > 100, 'refresh emptied the page');
+  // 모든 화면의 접기 칸(심플/자세히) 눌러 보기 + 바깥 링크
+  await ctx.close();
+  ctx = await mk('detail'); p = await ctx.newPage(); watch(p);
+  const routes = ['#/', '#/news', '#/info', '#/econ', '#/econ/intl', '#/econ/co', '#/market'];
+  for (const g of [...new Set(tk.tickers.map(t => t.group))]) routes.push('#/g/' + encodeURIComponent(g));
+  for (const r of routes) {
+    cur = 'fold ' + decodeURIComponent(r);
+    await p.goto(base + 'index.html' + r, { waitUntil: 'networkidle' }); await sleep(p, 350);
+    const n = await p.evaluate(() => document.querySelectorAll('#app details > summary').length);
+    for (let i = 0; i < n; i++) {
+      const vis = await p.evaluate(i => document.querySelectorAll('#app details > summary')[i].checkVisibility(), i);
+      if (!vis) continue;
+      const s0 = await p.evaluate(i => document.querySelectorAll('#app details > summary')[i].parentNode.open, i);
+      const e = (await p.$$('#app details > summary'))[i]; await e.scrollIntoViewIfNeeded(); await e.tap(); await sleep(p, 80);
+      const s1 = await p.evaluate(i => document.querySelectorAll('#app details > summary')[i].parentNode.open, i);
+      ok(s1 === !s0, 'summary tap did not toggle', { i });
+    }
+    const ext = await p.evaluate(() => [...document.querySelectorAll('#app a[href^="http"]')].filter(a => !/\.apk$/.test(a.href) && (a.target !== '_blank' || !/noopener/.test(a.rel))).map(a => a.href).slice(0, 5));
+    ok(!ext.length, 'external link opens in the app tab (no target=_blank/noopener)', ext);
+    const dead = await p.evaluate(() => [...document.querySelectorAll('#app a')].filter(a => !a.getAttribute('href') || a.getAttribute('href') === '#').map(a => a.outerHTML.slice(0, 80)).slice(0, 5));
+    ok(!dead.length, 'links without a target', dead);
+  }
+  // 그룹 화면 링크
+  for (const g of [...new Set(tk.tickers.map(t => t.group))]) {
+    cur = 'group ' + g;
+    await p.goto(base + 'index.html#/g/' + encodeURIComponent(g), { waitUntil: 'networkidle' }); await sleep(p, 300);
+    const ls = await p.evaluate(() => [...document.querySelectorAll('#app a[href^="#/t/"]')].map(a => a.getAttribute('href')));
+    ok(ls.length > 0, 'group page has no ticker links');
+    if (ls.length) { await tapEl(p, '#app a[href^="#/t/"]'); ok(await p.evaluate(() => location.hash) === ls[0], 'group link did not navigate'); await p.goBack(); await sleep(p, 300); }
+  }
+  // 종목 화면 → 분기급/대단위급 전환 뒤 뒤로 가기, 다른 종목으로 가도 대단위급 유지?
+  cur = 'frame + back';
+  await p.goto(base + 'index.html#/t/SOXL', { waitUntil: 'networkidle' }); await sleep(p, 300);
+  await tapEl(p, 'button[data-act=frame][data-v=big]');
+  const bigTxt = await p.evaluate(() => document.querySelector('#app').innerText.slice(0, 2000));
+  ok(/대단위급/.test(bigTxt), 'big frame text missing');
+  await p.goto(base + 'index.html#/t/VOO', { waitUntil: 'networkidle' }); await sleep(p, 300);
+  notes.push({ where: cur, msg: 'frame after moving to another ticker: ' + await p.evaluate(() => [...document.querySelectorAll('button[data-act=frame]')].filter(x => x.getAttribute('aria-pressed') === 'true').map(x => x.textContent).join(',')) });
+  // 잠금 화면(코드 틀림·빈칸)
+  await ctx.close();
+  cur = 'lock';
+  ctx = await b.newContext({ viewport: { width: 412, height: 860 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+  const real = fs.readFileSync(require('path').join(__dirname, '../../site/access.json'), 'utf8');
+  await ctx.route('**/access.json*', r => r.fulfill({ status: 200, contentType: 'application/json', body: real }));
+  p = await ctx.newPage(); watch(p);
+  await p.goto(base + 'index.html#/', { waitUntil: 'networkidle' }); await sleep(p, 500);
+  const locked = await p.$('#lockform');
+  if (ok(!!locked, 'lock screen not shown with real access.json')) {
+    await tapEl(p, '#lockform button[type=submit], #lockform button');
+    const m1 = await p.evaluate(() => document.querySelector('#app').innerText);
+    ok(/넣어|입력/.test(m1), 'empty code: no message', { m1: m1.slice(0, 120) });
+    await p.fill('#lockcode', 'WRONG123'); await tapEl(p, '#lockform button[type=submit], #lockform button'); await sleep(p, 1500);
+    const m2 = await p.evaluate(() => document.querySelector('#app').innerText);
+    ok(/맞지|틀|다시/.test(m2), 'wrong code: no message', { m2: m2.slice(0, 160) });
+    ok(!(await p.isVisible('nav.tabs')) && !(await p.isVisible('#speak')), 'tabs/speaker visible on lock screen');
+    await p.evaluate(() => { location.hash = '#/market'; }); await sleep(p, 400);
+    ok(!!(await p.$('#lockform')), 'changing the address bypasses the lock screen');
+  }
+  await ctx.close();
+  fs.writeFileSync(OUT, JSON.stringify({ stats, fails, notes }, null, 1));
+  console.log('DONE', JSON.stringify(stats), 'fails', fails.length, 'notes', notes.length);
+  await b.close();
+})().catch(e => { console.error('CRASH', cur, e); fs.writeFileSync(OUT, JSON.stringify({ stats, fails, notes, crash: String(e) }, null, 1)); process.exit(1); });
