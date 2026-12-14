@@ -150,6 +150,12 @@ def _cycle_rows(cy, out, from_peak_pct=None, price=None):
         # 과거 하락(파동 하나씩)과 견줄 때는 이번 파동의 고점 기준으로 맞춘다.
         from_peak_pct = (price / float(last["etf_prev_top"]) - 1) * 100
         out["state"].update(leg_peak_date=str(last["etf_prev_top_date"])[:10], leg_from_peak_pct=int(round(from_peak_pct)))
+    if price is not None and out["state"].get("forced") and bool(last["trough_confirmed"]) and isinstance(last["etf_top_date"], str) and not bool(last["peak_confirmed"]) \
+            and pd.notna(last["etf_top"]) and float(last["etf_top"]) > 0 and str(last["etf_top_date"])[:10] != str(out["state"].get("peak_date"))[:10]:
+        # 조정 중인데 화면의 '고점'(최근 2년 고점)이 이번 조정이 시작된 고점과 다른 경우(그 사이에 분기급 바닥이 확정됨, 예: EWY 최근 2년 고점 대비 -36%인데
+        # 이번 조정은 -8%). '고점 대비 -36% 조정 중'으로 읽히지 않게 이번 조정의 고점을 따로 적고, 과거 하락과 견줄 때도 이 값으로 맞춘다(2026-12-14 점검).
+        from_peak_pct = (price / float(last["etf_top"]) - 1) * 100
+        out["state"].update(pull_peak=sig(float(last["etf_top"])), pull_peak_date=str(last["etf_top_date"])[:10], pull_from_peak_pct=int(round(from_peak_pct)))
     if len(done) >= 3 and from_peak_pct is not None:
         k = int((done["etf_decline"] >= from_peak_pct).sum())
         out["state"].update(decline_pctile=int(round(k / len(done) * 100)), decline_n=int(len(done)), decline_deeper_than=k)
@@ -256,7 +262,7 @@ def q_skill(t):
         from ..calib import hold_now
         gv = (hold_now.verdict().get("groups") or {}).get(tb.get("group")) or {}
         return dict(status="table", passed=True, weak=False, table=True, S=gv.get("S"), better_pct=round((gv.get("S") or 0) * 100), n=gv.get("lows"), groups=[tb.get("group")],
-                    base=None, borrow=False, n_family=tb.get("n_fam"), first=gv.get("first"), last=gv.get("last"), mean_p=gv.get("mean_p"), mean_y=gv.get("mean_y"))
+                    base=None, borrow=False, n_family=tb.get("n_fam"), first=gv.get("first"), last=gv.get("last"), mean_p=gv.get("mean_p"), mean_y=gv.get("mean_y"), bins=gv.get("bins"))
     kind = CALIB_KIND.get(t, "none")
     if kind == "none": return dict(status="none", passed=False, base=None)
     sk = _j("bottom_skill.json")
@@ -284,13 +290,15 @@ def _table_scorecard(t, sk):
     """신뢰도 높이기 3차(docs/state_table_result.md): '지금 위치의 과거 비율' 검증을 통과한 묶음의 성적표."""
     g = (sk.get("groups") or [None])[0]; rep = _REPNAME.get(g, "앱에 쓰지 않는 다른 나라 지수 13개")
     text = ("과거에 지금과 같은 위치(저점에서 확정선까지 올라온 정도)에 있었던 날들 가운데, 그 저점이 끝내 지켜진 비율을 그대로 센 숫자입니다. "
-            f"이 종목 자신의 과거를 쓰고(지금과 같은 상태였던 저점 {sk.get('n_family')}번), 표본이 적은 칸은 비슷한 종목을 모은 값 쪽으로 당깁니다. "
+            f"이 종목 자신의 과거를 쓰고(지금과 같은 상태였던 저점 {sk.get('n_family'):,}번), 표본이 적은 칸은 비슷한 종목을 모은 값 쪽으로 당깁니다. "
             f"{sk.get('first')}년부터 그때그때 알 수 있던 자료만으로 냈을 때, 늘 평균 하나만 말하는 것보다 약 {sk.get('better_pct')}% 더 잘 맞았습니다"
             f"(묶음 전체 저점 {sk.get('n'):,}번). 평균 {round(sk.get('mean_p'))}%로 냈고 실제로 지켜진 비율은 {round(sk.get('mean_y'))}%였습니다. "
             f"{rep}에 같은 방법을 처음부터 다시 해 봐도 같은 결과였습니다. "
             "다만 이 숫자는 저점에서 얼마나 올라왔는지만 보고 낸 것이라, 바닥을 미리 알려 주는 숫자는 아닙니다. 새 저점을 찍으면 다시 낮아집니다.")
     return dict(kind="own", family=NAMES.get(t, t), grade="통과", skill=sk, n=sk.get("n"), period=[str(sk.get("first")), str(sk.get("last"))], table=True,
-                hold_pred=round(sk.get("mean_p")), hold_real=round(sk.get("mean_y")), title="이 종목 자료로 센 과거 비율 · 그때그때 낸 값과 실제를 견줘 검증", text=text)
+                hold_pred=round(sk.get("mean_p")), hold_real=round(sk.get("mean_y")), title="이 종목 자료로 센 과거 비율 · 그때그때 낸 값과 실제를 견줘 검증", text=text,
+                calib=[dict(label=("30% 미만으로 낸 날" if b["lo"] == 0 else "60% 이상으로 낸 날" if b["hi"] >= 100 else f"{b['lo']}~{b['hi']}%로 낸 날"), pred=b["p"], real=b["y"], n=b["lows"])
+                       for b in (sk.get("bins") or [])])
 
 def scorecard(t):
     """과거 검증 성적표: 같은 계산을 과거 시점마다 돌려 실제 결과와 비교한 값(backtest_summary.csv)을 옮긴다."""
@@ -409,22 +417,29 @@ def quarterly(t):
     if dct and r.get("forced"): out["state"]["down_confirm_p"] = p100(dct["p"])
     if not sk["passed"]:                             # 구별력 검증 미통과·검증 없음 → 큰 숫자 대신 과거 평균(docs/bottom_skill_plan.md)
         out["p_bottom_in"].update(demoted=True, base=sk.get("base"))
+    if tb and tb["ref_only"]:                        # 깊은 조정의 새 저점 근처(나누지 않은 표를 쓰는 묶음): 표 값도, 예전 '과거 평균'도 큰 숫자로 쓰지 않는다.
+        out["p_bottom_in"].update(demoted=True, base=None, near_low=True)      # 과거 평균은 저점에서 처음 반등한 때를 센 값이라 새 저점 근처에는 맞지 않는다(예: XLE 58%, 같은 위치 과거 비율 21%)
     out["reasons"] = reasons_q(out)
     return out
 
 def reasons_q(q):
     s = q["state"]; p = q["p_bottom_in"]; R = []
-    R.append(f"고점({s['peak_date']}) 대비 {s['from_peak_pct']}%, 직전 저점({s['prior_low_date']}) 대비 +{s['rebound_pct']}%.")
+    if s.get("pull_from_peak_pct") is not None:
+        R.append(f"이번 조정의 고점({s['pull_peak_date']}) 대비 {s['pull_from_peak_pct']}%, 조정 저점({s['prior_low_date']}) 대비 +{s['rebound_pct']}%. 최근 2년 고점({s['peak_date']}) 대비로는 {s['from_peak_pct']}%입니다.")
+    else:
+        R.append(f"고점({s['peak_date']}) 대비 {s['from_peak_pct']}%, 직전 저점({s['prior_low_date']}) 대비 +{s['rebound_pct']}%.")
     R.append(f"기초지수가 지금보다 {s['confirm_up_pct']}% 더 오르면 이번 저점이 분기급 바닥으로 확정됩니다.")
     m = p.get("calib_method"); tb = p.get("table") or {}
-    if tb.get("used"):
+    if p.get("near_low"):
+        R.append(f"고점에서 깊이 내려온 조정에서 새 저점 근처입니다(조정 저점에서 전고점까지 {tb['x_pct']}% 되돌아옴). 이 위치는 과거 검증에서 숫자가 실제와 10%p 넘게 어긋난 칸이 있어 큰 숫자를 싣지 않습니다. "
+                 f"같은 위치의 과거 비율은 {tb['value']}%, 경로 계산값은 {p['value']}%로 둘 다 낮고, 과거에 이런 위치에서 저점이 그대로 지켜진 경우는 적었습니다(대략 10번에 1~3번).")
+    elif tb.get("used"):
         where = (f"조정 저점에서 전고점까지 {tb['x_pct']}% 되돌아온 상태" + (", 조정 깊이도 비슷한 경우" if tb.get("split") else "")) if tb.get("forced") else f"저점에서 확정선까지 {tb['x_pct']}% 올라온 상태"
         R.append(f"바닥 확률 {p['value']}%: 과거에 지금과 같은 위치({where})였던 날들 가운데 그 저점이 끝내 지켜진 비율입니다. "
-                 f"지금과 같은 상태였던 이 종목의 과거 저점 {tb['n_fam']}번을 쓰고, 표본이 적은 칸은 비슷한 종목 모음으로 보탰습니다. 경로 시뮬레이션 값은 {p['path_model']}%입니다.")
+                 f"지금과 같은 상태였던 이 종목의 과거 저점 {tb['n_fam']:,}번을 쓰고, 표본이 적은 칸은 비슷한 종목 모음으로 보탰습니다. 경로 시뮬레이션 값은 {p['path_model']}%입니다.")
     elif p.get("demoted"):
         R.append((f"과거 비슷한 하락에서 저점이 지켜진 비율은 {p['base']}%입니다. " if p.get("base") is not None else "")
-                 + f"지금 상황에 맞춘 계산값 {p['value']}%는 과거에 늘 평균만 말하는 것보다 낫지 않아(또는 검증할 과거가 없어) 참고만 하세요."
-                 + (f" 같은 위치의 과거 비율로는 {tb['value']}%가 나오지만, 깊은 조정에서 새 저점 근처일 때는 이 값이 실제보다 높게 나오는 것이 확인돼 쓰지 않습니다." if tb else ""))
+                 + f"지금 상황에 맞춘 계산값 {p['value']}%는 과거에 늘 평균만 말하는 것보다 낫지 않아(또는 검증할 과거가 없어) 참고만 하세요.")
     elif m:
         R.append(f"바닥 확률 {p['value']}%: 순차 백테스트에서 가장 잘 맞은 방식({m})으로 계산(경로 시뮬레이션 {p['path_model']}%, 보정 전 {p['before_calib']}%).")
     elif p["history"] is not None:
@@ -538,7 +553,7 @@ def _big_table(t, b):
     pin.update(demoted=True, base=int(round(bn["p"] * 100)), base_n=bn["n_pool"], table=dict(s_pct=sp, n_fam=bn["n_fam"], n_pool=bn["n_pool"], used=True),
                base_label=("과거 같은 위치에서 그 저점이 대바닥으로 남은 비율" if down else "과거 같은 위치에서 그 고점이 대고점으로 남은 비율"),
                base_note=(f"대단위급 {'저점에서 대바닥 확정선까지' if down else '고점에서 대고점 확정선까지'} {sp}% 온 상태였던 과거의 날들을 모아, "
-                          f"그 {'저점' if down else '고점'}이 끝내 {'대바닥' if down else '대고점'}으로 남은 비율을 센 숫자입니다(이 종목 {bn['n_fam']}번, 25종목 모음 {bn['n_pool']:,}번). "
+                          f"그 {'저점' if down else '고점'}이 끝내 {'대바닥' if down else '대고점'}으로 남은 비율을 센 숫자입니다(이 종목의 과거 {'저점' if down else '고점'} 후보 {bn['n_fam']:,}번, 25종목 모음 {bn['n_pool']:,}번). "
                           f"그때그때 알 수 있던 자료만으로 냈을 때 평균 하나만 말하는 것보다 약 {round((gv.get('S') or 0) * 100)}% 더 잘 맞았습니다. "
                           "대사이클은 횟수가 적어 10%p쯤 어긋날 수 있고, 얼마나 왔는지만 보고 낸 숫자라 앞일을 미리 알려 주지는 않습니다."))
 
@@ -822,8 +837,10 @@ def main():
         qp = q.get("p_bottom_in") or {}; qt = q.get("p_top_in") or {}
         if q.get("phase") == "up": ql = "분기급 상승 중 (고점 확률은 검증 전이라 참고만)"
         else:
-            head = f"고점 대비 {q['state']['from_peak_pct']}% 조정 중" if q["state"].get("forced") else "분기급 하락 중"
+            fp = q["state"].get("pull_from_peak_pct"); fp = q["state"]["from_peak_pct"] if fp is None else fp      # 이번 조정이 시작된 고점 기준
+            head = f"고점 대비 {fp}% 조정 중" if q["state"].get("forced") else "분기급 하락 중"
             if not qp.get("demoted"): ql = f"{head}, 바닥 확률 {qp['value']}%"
+            elif qp.get("near_low"): ql = f"{head} (새 저점 근처라 바닥 확률은 참고만)"
             elif qp.get("base") is not None: ql = f"{head}, 비슷한 하락에서 저점이 지켜진 비율 {qp['base']}% (과거 평균)"
             else: ql = f"{head} (바닥 확률은 검증할 과거가 없어 참고만)"
         lines = dict(quarterly=ql,
