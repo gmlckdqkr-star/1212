@@ -25,10 +25,10 @@ def fam_theta(): return {c["U"]: c["theta"] for c in cf.CFG.values()}
 def fam_bigd(): return {c["U"]: cf.BIG_D[t] for t, c in cf.CFG.items() if cf.LEVN.get(t, 1) == 1}
 
 
-def build(U, rf, fams, L, theta):
+def build(U, rf, fams, L, theta, split_f=False):
     B, T = [], []
     for f in fams:
-        b, t = ht.days_q(nm(f, L), U[f], theta[f], L, rf); B.append(b); T.append(t)
+        b, t = ht.days_q(nm(f, L), U[f], theta[f], L, rf, split_f=split_f); B.append(b); T.append(t)
     return pd.concat(B, ignore_index=True), pd.concat(T, ignore_index=True)
 
 
@@ -62,8 +62,9 @@ def evaluate(W):
                S_h1=S_of(y[h1], p[h1], b[h1]), S_h2=S_of(y[~h1], p[~h1], b[~h1]), split=str(med),
                mean_p=float(p.mean()), mean_y=float(y.mean()), mean_base=float(b.mean()), bias=float(abs(p.mean() - y.mean())),
                S_rw=S_of(y, p, np.clip(W["s"].values, 0, 1)), first=str(dts.min()), last=str(dts.max()))
+    m1 = W["mode"].str[0].values
     for mode in ("F", "C"):
-        k = (W["mode"].values == mode)
+        k = (m1 == mode)
         out["S_" + mode] = S_of(y[k], p[k], b[k]) if k.any() else None; out["lows_" + mode] = nlows(W[k]) if k.any() else 0
     bins = []
     for lo, hi in ((0, 0.3), (0.3, 0.6), (0.6, 1.01)):

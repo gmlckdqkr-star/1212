@@ -19,6 +19,11 @@ M_PRIOR = 40          # 계열 값을 모음 값 쪽으로 당기는 무게(극�
 GAP_DAYS = 365        # 극점 날짜가 기준일보다 이만큼 앞선 것만 씀(빨리 깨진 것만 먼저 들어오는 치우침을 막음)
 MIN_POOL = 30         # 모음의 극점이 이보다 적으면 예측하지 않음
 MIN_HIST = 900        # 계열 시작 뒤 이만큼 지난 날부터(backtest.run_instances와 같음)
+DEPTH_EDGES = np.array([0.0, 0.10, 0.25, 0.50, 0.75])   # 조정(F) 상태를 나누는 조정 깊이 칸(고점→조정 저점 로그 하락폭 ÷ k). 계획서 7절
+
+
+def depth_class(dep):
+    return np.clip(np.searchsorted(DEPTH_EDGES, dep, side="left") - 1, 0, len(DEPTH_EDGES) - 1)
 
 
 # ---------------------------------------------------------------- 상태 추적 (분기급)
@@ -175,7 +180,7 @@ def _bucket(x):
     return np.clip(np.searchsorted(EDGES, x, side="right") - 1, 0, NB - 1)
 
 
-def days_q(name, U, theta, L=1, rf=None, min_hist=MIN_HIST):
+def days_q(name, U, theta, L=1, rf=None, min_hist=MIN_HIST, split_f=False):
     """한 계열의 분기급 날짜별 기록. kind 'B'(바닥: 하락·조정 상태의 모든 날), 'T'(조정이 하락으로 확정되나: 조정 상태의 날)."""
     e = frame_for(U, L, rf); v = U["idx"].values.astype(np.float64); eL = e["Low"].values.astype(np.float64)
     m, forced, peak_i, trough_i, xi, X, x, z = track_q(v, eL, theta)
@@ -183,8 +188,11 @@ def days_q(name, U, theta, L=1, rf=None, min_hist=MIN_HIST):
     yT, resT = resolve_top(v, theta, m, forced, peak_i)
     dates = U.index.values.astype("datetime64[D]"); n = len(v); ii = np.arange(n)
     wk = pd.DatetimeIndex(U.index).to_period("W").asi8; snap = np.r_[wk[1:] != wk[:-1], True]
-    ok = (m == 0) & (ii >= min_hist)
-    B = pd.DataFrame({"fam": name, "i": ii[ok], "date": dates[ok], "mode": np.where(forced[ok], "F", "C"), "s": x[ok], "b": _bucket(x[ok]),
+    ok = (m == 0) & (ii >= min_hist); k = -np.log(1.0 - theta)
+    dep = np.log(v[np.maximum(peak_i, 0)] / v[np.maximum(trough_i, 0)]) / k
+    md = np.where(forced, "F", "C").astype(object)
+    if split_f: md = np.where(forced, np.char.add("F", depth_class(dep).astype(str)), "C").astype(object)
+    B = pd.DataFrame({"fam": name, "i": ii[ok], "date": dates[ok], "mode": md[ok], "dep": dep[ok], "s": x[ok], "b": _bucket(x[ok]),
                       "y": y[ok], "ext": dates[xi[ok]], "eid": peak_i[ok] * 100000 + xi[ok], "snap": snap[ok],
                       "res": np.where(res[ok] >= 0, dates[np.maximum(res[ok], 0)], np.datetime64("NaT", "D"))})
     ok = (m == 0) & forced & (ii >= min_hist)
@@ -238,11 +246,12 @@ class Agg:
         g = g.merge(ev[["fam", "eid", "avail"]], on=["fam", "eid"]).sort_values(["avail", "fam", "eid"]).reset_index(drop=True)
         self.fams = sorted(g["fam"].unique()); self.fi = {f: k for k, f in enumerate(self.fams)}
         self.avail = g["avail"].values.astype("datetime64[D]")
-        self._f = g["fam"].map(self.fi).values.astype(np.int64); self._m = (g["mode"].values == "C").astype(np.int64); self._b = g["b"].values.astype(np.int64)
+        self.modes = sorted(g["mode"].unique()); self.mi = {m: k for k, m in enumerate(self.modes)}
+        self._f = g["fam"].map(self.fi).values.astype(np.int64); self._m = g["mode"].map(self.mi).values.astype(np.int64); self._b = g["b"].values.astype(np.int64)
         self._d = g["d"].values.astype(float); self._ys = g["ys"].values.astype(float)
         self._first = (~g.duplicated(["fam", "eid", "mode"])).values           # 그 극점·상태의 첫 줄(극점 수 세기)
-        nf = len(self.fams)
-        self.D = np.zeros((nf, 2, NB)); self.Y = np.zeros((nf, 2, NB)); self.N = np.zeros((nf, 2, NB)); self.NE = np.zeros((nf, 2))
+        nf = len(self.fams); nm = max(len(self.modes), 1)
+        self.D = np.zeros((nf, nm, NB)); self.Y = np.zeros((nf, nm, NB)); self.N = np.zeros((nf, nm, NB)); self.NE = np.zeros((nf, nm))
         self.pos = 0
 
     def reset(self):
@@ -261,7 +270,8 @@ class Agg:
     def table(self, fam, mode, pool_idx=None, m_prior=M_PRIOR):
         """지금까지 더한 줄로 만든 표. pool_idx: 모음에 넣을 계열 번호들(기본 전체).
         반환 dict(curve 구간별 값(단조), const 상수, n_pool 모음 극점 수, n_fam, nb_fam·nb_pool 구간별 극점 수, pool_curve) 또는 None."""
-        mi = 1 if mode == "C" else 0
+        mi = self.mi.get(mode)
+        if mi is None: return None
         sel = slice(None) if pool_idx is None else pool_idx
         dP = self.D[sel, mi].sum(axis=0); yP = self.Y[sel, mi].sum(axis=0); nP = self.N[sel, mi].sum(axis=0); NP_ = float(self.NE[sel, mi].sum())
         if NP_ < MIN_POOL: return None
