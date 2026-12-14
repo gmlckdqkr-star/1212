@@ -211,7 +211,8 @@
       ['과거 적중률', '가격 위치 점수가 낮았던 달(1~3)과 높았던 달(8~10)을 하나씩 짝지었을 때, 낮았던 달 쪽이 1년 뒤 수익이 더 좋았던 비율입니다. 50%면 동전 던지기와 같고, 높을수록 점수가 과거에 잘 맞았습니다.'],
       ['우연일 가능성', '아무 뜻 없이 움직이는 가짜 가격에서도 그만한 차이가 나오는 비율입니다. 가격 위치 점수는 이 값이 10% 아래이고, 여러 번 시험 걸러 내기와 다른 자료 재확인까지 넘어야 검증됨으로 표시합니다.'],
       ['상장 전 자료 잇기', 'ETF가 생기기 전 기간을 그 나라 지수(달러로 환산)나 먼저 나온 비슷한 ETF의 실제 수익률로 이어 붙인 것입니다. 모형으로 만든 값은 쓰지 않습니다.'],
-      ['대단위급 가정', '대단위급 숫자를 계산할 때 넣는 앞날 가정 묶음입니다. 정보 탭 설정에서 고르고, 이 기기에만 저장됩니다.']
+      ['대단위급 가정', '대단위급 숫자를 계산할 때 넣는 앞날 가정 묶음입니다. 정보 탭 설정에서 고르고, 이 기기에만 저장됩니다.'],
+      ['복리', '번 돈에 다시 이자(수익)가 붙어 불어나는 것입니다. 정보 탭 복리 계산기는 1년에 한 번 불어난다고 보고, 시작 금액 × (1 + 연 수익률)^기간 = 최종 금액으로 계산합니다.']
     ]]
   ];
   function glossaryBlock() {
@@ -3597,11 +3598,208 @@
     return h;
   }
 
+  /* ---------------- 복리 계산기 (2026-12-13 Hee 요청) ----------------
+     시작 금액 × (1 + 연 수익률)^기간 = 최종 금액. 네 칸 중 세 칸을 넣으면 남은 한 칸을 계산한다.
+     QQQ·SPY 비교: 내가 넣은 수익률 대신 두 종목의 실제 과거 연 수익률(growth.json)을 넣고 같은 계산을 한다. */
+  var LS_CALC = 'gv_calc';
+  var CALC_KEYS = ['p', 'r', 'n', 'f'];
+  var CALC_NAME = { p: '시작 금액', r: '연 수익률', n: '기간', f: '최종 금액' };
+  var CALC = (function () {
+    var c = null;
+    try { c = JSON.parse(lsGet(LS_CALC) || 'null'); } catch (e) { c = null; }
+    if (!isObj(c) || !isObj(c.v)) c = { v: {}, auto: null, per: 'all' };
+    if (['all', '20y', '10y'].indexOf(c.per) < 0) c.per = 'all';
+    return c;
+  })();
+  var GROWTH = null;
+  function calcSave() { lsSet(LS_CALC, JSON.stringify(CALC)); }
+  /* '1,000만', '1억 2000만', '5000000' 모두 받는다 */
+  function calcNum(key, s) {
+    s = String(s == null ? '' : s).replace(/[,\s원%년]/g, '');
+    if (s === '') return null;
+    if (key === 'p' || key === 'f') {
+      var m = s.match(/^(?:(\d+(?:\.\d+)?)조)?(?:(\d+(?:\.\d+)?)억)?(?:(\d+(?:\.\d+)?)만)?(\d+(?:\.\d+)?)?$/);
+      if (!m || !(m[1] || m[2] || m[3] || m[4])) return NaN;
+      return (+(m[1] || 0)) * 1e12 + (+(m[2] || 0)) * 1e8 + (+(m[3] || 0)) * 1e4 + (+(m[4] || 0));
+    }
+    return /^-?\d+(?:\.\d+)?$|^-?\.\d+$/.test(s) ? +s : NaN;
+  }
+  /* 원 읽기: 123456789 → '1억 2,346만 원' */
+  function korWon(x) {
+    if (!isFinite(x)) return '–';
+    var neg = x < 0; x = Math.abs(Math.round(x));
+    var jo = Math.floor(x / 1e12), eok = Math.floor((x % 1e12) / 1e8), man = Math.round((x % 1e8) / 1e4), won = x % 1e4;
+    if (man === 10000) { man = 0; eok += 1; }
+    if (eok === 10000) { eok = 0; jo += 1; }
+    var p = [];
+    if (jo) p.push(jo.toLocaleString('ko-KR') + '조');
+    if (eok) p.push(eok.toLocaleString('ko-KR') + '억');
+    if (man) p.push(man.toLocaleString('ko-KR') + '만');
+    if (!p.length) p.push(won.toLocaleString('ko-KR'));
+    return (neg ? '-' : '') + p.join(' ') + ' 원';
+  }
+  function calcShow(key, x) {
+    if (key === 'p' || key === 'f') return Math.round(x).toLocaleString('ko-KR');
+    if (key === 'r') return String(+x.toFixed(2));
+    return String(+x.toFixed(1));
+  }
+  function calcRate(x) { return String(+x.toFixed(2)) + '%'; }
+  function calcYears(n) {
+    var y = Math.floor(n + 1e-9), mo = Math.round((n - y) * 12);
+    if (mo === 12) { y += 1; mo = 0; }
+    return (y ? y + '년' : '') + (mo ? (y ? ' ' : '') + mo + '개월' : '') || '0년';
+  }
+  /* 세 값으로 남은 하나를 푼다. 답이 없으면 { err } */
+  function calcSolve(miss, v) {
+    var g = v.r == null ? null : 1 + v.r / 100;
+    if (miss === 'f') return { x: v.p * Math.pow(g, v.n) };
+    if (miss === 'p') return { x: v.f / Math.pow(g, v.n) };
+    if (miss === 'r') return { x: (Math.pow(v.f / v.p, 1 / v.n) - 1) * 100 };
+    if (Math.abs(v.r) < 1e-9) return { err: v.f === v.p ? '수익률이 0%면 금액이 그대로라 기간을 정할 수 없습니다.' : '수익률이 0%면 금액이 늘지도 줄지도 않아 그 금액에 닿지 않습니다.' };
+    var n = Math.log(v.f / v.p) / Math.log(g);
+    if (!(n > 0)) return { err: v.r > 0 ? '최종 금액이 시작 금액보다 작은데 수익률이 플러스라 닿을 수 없습니다.' : '수익률이 마이너스면 시작 금액보다 커질 수 없습니다.' };
+    if (n > 1000) return { err: '1,000년이 넘게 걸려 계산하지 않습니다.' };
+    return { x: n };
+  }
+  function calcCheck(key, x) {
+    if (x == null) return null;
+    if (isNaN(x)) return key === 'p' || key === 'f' ? '숫자로 넣어 주세요 (예: 10000000 또는 1000만)' : '숫자로 넣어 주세요';
+    if ((key === 'p' || key === 'f') && !(x > 0)) return '0보다 큰 금액을 넣어 주세요';
+    if (key === 'r' && !(x > -100)) return '-100%보다 커야 합니다';
+    if (key === 'r' && x > 1000) return '1,000% 아래로 넣어 주세요';
+    if (key === 'n' && !(x > 0)) return '0보다 큰 기간을 넣어 주세요';
+    if (key === 'n' && x > 200) return '200년 아래로 넣어 주세요';
+    return null;
+  }
+  function calcBlock() {
+    var row = function (k, unit, ph, hint) {
+      var auto = CALC.auto === k;
+      return '<div class="cf' + (auto ? ' auto' : '') + '" data-k="' + k + '"><label for="cf-' + k + '">' + CALC_NAME[k] + ' <small class="muted">' + unit + '</small></label>' +
+        '<input id="cf-' + k + '" data-calc="' + k + '" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="' + ph + '" value="' + esc(CALC.v[k] || '') + '">' +
+        '<span class="cfnote" id="cfn-' + k + '">' + (hint || '') + '</span></div>';
+    };
+    var per = '<div class="seg small" role="group" aria-label="QQQ·SPY 수익률 기간">' + [['all', '상장 뒤 전체'], ['20y', '최근 20년'], ['10y', '최근 10년']].map(function (p) {
+      return '<button type="button" data-act="calcper" data-v="' + p[0] + '" aria-pressed="' + (CALC.per === p[0]) + '">' + p[1] + '</button>';
+    }).join('') + '</div>';
+    return '<p class="muted small">아는 칸만 넣으세요. 세 칸을 넣으면 남은 한 칸을 계산해 <b class="autotag">자동</b> 표시로 채웁니다. 금액은 10000000처럼 숫자로, 또는 1000만처럼 넣어도 됩니다.</p>' +
+      '<div class="calc" id="calcform">' +
+      row('p', '원', '예: 1000만', '') + row('r', '% (1년에)', '예: 7', '') + row('n', '년', '예: 10', '') + row('f', '원', '예: 2000만', '') +
+      '</div><div class="calcout" id="calcout" aria-live="polite"></div>' +
+      '<p class="setlab calcsub">QQQ·SPY 실제 과거 수익률로 하면</p>' + per +
+      '<div id="calccmp" aria-live="polite"></div>' +
+      '<p><button type="button" class="linkbtn" data-act="calcclear">모두 지우기</button></p>' +
+      '<p class="muted small">1년에 한 번 불어나는 연 복리로 계산하고, 중간에 더 넣거나 빼는 돈은 없다고 봅니다. QQQ·SPY 수익률은 배당을 다시 넣은 달러 기준 값이라 세금·환율·수수료는 빠져 있습니다. 과거 수익률이 앞으로도 같다는 뜻은 아닙니다.</p>';
+  }
+  function calcTk() {
+    var g = GROWTH;
+    if (!isObj(g)) return [];
+    return arr(g.tickers).filter(isObj).map(function (t) {
+      var w = isObj(t.windows) ? (t.windows[CALC.per] || t.windows.all) : null;
+      return w && typeof w.rate === 'number' ? { t: t, w: w } : null;
+    }).filter(Boolean);
+  }
+  function calcRun() {
+    var form = document.getElementById('calcform');
+    if (!form) return;
+    var vals = {}, bad = false;
+    CALC_KEYS.forEach(function (k) {
+      var inp = document.getElementById('cf-' + k);
+      var x = k === CALC.auto ? null : calcNum(k, inp ? inp.value : '');
+      var e = calcCheck(k, x);
+      var note = document.getElementById('cfn-' + k);
+      if (e) { bad = true; vals[k] = null; if (note) { note.textContent = e; note.className = 'cfnote err'; } }
+      else {
+        vals[k] = x;
+        if (note) { note.className = 'cfnote'; note.textContent = x != null && (k === 'p' || k === 'f') && x >= 1e4 ? '= ' + korWon(x) : ''; }
+      }
+    });
+    var given = CALC_KEYS.filter(function (k) { return vals[k] != null; });
+    var out = document.getElementById('calcout');
+    var setAuto = function (k, x) {
+      CALC_KEYS.forEach(function (q) { var d = form.querySelector('.cf[data-k="' + q + '"]'); if (d) d.classList.toggle('auto', q === k && x != null); });
+      if (!k) return;
+      var inp = document.getElementById('cf-' + k), note = document.getElementById('cfn-' + k);
+      if (inp) inp.value = x == null ? '' : calcShow(k, x);
+      if (note) { note.className = 'cfnote'; note.textContent = x == null ? '' : (k === 'p' || k === 'f') ? '= ' + korWon(x) : k === 'n' ? '= ' + calcYears(x) : ''; }
+    };
+    var msg = '';
+    if (CALC.auto && given.length < 3) { setAuto(CALC.auto, null); CALC.v[CALC.auto] = ''; CALC.auto = null; }
+    if (bad) msg = '<p class="muted">노란 글씨로 표시된 칸을 고치면 계산합니다.</p>';
+    else if (given.length === 4) {
+      msg = '<p>네 칸이 모두 찼습니다. 계산할 칸 하나를 지워 비워 주세요.</p>';
+    } else if (given.length === 3) {
+      var miss = CALC_KEYS.filter(function (k) { return vals[k] == null; })[0];
+      var s = calcSolve(miss, vals);
+      if (s.err) { setAuto(miss, null); CALC.auto = null; msg = '<p class="cferr">' + esc(s.err) + '</p>'; }
+      else {
+        CALC.auto = miss; CALC.v[miss] = calcShow(miss, s.x);
+        setAuto(miss, s.x);
+        var all = {}; CALC_KEYS.forEach(function (k) { all[k] = k === miss ? s.x : vals[k]; });
+        var mult = all.f / all.p;
+        msg = '<p class="calcres"><span class="muted">' + CALC_NAME[miss] + '</span> <b>' + (miss === 'r' ? '연 ' + calcRate(s.x) : miss === 'n' ? calcYears(s.x) : korWon(s.x)) + '</b></p>' +
+          '<p class="muted small">' + korWon(all.p) + '을 연 ' + calcRate(all.r) + '로 ' + calcYears(all.n) + ' 두면 ' + korWon(all.f) + ' (' + (+mult.toFixed(2)) + '배)' + (mult >= 1 ? ', 늘어난 돈 ' + korWon(all.f - all.p) : '') + '.</p>';
+      }
+    } else {
+      if (!given.length) msg = '<p class="muted">세 칸을 넣으면 남은 한 칸이 나옵니다.</p>';
+      else {
+        var need = CALC_KEYS.filter(function (k) { return vals[k] == null; }).map(function (k) { return CALC_NAME[k]; });
+        msg = '<p class="muted">' + (given.length === 2 ? need.join('이나 ') + ' 중 하나를 더 넣으면 나머지가 나옵니다.' : '두 칸을 더 넣어 주세요. 비어 있는 칸: ' + need.join(', ') + '.') + '</p>';
+        if (vals.r != null && vals.p != null && given.length === 2) {
+          msg += '<p class="muted small">참고로 연 ' + calcRate(vals.r) + '면 ' + [10, 20, 30].map(function (y) { return y + '년 뒤 ' + korWon(vals.p * Math.pow(1 + vals.r / 100, y)); }).join(', ') + '입니다.</p>';
+        }
+      }
+    }
+    if (out) out.innerHTML = msg;
+    calcCmp(bad ? {} : vals);
+    calcSave();
+  }
+  /* QQQ·SPY 수익률을 넣고 같은 계산: 시작+기간 → 최종, 시작+최종 → 기간, 기간+최종 → 필요한 시작 금액 */
+  function calcCmp(vals) {
+    var box = document.getElementById('calccmp');
+    if (!box) return;
+    var tk = calcTk();
+    if (!tk.length) { box.innerHTML = '<p class="muted small">QQQ·SPY 과거 수익률은 다음 자동 계산 때 만들어집니다. 잠시 뒤 다시 열어 보세요.</p>'; return; }
+    var p = vals.p, n = vals.n, f = vals.f, mode;
+    if (p != null && n != null) mode = 'f';
+    else if (p != null && f != null) mode = 'n';
+    else if (n != null && f != null) mode = 'p';
+    else if (p != null) mode = 'p30';
+    else if (n != null) mode = 'mult';
+    var head = mode === 'f' ? korWon(p) + '을 ' + calcYears(n) + ' 두면' : mode === 'n' ? korWon(p) + '이 ' + korWon(f) + '이 되려면' :
+      mode === 'p' ? calcYears(n) + ' 뒤 ' + korWon(f) + '을 만들려면 처음에' : mode === 'p30' ? korWon(p) + '을 두면' : mode === 'mult' ? calcYears(n) + ' 두면 돈이' : '';
+    var rows = tk.map(function (o) {
+      var w = o.w, g = 1 + w.rate / 100, res;
+      if (mode === 'f') res = '<b>' + korWon(p * Math.pow(g, n)) + '</b> <small class="muted">(' + (+Math.pow(g, n).toFixed(2)) + '배)</small>';
+      else if (mode === 'n') { var s = calcSolve('n', { p: p, f: f, r: w.rate }); res = s.err ? '<span class="muted">' + esc(s.err) + '</span>' : '<b>' + calcYears(s.x) + '</b>'; }
+      else if (mode === 'p') res = '<b>' + korWon(f / Math.pow(g, n)) + '</b> 필요';
+      else if (mode === 'p30') res = [10, 20, 30].map(function (y) { return y + '년 뒤 <b>' + korWon(p * Math.pow(g, y)) + '</b>'; }).join('<br>');
+      else if (mode === 'mult') res = '<b>' + (+Math.pow(g, n).toFixed(2)) + '배</b>';
+      else res = '';
+      var rg = isObj(o.t.roll) ? '<span class="muted small cmpnote">과거 아무 달에 넣고 ' + fmt(o.t.roll.years) + '년 들고 있었다면 연 ' + calcRate(o.t.roll.lo) + ' ~ ' + calcRate(o.t.roll.hi) + ' (' + fmt(o.t.roll.n) + '번)</span>' : '';
+      return '<li><span class="cmpnm"><b>' + esc(o.t.ticker) + '</b> <small class="muted">' + esc(String(o.t.name || '').replace(/\s*\(.*\)$/, '')) + '</small><br>' +
+        '<span class="small">연 ' + calcRate(w.rate) + '</span> <small class="muted">' + esc(w.start) + ' ~ ' + esc(w.end) + ', ' + fmt(w.years) + '년</small></span>' +
+        (res ? '<span class="cmpres">' + res + '</span>' : '') + rg + '</li>';
+    });
+    var mine = '';
+    if (vals.r != null && mode === 'f') mine = '<li class="mine"><span class="cmpnm"><b>내가 넣은 수익률</b><br><span class="small">연 ' + calcRate(vals.r) + '</span></span><span class="cmpres"><b>' + korWon(p * Math.pow(1 + vals.r / 100, n)) + '</b></span></li>';
+    box.innerHTML = (head ? '<p class="small">' + head + '</p>' : '<p class="muted small">시작 금액이나 기간을 넣으면 두 종목으로 같은 계산을 해 보여 줍니다.</p>') +
+      '<ul class="plain cmplist">' + rows.join('') + mine + '</ul>';
+  }
+  function calcInput(ev) {
+    var t = ev.target, k = t && t.dataset && t.dataset.calc;
+    if (!k) return;
+    if (CALC.auto === k) CALC.auto = null;   /* 자동으로 채운 칸을 고치면 그 칸은 내가 넣은 값이 된다 */
+    CALC.v[k] = t.value;
+    var d = t.closest('.cf'); if (d) d.classList.remove('auto');
+    calcRun();
+  }
+
   /* ---------------- 정보 ---------------- */
   async function viewInfo() {
-    var r = await Promise.all([load('info'), load('meta'), load('alerts'), load('track'), load('tickers').catch(function () { return null; })]);
+    var r = await Promise.all([load('info'), load('meta'), load('alerts'), load('track'), load('tickers').catch(function () { return null; }), load('growth').catch(function () { return null; })]);
     var info = r[0], meta = r[1];
     INFO_TK = r[4];
+    GROWTH = r[5];
     FOLD_ALL = true;
     try { return viewInfoBody(info, meta, r[2], r[3]); } finally { FOLD_ALL = false; }
   }
@@ -3625,6 +3823,7 @@
   function viewInfoBody(info, meta, al, tr) {
     /* 2026-12-10 단순화: 14칸 → 5칸. 자주 쓰는 것(설정·용어·기록장·한계)만 위에, 전문 표들은 맨 아래 한 칸에 모아 접는다 */
     var h = '<h1>정보 <small class="appver">v' + APP_VER + '</small></h1>' + settingsBlock(al, info, meta);
+    h += details('calc', '복리 계산기 <small class="muted">QQQ·SPY 비교</small>', calcBlock(), true);
     h += section('용어 설명', glossaryBlock(), '', 'glossary');
     h += section('실전 기록장 (앱이 낸 숫자 채점)', safe(function () { return trackBlock(tr); }), '', 'track');
     var ip = info || {};
@@ -3774,6 +3973,7 @@
     if (anchor) { try { scrollTarget = decodeURIComponent(anchor); } catch (e) { scrollTarget = anchor; } }
     app.innerHTML = html;
     mountIcs();
+    calcRun();
     markTw();
     tabs.forEach(function (a) {
       if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -4160,6 +4360,14 @@
       lsSet(LS_PRESET, v);
       b.parentNode.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.v === v)); });
       toast('가정을 바꿨습니다');
+    } else if (act === 'calcper') {
+      CALC.per = v;
+      b.parentNode.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.v === v)); });
+      calcRun();
+    } else if (act === 'calcclear') {
+      CALC.v = {}; CALC.auto = null;
+      CALC_KEYS.forEach(function (k) { var i = document.getElementById('cf-' + k); if (i) i.value = ''; });
+      calcRun();
     } else if (act === 'copy') {
       var info = await load('info');
       var txt = get(info, 'assumption_check.summary_text');
@@ -4184,6 +4392,13 @@
     var d = ev.target;          /* 접힌 칸 안의 차트는 펼칠 때 폭에 맞춰 다시 그린다 */
     if (d && d.open) Object.keys(ics).forEach(function (id) { var ic = ics[id]; if (ic.root && d.contains(ic.root)) icSched(ic); });
   }, true);
+  app.addEventListener('input', calcInput);
+  app.addEventListener('change', function (ev) {      /* 금액 칸은 입력을 마치면 1,000,000처럼 쉼표를 넣어 다시 보여 준다 */
+    var t = ev.target, k = t && t.dataset && t.dataset.calc;
+    if (!k || (k !== 'p' && k !== 'f')) return;
+    var x = calcNum(k, t.value);
+    if (x != null && isFinite(x) && x > 0) { t.value = calcShow(k, x); CALC.v[k] = t.value; calcSave(); }
+  });
   app.addEventListener('submit', function (ev) {
     if (!ev.target || ev.target.id !== 'lockform') return;
     ev.preventDefault();
