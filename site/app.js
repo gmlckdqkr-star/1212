@@ -2442,7 +2442,7 @@
         return '<tr><th scope="row">' + esc(r[0]) + '</th><td class="num">' + pct(r[1]) + '</td><td class="num"><b>' + pct(r[2]) + '</b></td>' +
           '<td class="num">' + (gap == null ? '–' : '<span class="gap ' + (gap <= 5 ? 'good' : gap <= 10 ? 'mid' : 'warn') + '">' + gap + '%p</span>') + '</td></tr>';
       }).join('');
-      var tbl = '<div class="tw"><table class="score"><thead><tr><th scope="col"></th><th scope="col" class="num">예측<small>(구간은 목표)</small></th><th scope="col" class="num">실제</th><th scope="col" class="num">차이</th></tr></thead><tbody>' + body + '</tbody></table></div>';
+      var tbl = '<div class="tw"><table class="score"><thead><tr><th scope="col"></th><th scope="col" class="num">예측' + (sc.table === true ? '' : '<small>(구간은 목표)</small>') + '</th><th scope="col" class="num">실제</th><th scope="col" class="num">차이</th></tr></thead><tbody>' + body + '</tbody></table></div>';
       var foot = [];
       if (has(sc.n)) foot.push('표본 ' + cnt(sc.n) + '번');
       if (Array.isArray(sc.period) && has(sc.period[0])) foot.push(esc(sc.period[0]) + '~' + esc(sc.period[1] || '') + '년');
