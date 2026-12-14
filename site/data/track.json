@@ -5,9 +5,16 @@
  "items": [
   {
    "kind": "bottom",
-   "name": "바닥 확률",
-   "records": 100,
-   "episodes": 30,
+   "name": "바닥 확률 (과거 비율)",
+   "records": 2,
+   "episodes": 2,
+   "resolved": 0
+  },
+  {
+   "kind": "bottom",
+   "name": "바닥 확률 (예전 계산값)",
+   "records": 98,
+   "episodes": 28,
    "resolved": 5,
    "held_pct": 0,
    "mean_pred": 30,
@@ -51,5 +58,8 @@
    "records": 4,
    "resolved": 0
   }
+ ],
+ "notes": [
+  "바닥 확률은 2026-12-11 기록부터 ‘지금 위치의 과거 비율’입니다. 그 전에 시작된 하락은 처음 기록한 예전 계산값으로 따로 채점합니다."
  ]
 }
