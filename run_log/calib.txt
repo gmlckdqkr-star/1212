@@ -37,4 +37,4 @@
     "half_width_needed": 0.457,
     "half_width_used": 0.428,
     "levels": [
-     0.0
+    
