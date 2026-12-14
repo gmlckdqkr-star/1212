@@ -991,9 +991,9 @@ li.ev:not(.big) .evt { font-weight: 500; }
 .calcres { margin: 0 0 2px; font-size: 16px; }
 .calcres b { font-size: 22px; margin-left: 6px; }
 .calcsub { margin-top: 14px; }
-ul.cmplist { margin: 0; padding-left: 0; list-style: none; }
-ul.cmplist li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
-ul.cmplist li:last-child { border-bottom: 0; }
-ul.cmplist .cmpres { text-align: right; font-size: 16px; }
-ul.cmplist .cmpnote { flex-basis: 100%; }
-ul.cmplist li.mine { opacity: 0.75; }
+p.cmphd { margin: 12px 0 4px; font-size: 16px; }
+table.cmptbl { width: 100%; }
+table.cmptbl th[scope="row"] { font-weight: 600; text-align: left; }
+.cmpnote { margin: 4px 0 0; }
+p.mine { margin: 10px 0 0; opacity: 0.8; }
+.cfcost { width: 4.2em; min-height: 36px; margin: 0 4px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card2); color: var(--text); font: inherit; font-weight: 600; text-align: right; }
