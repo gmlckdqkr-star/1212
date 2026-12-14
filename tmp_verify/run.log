@@ -2,116 +2,116 @@
 as-of 2026-12-11 | data /home/runner/work/1212/1212/data_raw | out /home/runner/work/1212/1212/work | paths 200000 | jobs 4
   macro: ok gridlab.macro.market | ok gridlab.macro.snapshot | ok gridlab.macro.intl | ok gridlab.macro.global_risk | ok gridlab.macro.sentiment 
   start grid_fair 
-  grid_fair  -> ok (1s)
+  grid_fair  -> ok (2s)
   start run_sim SOXL 200000
   start run_sim USD 200000
   start run_sim SOXX 200000
   start run_sim TQQQ 200000
-  run_sim SOXL 200000 -> ok (52s)
+  run_sim SOXL 200000 -> ok (93s)
   start run_sim QLD 200000
-  run_sim SOXX 200000 -> ok (53s)
+  run_sim SOXX 200000 -> ok (94s)
   start run_sim QQQM 200000
-  run_sim USD 200000 -> ok (54s)
+  run_sim USD 200000 -> ok (95s)
   start run_sim VOO 200000
-  run_sim TQQQ 200000 -> ok (57s)
+  run_sim TQQQ 200000 -> ok (98s)
   start run_sim SCHD 200000
-  run_sim QLD 200000 -> ok (56s)
+  run_sim QLD 200000 -> ok (99s)
   start run_sim IWM 200000
-  run_sim QQQM 200000 -> ok (58s)
+  run_sim QQQM 200000 -> ok (99s)
   start run_sim VEA 200000
-  run_sim SCHD 200000 -> ok (56s)
+  run_sim SCHD 200000 -> ok (98s)
   start run_sim EWJ 200000
-  run_sim VOO 200000 -> ok (64s)
+  run_sim VOO 200000 -> ok (106s)
   start run_sim MCHI 200000
-  run_sim VEA 200000 -> ok (55s)
+  run_sim VEA 200000 -> ok (97s)
   start run_sim INDA 200000
-  run_sim EWJ 200000 -> ok (54s)
+  run_sim EWJ 200000 -> ok (95s)
   start run_sim VGK 200000
-  run_sim IWM 200000 -> ok (61s)
+  run_sim MCHI 200000 -> ok (93s)
   start run_sim EWY 200000
-  run_sim MCHI 200000 -> ok (52s)
+  run_sim IWM 200000 -> ok (103s)
   start run_sim EWT 200000
-  run_sim INDA 200000 -> ok (51s)
+  run_sim EWY 200000 -> ok (88s)
   start run_sim XLE 200000
-  run_sim EWT 200000 -> ok (48s)
+  run_sim EWT 200000 -> ok (87s)
   start run_sim XLV 200000
-  run_sim EWY 200000 -> ok (50s)
+  run_sim INDA 200000 -> ok (93s)
   start run_sim XLF 200000
-  run_sim VGK 200000 -> ok (58s)
+  run_sim VGK 200000 -> ok (98s)
   start run_sim SHLD 200000
-  run_sim XLV 200000 -> ok (53s)
+  run_sim XLV 200000 -> ok (93s)
   start run_sim TLT 200000
-  run_sim XLE 200000 -> ok (55s)
+  run_sim XLE 200000 -> ok (95s)
   start run_sim GLDM 200000
-  run_sim XLF 200000 -> ok (58s)
+  run_sim XLF 200000 -> ok (99s)
   start run_sim GDE 200000
-  run_sim SHLD 200000 -> ok (56s)
+  run_sim SHLD 200000 -> ok (95s)
   start run_sim RSST 200000
-  run_sim GLDM 200000 -> ok (52s)
+  run_sim GLDM 200000 -> ok (93s)
   start run_sim DBMF 200000
-  run_sim TLT 200000 -> ok (54s)
+  run_sim TLT 200000 -> ok (95s)
   start run_big 
-  run_sim GDE 200000 -> ok (51s)
+  run_sim GDE 200000 -> ok (92s)
   start big_generic USD
-  run_sim RSST 200000 -> ok (53s)
+  run_sim RSST 200000 -> ok (93s)
   start big_generic SOXX
-  run_sim DBMF 200000 -> ok (51s)
+  run_sim DBMF 200000 -> ok (89s)
   start big_generic TQQQ
-  big_generic USD -> ok (51s)
-  start big_generic QLD
-  run_big  -> ok (57s)
+  big_generic SOXX -> ok (87s)
+  big_generic USD -> ok (90s)
   start big_generic QQQM
-  big_generic SOXX -> ok (49s)
+  start big_generic QLD
+  run_big  -> ok (102s)
   start big_generic VOO
-  big_generic TQQQ -> ok (50s)
+  big_generic TQQQ -> ok (90s)
   start big_generic SCHD
-  big_generic QLD -> ok (51s)
+  big_generic QQQM -> ok (87s)
   start big_generic IWM
-  big_generic QQQM -> ok (49s)
+  big_generic QLD -> ok (87s)
   start big_generic VEA
-  big_generic VOO -> ok (53s)
+  big_generic VOO -> ok (90s)
   start big_generic EWJ
-  big_generic SCHD -> ok (52s)
+  big_generic SCHD -> ok (88s)
   start big_generic MCHI
-  big_generic VEA -> ok (50s)
+  big_generic VEA -> ok (85s)
   start big_generic INDA
-  big_generic IWM -> ok (54s)
+  big_generic IWM -> ok (90s)
   start big_generic VGK
-  big_generic EWJ -> ok (52s)
+  big_generic EWJ -> ok (88s)
   start big_generic EWY
-  big_generic MCHI -> ok (50s)
+  big_generic MCHI -> ok (87s)
   start big_generic EWT
-  big_generic INDA -> ok (50s)
+  big_generic INDA -> ok (88s)
   start big_generic XLE
-  big_generic VGK -> ok (51s)
+  big_generic VGK -> ok (89s)
   start big_generic XLV
-  big_generic EWY -> ok (49s)
+  big_generic EWY -> ok (86s)
   start big_generic XLF
-  big_generic EWT -> ok (47s)
+  big_generic EWT -> ok (85s)
   start big_generic SHLD
-  big_generic XLE -> ok (50s)
+  big_generic XLE -> ok (88s)
   start big_generic TLT
-  big_generic XLV -> ok (49s)
+  big_generic XLV -> ok (86s)
   start big_generic GLDM
-  big_generic XLF -> ok (51s)
+  big_generic XLF -> ok (89s)
   start big_generic GDE
-  big_generic SHLD -> ok (50s)
+  big_generic SHLD -> ok (88s)
   start big_generic RSST
-  big_generic TLT -> ok (51s)
+  big_generic TLT -> ok (88s)
   start big_generic DBMF
-  big_generic GDE -> ok (44s)
-  big_generic GLDM -> ok (50s)
-  big_generic RSST -> ok (32s)
-  big_generic DBMF -> ok (28s)
+  big_generic GLDM -> ok (87s)
+  big_generic GDE -> ok (79s)
+  big_generic RSST -> ok (51s)
+  big_generic DBMF -> ok (49s)
   hold_now -> done
   start finalize SOXL USD SOXX TQQQ QLD QQQM VOO SCHD IWM VEA EWJ MCHI INDA VGK EWY EWT XLE XLV XLF SHLD TLT GLDM GDE RSST DBMF
-  finalize SOXL USD SOXX TQQQ QLD QQQM VOO SCHD IWM VEA EWJ MCHI INDA VGK EWY EWT XLE XLV XLF SHLD TLT GLDM GDE RSST DBMF -> ok (28s)
+  finalize SOXL USD SOXX TQQQ QLD QQQM VOO SCHD IWM VEA EWJ MCHI INDA VGK EWY EWT XLE XLV XLF SHLD TLT GLDM GDE RSST DBMF -> ok (37s)
   start touch_tables 
   touch_tables  -> ok (3s)
   start sensitivity 
-  sensitivity  -> ok (177s)
+  sensitivity  -> ok (250s)
   start build_report 
-  build_report  -> ok (2s)
+  build_report  -> ok (1s)
   start big2 
   big2  -> ok (1s)
   start big3 
@@ -121,13 +121,13 @@ as-of 2026-12-11 | data /home/runner/work/1212/1212/data_raw | out /home/runner/
   start sent_events 
   sent_events  -> ok (1s)
   start integrate 
-  integrate  -> ok (7s)
+  integrate  -> ok (8s)
   start presets 
-  presets  -> ok (6s)
+  presets  -> ok (7s)
   start outlook 
-  outlook  -> ok (20s)
+  outlook  -> ok (29s)
   start score 
-  score  -> ok (7s)
+  score  -> ok (8s)
 bottom_skill: {'L1': (False, 0.0518, 0.0639), 'L3': (False, -0.0039, 0.4296), 'COUNTRY': (False, 0.0562, 0.008), 'SECTOR': (False, 0.1565, 0.001)}
 published 25 tickers to work/site_new
 done
