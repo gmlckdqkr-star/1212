@@ -865,6 +865,12 @@ def main():
         warns.append(dict(level="warn", text=f"오늘 대단위급 계산이 실패한 종목({', '.join(names)})은 대단위급 결과를 표시하지 않습니다."))
     for nm in ("macro_market.json", "macro_intl.json"):
         for w in (_j(nm) or {}).get("warnings", []): warns.append(dict(level="warn", text=w))
+    try:                                             # 과거 비율 표를 못 만든 날은 예전 방식으로 보이므로 화면에 밝힌다(조용히 바뀌지 않게)
+        from ..calib import hold_now as _hn
+        if not (_hn.load() or {}).get("tickers"):
+            warns.append(dict(level="warn", text="오늘은 바닥 확률의 '과거 비율' 표를 만들지 못해 예전 방식(과거 평균과 계산값)으로 보여 줍니다. 다음 계산에서 다시 만듭니다."))
+    except Exception as e:
+        print(f"  hold table status: {e!r}", flush=True)
     # 화면 표시 전용 자료(뉴스 제목, 기업 재무). 실패해도 나머지 발행은 계속하고, 어제 것이 남는다.
     from . import news as _news
     from ..macro import fundamentals as _fund
