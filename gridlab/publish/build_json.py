@@ -424,10 +424,11 @@ def quarterly(t):
 
 def reasons_q(q):
     s = q["state"]; p = q["p_bottom_in"]; R = []
+    rb = ("+" if s["rebound_pct"] > 0 else "") + f"{s['rebound_pct']}%"      # 0이면 '+0%'가 아니라 '0%'
     if s.get("pull_from_peak_pct") is not None:
-        R.append(f"이번 조정의 고점({s['pull_peak_date']}) 대비 {s['pull_from_peak_pct']}%, 조정 저점({s['prior_low_date']}) 대비 +{s['rebound_pct']}%. 최근 2년 고점({s['peak_date']}) 대비로는 {s['from_peak_pct']}%입니다.")
+        R.append(f"이번 조정의 고점({s['pull_peak_date']}) 대비 {s['pull_from_peak_pct']}%, 조정 저점({s['prior_low_date']}) 대비 {rb}. 최근 2년 고점({s['peak_date']}) 대비로는 {s['from_peak_pct']}%입니다.")
     else:
-        R.append(f"고점({s['peak_date']}) 대비 {s['from_peak_pct']}%, 직전 저점({s['prior_low_date']}) 대비 +{s['rebound_pct']}%.")
+        R.append(f"고점({s['peak_date']}) 대비 {s['from_peak_pct']}%, 직전 저점({s['prior_low_date']}) 대비 {rb}.")
     R.append(f"기초지수가 지금보다 {s['confirm_up_pct']}% 더 오르면 이번 저점이 분기급 바닥으로 확정됩니다.")
     m = p.get("calib_method"); tb = p.get("table") or {}
     if p.get("near_low"):
