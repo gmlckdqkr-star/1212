@@ -54,7 +54,10 @@ jobs:
               start = now.replace(hour=21, minute=40, second=0, microsecond=0)      # 이번 차례의 시작(미국 장 마감 뒤)
               if start > now: start -= dt.timedelta(days=1)
               while start.weekday() >= 5: start -= dt.timedelta(days=1)             # 주말에는 새 자료가 없으므로 금요일 차례로 본다
-              if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and gen >= start and m.get("ok", True):
+              # 2026-12-15: 장 마감 뒤에 돌았어도 야후가 그날 종가를 아직 안 채워 옛 날짜(asof)로 나온 결과는 '오늘 끝남'으로 치지 않는다.
+              # 늦게 도착한 예약 차례가 다시 받아 오게 함. 다만 차례 시작 14시간 뒤(휴장일 등)에는 그대로 건너뜀.
+              fresh = str(m.get("asof", "")) >= start.date().isoformat() or gen >= start + dt.timedelta(hours=14)
+              if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and gen >= start and m.get("ok", True) and fresh:
                   skip = "true"
           except Exception:
               pass
