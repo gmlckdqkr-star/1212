@@ -107,6 +107,20 @@ function ok(c, msg, extra) { stats.checks++; if (!c) bad(msg, extra); return c; 
   const f3 = await p.evaluate(() => document.getElementById('cf-f').value);
   ok(f3.replace(/,/g, '') > f2.replace(/,/g, ''), 'tax off did not raise final amount', { f2, f3 });
   await tapEl(p, '[data-act=calctax][data-v=on]');
+  // 자동 칸을 한 글자씩 다 지우면 비어 있어야 한다(2026-12-15 Hee: 지우면 답이 다시 생기던 버그)
+  { const e = await p.$('#cf-f'); await e.scrollIntoViewIfNeeded(); await e.tap(); await p.keyboard.press('End');
+    const len = (await e.inputValue()).length; for (let i = 0; i < len; i++) await p.keyboard.press('Backspace'); await sleep(p, 200); }
+  ok(await p.evaluate(() => document.getElementById('cf-f').value) === '', 'cleared auto field was filled again', { v: await p.evaluate(() => document.getElementById('cf-f').value) });
+  ok(/지웠습니다/.test(await p.evaluate(() => document.getElementById('calcout').innerText)), 'cleared auto field: no message');
+  await fill('r', '8');
+  ok((await p.evaluate(() => document.getElementById('cf-f').value)).replace(/,/g, '') > 20000000, 'editing another field did not recompute', { v: await p.evaluate(() => document.getElementById('cf-f').value) });
+  // 기간을 자동으로 계산해도 가상 시뮬레이션 줄이 나와야 한다
+  await tapEl(p, '[data-act=calcclear]');
+  await fill('p', '1000만'); await fill('r', '7'); await fill('f', '3000만');
+  const nAuto = await p.evaluate(() => document.getElementById('cf-n').value);
+  ok(+nAuto > 10 && +nAuto < 25, 'calculator did not solve years', { nAuto });
+  const cmpN = await p.evaluate(() => document.getElementById('calccmp').innerText);
+  ok(/가상 시뮬레이션 \d+년/.test(cmpN) && /보수적인 수치/.test(cmpN) && !/기간을 넣거나/.test(cmpN), 'simulation row missing when years auto-filled', { cmp: cmpN.slice(0, 400) });
   // 다른 칸 자동 계산: 시작·최종·기간 → 수익률
   await tapEl(p, '[data-act=calcclear]');
   ok(await p.evaluate(() => ['p', 'r', 'n', 'f'].every(k => document.getElementById('cf-' + k).value === '')), 'clear did not empty fields');
