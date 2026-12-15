@@ -1,40 +1,40 @@
-02:41:40   big_generic EWT -> ok (56s)
-02:41:40   start big_generic SHLD
-02:41:50   big_generic XLE -> ok (59s)
-02:41:50   start big_generic TLT
-02:41:55   big_generic XLV -> ok (57s)
-02:41:55   start big_generic GLDM
-02:42:03   big_generic XLF -> ok (61s)
-02:42:03   start big_generic GDE
-02:42:39   big_generic SHLD -> ok (59s)
-02:42:39   start big_generic RSST
-02:42:50   big_generic GLDM -> ok (54s)
-02:42:50   start big_generic DBMF
-02:42:51   big_generic TLT -> ok (61s)
-02:42:54   big_generic GDE -> ok (51s)
-02:43:18   big_generic RSST -> ok (39s)
-02:43:24   big_generic DBMF -> ok (34s)
-02:43:28   start finalize SOXL USD SOXX TQQQ QLD QQQM VOO SCHD IWM VEA EWJ MCHI INDA VGK EWY EWT XLE XLV XLF SHLD TLT GLDM GDE RSST DBMF
-02:44:22   finalize SOXL USD SOXX TQQQ QLD QQQM VOO SCHD IWM VEA EWJ MCHI INDA VGK EWY EWT XLE XLV XLF SHLD TLT GLDM GDE RSST DBMF -> ok (54s)
-02:44:22   start touch_tables 
-02:44:25   touch_tables  -> ok (3s)
-02:44:25   start sensitivity 
-02:47:43   sensitivity  -> ok (198s)
-02:47:43   start build_report 
-02:47:44   build_report  -> ok (1s)
-02:47:44   start big2 
-02:47:46   big2  -> ok (1s)
-02:47:46   start big3 
-02:47:47   big3  -> ok (1s)
-02:47:47   start components 
-02:47:47   components  -> ok (1s)
-02:47:47   start sent_events 
-02:47:48   sent_events  -> ok (1s)
-02:47:48   start integrate 
-02:47:58   integrate  -> ok (9s)
-02:47:58   start presets 
-02:48:05   presets  -> ok (7s)
-02:48:05   start outlook 
-02:48:27   outlook  -> ok (22s)
-02:48:27   start score 
-02:48:36   score  -> ok (9s)
+03:38:22   big_generic EWT -> ok (47s)
+03:38:22   start big_generic SHLD
+03:38:27   big_generic XLV -> ok (45s)
+03:38:27   start big_generic TLT
+03:38:28   big_generic XLE -> ok (49s)
+03:38:28   start big_generic GLDM
+03:38:34   big_generic XLF -> ok (50s)
+03:38:34   start big_generic GDE
+03:39:09   big_generic SHLD -> ok (48s)
+03:39:09   start big_generic RSST
+03:39:15   big_generic TLT -> ok (48s)
+03:39:15   start big_generic DBMF
+03:39:15   big_generic GLDM -> ok (48s)
+03:39:16   big_generic GDE -> ok (42s)
+03:39:39   big_generic RSST -> ok (30s)
+03:39:41   big_generic DBMF -> ok (27s)
+03:39:45   start finalize SOXL USD SOXX TQQQ QLD QQQM VOO SCHD IWM VEA EWJ MCHI INDA VGK EWY EWT XLE XLV XLF SHLD TLT GLDM GDE RSST DBMF
+03:40:08   finalize SOXL USD SOXX TQQQ QLD QQQM VOO SCHD IWM VEA EWJ MCHI INDA VGK EWY EWT XLE XLV XLF SHLD TLT GLDM GDE RSST DBMF -> ok (23s)
+03:40:08   start touch_tables 
+03:40:11   touch_tables  -> ok (3s)
+03:40:11   start sensitivity 
+03:42:53   sensitivity  -> ok (162s)
+03:42:53   start build_report 
+03:42:55   build_report  -> ok (1s)
+03:42:55   start big2 
+03:42:56   big2  -> ok (1s)
+03:42:56   start big3 
+03:42:56   big3  -> ok (1s)
+03:42:56   start components 
+03:42:57   components  -> ok (1s)
+03:42:57   start sent_events 
+03:42:58   sent_events  -> ok (1s)
+03:42:58   start integrate 
+03:43:04   integrate  -> ok (6s)
+03:43:04   start presets 
+03:43:09   presets  -> ok (5s)
+03:43:09   start outlook 
+03:43:29   outlook  -> ok (20s)
+03:43:29   start score 
+03:43:36   score  -> ok (7s)
