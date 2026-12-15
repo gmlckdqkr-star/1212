@@ -163,7 +163,7 @@ asof,ticker,kind,value,shown,base,ref,ref_date,validated,y,resolved,method
 2026-12-11,MCHI,bottom,20,1,46,45.17,2026-11-25,,,,table
 2026-12-11,QLD,bottom,41,1,65,62.5,2026-11-25,,,,table
 2026-12-11,QQQM,bottom,45,1,69,249.635,2026-11-20,,,,table
-2026-12-11,RSST,bottom,29,1,53,30.2,2026-11-20,,,,table
+2026-12-11,RSST,bottom,30,1,53,30.2,2026-11-20,,,,table
 2026-12-11,SCHD,bottom,31,1,48,33.86,2026-11-20,,,,table
 2026-12-11,SHLD,bottom,83,1,54,55.135,2026-11-20,,,,table
 2026-12-11,SOXL,bottom,32,1,48,24.61,2026-11-25,,,,table
@@ -171,7 +171,7 @@ asof,ticker,kind,value,shown,base,ref,ref_date,validated,y,resolved,method
 2026-12-11,TLT,bottom,62,1,57,76.43,2026-10-07,,,,table
 2026-12-11,TQQQ,bottom,39,1,65,39.59,2026-11-25,,,,table
 2026-12-11,USD,bottom,32,1,50,34.0,2026-11-25,,,,table
-2026-12-11,VEA,bottom,43,1,65,63.47,2026-11-20,,,,table
+2026-12-11,VEA,bottom,44,1,65,63.47,2026-11-20,,,,table
 2026-12-11,VGK,bottom,22,0,,82.45,2026-11-20,,,,
 2026-12-11,VOO,bottom,25,1,39,631.24,2026-11-20,,,,table
 2026-12-11,XLE,bottom,3,0,,58.75,2026-12-11,,,,

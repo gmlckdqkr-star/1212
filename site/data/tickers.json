@@ -304,7 +304,7 @@
 "price": 65.9,
 "chg_1d": 0.0,
 "lines": {
-"quarterly": "고점 대비 -11% 조정 중, 바닥 확률 43%",
+"quarterly": "고점 대비 -11% 조정 중, 바닥 확률 44%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 49%",
 "next_top": "다음 대바닥 50% 구간 49.2~66.9 (범위가 넓어 참고만)"
 },
@@ -323,10 +323,10 @@
 "q_phase": "down",
 "q_forced": true,
 "big_phase": "up",
-"p_bottom_q": 43,
+"p_bottom_q": 44,
 "p_top_q": null,
 "q_demoted": false,
-"p_path_q": 43,
+"p_path_q": 44,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 49
@@ -669,7 +669,7 @@
 "lines": {
 "quarterly": "분기급 하락 중, 바닥 확률 62%",
 "big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 30%",
-"next_top": "다음 대고점 50% 구간 82.7~114 (범위가 넓어 참고만)"
+"next_top": "다음 대고점 50% 구간 83.3~114 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "채권·금",
@@ -766,7 +766,7 @@
 "price": 31.3,
 "chg_1d": -0.7,
 "lines": {
-"quarterly": "고점 대비 -15% 조정 중, 바닥 확률 29%",
+"quarterly": "고점 대비 -15% 조정 중, 바닥 확률 30%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 63%",
 "next_top": "다음 대바닥 50% 구간 24.3~29.3 (범위가 넓어 참고만)"
 },
@@ -785,10 +785,10 @@
 "q_phase": "down",
 "q_forced": true,
 "big_phase": "up",
-"p_bottom_q": 29,
+"p_bottom_q": 30,
 "p_top_q": null,
 "q_demoted": false,
-"p_path_q": 29,
+"p_path_q": 30,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 63

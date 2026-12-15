@@ -1,4 +1,4 @@
-EWY simulated n=200000 H=2520 in 92.8s
+EWY simulated n=200000 H=2520 in 52.4s
   P(bottom intraday low already in [140.78]) = 19.0% | P(closing low already in [142.39]) = 21.6% | bottom confirmed within horizon: 100.0%
   P(underlying closing trough already in) = 21.7%
   new-low branch (81.0%): bottom price pct [5,10,25,50,75,90,95] = [ 62.18  77.17 101.17 122.81 134.17 138.37 139.57] ; date pct = ['2026-12-14', '2026-12-14', '2026-12-16', '2026-12-28', '2027-01-28', '2027-04-05', '2027-06-11']
@@ -7,7 +7,7 @@ EWY simulated n=200000 H=2520 in 92.8s
   top: recorded 100.0% (confirmed 100.0%, censored-in-progress 0.0%)
   top price (confirmed) pct [5,10,25,50,75,90,95] = [104.1 128.3 159.8 179.4 219.2 290.5 364.5] ; date pct = ['2026-12-22', '2026-12-30', '2027-01-25', '2027-03-15', '2027-06-24', '2028-01-12', '2028-09-07']
   top/bottom multiple pct [5,25,50,75,95] = [1.17 1.32 1.48 1.81 3.01]
-  underlying at bottom (rel. now) pct [5,25,50,75,95] = [-52.  -22.9  -7.7  -0.8   0. ] ; U top/bottom gain pct = [ 14.  28.  44.  76. 197.]
+  underlying at bottom (rel. now) pct [5,25,50,75,95] = [-52.  -22.9  -7.7  -0.8   0. ] ; U top/bottom gain pct = [ 14.  28.  43.  76. 197.]
   horizon   63 d: close pct[5,25,50,75,95]=[ 82.9 119.1 145.1 173.7 223.2] | min pct[5,25,50,75]=[ 71.6 101.5 118.9 131.9] | max pct[25,50,75,95]=[154.6 170.7 194.1 242. ] | P(close>P0)=53%
   horizon  126 d: close pct[5,25,50,75,95]=[ 67.9 110.7 145.4 186.7 268.3] | min pct[5,25,50,75]=[ 55.7  89.6 111.  127.9] | max pct[25,50,75,95]=[159.4 182.5 218.2 299.3] | P(close>P0)=52%
   horizon  252 d: close pct[5,25,50,75,95]=[ 52.2 100.8 146.3 207.  346.4] | min pct[5,25,50,75]=[ 40.7  76.7 102.3 123.5] | max pct[25,50,75,95]=[165.3 198.2 253.8 399. ] | P(close>P0)=52%

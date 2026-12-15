@@ -1,7 +1,7 @@
-INDA simulated n=200000 H=2520 in 99.7s
+INDA simulated n=200000 H=2520 in 57.6s
   P(bottom intraday low already in [45.21]) = 81.1% | P(closing low already in [45.42]) = 81.4% | bottom confirmed within horizon: 100.0%
   P(underlying closing trough already in) = 81.4%
-  new-low branch (18.9%): bottom price pct [5,10,25,50,75,90,95] = [18.94 22.3  28.41 35.86 41.49 43.92 44.58] ; date pct = ['2027-02-05', '2027-03-05', '2027-05-28', '2027-12-23', '2028-08-18', '2029-03-29', '2029-10-17']
+  new-low branch (18.9%): bottom price pct [5,10,25,50,75,90,95] = [18.94 22.3  28.41 35.86 41.49 43.92 44.59] ; date pct = ['2027-02-05', '2027-03-05', '2027-05-28', '2027-12-23', '2028-08-18', '2029-03-29', '2029-10-17']
   bottom price (all paths) pct [5,10,25,50,75,90] = [28.91 36.66 45.21 45.21 45.21 45.21]
   bottom confirmation date pct [10,25,50,75,90] = ['2026-12-18', '2026-12-28', '2027-01-19', '2027-04-27', '2028-04-28']
   top: recorded 100.0% (confirmed 99.9%, censored-in-progress 0.1%)
