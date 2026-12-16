@@ -1,20 +1,20 @@
 {
  "since": "2026-12-08",
- "last": "2026-12-14",
- "days": 5,
+ "last": "2026-12-15",
+ "days": 6,
  "items": [
   {
    "kind": "bottom",
    "name": "바닥 확률 (과거 비율)",
-   "records": 4,
-   "episodes": 4,
-   "resolved": 2,
+   "records": 7,
+   "episodes": 7,
+   "resolved": 4,
    "held_pct": 0,
-   "mean_pred": 23,
+   "mean_pred": 22,
    "bins": [
     {
      "label": "40% 미만",
-     "n": 2,
+     "n": 4,
      "held": 0
     },
     {
@@ -29,22 +29,22 @@
     }
    ],
    "vs_base": {
-    "n": 2,
-    "better_pct": 75
+    "n": 4,
+    "better_pct": 76
    }
   },
   {
    "kind": "bottom",
    "name": "바닥 확률 (예전 계산값)",
-   "records": 121,
-   "episodes": 31,
-   "resolved": 8,
+   "records": 143,
+   "episodes": 34,
+   "resolved": 12,
    "held_pct": 0,
-   "mean_pred": 31,
+   "mean_pred": 27,
    "bins": [
     {
      "label": "40% 미만",
-     "n": 6,
+     "n": 9,
      "held": 0
     },
     {
@@ -54,7 +54,7 @@
     },
     {
      "label": "60% 이상",
-     "n": 1,
+     "n": 2,
      "held": 0
     }
    ],
@@ -66,19 +66,19 @@
   {
    "kind": "score",
    "name": "가격 위치 점수",
-   "records": 120,
+   "records": 144,
    "resolved": 0
   },
   {
    "kind": "crash",
    "name": "급락 위험(1년 안 −20%)",
-   "records": 5,
+   "records": 6,
    "resolved": 0
   },
   {
    "kind": "surge",
    "name": "급등(1년 안 +30%)",
-   "records": 5,
+   "records": 6,
    "resolved": 0
   }
  ],
