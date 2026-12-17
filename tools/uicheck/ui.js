@@ -50,9 +50,12 @@ function ok(c, msg, extra) { stats.checks++; if (!c) bad(msg, extra); return c; 
     const vis = []; for (const e of el) if (await e.isVisible()) vis.push(e);
     if (!vis[i]) continue;
     await vis[i].scrollIntoViewIfNeeded();
-    const y0 = await p.evaluate(() => scrollY);
+    // Playwright can scroll again during touch actionability checks (e.g. a sticky header).
+    // Measure the actual offset at the navigation click, not before the tap.
+    await p.evaluate(() => { window.__departureY = null; document.addEventListener('click', () => { window.__departureY = window.scrollY; }, { capture: true, once: true }); });
     try { await vis[i].tap({ timeout: 4000 }); } catch (er) { bad('home link tap failed ' + href); continue; }
     await sleep(p, 450);
+    const y0 = await p.evaluate(() => window.__departureY);
     const h = await p.evaluate(() => location.hash);
     ok(h === href, 'home link did not go to ' + href, { got: h });
     const txt = await p.evaluate(() => document.querySelector('#app').innerText.length);
@@ -61,7 +64,7 @@ function ok(c, msg, extra) { stats.checks++; if (!c) bad(msg, extra); return c; 
     await p.goBack(); await sleep(p, 500);
     ok(await p.evaluate(() => location.hash) === '#/', 'back did not return home from ' + href);
     const y1 = await p.evaluate(() => scrollY);
-    ok(Math.abs(y1 - y0) <= 80, 'back from ' + href + ' did not restore scroll', { y0, y1 });
+    ok(Number.isFinite(y0) && Math.abs(y1 - y0) <= 80, 'back from ' + href + ' did not restore scroll', { y0, y1 });
   }
   // 홈 버튼: 알림 닫기, 알림 끄기
   cur = 'home buttons';
