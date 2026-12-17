@@ -110,7 +110,7 @@
        (opt.target!=null&&(!Number.isFinite(opt.target)||opt.target<=0)))return null;
     var p=pools(t);if(!p)return null;
     var sets={};
-    ['actual','recon','mix'].forEach(function(key){
+    (opt.headline?['actual']:['actual','recon','mix']).forEach(function(key){   // headline: 화면 큰 숫자에 쓰는 실제 상장 자료만(같은 씨앗이라 값은 같다)
       var seg=p[key],months=seg.reduce(function(s,a){return s+a.length;},0);
       var rows=METHODS.map(function(m){
         var a=paths(seg,mo,m,seedFor(t.ticker+'|'+mo+'|'+key+'|'+m.id),RUNS);

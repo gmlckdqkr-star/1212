@@ -1279,7 +1279,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.61';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v61)와 같이 올린다 */
+  var APP_VER = '1.62';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v62)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls, id) {
     if (FOLD_ALL) return details(id || 'i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -3807,39 +3807,65 @@
       '<p class="setlab calcsub">QQQ·SPY 실제 과거 수익률로 하면</p>' +
       '<div id="calccmp" aria-live="polite"></div>' +
       '<p><button type="button" class="linkbtn" data-act="calcclear">모두 지우기</button></p>' +
-      '<p class="muted small">일반 복리와 과거 평균 비교는 명목 금액입니다. 가상 시뮬레이션은 실제 상장 자료를 기준으로 12·36·60개월 및 국면별(24개월) 각 20,000회, 위기 시작(최악 10%의 36개월 블록) 별도 20,000회입니다. 실제 상장·상장 전 복원·혼합을 분리하고 기준일이 속한 달은 제외합니다. 세금 설정을 켜면 월별 추정 세후 배당 재투자 및 취득원가, 매수·매도 비용, 최종 양도세를 반영합니다. 물가를 차감한 실질 수익률과 명목 금액을 구분합니다. 환율 고정·일시납·만기 일괄 매도 가정이며 미래 확률이나 보장은 아닙니다.</p>';
+      '<p class="muted small">1년에 한 번 불어나는 연 복리로 계산하고, 중간에 더 넣거나 빼는 돈은 없다고 봅니다. QQQ·SPY 수익률은 배당을 다시 넣은 달러 기준 값이라 환율 변화는 빠져 있습니다. ‘상장 전부터’와 ‘상장 뒤’는 시작일부터 가장 최근 종가까지이고 물가는 빼지 않았습니다.</p>' +
+      '<p class="muted small"><b>가상 시뮬레이션</b>은 특정 시기의 운에 휘둘리지 않도록, 상장 뒤 실제 자료(QQQ 1999년~, SPY 1993년~)를 몇 년씩 무작위로 떼어 이어 붙여 같은 기간을 2만 번 만들어 본 결과입니다. 4번 중 3번은 이보다 나았던 <b>보수적인 수치</b>를 크게 보여 주고, 여러 방식 가운데 가장 낮은 값을 고릅니다. 위 줄들과 달리 <b>물가를 뺀</b> 값이고, 닷컴 거품 꼭대기부터의 자료라 위 줄보다 꽤 낮게 나옵니다. 세금·수수료를 켜면 배당세, 사고팔 때 비용, 판 해 양도세까지 뺍니다. 과거가 앞으로도 같다는 뜻은 아닙니다.</p>';
   }
-  var SIM_CACHE = new Map();
-  function calcSim(t, n, principal, target) {
+  /* 1.62(2026-12-17 Hee 검수): 1.61은 글자 하나 칠 때마다 20,000번×5방식×3자료×2종목을 새로 돌려 폰에서 화면이 10초 넘게 굳었다.
+     그래서 ① 입력이 0.5초 멈춘 뒤 한 번만 계산하고(그동안 줄에 '계산 중') ② 큰 숫자에 쓰는 실제 상장 자료만 먼저 돌리고,
+     복원·혼합 자료는 '자세히'를 펼칠 때 계산한다. 씨앗이 같아 값은 1.61과 똑같다. */
+  var SIM_CACHE = new Map(), SIM_TIMER = null, SIM_PENDING = false, SIM_OPEN = {}, SIM_LAST = null;
+  function calcSimKey(t, mo, principal, target, full) {
+    return JSON.stringify([t.ticker, t.monthly && t.monthly.end, mo, principal, target, CALC.tax, CALC.cost, CALC.inflation, !!full]);
+  }
+  function calcSim(t, n, principal, target, now) {
     var mo = Math.round(n * 12);
     if (!window.CompoundSim || n == null || !Number.isFinite(mo) || mo < 1 || mo > window.CompoundSim.maxMonths) return null;
-    var key = JSON.stringify([t.ticker,t.monthly && t.monthly.end,mo,principal,target,CALC.tax,CALC.cost,CALC.inflation]);
-    if (SIM_CACHE.has(key)) return SIM_CACHE.get(key);
-    var w = window.CompoundSim.simulate(t,mo,{principal:principal,target:target,tax:CALC.tax,cost:CALC.cost,inflation:CALC.inflation});
-    if (!w || !w.chosen) return null;
-    // Bounded cache; repeated inputs deterministically replay.
+    var full = !!SIM_OPEN[t.ticker], kf = calcSimKey(t, mo, principal, target, true), kh = calcSimKey(t, mo, principal, target, false);
+    if (SIM_CACHE.has(kf)) return SIM_CACHE.get(kf) || null;
+    if (!full && SIM_CACHE.has(kh)) return SIM_CACHE.get(kh) || null;
+    if (!now) {   /* '자세히'를 막 펼쳤으면 큰 숫자는 그대로 두고 자세한 것만 뒤에서 계산 */
+      if (full && SIM_CACHE.get(kh)) { SIM_PENDING = true; return SIM_CACHE.get(kh); }
+      return { wait: true };
+    }
+    var w = window.CompoundSim.simulate(t, mo, { principal: principal, target: target, tax: CALC.tax, cost: CALC.cost, inflation: CALC.inflation, headline: !full });
+    if (!w || !w.chosen) w = false;   /* 자료 부족도 기억해 두어 다시 기다리지 않게 */
     if (SIM_CACHE.size >= 12) SIM_CACHE.delete(SIM_CACHE.keys().next().value);
-    SIM_CACHE.set(key,w);
-    return w;
+    SIM_CACHE.set(full ? kf : kh, w);
+    return w || null;
   }
-  function calcSimDetail(w) {
-    if (!w) return '';
+  var SIM_COL = { p10: '나쁜 경우', p25: '보수적', p50: '가운데' };
+  function calcSimDetail(w, tk) {
+    if (!w || w.wait) return '';
+    var open = !!SIM_OPEN[tk], ready = w.sets && w.sets.recon;
     var labels = {actual:'실제 상장 자료',recon:'상장 전 복원 자료',mix:'실제+복원 혼합 자료'};
-    return '<details class="simdetail"><summary>시뮬레이션 상세 비교 (P10 · P25 · P50)</summary>' +
+    var body = !ready ? '<p class="muted small">' + (open ? '계산 중…' : '펼치면 자료·방식별로 계산합니다.') + '</p>' :
       ['actual','recon','mix'].map(function(k){
         var set=w.sets[k];
-        return '<p class="small"><b>'+labels[k]+'</b> · '+set.months+'개월 표본'+(set.months<w.months?' · 투자기간보다 짧은 표본 반복':'')+'</p>'+
-          '<div class="tw"><table class="small cmptbl"><thead><tr><th>방법</th><th>P10</th><th>P25</th><th>P50</th></tr></thead><tbody>'+
+        return '<p class="small"><b>'+labels[k]+'</b> · '+set.months+'개월'+(set.months<w.months?' · 기간보다 짧아 같은 시기를 되풀이':'')+'</p>'+
+          '<div class="tw"><table class="small cmptbl"><thead><tr><th>방법</th><th class="num">'+SIM_COL.p10+'</th><th class="num">'+SIM_COL.p25+'</th><th class="num">'+SIM_COL.p50+'</th></tr></thead><tbody>'+
           set.rows.map(function(r){var v=r.result;return '<tr><th scope="row">'+esc(r.label)+'</th>'+(v?'<td class="num">'+calcRate(v.p10)+'</td><td class="num">'+calcRate(v.p25)+'</td><td class="num">'+calcRate(v.p50)+'</td>':'<td colspan="3">자료 부족</td>')+'</tr>';}).join('')+
           '</tbody></table></div>';
-      }).join('') + '<p class="muted small">연 '+calcRate(CALC.inflation)+' 물가 · '+korWon(w.principal)+' 기준 · 실질 CAGR. 국면은 직전 12개월 수익률 -10% 미만, -10~10%, 10% 이상으로 구분하고 블록 종료 국면을 이어 갑니다. P10은 하위 10%, P25는 하위 25%, P50은 중앙값입니다. 위기 시작은 별도 스트레스이며 확률 예측이 아닙니다. 복원에는 연 QQQ 0.20%, SPY 0.0945% 보수를 가정합니다.</p></details>';
+      }).join('') + '<p class="muted small">모두 물가(연 '+calcRate(CALC.inflation)+')를 뺀 연 수익률이고, '+korWon(w.principal)+'을 넣었다고 본 값입니다. '+
+        '<b>나쁜 경우</b>는 10번 중 1번만 이보다 나빴던 값, <b>보수적</b>은 4번 중 1번만 이보다 나빴던 값, <b>가운데</b>는 딱 중간 값입니다. '+
+        '방법의 개월 수는 과거에서 한 번에 떼어 오는 묶음 길이입니다(길수록 오르내림의 흐름이 그대로 남습니다). '+
+        '국면별은 지난 1년이 −10% 아래, −10~10%, 10% 위였는지에 맞춰 다음 묶음을 고릅니다. '+
+        '위기 시작은 과거 가장 나빴던 10% 시기로 시작했다고 본 스트레스 시험이라 확률이 아닙니다. 복원 자료에는 운용 보수(QQQ 연 0.20%, SPY 0.0945%)를 뺐습니다.</p>';
+    return '<details class="simdetail" data-tk="'+esc(tk)+'"'+(open?' open':'')+'><summary>시뮬레이션 자세히 (자료·방식별 비교)</summary>' + body + '</details>';
   }
-  function calcTk(n, principal, target) {
+  function calcSimToggle(d) {   /* app의 toggle 듣기에서 부른다 */
+    var tk = d.dataset.tk;
+    if (!tk) return;
+    if (!d.open) { SIM_OPEN[tk] = false; return; }
+    if (SIM_OPEN[tk]) return;    /* 다시 그린 칸이 열린 채로 생길 때 또 부르지 않게 */
+    SIM_OPEN[tk] = true;
+    if (SIM_LAST) { calcCmp(SIM_LAST.vals, SIM_LAST.nAuto); }
+  }
+  function calcTk(n, principal, target, now) {
     var g = GROWTH;
     if (!isObj(g)) return [];
     return arr(g.tickers).filter(isObj).map(function (t) {
       var W = isObj(t.windows) ? t.windows : {};
-      var rows = [['pre', W.pre], ['all', W.all], ['10y', W['10y']], ['same', calcSim(t, n, principal, target)]].map(function (x) {
+      var rows = [['pre', W.pre], ['all', W.all], ['10y', W['10y']], ['same', calcSim(t, n, principal, target, now)]].map(function (x) {
         var w = x[1];
         if (w && !w.short && typeof w.rate === 'number') w.g = calcG(w.rate, w.price_rate);
         return { k: x[0], w: w };
@@ -3912,12 +3938,15 @@
     calcSave();
   }
   /* QQQ·SPY 수익률을 넣고 같은 계산: 시작+기간 → 최종, 시작+최종 → 기간, 기간+최종 → 필요한 시작 금액 */
-  function calcCmp(vals, nAuto) {
+  function calcCmp(vals, nAuto, now) {
     var box = document.getElementById('calccmp');
+    if (SIM_TIMER) { clearTimeout(SIM_TIMER); SIM_TIMER = null; }
     if (!box) return;
+    SIM_LAST = { vals: vals, nAuto: nAuto };
+    SIM_PENDING = false;
     var p = vals.p, n = vals.n, f = vals.f, mode, tx = CALC.tax ? '세금·수수료 빼고 ' : '';
     var nSim = n != null ? n : nAuto;
-    var tk = calcTk(nSim, p != null ? p : 10000000, p == null && f != null ? f : null);
+    var tk = calcTk(nSim, p != null ? p : 10000000, p == null && f != null ? f : null, now), waiting = false;
     if (!tk.length) { box.innerHTML = '<p class="muted small">QQQ·SPY 과거 수익률은 다음 자동 계산 때 만들어집니다. 잠시 뒤 다시 열어 보세요.</p>'; return; }
     if (p != null && n != null) mode = 'f';
     else if (p != null && f != null) mode = 'n';
@@ -3935,6 +3964,10 @@
         else if (x.k === 'all') lab = '상장 뒤';
         else if (x.k === '10y') lab = '최근 10년';
         else lab = '가상 시뮬레이션 ' + (nSim != null ? calcYears(nSim) : '기간');
+        if (w && w.wait) {
+          waiting = true;
+          return '<tr class="simwait muted"><th scope="row">' + lab + '</th><td colspan="2" class="small">계산 중…</td></tr>';
+        }
         if (!w) {
           var why = x.k === 'same' ? (nSim == null ? '기간을 넣거나 계산하면 나옵니다' : '자료 부족 또는 지원 기간(1개월~200년) 밖') : '자료 없음';
           return '<tr class="muted"><th scope="row">' + lab + '</th><td colspan="2" class="small">' + why + '</td></tr>';
@@ -3942,11 +3975,11 @@
         if (w.short) return '<tr class="muted"><th scope="row">' + lab + '</th><td colspan="2" class="small">자료가 ' + ymd(w.start) + '부터 ' + fmt(Math.floor(w.years)) + '년뿐입니다</td></tr>';
         if (x.k === 'same') {
           var z=w.chosen.result;
-          var label='<b>보수적인 수치</b> · 실제 상장 · '+esc(w.chosen.label)+' · 방식별 '+w.runs.toLocaleString('ko-KR')+'번';
-          rate='<b>실질 연 '+calcRate(z.p25)+'</b><br><small class="muted">P10 '+calcRate(z.p10)+' · 중앙 '+calcRate(z.p50)+'<br>명목 P25 '+calcRate(z.nom25)+'</small>';
-          if (mode === 'f' || mode === 'n') res='<b>'+korWon(z.cash25)+'</b><br><small class="muted">현재 가치 '+korWon(z.realCash25)+(mode==='n'?' · 해당 기간의 결과':'')+'</small>';
-          else if (mode === 'p') res='<b>'+korWon(w.need75)+'</b><br><small class="muted">명목 목표 기준 필요 시작액</small>';
-          else if (mode === 'mult') res='<b>'+((z.cash25/base).toFixed(2))+'배</b><br><small class="muted">실질 '+((z.realCash25/base).toFixed(2))+'배</small>';
+          var label='<b>보수적인 수치</b> · 상장 뒤 자료로 ' + w.runs.toLocaleString('ko-KR') + '번';
+          rate='<b>연 '+calcRate(z.p25)+'</b><br><small class="muted">물가 뺀 값<br>빼기 전 연 '+calcRate(z.nom25)+'<br>가운데 값 연 '+calcRate(z.p50)+'</small>';
+          if (mode === 'f' || mode === 'n') res='<b>'+korWon(z.cash25)+'</b><br><small class="muted">'+(mode==='n'?'그 기간 뒤<br>':'')+'지금 돈 가치로<br>'+korWon(z.realCash25)+'</small>';
+          else if (mode === 'p') res='<b>'+korWon(w.need75)+'</b><br><small class="muted">4번 중 3번은 목표에 닿는 금액</small>';
+          else if (mode === 'mult') res='<b>'+((z.cash25/base).toFixed(2))+'배</b><br><small class="muted">물가 빼면 '+((z.realCash25/base).toFixed(2))+'배</small>';
           return '<tr class="simrow"><th scope="row">'+lab+'<br><small class="muted">'+label+'</small></th><td class="num">'+rate+'</td>'+(mode?'<td class="num">'+res+'</td>':'')+'</tr>';
         }
         var sub = ymd(w.start) + '부터 · ' + fmt(+(+w.years).toFixed(1)) + '년' + (w.synth ? ' · 이은 자료' : '');
@@ -3962,13 +3995,15 @@
       if (pre && pre.note) notes.push(esc(o.t.ticker) + ' 상장(' + esc(String(pre.listed || '').slice(0, 7)) + ') 전은 ' + esc(pre.note));
       var rg = isObj(o.t.roll) ? '<p class="muted small cmpnote">상장 뒤 아무 달에 넣고 ' + fmt(o.t.roll.years) + '년 들고 있었다면 연 ' + calcRate(o.t.roll.lo) + ' ~ ' + calcRate(o.t.roll.hi) + ' (세금 전, ' + fmt(o.t.roll.n) + '번)</p>' : '';
       return '<p class="cmphd"><b>' + esc(o.t.ticker) + '</b> <small class="muted">' + esc(String(o.t.name || '').replace(/\s*\(.*\)$/, '')) + '</small></p>' +
-        '<div class="tw"><table class="small cmptbl"><thead><tr><th scope="col">기간</th><th scope="col" class="num">연 수익률</th>' + (mode ? '<th scope="col" class="num">' + (mode === 'f' ? '최종 금액' : mode === 'n' ? '기간 / 시뮬레이션 금액' : mode === 'p' ? '처음에 필요' : '배수') + '</th>' : '') + '</tr></thead><tbody>' + trs + '</tbody></table></div>' + rg + calcSimDetail(o.rows[3].w);
+        '<div class="tw"><table class="small cmptbl"><thead><tr><th scope="col">기간</th><th scope="col" class="num">연 수익률</th>' + (mode ? '<th scope="col" class="num">' + (mode === 'f' ? '최종 금액' : mode === 'n' ? '걸리는 기간' : mode === 'p' ? '처음에 필요' : '배수') + '</th>' : '') + '</tr></thead><tbody>' + trs + '</tbody></table></div>' + rg + calcSimDetail(o.rows[3].w, o.t.ticker);
     });
     var mine = '';
     if (vals.r != null && mode === 'f') mine = '<p class="small mine">내가 넣은 연 ' + calcRate(vals.r) + '면 <b>' + korWon(calcF(p, 1 + vals.r / 100, n).f) + '</b></p>';
     box.innerHTML = (head ? '<p class="small">' + head + '</p>' : '<p class="muted small">시작 금액과 기간 같은 두 칸을 넣으면 두 종목으로 같은 계산을 해 보여 줍니다.</p>') +
       tables.join('') + mine +
       (notes.length ? '<p class="muted small">이은 자료: ' + notes.join('. ') + '로 이었습니다. 지수 값은 실제이고 배당만 어림이며, 앱의 다른 계산과 같은 방식입니다. 과거 평균 행의 복원 구간은 운용 보수를 빼지 않았고, 시뮬레이션에서는 차감합니다.</p>' : '');
+    if (waiting || SIM_PENDING) SIM_TIMER = setTimeout(function () { SIM_TIMER = null; calcCmp(vals, nAuto, true); }, 500);
+    if (typeof markTw === 'function') markTw();
   }
   function calcInput(ev) {
     var t = ev.target;
@@ -4636,6 +4671,7 @@
     markTw();
     spotSave();
     var d = ev.target;          /* 접힌 칸 안의 차트는 펼칠 때 폭에 맞춰 다시 그린다 */
+    if (d && d.classList && d.classList.contains('simdetail')) calcSimToggle(d);
     if (d && d.open) Object.keys(ics).forEach(function (id) { var ic = ics[id]; if (ic.root && d.contains(ic.root)) icSched(ic); });
   }, true);
   app.addEventListener('input', calcInput);
