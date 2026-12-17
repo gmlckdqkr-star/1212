@@ -50,9 +50,12 @@ function ok(c, msg, extra) { stats.checks++; if (!c) bad(msg, extra); return c; 
     const vis = []; for (const e of el) if (await e.isVisible()) vis.push(e);
     if (!vis[i]) continue;
     await vis[i].scrollIntoViewIfNeeded();
-    const y0 = await p.evaluate(() => scrollY);
+    // Playwright can scroll again during touch actionability checks (e.g. a sticky header).
+    // Measure the actual offset at the navigation click, not before the tap.
+    await p.evaluate(() => { window.__departureY = null; document.addEventListener('click', () => { window.__departureY = window.scrollY; }, { capture: true, once: true }); });
     try { await vis[i].tap({ timeout: 4000 }); } catch (er) { bad('home link tap failed ' + href); continue; }
     await sleep(p, 450);
+    const y0 = await p.evaluate(() => window.__departureY);
     const h = await p.evaluate(() => location.hash);
     ok(h === href, 'home link did not go to ' + href, { got: h });
     const txt = await p.evaluate(() => document.querySelector('#app').innerText.length);
@@ -61,7 +64,7 @@ function ok(c, msg, extra) { stats.checks++; if (!c) bad(msg, extra); return c; 
     await p.goBack(); await sleep(p, 500);
     ok(await p.evaluate(() => location.hash) === '#/', 'back did not return home from ' + href);
     const y1 = await p.evaluate(() => scrollY);
-    ok(Math.abs(y1 - y0) <= 80, 'back from ' + href + ' did not restore scroll', { y0, y1 });
+    ok(Number.isFinite(y0) && Math.abs(y1 - y0) <= 80, 'back from ' + href + ' did not restore scroll', { y0, y1 });
   }
   // 홈 버튼: 알림 닫기, 알림 끄기
   cur = 'home buttons';
@@ -100,6 +103,23 @@ function ok(c, msg, extra) { stats.checks++; if (!c) bad(msg, extra); return c; 
   ok(await p.evaluate(() => document.querySelector('.cf[data-k=f]').classList.contains('auto')), 'auto-filled field not marked');
   const cmp = await p.evaluate(() => document.getElementById('calccmp').innerText);
   ok(/QQQ|SPY/.test(cmp), 'QQQ/SPY comparison empty', { cmp: cmp.slice(0, 80) });
+  ok((await p.locator('.simrow').count()) === 2, 'simulation rows missing');
+  ok(/실질 연/.test(cmp) && /20,000번/.test(cmp) && /P10/.test(cmp), 'new simulation summary missing');
+  const sim0 = await p.locator('.simrow').allTextContents();
+  await p.locator('#cf-inflation').fill('3'); await sleep(p, 250);
+  const sim1 = await p.locator('.simrow').allTextContents();
+  ok(JSON.stringify(sim0) !== JSON.stringify(sim1), 'inflation did not update simulation');
+  ok(await p.locator('#cf-f').inputValue() === f, 'inflation changed nominal manual calculation');
+  await p.locator('#cf-inflation').fill('21'); await sleep(p, 150);
+  ok(/0~20/.test(await p.locator('#cf-inflation-note').innerText()), 'invalid inflation not flagged');
+  ok(JSON.stringify(await p.locator('.simrow').allTextContents()) === JSON.stringify(sim1), 'invalid inflation overwrote valid calculation');
+  await p.locator('#cf-inflation').fill('2'); await sleep(p, 250);
+  ok(JSON.stringify(await p.locator('.simrow').allTextContents()) === JSON.stringify(sim0), 'fixed seed repeat did not reproduce');
+  await p.locator('.simdetail summary').first().tap(); await sleep(p, 150);
+  const dt = await p.locator('.simdetail').first().innerText();
+  ok(/실제 상장 자료/.test(dt) && /상장 전 복원 자료/.test(dt) && /실제\+복원 혼합 자료/.test(dt), 'simulation pools missing');
+  ok(/12개월/.test(dt) && /36개월/.test(dt) && /60개월/.test(dt) && /국면별/.test(dt) && /위기 시작/.test(dt), 'simulation methods missing');
+  await p.locator('.simdetail summary').first().tap(); await sleep(p, 150);
   await fill('n', '20');
   const f2 = await p.evaluate(() => document.getElementById('cf-f').value);
   ok(f2 !== f && f2.replace(/,/g, '') > f.replace(/,/g, ''), 'changing years did not update final amount', { f, f2 });

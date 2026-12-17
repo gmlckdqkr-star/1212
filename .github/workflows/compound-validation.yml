@@ -1,0 +1,42 @@
+name: compound-validation
+on:
+  pull_request:
+    branches: [claude/project-thread-bu8wdq]
+    paths: ['site/**', 'tests/compound_sim.test.js', 'tools/uicheck/ui.js', '.github/workflows/compound-validation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and independent numerical verification
+        run: |
+          node --check site/app.js
+          node --check site/compound-sim.js
+          node --check site/sw.js
+          set -o pipefail
+          node tests/compound_sim.test.js | tee compound-results.log
+      - name: Mobile UI setup
+        run: |
+          npm install --no-save --no-package-lock playwright@1.51.1
+          npx playwright install --with-deps chromium
+          cp -a site "$RUNNER_TEMP/site"
+          printf '{"enabled":false}' > "$RUNNER_TEMP/site/access.json"
+          python3 -m http.server 8765 --directory "$RUNNER_TEMP/site" > "$RUNNER_TEMP/http.log" 2>&1 &
+      - name: Existing and new mobile touch UI regression
+        run: |
+          node tools/uicheck/ui.js ui-results.json
+          node -e 'const r=require("./ui-results.json"); if(r.crash || r.fails.length || r.stats.checks < 350) process.exit(1); console.log(r.stats)'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compound-validation
+          path: |
+            compound-results.log
+            ui-results.json
