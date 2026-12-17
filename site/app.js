@@ -1279,7 +1279,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.62';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v62)와 같이 올린다 */
+  var APP_VER = '1.63';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v63)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls, id) {
     if (FOLD_ALL) return details(id || 'i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -3835,10 +3835,12 @@
   }
   var SIM_COL = { p10: '나쁜 경우', p25: '보수적', p50: '가운데' };
   function calcSimDetail(w, tk) {
-    if (!w || w.wait) return '';
-    var open = !!SIM_OPEN[tk], ready = w.sets && w.sets.recon;
+    if (!w) return '';
+    /* 계산을 기다리는 동안에도 같은 자리에 칸을 둔다: 뒤로 가기·새로 고침은 펼친 칸을 순서(번호)로 되살리므로,
+       칸이 잠깐 빠지면 아래 칸들이 두 칸씩 밀려 엉뚱한 칸이 열린다(Codex 검토, PR #74) */
+    var open = !!SIM_OPEN[tk], ready = !w.wait && w.sets && w.sets.recon;
     var labels = {actual:'실제 상장 자료',recon:'상장 전 복원 자료',mix:'실제+복원 혼합 자료'};
-    var body = !ready ? '<p class="muted small">' + (open ? '계산 중…' : '펼치면 자료·방식별로 계산합니다.') + '</p>' :
+    var body = !ready ? '<p class="muted small">' + (open || w.wait ? '계산 중…' : '펼치면 자료·방식별로 계산합니다.') + '</p>' :
       ['actual','recon','mix'].map(function(k){
         var set=w.sets[k];
         return '<p class="small"><b>'+labels[k]+'</b> · '+set.months+'개월'+(set.months<w.months?' · 기간보다 짧아 같은 시기를 되풀이':'')+'</p>'+
