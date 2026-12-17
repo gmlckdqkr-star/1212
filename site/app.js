@@ -1279,7 +1279,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.60';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v60)와 같이 올린다 */
+  var APP_VER = '1.61';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v61)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls, id) {
     if (FOLD_ALL) return details(id || 'i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -3685,11 +3685,12 @@
     if (!isObj(c) || !isObj(c.v)) c = { v: {}, auto: null };
     if (typeof c.tax !== 'boolean') c.tax = true;
     if (!(typeof c.cost === 'number' && c.cost >= 0 && c.cost < 10)) c.cost = 0.25;
+    if (!(typeof c.inflation === 'number' && c.inflation >= 0 && c.inflation <= 20)) c.inflation = 2;
     c.hold = null;   /* 자동 답을 지운 칸(다시 열면 풀린다) */
     return c;
   })();
   var GROWTH = null;
-  function calcSave() { lsSet(LS_CALC, JSON.stringify({ v: CALC.v, auto: CALC.auto, tax: CALC.tax, cost: CALC.cost })); }
+  function calcSave() { lsSet(LS_CALC, JSON.stringify({ v: CALC.v, auto: CALC.auto, tax: CALC.tax, cost: CALC.cost, inflation: CALC.inflation })); }
   /* '1,000만', '1억 2000만', '5000000' 모두 받는다 */
   function calcNum(key, s) {
     s = String(s == null ? '' : s).replace(/[,\s원%년]/g, '');
@@ -3799,62 +3800,46 @@
       '<li>국내 상장 ETF, ISA·연금 계좌, 금융소득 종합과세(한 해 이자·배당 2천만 원 넘을 때)는 방식이 달라 반영하지 않습니다.</li></ul>');
     return '<p class="muted small">아는 칸만 넣으세요. 세 칸을 넣으면 남은 한 칸을 계산해 <b class="autotag">자동</b> 표시로 채웁니다. 금액은 10000000처럼 숫자로, 또는 1000만처럼 넣어도 됩니다.</p>' +
       tax + how +
+      '<p class="small">시뮬레이션 물가상승률(연): <input class="cfcost" id="cf-inflation" data-calcinflation="1" type="text" inputmode="decimal" value="' + esc(String(CALC.inflation)) + '" aria-label="연 물가상승률 %">% <span id="cf-inflation-note" class="muted"></span></p>' +
       '<div class="calc" id="calcform">' +
       row('p', '원', '예: 1000만') + row('r', '% (세금 전)', '예: 7') + row('n', '년', '예: 10') + row('f', '원', '예: 2000만') +
       '</div><div class="calcout" id="calcout" aria-live="polite"></div>' +
       '<p class="setlab calcsub">QQQ·SPY 실제 과거 수익률로 하면</p>' +
       '<div id="calccmp" aria-live="polite"></div>' +
       '<p><button type="button" class="linkbtn" data-act="calcclear">모두 지우기</button></p>' +
-      '<p class="muted small">1년에 한 번 불어나는 연 복리로 계산하고, 중간에 더 넣거나 빼는 돈은 없다고 봅니다. QQQ·SPY 수익률은 배당을 다시 넣은 달러 기준 값이라 환율 변화는 빠져 있습니다. ‘상장 전부터’와 ‘상장 뒤’는 시작일부터 가장 최근 종가까지입니다. ‘가상 시뮬레이션’은 특정 시기의 운에 휘둘리지 않도록, 상장 전부터 이은 과거 전체에서 1년 묶음을 무작위로 뽑아 위 계산과 같은 기간을 2,000번 만들어 본 결과입니다. 4번 중 3번은 이보다 나았던 <b>보수적인 수치</b>를 보여 주고, 가운데 값을 함께 적습니다. 과거 수익률이 앞으로도 같다는 뜻은 아닙니다.</p>';
+      '<p class="muted small">일반 복리와 과거 평균 비교는 명목 금액입니다. 가상 시뮬레이션은 실제 상장 자료를 기준으로 12·36·60개월 및 국면별(24개월) 각 20,000회, 위기 시작(최악 10%의 36개월 블록) 별도 20,000회입니다. 실제 상장·상장 전 복원·혼합을 분리하고 기준일이 속한 달은 제외합니다. 세금 설정을 켜면 월별 추정 세후 배당 재투자 및 취득원가, 매수·매도 비용, 최종 양도세를 반영합니다. 물가를 차감한 실질 수익률과 명목 금액을 구분합니다. 환율 고정·일시납·만기 일괄 매도 가정이며 미래 확률이나 보장은 아닙니다.</p>';
   }
-  /* QQQ·SPY 기간 4가지(2026-12-14 Hee): 상장 전부터 이은 자료, 상장 뒤, 최근 10년, 넷째 줄은 위 계산과 같은 기간.
-     넷째 줄(2026-12-15 Hee "가상 시뮬레이션 기간으로 해서 밸런스 잡힌 결과, 보수적인 수치라고 명시"):
-     최근 n년 한 구간만 보면 그 시기 운에 크게 좌우된다(QQQ 최근 10년 연 19%). 그래서 이은 자료 전체(QQQ 1985~, SPY 1950~)의
-     월 수익률에서 12개월 묶음을 무작위로 뽑아 n년을 이어 붙인 가상 경로를 SIM_N번 만들고, 4번 중 3번은 이보다 나았던 값
-     (아래 25%)을 보수적인 수치로 보여 준다. 가운데 값도 함께 적는다. 12개월 묶음이라 한 해 안의 흐름은 실제 그대로다.
-     씨앗을 종목·개월 수로 고정해 같은 입력이면 늘 같은 답이 나온다. 배당 몫은 그 경로의 가격만 수익률과의 차이로 센다. */
-  var SIM_N = 2000, SIM_B = 12, SIM_Q = 0.25, SIM_CACHE = {};
-  function calcSim(t, n) {
-    var m = isObj(t.monthly) ? t.monthly : null;
-    if (!m || arr(m.tr).length < SIM_B * 5 + 1 || n == null) return null;
+  var SIM_CACHE = new Map();
+  function calcSim(t, n, principal, target) {
     var mo = Math.round(n * 12);
-    if (mo < 1) return null;
-    var key = t.ticker + '|' + mo + '|' + m.end;
-    if (SIM_CACHE[key]) return SIM_CACHE[key];
-    var tr = m.tr, px = arr(m.px).length === tr.length ? m.px : null, L = tr.length - 1, i, j;
-    var rt = [], rp = [];
-    for (i = 0; i < L; i++) { rt.push(tr[i + 1] / tr[i]); if (px) rp.push(px[i + 1] / px[i]); }
-    var seed = mo * 7919; for (i = 0; i < t.ticker.length; i++) seed = (seed * 31 + t.ticker.charCodeAt(i)) >>> 0;
-    var rnd = function () {   /* mulberry32 */
-      seed = (seed + 0x6D2B79F5) >>> 0;
-      var x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-      x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
-      return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
-    };
-    var yrs = mo / 12, paths = [];
-    for (j = 0; j < SIM_N; j++) {
-      var lt = 0, lp = 0, left = mo;
-      while (left > 0) {
-        var st = Math.floor(rnd() * (L - SIM_B + 1)), k = Math.min(SIM_B, left);
-        for (i = 0; i < k; i++) { lt += Math.log(rt[st + i]); if (px) lp += Math.log(rp[st + i]); }
-        left -= k;
-      }
-      paths.push([lt, lp]);
-    }
-    paths.sort(function (x, y) { return x[0] - y[0]; });
-    var ann = function (l) { return (Math.exp(l / yrs) - 1) * 100; };
-    var q = paths[Math.floor(SIM_Q * (SIM_N - 1))], md = paths[Math.floor(0.5 * (SIM_N - 1))];
-    var w = { rate: ann(q[0]), mid: ann(md[0]), years: yrs, sim: true, from: String(m.start).slice(0, 4), runs: SIM_N };
-    if (px) w.price_rate = Math.min(ann(q[1]), w.rate);
-    SIM_CACHE[key] = w;
+    if (!window.CompoundSim || n == null || !Number.isFinite(mo) || mo < 1 || mo > window.CompoundSim.maxMonths) return null;
+    var key = JSON.stringify([t.ticker,t.monthly && t.monthly.end,mo,principal,target,CALC.tax,CALC.cost,CALC.inflation]);
+    if (SIM_CACHE.has(key)) return SIM_CACHE.get(key);
+    var w = window.CompoundSim.simulate(t,mo,{principal:principal,target:target,tax:CALC.tax,cost:CALC.cost,inflation:CALC.inflation});
+    if (!w || !w.chosen) return null;
+    // Bounded cache; repeated inputs deterministically replay.
+    if (SIM_CACHE.size >= 12) SIM_CACHE.delete(SIM_CACHE.keys().next().value);
+    SIM_CACHE.set(key,w);
     return w;
   }
-  function calcTk(n) {
+  function calcSimDetail(w) {
+    if (!w) return '';
+    var labels = {actual:'실제 상장 자료',recon:'상장 전 복원 자료',mix:'실제+복원 혼합 자료'};
+    return '<details class="simdetail"><summary>시뮬레이션 상세 비교 (P10 · P25 · P50)</summary>' +
+      ['actual','recon','mix'].map(function(k){
+        var set=w.sets[k];
+        return '<p class="small"><b>'+labels[k]+'</b> · '+set.months+'개월 표본'+(set.months<w.months?' · 투자기간보다 짧은 표본 반복':'')+'</p>'+
+          '<div class="tw"><table class="small cmptbl"><thead><tr><th>방법</th><th>P10</th><th>P25</th><th>P50</th></tr></thead><tbody>'+
+          set.rows.map(function(r){var v=r.result;return '<tr><th scope="row">'+esc(r.label)+'</th>'+(v?'<td class="num">'+calcRate(v.p10)+'</td><td class="num">'+calcRate(v.p25)+'</td><td class="num">'+calcRate(v.p50)+'</td>':'<td colspan="3">자료 부족</td>')+'</tr>';}).join('')+
+          '</tbody></table></div>';
+      }).join('') + '<p class="muted small">연 '+calcRate(CALC.inflation)+' 물가 · '+korWon(w.principal)+' 기준 · 실질 CAGR. 국면은 직전 12개월 수익률 -10% 미만, -10~10%, 10% 이상으로 구분하고 블록 종료 국면을 이어 갑니다. P10은 하위 10%, P25는 하위 25%, P50은 중앙값입니다. 위기 시작은 별도 스트레스이며 확률 예측이 아닙니다. 복원에는 연 QQQ 0.20%, SPY 0.0945% 보수를 가정합니다.</p></details>';
+  }
+  function calcTk(n, principal, target) {
     var g = GROWTH;
     if (!isObj(g)) return [];
     return arr(g.tickers).filter(isObj).map(function (t) {
       var W = isObj(t.windows) ? t.windows : {};
-      var rows = [['pre', W.pre], ['all', W.all], ['10y', W['10y']], ['same', calcSim(t, n)]].map(function (x) {
+      var rows = [['pre', W.pre], ['all', W.all], ['10y', W['10y']], ['same', calcSim(t, n, principal, target)]].map(function (x) {
         var w = x[1];
         if (w && !w.short && typeof w.rate === 'number') w.g = calcG(w.rate, w.price_rate);
         return { k: x[0], w: w };
@@ -3932,7 +3917,7 @@
     if (!box) return;
     var p = vals.p, n = vals.n, f = vals.f, mode, tx = CALC.tax ? '세금·수수료 빼고 ' : '';
     var nSim = n != null ? n : nAuto;
-    var tk = calcTk(nSim);
+    var tk = calcTk(nSim, p != null ? p : 10000000, p == null && f != null ? f : null);
     if (!tk.length) { box.innerHTML = '<p class="muted small">QQQ·SPY 과거 수익률은 다음 자동 계산 때 만들어집니다. 잠시 뒤 다시 열어 보세요.</p>'; return; }
     if (p != null && n != null) mode = 'f';
     else if (p != null && f != null) mode = 'n';
@@ -3951,12 +3936,20 @@
         else if (x.k === '10y') lab = '최근 10년';
         else lab = '가상 시뮬레이션 ' + (nSim != null ? calcYears(nSim) : '기간');
         if (!w) {
-          var why = x.k === 'same' ? (nSim == null ? '기간을 넣거나 계산하면 나옵니다' : '1개월보다 짧습니다') : '자료 없음';
+          var why = x.k === 'same' ? (nSim == null ? '기간을 넣거나 계산하면 나옵니다' : '자료 부족 또는 지원 기간(1개월~200년) 밖') : '자료 없음';
           return '<tr class="muted"><th scope="row">' + lab + '</th><td colspan="2" class="small">' + why + '</td></tr>';
         }
         if (w.short) return '<tr class="muted"><th scope="row">' + lab + '</th><td colspan="2" class="small">자료가 ' + ymd(w.start) + '부터 ' + fmt(Math.floor(w.years)) + '년뿐입니다</td></tr>';
-        var sub = w.sim ? '<b>보수적인 수치</b> · ' + esc(w.from) + '년부터 자료로 ' + w.runs.toLocaleString('ko-KR') + '번 · 가운데 값 연 ' + calcRate(w.mid) :
-          ymd(w.start) + '부터 · ' + fmt(+(+w.years).toFixed(1)) + '년' + (w.synth ? ' · 이은 자료' : '');
+        if (x.k === 'same') {
+          var z=w.chosen.result;
+          var label='<b>보수적인 수치</b> · 실제 상장 · '+esc(w.chosen.label)+' · 방식별 '+w.runs.toLocaleString('ko-KR')+'번';
+          rate='<b>실질 연 '+calcRate(z.p25)+'</b><br><small class="muted">P10 '+calcRate(z.p10)+' · 중앙 '+calcRate(z.p50)+'<br>명목 P25 '+calcRate(z.nom25)+'</small>';
+          if (mode === 'f' || mode === 'n') res='<b>'+korWon(z.cash25)+'</b><br><small class="muted">현재 가치 '+korWon(z.realCash25)+(mode==='n'?' · 해당 기간의 결과':'')+'</small>';
+          else if (mode === 'p') res='<b>'+korWon(w.need75)+'</b><br><small class="muted">명목 목표 기준 필요 시작액</small>';
+          else if (mode === 'mult') res='<b>'+((z.cash25/base).toFixed(2))+'배</b><br><small class="muted">실질 '+((z.realCash25/base).toFixed(2))+'배</small>';
+          return '<tr class="simrow"><th scope="row">'+lab+'<br><small class="muted">'+label+'</small></th><td class="num">'+rate+'</td>'+(mode?'<td class="num">'+res+'</td>':'')+'</tr>';
+        }
+        var sub = ymd(w.start) + '부터 · ' + fmt(+(+w.years).toFixed(1)) + '년' + (w.synth ? ' · 이은 자료' : '');
         rate = '연 ' + calcRate(w.rate) + (CALC.tax && typeof w.price_rate === 'number' ? '<br><small class="muted">배당세 빼면 ' + calcRate((w.g - 1) * 100) + '</small>' : '');
         var g = w.g;
         if (mode === 'f') { var r = calcF(p, g, n); res = '<b>' + korWon(r.f) + '</b><br><small class="muted">' + (+(r.f / p).toFixed(2)) + '배</small>'; }
@@ -3969,19 +3962,25 @@
       if (pre && pre.note) notes.push(esc(o.t.ticker) + ' 상장(' + esc(String(pre.listed || '').slice(0, 7)) + ') 전은 ' + esc(pre.note));
       var rg = isObj(o.t.roll) ? '<p class="muted small cmpnote">상장 뒤 아무 달에 넣고 ' + fmt(o.t.roll.years) + '년 들고 있었다면 연 ' + calcRate(o.t.roll.lo) + ' ~ ' + calcRate(o.t.roll.hi) + ' (세금 전, ' + fmt(o.t.roll.n) + '번)</p>' : '';
       return '<p class="cmphd"><b>' + esc(o.t.ticker) + '</b> <small class="muted">' + esc(String(o.t.name || '').replace(/\s*\(.*\)$/, '')) + '</small></p>' +
-        '<div class="tw"><table class="small cmptbl"><thead><tr><th scope="col">기간</th><th scope="col" class="num">연 수익률</th>' + (mode ? '<th scope="col" class="num">' + (mode === 'f' ? '최종 금액' : mode === 'n' ? '걸리는 기간' : mode === 'p' ? '처음에 필요' : '배수') + '</th>' : '') + '</tr></thead><tbody>' + trs + '</tbody></table></div>' + rg;
+        '<div class="tw"><table class="small cmptbl"><thead><tr><th scope="col">기간</th><th scope="col" class="num">연 수익률</th>' + (mode ? '<th scope="col" class="num">' + (mode === 'f' ? '최종 금액' : mode === 'n' ? '기간 / 시뮬레이션 금액' : mode === 'p' ? '처음에 필요' : '배수') + '</th>' : '') + '</tr></thead><tbody>' + trs + '</tbody></table></div>' + rg + calcSimDetail(o.rows[3].w);
     });
     var mine = '';
     if (vals.r != null && mode === 'f') mine = '<p class="small mine">내가 넣은 연 ' + calcRate(vals.r) + '면 <b>' + korWon(calcF(p, 1 + vals.r / 100, n).f) + '</b></p>';
     box.innerHTML = (head ? '<p class="small">' + head + '</p>' : '<p class="muted small">시작 금액과 기간 같은 두 칸을 넣으면 두 종목으로 같은 계산을 해 보여 줍니다.</p>') +
       tables.join('') + mine +
-      (notes.length ? '<p class="muted small">이은 자료: ' + notes.join('. ') + '로 이었습니다. 지수 값은 실제이고 배당만 어림이며, 앱의 다른 계산과 같은 방식입니다. 이 구간은 운용 보수를 빼지 않았습니다.</p>' : '');
+      (notes.length ? '<p class="muted small">이은 자료: ' + notes.join('. ') + '로 이었습니다. 지수 값은 실제이고 배당만 어림이며, 앱의 다른 계산과 같은 방식입니다. 과거 평균 행의 복원 구간은 운용 보수를 빼지 않았고, 시뮬레이션에서는 차감합니다.</p>' : '');
   }
   function calcInput(ev) {
     var t = ev.target;
     if (t && t.dataset && t.dataset.calccost) {
       var c = calcNum('r', t.value);
       if (c != null && !isNaN(c) && c >= 0 && c < 10) { CALC.cost = c; calcRun(); }
+      return;
+    }
+    if (t && t.dataset && t.dataset.calcinflation) {
+      var v = calcNum('r', t.value), note = document.getElementById('cf-inflation-note');
+      if (v != null && Number.isFinite(v) && v >= 0 && v <= 20) { CALC.inflation = v; if (note) note.textContent=''; calcRun(); }
+      else if (note) note.textContent='0~20% 입력 (기존 설정 유지)';
       return;
     }
     var k = t && t.dataset && t.dataset.calc;
