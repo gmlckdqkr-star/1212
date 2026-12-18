@@ -73,16 +73,26 @@ def _get(url, headers=UA_PLAIN, tries=3, timeout=(8, 30)):
     raise RuntimeError(err)
 
 class Status:
+    """출처별 상태. 2026-12-18부터 여러 출처를 동시에 받으므로 잠금을 건다."""
     def __init__(self, d):
+        import threading
         self.path = os.path.join(d, "_status.json")
         self.s = json.load(open(self.path)) if os.path.exists(self.path) else {}
-    def ok(self, key, last_obs=None):
-        self.s[key] = dict(ok=True, last_success=pd.Timestamp.utcnow().isoformat(timespec="minutes"), last_obs=str(last_obs) if last_obs is not None else None)
+        self._lock = threading.Lock()
+    def ok(self, key, last_obs=None, note=None):
+        v = dict(ok=True, last_success=pd.Timestamp.now("UTC").isoformat(timespec="minutes"), last_obs=str(last_obs) if last_obs is not None else None)
+        if note: v["note"] = note
+        with self._lock: self.s[key] = v
     def fail(self, key, err):
-        prev = self.s.get(key, {})
-        prev.update(ok=False, last_error=str(err)[:160], last_try=pd.Timestamp.utcnow().isoformat(timespec="minutes"))
-        self.s[key] = prev
-    def save(self): json.dump(self.s, open(self.path, "w"), indent=1, ensure_ascii=False)
+        with self._lock:
+            prev = dict(self.s.get(key, {}))
+            prev.update(ok=False, last_error=str(err)[:160], last_try=pd.Timestamp.now("UTC").isoformat(timespec="minutes"))
+            self.s[key] = prev
+    def save(self):
+        with self._lock:
+            tmp = self.path + ".tmp"
+            with open(tmp, "w") as f: json.dump(self.s, f, indent=1, ensure_ascii=False)
+            os.replace(tmp, self.path)
 
 def drop_open_bar(df, now=None):
     """미국 장이 아직 끝나지 않은 날의 줄(장중 값)은 뺀다. 화면의 '장 마감 기준'이 항상 사실이 되게 하려는 것.
@@ -93,6 +103,72 @@ def drop_open_bar(df, now=None):
     while len(df) and "Close" in df.columns and pd.isna(df["Close"].iloc[-1]):     # 끝의 빈 줄(장 마감 직후 야후가 값 없이 먼저 만들어 두는 줄)도 뺀다.
         df = df.iloc[:-1]                                                          # 2026-12-10 01:38Z: 이런 줄 때문에 시뮬 가격이 모두 NaN이 되어 계산이 멈췄음
     return df
+
+def _ny(t):
+    """초(int) 또는 시각 → 뉴욕 시각. 못 바꾸면 None."""
+    if t is None: return None
+    try:
+        ts = pd.Timestamp(int(t), unit="s", tz="UTC") if isinstance(t, (int, float)) else pd.Timestamp(t)
+        if pd.isna(ts): return None
+        return (ts.tz_localize("UTC") if ts.tzinfo is None else ts).tz_convert("America/New_York")
+    except Exception:
+        return None
+
+def _meta_close(meta):
+    """야후 차트 응답의 meta에서 (정규장 마지막 가격, 그 시각, 그날 정규장 끝 시각)을 꺼낸다(뉴욕 시각). 없으면 None들.
+    정규장 끝 시각은 currentTradingPeriod.regular.end(조기 폐장일 13:00도 맞게 나옴). 없거나 다른 날이면 16:00으로 본다."""
+    try:
+        p, ts = meta.get("regularMarketPrice"), _ny(meta.get("regularMarketTime"))
+        if p is None or ts is None or not float(p) > 0: return None, None, None
+        end = _ny(((meta.get("currentTradingPeriod") or {}).get("regular") or {}).get("end"))
+        if end is None or end.normalize() != ts.normalize(): end = ts.normalize() + pd.Timedelta(hours=16)
+        return float(p), ts, end
+    except Exception:
+        return None, None, None
+
+def last_session_day(now=None):
+    """마감 처리 시각(뉴욕 16:20)이 지난 가장 최근 평일. 휴장일은 모름(그날은 야후 meta가 앞 거래일을 가리켜 채우지 않음)."""
+    now = now if now is not None else pd.Timestamp.now(tz="America/New_York")
+    d = now.normalize()
+    while d.weekday() >= 5 or now < d + pd.Timedelta(hours=16, minutes=20):
+        d -= pd.Timedelta(days=1)
+    return d.strftime("%Y-%m-%d")
+
+def fill_last_close(df, meta, now=None):
+    """2026-12-18: 야후 일봉은 장 마감 뒤 몇 시간(12-17엔 6시간+)이 지나도 그날 줄을 빈 값으로 두는 일이 잦다.
+    같은 서버의 차트 응답 meta에는 마감 가격(regularMarketPrice, 시각 = 정규장 끝)이 이미 있다. 그 날짜 줄이 없으면 그 값으로 한 줄을 채운다.
+    · 정규장이 끝난 뒤(가격 시각이 정규장 끝 이후이고, 지금이 그 20분 뒤)만. 장중 값은 절대 넣지 않는다.
+    · Adj Close는 전날의 조정 비율을 그대로 쓴다(배당·분할이 그날 있었으면 다음 실행에서 야후 정식 줄로 바뀜).
+    · 다음 실행이 전체 이력을 다시 받으므로 야후가 정식 줄을 채우면 그것으로 자동 교체된다.
+    반환: (df, 채운 날짜 또는 None)"""
+    now = now if now is not None else pd.Timestamp.now(tz="America/New_York")
+    price, ts, end = _meta_close(meta or {})
+    if price is None or not len(df) or "Close" not in df.columns: return df, None
+    if ts < end - pd.Timedelta(minutes=1) or now < end + pd.Timedelta(minutes=20): return df, None
+    day = ts.strftime("%Y-%m-%d")
+    if day <= str(df.index[-1])[:10]: return df, None
+    last = df.iloc[-1]
+    row = {c: float("nan") for c in df.columns}
+    hi, lo = meta.get("regularMarketDayHigh"), meta.get("regularMarketDayLow")
+    row.update(Close=price, Open=price, High=float(hi) if hi else price, Low=float(lo) if lo else price)
+    if "Adj Close" in df.columns:
+        r = float(last["Adj Close"]) / float(last["Close"]) if float(last["Close"]) else 1.0
+        row["Adj Close"] = price * r
+    if "Volume" in df.columns: row["Volume"] = float(meta.get("regularMarketVolume") or 0)
+    for c in ("Dividends", "Stock Splits", "Capital Gains"):
+        if c in df.columns: row[c] = 0.0
+    idx = df.index
+    key = pd.Timestamp(day)
+    if getattr(idx, "tz", None) is not None: key = key.tz_localize(idx.tz)
+    add = pd.DataFrame([row], index=pd.DatetimeIndex([key], name=idx.name))[df.columns]
+    return pd.concat([df, add]), day
+
+def _quote_meta(t):
+    try:
+        j = _get(f"https://query2.finance.yahoo.com/v8/finance/chart/{t}?range=5d&interval=1d", headers=UA_BROWSER, tries=2, timeout=(6, 15)).json()
+        return j["chart"]["result"][0]["meta"]
+    except Exception:
+        return {}
 
 def fetch_yahoo(d, st):
     import yfinance as yf
@@ -109,40 +185,51 @@ def fetch_yahoo(d, st):
                 time.sleep(3 * (k + 1))
             if df is None or len(df) < 50: raise RuntimeError("empty")
             df = drop_open_bar(df)
+            filled = None
+            # 미국 상장 ETF·주식만(지수·선물·코인은 마감 시각이 달라 채우지 않음). 마지막 거래일 줄이 빠진 종목만 한 번 더 묻는다.
+            if not any(c in t for c in "^=-") and str(df.index[-1])[:10] < last_session_day():
+                meta = _quote_meta(t)
+                if str(meta.get("instrumentType") or "ETF").upper() in ("ETF", "EQUITY", "MUTUALFUND"):
+                    df, filled = fill_last_close(df, meta)
             df.index.name = "Date"
             df.to_csv(os.path.join(d, f"yf_{_fname(t)}.csv"))
-            st.ok(key, df.index[-1].date())
+            st.ok(key, df.index[-1].date(), note=f"{filled} 종가는 야후 마감 가격(일봉 줄이 아직 빔)" if filled else None)
         except Exception as e:
             st.fail(key, e)
         time.sleep(0.4)
 
 def fetch_nasdaq(d, st):
     start = (pd.Timestamp.today() - pd.Timedelta(days=400)).strftime("%Y-%m-%d"); end = pd.Timestamp.today().strftime("%Y-%m-%d")
+    bad = 0
     for t in ETFS:
         key = "nasdaq:" + t
+        if bad >= 3:                      # 2026-12-18: 나스닥이 응답하지 않으면 종목마다 2분씩 기다려 받기 단계 전체(25분)를 다 써 버렸다. 3번 연속 실패면 그만둔다.
+            st.fail(key, "skipped: nasdaq unreachable"); continue
         try:
-            j = _get(f"https://api.nasdaq.com/api/quote/{t}/historical?assetclass=etf&fromdate={start}&limit=9999&todate={end}", headers=UA_BROWSER).json()
+            j = _get(f"https://api.nasdaq.com/api/quote/{t}/historical?assetclass=etf&fromdate={start}&limit=9999&todate={end}", headers=UA_BROWSER, tries=2, timeout=(6, 15)).json()
             x = pd.DataFrame(j["data"]["tradesTable"]["rows"]); x["date"] = pd.to_datetime(x["date"])
             for c in ["close", "open", "high", "low"]:
                 x[c] = x[c].astype(str).str.replace("$", "", regex=False).str.replace(",", "", regex=False).astype(float)
             x = x.set_index("date").sort_index()[["close", "open", "high", "low"]]
-            x.to_csv(os.path.join(d, f"nasdaq_{t}.csv")); st.ok(key, x.index[-1].date())
+            x.to_csv(os.path.join(d, f"nasdaq_{t}.csv")); st.ok(key, x.index[-1].date()); bad = 0
         except Exception as e:
-            st.fail(key, e)
+            st.fail(key, e); bad += 1
         time.sleep(1.0)
 
-def fetch_fred(d, st):
-    for s in FRED:
+def fetch_fred(d, st, workers=6):
+    """2026-12-18: FRED는 계열 하나에 8~10초씩 걸려(서버가 느림) 64개를 차례로 받으면 10분이 넘었다. 6개씩 동시에 받는다(약 2분)."""
+    from concurrent.futures import ThreadPoolExecutor
+    def one(s):
         key = "fred:" + s
         try:
-            r = _get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={s}")
+            r = _get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={s}", timeout=(8, 60))
             x = pd.read_csv(io.StringIO(r.text))
             x.columns = ["date", "value"]; x["value"] = pd.to_numeric(x["value"], errors="coerce"); x = x.dropna()
             if len(x) < 5: raise RuntimeError("too few rows")
             x.to_csv(os.path.join(d, f"fred_{s}.csv"), index=False); st.ok(key, x["date"].iloc[-1])
         except Exception as e:
             st.fail(key, e)
-        time.sleep(0.4)
+    with ThreadPoolExecutor(workers) as ex: list(ex.map(one, FRED))
 
 def fetch_oecd(d, st):
     # 광의통화(MABM, 자국통화 XDC). 키는 9칸이어야 한다.
@@ -319,7 +406,7 @@ def fetch_earnings(d, st, days=75):
     · 나스닥 실적 달력(api.nasdaq.com, 가격 교차검증에 이미 쓰는 곳): 앞으로 days일 동안 날짜별 목록에서 후보 기업만. 장 시작 전/마감 뒤 구분이 있다.
     둘 다 실패하면 이전 파일을 그대로 둔다."""
     syms = list(COMPANIES)
-    out = dict(fetched_at=pd.Timestamp.utcnow().isoformat(timespec="minutes"), yahoo={}, nasdaq={})
+    out = dict(fetched_at=pd.Timestamp.now("UTC").isoformat(timespec="minutes"), yahoo={}, nasdaq={})
     try:
         import yfinance as yf
         for t in syms:
@@ -330,7 +417,7 @@ def fetch_earnings(d, st, days=75):
             except Exception:
                 pass
             time.sleep(0.3)
-        if out["yahoo"]: st.ok("earn:yahoo", pd.Timestamp.utcnow().date())
+        if out["yahoo"]: st.ok("earn:yahoo", pd.Timestamp.now("UTC").date())
         else: st.fail("earn:yahoo", "no dates")
     except Exception as e:
         st.fail("earn:yahoo", e)
@@ -340,7 +427,7 @@ def fetch_earnings(d, st, days=75):
         for day in pd.bdate_range(start - pd.Timedelta(days=3), start + pd.Timedelta(days=days)):
             ds = day.strftime("%Y-%m-%d")
             try:
-                j = _get(f"https://api.nasdaq.com/api/calendar/earnings?date={ds}", headers=UA_BROWSER, tries=1).json()
+                j = _get(f"https://api.nasdaq.com/api/calendar/earnings?date={ds}", headers=UA_BROWSER, tries=1, timeout=(6, 15)).json()
                 for r in ((j.get("data") or {}).get("rows") or []):
                     sym = str(r.get("symbol") or "").strip().upper()
                     if sym in COMPANIES and sym not in out["nasdaq"]:
@@ -350,7 +437,7 @@ def fetch_earnings(d, st, days=75):
                 bad += 1
                 if bad >= 4: raise RuntimeError("nasdaq calendar unreachable")
             time.sleep(0.5)
-        st.ok("earn:nasdaq", pd.Timestamp.utcnow().date())
+        st.ok("earn:nasdaq", pd.Timestamp.now("UTC").date())
     except Exception as e:
         st.fail("earn:nasdaq", e)
     f = os.path.join(d, "earn_dates.json")
@@ -408,13 +495,26 @@ def fetch_edgar(d, st):
             st.fail(key, e)
         time.sleep(0.4)
 
+# 2026-12-18: 출처들을 차례로 받으면 느린 곳(FRED 10분, 응답 없는 나스닥 20분+) 하나가 뒤의 출처를 모두 막았다.
+# 서로 다른 서버끼리는 동시에 받는다. 같은 서버(야후끼리, 나스닥끼리)는 한 줄에 두어 차단을 피한다.
+FETCH_LANES = [["yahoo", "earn"], ["fred"], ["nasdaq"], ["cnn", "oecd", "ecb", "bis", "wsts", "gpr", "cal", "news", "edgar", "sent"]]
+
 def fetch_all(d, parts=None):
+    from concurrent.futures import ThreadPoolExecutor
     os.makedirs(d, exist_ok=True); st = Status(d)
     jobs = dict(yahoo=fetch_yahoo, nasdaq=fetch_nasdaq, fred=fetch_fred, oecd=fetch_oecd, ecb=fetch_ecb, bis=fetch_bis, cnn=fetch_cnn, wsts=fetch_wsts, gpr=fetch_gpr, cal=fetch_calendars, earn=fetch_earnings, news=fetch_news, edgar=fetch_edgar, sent=fetch_sent)
-    for k, f in jobs.items():
-        if parts and k not in parts: continue
-        t = time.time(); f(d, st); st.save()
-        print(f"  fetch {k}: {time.time()-t:.0f}s", flush=True)
+    lanes = [[k for k in lane if k in jobs and (not parts or k in parts)] for lane in FETCH_LANES]
+    lanes.append([k for k in jobs if not any(k in l for l in FETCH_LANES) and (not parts or k in parts)])
+    def run_lane(lane):
+        for k in lane:
+            t = time.time()
+            try: jobs[k](d, st)
+            except Exception as e: print(f"  fetch {k}: error {type(e).__name__}", flush=True)
+            st.save()
+            print(f"  fetch {k}: {time.time()-t:.0f}s", flush=True)
+    t0 = time.time()
+    with ThreadPoolExecutor(len(lanes)) as ex: list(ex.map(run_lane, [l for l in lanes if l] or [[]]))
+    print(f"  fetch all: {time.time()-t0:.0f}s", flush=True)
     bad = [k for k, v in st.s.items() if not v.get("ok")]
     print(f"  fetch done, failed: {bad if bad else 'none'}", flush=True)
     return st.s

@@ -1,0 +1,34 @@
+name: close-watch
+# 장 마감 지킴이 (2026-12-18, Hee "업데이트가 랜덤하고 느리다"). 설명은 tools/close_watch.py 맨 위.
+# GitHub 예약은 3~9시간씩 늦게 도착하므로, 미국 장 마감(한국 아침 6:20, 서머타임 5:20) 훨씬 전에 여러 번 깨운다.
+# 일찍 도착한 실행은 마감까지 기다렸다가(최대 5시간 반) 마감 가격이 들어오자마자 계산(daily.yml)을 바로 시작시키고 끝난다.
+# 마감 뒤에 도착한 실행은 앱 자료가 이미 새것이면 1분 안에 끝난다. 기다리는 동안은 컴퓨터를 거의 쓰지 않는다(공개 저장소라 비용 없음).
+on:
+  schedule:
+    - cron: '7 9 * * 1-5'
+    - cron: '7 11 * * 1-5'
+    - cron: '7 13 * * 1-5'
+    - cron: '7 15 * * 1-5'
+    - cron: '7 17 * * 1-5'
+    - cron: '7 19 * * 1-5'
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+concurrency: { group: close-watch, cancel-in-progress: false }
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "tools\ngridlab\nconfig" }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q pandas requests pyyaml
+      - name: wait for the close, then start the daily calculation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+          BUDGET_MIN: '330'
+        run: python tools/close_watch.py
