@@ -1,0 +1,42 @@
+"""Validate two unadjusted closing prices from the same market session."""
+import csv
+from datetime import date
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+
+
+def _price(value):
+    p = Decimal(str(value))
+    if not p.is_finite() or p <= 0:
+        raise ValueError("invalid close")
+    return p
+
+
+def compare_close(path, expected, primary_date, primary_close, *, source_ok):
+    result = dict(status="missing", primary_date=primary_date, secondary_date=None)
+    if primary_date != expected:
+        return dict(result, status="primary_stale")
+    try:
+        primary = _price(primary_close)
+        if not Path(path).is_file():
+            return result
+        rows = {}
+        with open(path, newline="", encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                day = date.fromisoformat(row["date"]).isoformat()
+                if day <= expected:
+                    if day in rows:
+                        raise ValueError("duplicate session")
+                    rows[day] = row["close"]
+        result["secondary_date"] = max(rows, default=None)
+        if expected not in rows:
+            return dict(result, status="stale" if rows else "missing")
+        if source_ok is not True:
+            return dict(result, status="unavailable")
+        secondary = _price(rows[expected])
+        diff = abs(primary - secondary)
+        # Allow one cent for source rounding, capped at 0.10% for low-priced ETFs.
+        tolerance = min(Decimal("0.01"), min(primary, secondary) * Decimal("0.001"))
+        return dict(result, status="matched" if diff <= tolerance else "mismatch")
+    except (OSError, KeyError, ValueError, InvalidOperation, csv.Error):
+        return dict(result, status="invalid")
