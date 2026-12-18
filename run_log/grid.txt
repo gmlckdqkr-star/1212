@@ -1,4 +1,4 @@
-   dwell[5y] median 51.87 mode 61.78 value-area70 31.76~67.34 | touch-mode 62.79
+   dwell[5y] median 52.00 mode 61.78 value-area70 31.76~67.34 | touch-mode 62.79
    dwell[3y] median 58.04 mode 61.78 value-area70 33.30~67.68 | touch-mode 62.79
    dwell[1y] median 64.78 mode 62.71 value-area70 60.33~74.60 | touch-mode 62.79
    fair comps: {'추세회귀(전체기간)': 51.23, '추세회귀(최근15년)': 54.0, '체류중앙값(1년)': 64.56, '체류중앙값(3년)': 57.65, '200일 로그평균': 64.74, '52주 기하중간': 65.6}
@@ -22,19 +22,19 @@
    dwell[5y] median 27.10 mode 18.40 value-area70 16.84~53.79 | touch-mode 52.85
    dwell[3y] median 38.16 mode 57.61 value-area70 25.43~56.68 | touch-mode 52.85
    dwell[1y] median 56.05 mode 57.61 value-area70 51.94~60.03 | touch-mode 53.52
-   fair comps: {'추세회귀(전체기간)': 35.06, '추세회귀(최근15년)': 37.63, '체류중앙값(1년)': 56.1, '체류중앙값(3년)': 38.19, '200일 로그평균': 54.84, '52주 기하중간': 53.01}
-   FAIR low/mid/high = 37.77 / 45.60 / 54.38 | gap vs mid -2.2% | vol band(200d±1sd) 50.79~59.21 | trend z full 1.10 (growth 12.8%/yr, sd 0.22), z 15y 0.73 (growth 14.1%/yr) | own: SMA200 55.00 SMA50 50.47 52w 42.46~67.88
-=== RSST: grid levels 479 (0.25% log step) | price 31.49
-   dwell[all] median 23.98 mode 23.62 value-area70 20.47~32.48 | touch-mode 23.54
-   dwell[5y] median 23.98 mode 23.62 value-area70 20.47~32.48 | touch-mode 23.54
+   fair comps: {'추세회귀(전체기간)': 35.18, '추세회귀(최근15년)': 37.74, '체류중앙값(1년)': 56.1, '체류중앙값(3년)': 38.27, '200일 로그평균': 54.76, '52주 기하중간': 53.01}
+   FAIR low/mid/high = 37.88 / 45.64 / 54.32 | gap vs mid +2.1% | vol band(200d±1sd) 50.70~59.15 | trend z full 1.29 (growth 12.9%/yr, sd 0.22), z 15y 0.91 (growth 14.1%/yr) | own: SMA200 54.92 SMA50 50.30 52w 42.46~67.88
+=== RSST: grid levels 479 (0.25% log step) | price 32.34
+   dwell[all] median 24.04 mode 23.62 value-area70 20.47~32.48 | touch-mode 23.54
+   dwell[5y] median 24.04 mode 23.62 value-area70 20.47~32.48 | touch-mode 23.54
    dwell[3y] median 24.28 mode 23.62 value-area70 21.89~32.73 | touch-mode 23.54
-   dwell[1y] median 32.36 mode 33.26 value-area70 29.47~34.40 | touch-mode 32.73
-   fair comps: {'추세회귀(전체기간)': 31.27, '추세회귀(최근15년)': 31.45, '체류중앙값(1년)': 32.4, '체류중앙값(3년)': 24.28, '200일 로그평균': 32.66, '52주 기하중간': 31.52}
-   FAIR low/mid/high = 31.31 / 31.49 / 32.18 | gap vs mid +0.0% | vol band(200d±1sd) 30.70~34.74 | trend z full 0.05 (growth 15.9%/yr, sd 0.14), z 15y 0.01 (growth 16.0%/yr) | own: SMA200 32.72 SMA50 33.35 52w 27.23~36.68
-=== DBMF: grid levels 333 (0.25% log step) | price 31.80
+   dwell[1y] median 32.36 mode 33.18 value-area70 29.54~34.40 | touch-mode 32.73
+   fair comps: {'추세회귀(전체기간)': 31.29, '추세회귀(최근15년)': 31.47, '체류중앙값(1년)': 32.4, '체류중앙값(3년)': 24.28, '200일 로그평균': 32.67, '52주 기하중간': 31.52}
+   FAIR low/mid/high = 31.33 / 31.49 / 32.18 | gap vs mid +2.7% | vol band(200d±1sd) 30.72~34.74 | trend z full 0.23 (growth 15.9%/yr, sd 0.14), z 15y 0.19 (growth 16.0%/yr) | own: SMA200 32.73 SMA50 33.28 52w 27.24~36.68
+=== DBMF: grid levels 333 (0.25% log step) | price 31.90
    dwell[all] median 27.65 mode 27.93 value-area70 25.56~30.98 | touch-mode 28.24
    dwell[5y] median 28.42 mode 27.79 value-area70 26.20~31.60 | touch-mode 27.82
    dwell[3y] median 28.35 mode 30.78 value-area70 25.81~31.13 | touch-mode 30.14
-   dwell[1y] median 30.94 mode 30.94 value-area70 29.84~32.08 | touch-mode 30.82
-   fair comps: {'추세회귀(전체기간)': 30.42, '추세회귀(최근15년)': 30.42, '체류중앙값(1년)': 30.73, '체류중앙값(3년)': 25.82, '200일 로그평균': 31.12, '52주 기하중간': 30.17}
-   FAIR low/mid/high = 30.23 / 30.42 / 30.65 | gap vs mid +4.5% | vol band(200d±1sd) 30.20~32.06 | trend z full 0.63 (growth 7.5%/yr, sd 0.07), z 15y 0.63 (growth 7.5%/yr) | own: SMA200 31.30 SMA50 32.16 52w 28.03~33.60
+   dwell[1y] median 30.94 mode 30.94 value-area70 29.91~32.08 | touch-mode 30.82
+   fair comps: {'추세회귀(전체기간)': 30.44, '추세회귀(최근15년)': 30.44, '체류중앙값(1년)': 30.74, '체류중앙값(3년)': 25.84, '200일 로그평균': 31.12, '52주 기하중간': 30.2}
+   FAIR low/mid/high = 30.26 / 30.44 / 30.66 | gap vs mid +4.8% | vol band(200d±1sd) 30.21~32.06 | trend z full 0.66 (growth 7.5%/yr, sd 0.07), z 15y 0.66 (growth 7.5%/yr) | own: SMA200 31.31 SMA50 32.14 52w 28.03~33.60

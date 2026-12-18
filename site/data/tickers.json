@@ -169,8 +169,8 @@
 {
 "ticker": "QQQM",
 "name": "나스닥100",
-"price": 263.0,
-"chg_1d": 2.0,
+"price": 275.0,
+"chg_1d": 4.5,
 "lines": {
 "quarterly": "고점 대비 -16% 조정 중, 바닥 확률 65%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 48%",
@@ -197,7 +197,7 @@
 "p_path_q": 65,
 "p_base_q": null,
 "p_bottom_big": null,
-"p_top_big": 48
+"p_top_big": 26
 },
 {
 "ticker": "VOO",
@@ -400,12 +400,12 @@
 {
 "ticker": "INDA",
 "name": "인도",
-"price": 52.8,
-"chg_1d": -0.8,
+"price": 53.0,
+"chg_1d": 0.4,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 82%",
+"quarterly": "분기급 하락 중, 바닥 확률 85%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 33%",
-"next_top": "다음 대바닥 50% 구간 31~58.4 (범위가 넓어 참고만)"
+"next_top": "다음 대바닥 50% 구간 31.2~59 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "나라별",
@@ -422,10 +422,10 @@
 "q_phase": "down",
 "q_forced": false,
 "big_phase": "up",
-"p_bottom_q": 82,
+"p_bottom_q": 85,
 "p_top_q": null,
 "q_demoted": false,
-"p_path_q": 82,
+"p_path_q": 85,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 33
@@ -631,12 +631,12 @@
 {
 "ticker": "SHLD",
 "name": "방산",
-"price": 61.7,
-"chg_1d": -1.5,
+"price": 62.3,
+"chg_1d": 0.9,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 66%",
-"big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 55%",
-"next_top": "다음 대바닥 50% 구간 36.3~59.6 (범위가 넓어 참고만)"
+"quarterly": "분기급 하락 중, 바닥 확률 72%",
+"big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 51%",
+"next_top": "다음 대바닥 50% 구간 36.6~61.7 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "업종",
@@ -653,13 +653,13 @@
 "q_phase": "down",
 "q_forced": false,
 "big_phase": "up",
-"p_bottom_q": 66,
+"p_bottom_q": 72,
 "p_top_q": null,
 "q_demoted": false,
-"p_path_q": 66,
+"p_path_q": 72,
 "p_base_q": null,
 "p_bottom_big": null,
-"p_top_big": 55
+"p_top_big": 51
 },
 {
 "ticker": "TLT",
@@ -697,12 +697,12 @@
 {
 "ticker": "GLDM",
 "name": "금",
-"price": 72.3,
-"chg_1d": -1.2,
+"price": 73.2,
+"chg_1d": 1.2,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 43%",
-"big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 28%",
-"next_top": "다음 대고점 50% 구간 87.9~163 (범위가 넓어 참고만)"
+"quarterly": "분기급 하락 중, 바닥 확률 52%",
+"big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 32%",
+"next_top": "다음 대고점 50% 구간 88.7~165 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "채권·금",
@@ -719,23 +719,23 @@
 "q_phase": "down",
 "q_forced": false,
 "big_phase": "down",
-"p_bottom_q": 43,
+"p_bottom_q": 52,
 "p_top_q": null,
 "q_demoted": false,
-"p_path_q": 43,
+"p_path_q": 52,
 "p_base_q": null,
-"p_bottom_big": 28,
+"p_bottom_big": 32,
 "p_top_big": null
 },
 {
 "ticker": "GDE",
 "name": "S&P500+금",
-"price": 44.6,
-"chg_1d": -0.4,
+"price": 46.6,
+"chg_1d": 4.5,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 28%",
-"big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 30%",
-"next_top": "다음 대고점 50% 구간 52.1~84.8 (범위가 넓어 참고만)"
+"quarterly": "분기급 하락 중, 바닥 확률 52%",
+"big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 50%",
+"next_top": "다음 대고점 50% 구간 54.1~87.1 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "혼합·대체",
@@ -744,7 +744,7 @@
 "synth": false,
 "score": 2,
 "score_ok": false,
-"score_hit": 47,
+"score_hit": 48,
 "check": "좋음",
 "check_weak": false,
 "check_kind": "own",
@@ -752,19 +752,19 @@
 "q_phase": "down",
 "q_forced": false,
 "big_phase": "down",
-"p_bottom_q": 28,
+"p_bottom_q": 52,
 "p_top_q": null,
 "q_demoted": false,
-"p_path_q": 28,
+"p_path_q": 52,
 "p_base_q": null,
-"p_bottom_big": 30,
+"p_bottom_big": 50,
 "p_top_big": null
 },
 {
 "ticker": "RSST",
 "name": "S&P500+추세추종",
-"price": 31.5,
-"chg_1d": 2.6,
+"price": 32.3,
+"chg_1d": 2.7,
 "lines": {
 "quarterly": "고점 대비 -14% 조정 중, 바닥 확률 35%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 62%",
@@ -791,17 +791,17 @@
 "p_path_q": 35,
 "p_base_q": null,
 "p_bottom_big": null,
-"p_top_big": 62
+"p_top_big": 45
 },
 {
 "ticker": "DBMF",
 "name": "추세추종 선물",
-"price": 31.8,
-"chg_1d": 1.1,
+"price": 31.9,
+"chg_1d": 0.3,
 "lines": {
-"quarterly": "고점 대비 -5% 조정 중, 바닥 확률 40%",
-"big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 26%",
-"next_top": "다음 대바닥 50% 구간 25.8~32.2 (범위가 넓어 참고만)"
+"quarterly": "고점 대비 -5% 조정 중, 바닥 확률 44%",
+"big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 24%",
+"next_top": "다음 대바닥 50% 구간 25.9~32.4 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "혼합·대체",
@@ -818,13 +818,13 @@
 "q_phase": "down",
 "q_forced": true,
 "big_phase": "up",
-"p_bottom_q": 40,
+"p_bottom_q": 44,
 "p_top_q": null,
 "q_demoted": false,
-"p_path_q": 40,
+"p_path_q": 44,
 "p_base_q": null,
 "p_bottom_big": null,
-"p_top_big": 26
+"p_top_big": 24
 }
 ],
 "prev": {

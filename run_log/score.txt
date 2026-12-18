@@ -24,17 +24,17 @@ TLT   score  4 (pct  39) gap   -2.8% dd  -12.1% | n 357 diff 1.2 p 0.41 rho -0.0
         5~6 n  71  1y mean   +4.4 med   +6.2 up  68% worst10   -8.3 | 3y mean 18.9
         7~8 n  67  1y mean   +6.6 med   +6.4 up  73% worst10   -6.9 | 3y mean 14.1
        9~10 n  50  1y mean   +2.2 med   +2.2 up  54% worst10  -11.0 | 3y mean 5.2
-GLDM  score  3 (pct  23) gap   -3.6% dd  -32.2% | n 185 diff -25.5 p 0.995 rho 0.522 -> 미통과
+GLDM  score  3 (pct  23) gap   -2.3% dd  -31.4% | n 185 diff -25.5 p 0.995 rho 0.522 -> 미통과
         1~2 n  21  1y mean   -8.6 med   -9.6 up  19% worst10  -19.4 | 3y mean -16.9
         3~4 n  33  1y mean   +0.5 med   -0.2 up  48% worst10  -18.6 | 3y mean 21.6
         5~6 n  35  1y mean   +7.2 med   +6.6 up  69% worst10   -7.5 | 3y mean 34.7
         7~8 n  38  1y mean   +5.7 med   +1.7 up  61% worst10   -4.4 | 3y mean 34.9
        9~10 n  58  1y mean  +24.0 med  +24.3 up  79% worst10   -6.5 | 3y mean 29.4
-GDE   score  2 (pct  11) gap   -0.8% dd  -31.9% | n 185 diff -3.3 p 0.67 rho 0.124 -> 미통과
-        1~2 n  22  1y mean  +24.3 med  +23.2 up 100% worst10  +12.0 | 3y mean 116.0
-        3~4 n  30  1y mean  +14.3 med   +9.4 up  77% worst10   -8.1 | 3y mean 52.2
-        5~6 n  30  1y mean   +5.8 med   +1.2 up  60% worst10  -11.2 | 3y mean 50.8
-        7~8 n  38  1y mean  +19.8 med  +14.9 up  79% worst10  -11.9 | 3y mean 50.9
-       9~10 n  65  1y mean  +23.0 med  +19.4 up  82% worst10   -7.7 | 3y mean 44.7
-RSST  score  2 (pct  11) gap   +0.0% dd  -13.5% | n 66 diff None p None rho None -> 미통과
+GDE   score  2 (pct  15) gap   +3.5% dd  -28.9% | n 185 diff -2.7 p 0.638 rho 0.123 -> 미통과
+        1~2 n  22  1y mean  +24.3 med  +23.3 up 100% worst10  +12.1 | 3y mean 116.3
+        3~4 n  30  1y mean  +14.4 med   +9.5 up  77% worst10   -8.0 | 3y mean 52.5
+        5~6 n  30  1y mean   +5.9 med   +1.3 up  60% worst10  -11.1 | 3y mean 51.1
+        7~8 n  38  1y mean  +19.9 med  +15.0 up  79% worst10  -11.9 | 3y mean 51.2
+       9~10 n  65  1y mean  +23.0 med  +19.5 up  82% worst10   -7.6 | 3y mean 45.0
+RSST  score  2 (pct  18) gap   +2.7% dd  -11.2% | n 66 diff None p None rho None -> 미통과
 DBMF 과거 기록이 짧아 계산 불가
