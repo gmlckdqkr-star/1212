@@ -67,7 +67,16 @@ jobs:
               code = subprocess.run(["git", "log", "-1", "--format=%cI", "--", "gridlab", "run_all.py", "config", ".github/workflows/daily.yml"],
                                     capture_output=True, text=True).stdout.strip()
               newer = bool(code) and dt.datetime.fromisoformat(code) > gen
-              if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and gen >= start and m.get("ok", True) and fresh and not newer:
+              # 최신 종가와 종가 교차검증 성공은 별개다. 시장 검증 fallback이면 다음 예약에서
+              # 데이터를 다시 받고 재계산한다. 실적·일정 등 부가 경고는 이 조건에 포함하지 않는다.
+              retry_crosscheck = any(
+                  isinstance(w, dict) and isinstance(w.get("text"), str)
+                  and w["text"].startswith("Nasdaq.com(종가 교차검증):")
+                  and "실패" in w["text"]
+                  for w in (m.get("warnings") or [])
+              )
+              if (os.environ.get("GITHUB_EVENT_NAME") == "schedule" and gen >= start
+                      and m.get("ok", True) and fresh and not newer and not retry_crosscheck):
                   skip = "true"
           except Exception:
               pass
