@@ -4,6 +4,7 @@ import json, os, glob
 import numpy as np, pandas as pd
 from .. import settings as S
 from .close_health import compare_close
+from ..data.alpaca_close_backup import apply_backup
 from .fmt import sig, pct_int, p100, xun, month, span, num, zone
 
 SITE_DATA = os.environ.get("GRIDLAB_SITE_DATA", os.path.join(S.ROOT, "site", "data"))
@@ -825,6 +826,11 @@ def main():
     except (OSError, ValueError):
         source_state = {}
     if not isinstance(source_state, dict): source_state = {}
+    try:
+        with open(os.environ.get('GRIDLAB_SIP_BACKUP', ''), encoding='utf-8') as fh:
+            sip_backup = json.load(fh)
+    except (OSError, ValueError):
+        sip_backup = {}
     for t in ORDER:
         q = quarterly(t); b = big(t)
         if q is None:
@@ -850,6 +856,7 @@ def main():
                 else "received" if state.get("ok") is True
                 else "unknown"
             )
+        quality[t] = apply_backup(quality[t], sip_backup, t, asof, price)
         if quality[t]["status"] == "primary_stale": continue
         nb = None; bl = "대단위급 계산 준비 중"
         if b and b.get("phase") == "up":
