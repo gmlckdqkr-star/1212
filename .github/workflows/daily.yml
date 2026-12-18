@@ -69,7 +69,8 @@ jobs:
               newer = bool(code) and dt.datetime.fromisoformat(code) > gen
               # 최신 종가와 종가 교차검증 성공은 별개다. 시장 검증 fallback이면 다음 예약에서
               # 데이터를 다시 받고 재계산한다. 실적·일정 등 부가 경고는 이 조건에 포함하지 않는다.
-              retry_crosscheck = any(
+              verification = m.get("close_verification")
+              retry_crosscheck = (isinstance(verification, dict) and verification.get("ok") is not True) or any(
                   isinstance(w, dict) and isinstance(w.get("text"), str)
                   and w["text"].startswith("Nasdaq.com(종가 교차검증):")
                   and "실패" in w["text"]
