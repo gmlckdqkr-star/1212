@@ -99,7 +99,8 @@ def main():
         now = ny_now()
         left = start + budget - now
         try:
-            asof, _ = app_asof(repo, branch)
+            asof, accepted = app_asof(repo, branch)
+            if not accepted: asof = ""
             busy = daily_busy(repo)
         except Exception as e:
             print(f"  github api: {e}", flush=True); asof, busy = "", True

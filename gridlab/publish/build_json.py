@@ -3,6 +3,7 @@
 import json, os, glob
 import numpy as np, pandas as pd
 from .. import settings as S
+from .close_health import compare_close
 from .fmt import sig, pct_int, p100, xun, month, span, num, zone
 
 SITE_DATA = os.environ.get("GRIDLAB_SITE_DATA", os.path.join(S.ROOT, "site", "data"))
@@ -817,13 +818,31 @@ def _check(sc):
 def main():
     os.makedirs(SITE_DATA, exist_ok=True)
     asof = S.ASOF.strftime("%Y-%m-%d"); summary = []; recompute = []
+    quality = {}
+    try:
+        with open(os.path.join(S.DATA, "_status.json"), encoding="utf-8") as fh:
+            source_state = json.load(fh)
+    except (OSError, ValueError):
+        source_state = {}
+    if not isinstance(source_state, dict): source_state = {}
     for t in ORDER:
         q = quarterly(t); b = big(t)
-        if q is None: continue
+        if q is None:
+            quality[t] = dict(status="missing_primary", primary_date=None, secondary_date=None)
+            continue
         _big_table(t, b)
         if b and b.get("recompute_needed"):         # 대단위급 가정이 깨짐 → 숫자를 싣지 않고 경고만
             recompute.append(f"{t}: " + "; ".join(b.get("reasons") or ["사이클 상태 점검 실패"])); b = None
-        e = _raw(t); price = float(e["Close"].iloc[-1]); prev = float(e["Close"].iloc[-2])
+        e = _raw(t)
+        if len(e) < 2:
+            quality[t] = dict(status="missing_primary", primary_date=None, secondary_date=None)
+            continue
+        observed = e.index[-1].strftime("%Y-%m-%d")
+        price = float(e["Close"].iloc[-1]); prev = float(e["Close"].iloc[-2])
+        state = source_state.get("nasdaq:" + t) or {}
+        quality[t] = compare_close(os.path.join(S.DATA, f"nasdaq_{t}.csv"), asof, observed, price,
+                                   source_ok=isinstance(state, dict) and state.get("ok") is True)
+        if quality[t]["status"] == "primary_stale": continue
         nb = None; bl = "대단위급 계산 준비 중"
         if b and b.get("phase") == "up":
             # 2026-12-09: 한 점 숫자(중앙값·날짜)는 범위가 너무 넓어 요약 줄에서 뺀다. 자세한 값은 대단위급 칸에 그대로 있다
@@ -847,7 +866,7 @@ def main():
         lines = dict(quarterly=ql,
                      big=bl,
                      next_top=nb or (f"다음 분기급 고점 50% 구간 {num(q['top']['p50_price'][0])}~{num(q['top']['p50_price'][1])}" if q['top'].get('p50_price') else "다음 고점 자료 없음"))
-        doc = dict(ticker=t, name=NAMES[t], asof=asof, price=sig(price), chg_1d=round((price / prev - 1) * 100, 1), lines=lines,
+        doc = dict(ticker=t, name=NAMES[t], asof=observed, close_check=quality[t], price=sig(price), chg_1d=round((price / prev - 1) * 100, 1), lines=lines,
                    quarterly=q, big=b, chart=chart(t, q, b), scorecard=scorecard(t), score=score_of(t), history=_history(t), disclaimer=DISCLAIMER)
         if b:
             ps = {"neutral": b}
@@ -862,15 +881,29 @@ def main():
                             q_demoted=bool(qp.get("demoted") or qt.get("demoted")), p_path_q=qp.get("value", qt.get("value")), p_base_q=qp.get("base"), p_bottom_big=_bigp(b, "p_bottom_in"), p_top_big=_bigp(b, "p_top_in")))
     changes, prev_day = changes_vs_previous(summary, asof)
     json.dump(dict(asof=asof, tickers=summary, prev=prev_day), open(os.path.join(SITE_DATA, "tickers.json"), "w"), ensure_ascii=False, indent=0)
-    for f in glob.glob(os.path.join(SITE_DATA, "t_*.json")):          # 목록에서 뺀 종목의 옛 파일은 지운다(그날만 실패한 종목 것은 남긴다)
-        if os.path.basename(f)[2:-5] not in _TK:
+    current_tickers = {x["ticker"] for x in summary}
+    for f in glob.glob(os.path.join(SITE_DATA, "t_*.json")):
+        if os.path.basename(f)[2:-5] not in current_tickers:
             try: os.remove(f)
             except OSError: pass
     publish_macro(asof)
     try: outlook(asof)
     except Exception as ex: print("outlook publish failed:", repr(ex))
     src = sources_status()
-    warns = [dict(level="warn", text=f"{x['name']}: {x['note']}") for x in src if not x["ok"]]
+    warns = [dict(level="warn", text=f"{x['name']}: {x['note']}") for x in src if not x["ok"] and x["name"] != SRC_NAMES["nasdaq"]]
+    unverified = [t for t, q in quality.items() if q["status"] != "matched"]
+    missing_primary = [t for t, q in quality.items() if q["status"] in ("missing_primary", "primary_stale")]
+    if missing_primary:
+        warns.insert(0, dict(level="warn", kind="close_health", text="최신 종가를 받지 못한 종목은 이번 결과에서 제외했습니다: " + ", ".join(missing_primary)))
+    if unverified:
+        mismatch = [t for t, q in quality.items() if q["status"] == "mismatch"]
+        detail = " 종가 불일치: " + ", ".join(mismatch) + "." if mismatch else ""
+        warns.insert(0, dict(level="warn", kind="close_health", text=f"종가 교차검증 미완료: {len(unverified)}종목. 표시 가격은 야후 기준입니다." + detail))
+    for source in src:
+        if source["name"] == SRC_NAMES["nasdaq"]:
+            count = len(quality) - len(unverified)
+            source.update(ok=bool(quality) and not unverified, ok_count=count, total=len(quality),
+                          note=None if not unverified else f"같은 날짜 종가 확인: {count}/{len(quality)}")
     tf = os.path.join(S.OUT, "ticker_failed.txt")
     if os.path.exists(tf):
         names = sorted({ln.split(":")[0] for ln in open(tf) if ln.strip()})
@@ -899,7 +932,8 @@ def main():
             print(f"  {label}: {e!r}", flush=True); warns.append(dict(level="warn", text=f"{label} 자료를 새로 만들지 못해 이전 것을 보여 줍니다 ({type(e).__name__})"))
     wd = "월화수목금토일"[S.ASOF.weekday()]
     meta = dict(asof=asof, generated_at=pd.Timestamp.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), data_time_note=f"{asof}({wd}) 미국 장 마감 기준",
-                warnings=warns, changes_today=changes, ok=True, preset="neutral", disclaimer=DISCLAIMER)
+                warnings=warns, changes_today=changes, ok=True,
+                close_verification=dict(ok=bool(quality) and not unverified, tickers=quality), preset="neutral", disclaimer=DISCLAIMER)
     json.dump(meta, open(os.path.join(SITE_DATA, "meta.json"), "w"), ensure_ascii=False, indent=1)
     from . import info as _info
     info = _info.build(econ=_j("macro_econ.json"), market=_j("macro_market.json"), tickers=summary)

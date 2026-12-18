@@ -1521,6 +1521,13 @@
   }
   /* 마지막 계산 뒤 지난 시간. 평일마다 계산하므로 주말을 넘겨도 약 3일. 100시간을 넘으면 멈춘 것으로 본다.
      계산이 멈추면 자료 파일도 그대로라서, 멈췄는지는 화면에서 지금 시각과 비교해 판단한다. */
+  function keyDataWarning(meta) {
+    if (!meta) return '최신 자료 상태를 확인하지 못했습니다.';
+    return arr(meta.warnings).filter(function (w) {
+      return isObj(w) && has(w.text) && (w.check || w.kind === 'close_health');
+    }).map(function (w) { return w.text; }).join(' ');
+  }
+
   function staleHours(meta) {
     if (!isObj(meta)) return null;
     if (isObj(meta.stale) && meta.stale.is_stale) return has(meta.stale.hours) ? Number(meta.stale.hours) || 100 : 100;
@@ -1985,7 +1992,8 @@
     var verdict = simpleVerdict(n);
     var staleH = staleHours(meta);
     /* 2026-12-10 점검: 다섯 지표 방향이 모두 통념이면 이 결론도 검증 안 된 읽기라, 화면 규칙대로 흐리게 하고 제목에 밝힌다 */
-    var h = '<h1 class="sr">홈</h1>' + alertBlock(alerts) + (con ? conclusionBlock(con, sm) : '') + '<section class="card onehead ' + verdict[1] + (nData ? '' : ' refonly') + '"><p class="onekick">오늘 시장 여건' + (nData ? '' : ' <small>(통념 기준)</small>') + '</p><p class="oneverd">' + verdict[0] + '</p>' +
+    var h = '<h1 class="sr">홈</h1>' +
+      (keyDataWarning(meta) ? '<p class="onewarn">' + esc(keyDataWarning(meta)) + '</p>' : '') + alertBlock(alerts) + (con ? conclusionBlock(con, sm) : '') + '<section class="card onehead ' + verdict[1] + (nData ? '' : ' refonly') + '"><p class="onekick">오늘 시장 여건' + (nData ? '' : ' <small>(통념 기준)</small>') + '</p><p class="oneverd">' + verdict[0] + '</p>' +
       '<p class="muted small">핵심 지표 5개 가운데 우호 ' + n.good + ' · 중립 ' + n.mid + ' · 부담 ' + n.bad + (n.none ? ' · 방향 없음 ' + n.none : '') + '</p>' +
       /* 2026-12-10: 위 결론은 지표 방향 대부분이 '통념'(과거 자료로 확인 안 됨)이라는 것을 밝히고, 검증된 시장 신호를 한 줄 덧붙인다 */
       (nData < 5 ? '<p class="muted small">' + (nData ? '5개 중 ' + (5 - nData) + '개는' : '5개 모두') + ' 과거 자료로 확인된 방향이 아닙니다.</p>' : '') +
@@ -4342,6 +4350,7 @@
     var nameOf = {};
     list.forEach(function (t) { nameOf[t.ticker] = has(t.name) ? String(t.name) : t.ticker; });
     var L = [];
+    if (keyDataWarning(meta)) L.push('주의. ' + keyDataWarning(meta));
     var d = spkDate(meta && meta.asof);
     L.push('CH바닥탐지 브리핑입니다.' + (d ? ' ' + d + ' 장 마감 자료 기준입니다.' : ''));
     var staleH = staleHours(meta);
@@ -4659,10 +4668,18 @@
   });
 
 
-  document.getElementById('refresh').addEventListener('click', function () {
+  async function refreshData(showToast) {
     store = {};
-    offline = false;
-    route().then(function () { toast('새로 고쳤습니다'); });
+    offline = navigator.onLine === false;
+    var meta = await load('meta');
+    if (!meta) offline = true;
+    var rendered = await route();
+    if (showToast && rendered) toast(offline || !meta ? '최신 자료를 가져오지 못했습니다' :
+      meta.ok === false ? '새 계산이 완료되지 않아 이전 결과를 표시합니다' : '새로 고쳤습니다');
+  }
+
+  document.getElementById('refresh').addEventListener('click', function () {
+    refreshData(true);
     recheck();
   });
   document.addEventListener('click', function (ev) {
@@ -4712,7 +4729,7 @@
       if (ic.root && ic.root !== inside && ic.crossT != null) icHideTip(ic);
     });
   });
-  window.addEventListener('online', function () { document.getElementById('netnote').hidden = true; });
+  window.addEventListener('online', function () { if (!lock) refreshData(false); });
   window.addEventListener('offline', function () { document.getElementById('netnote').hidden = false; });
 
   boot();

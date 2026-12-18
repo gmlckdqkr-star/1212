@@ -215,10 +215,20 @@ def check_all(new_dir, site_dir, now=None):
     if not meta or not summ:
         return ["meta.json 또는 tickers.json 없음"]
     gen = meta.get("generated_at")
-    if gen:
-        g = dt.datetime.fromisoformat(gen.replace("Z", "+00:00"))
+    try:
+        g = dt.datetime.fromisoformat((gen or "").replace("Z", "+00:00"))
         if g > now + dt.timedelta(minutes=10):
             errs.append(f"생성 시각 {gen}이 미래")
+    except (ValueError, TypeError, AttributeError):
+        errs.append("생성 시각이 없거나 잘못됨")
+    try:
+        day = dt.date.fromisoformat(meta.get("asof") or "")
+        if day > now.date() or (now.date() - day).days > STALE_DAYS:
+            errs.append("전체 기준일이 미래이거나 오래됨")
+    except (ValueError, TypeError):
+        errs.append("전체 기준일이 없거나 잘못됨")
+    if summ.get("asof") != meta.get("asof"):
+        errs.append("종목 목록 기준일이 전체 기준일과 다름")
     if not summ.get("tickers"):
         errs.append("종목 목록이 비어 있음")
     for x in summ.get("tickers", []):
@@ -226,6 +236,9 @@ def check_all(new_dir, site_dir, now=None):
         doc = _load(new_dir, f"t_{t}.json")
         if not doc:
             errs.append(f"{t}: 종목 파일 없음")
+            continue
+        if not doc.get("asof") or doc["asof"] != meta.get("asof"):
+            errs.append(f"{t}: 실제 기준일이 전체 기준일과 다르거나 없음")
             continue
         errs += check_ticker(doc, _load(site_dir, f"t_{t}.json"), now)
     for nm in ("market.json", "econ.json"):
@@ -236,6 +249,26 @@ def check_all(new_dir, site_dir, now=None):
             if math.isnan(v) or math.isinf(v):
                 errs.append(f"{nm}{path}: 빈 값(NaN/inf)")
     return errs
+
+
+def _output(accepted):
+    target = os.environ.get("GITHUB_OUTPUT")
+    if target:
+        with open(target, "a", encoding="utf-8") as fh:
+            print("accepted=" + str(accepted).lower(), file=fh)
+
+
+def mark_rejected(site_dir, message):
+    os.makedirs(site_dir, exist_ok=True)
+    meta = _load(site_dir, "meta.json") or {}
+    meta["ok"] = False
+    w = [x for x in (meta.get("warnings") or []) if isinstance(x, dict) and not x.get("check")]
+    w.insert(0, dict(level="warn", check=True,
+                     text=message))
+    meta["warnings"] = w
+    meta["check_failed_at"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    with open(os.path.join(site_dir, "meta.json"), "w", encoding="utf-8") as fh:
+        json.dump(meta, fh, ensure_ascii=False, indent=1)
 
 
 def main(argv):
@@ -251,19 +284,13 @@ def main(argv):
             if f.startswith("t_") and f.endswith(".json") and not os.path.exists(os.path.join(new_dir, f)):
                 os.remove(os.path.join(site_dir, f))
         print("checks passed; published", len(os.listdir(new_dir)), "files")
+        _output(True)
         return 0
     print("CHECKS FAILED — keeping previous results")
     for e in errs:
         print(" -", e)
-    meta = _load(site_dir, "meta.json") or {}
-    meta["ok"] = False
-    w = [x for x in meta.get("warnings", []) if not x.get("check")]
-    w.insert(0, dict(level="warn", check=True,
-                     text=f"오늘 새 계산이 발행 전 검사를 통과하지 못해 이전 결과를 보여 줍니다 ({len(errs)}건: {errs[0]})"))
-    meta["warnings"] = w
-    meta["check_failed_at"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    with open(os.path.join(site_dir, "meta.json"), "w", encoding="utf-8") as fh:
-        json.dump(meta, fh, ensure_ascii=False, indent=1)
+    mark_rejected(site_dir, f"오늘 새 계산이 발행 전 검사를 통과하지 못해 이전 결과를 보여 줍니다 ({len(errs)}건: {errs[0]})")
+    _output(False)
     os.makedirs(os.path.join("work", "logs"), exist_ok=True)
     with open(os.path.join("work", "logs", "checks.txt"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(errs))
@@ -271,4 +298,7 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    if len(sys.argv) == 3 and sys.argv[1] == "--compute-failed":
+        mark_rejected(sys.argv[2], "새 계산이 완료되지 않아 이전 결과를 보여 줍니다. 다음 실행에서 다시 시도합니다.")
+    else:
+        sys.exit(main(sys.argv))
