@@ -1,11 +1,15 @@
 {
  "asof": "2026-12-17",
- "generated_at": "2026-12-18T03:32:54Z",
+ "generated_at": "2026-12-18T04:48:53Z",
  "data_time_note": "2026-12-17(목) 미국 장 마감 기준",
  "warnings": [
   {
    "level": "warn",
    "text": "Nasdaq.com(종가 교차검증): 실패: SOXL, USD, SOXX, QQQM, QLD, TQQQ 외 → 마지막 정상값 사용"
+  },
+  {
+   "level": "warn",
+   "text": "실적 발표일(야후·나스닥): 실패: nasdaq → 마지막 정상값 사용"
   }
  ],
  "changes_today": [

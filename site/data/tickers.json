@@ -172,9 +172,9 @@
 "price": 275.0,
 "chg_1d": 4.5,
 "lines": {
-"quarterly": "고점 대비 -16% 조정 중, 바닥 확률 65%",
-"big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 48%",
-"next_top": "다음 대바닥 50% 구간 171~244 (범위가 넓어 참고만)"
+"quarterly": "고점 대비 -13% 조정 중, 바닥 확률 65%",
+"big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 26%",
+"next_top": "다음 대바닥 50% 구간 176~278 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "나스닥100",
@@ -207,7 +207,7 @@
 "lines": {
 "quarterly": "고점 대비 -8% 조정 중, 바닥 확률 52%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 30%",
-"next_top": "다음 대바닥 50% 구간 493~748 (범위가 넓어 참고만)"
+"next_top": "다음 대바닥 50% 구간 493~749 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "대형주",
@@ -240,7 +240,7 @@
 "lines": {
 "quarterly": "고점 대비 -7% 조정 중, 바닥 확률 28%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 48%",
-"next_top": "다음 대바닥 50% 구간 25.8~34.6 (범위가 넓어 참고만)"
+"next_top": "다음 대바닥 50% 구간 25.8~34.7 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "대형주",
@@ -271,7 +271,7 @@
 "price": 265.0,
 "chg_1d": 2.5,
 "lines": {
-"quarterly": "고점 대비 -13% 조정 중, 바닥 확률 38%",
+"quarterly": "고점 대비 -13% 조정 중, 바닥 확률 37%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 44%",
 "next_top": "다음 대바닥 50% 구간 186~272 (범위가 넓어 참고만)"
 },
@@ -290,10 +290,10 @@
 "q_phase": "down",
 "q_forced": true,
 "big_phase": "up",
-"p_bottom_q": 38,
+"p_bottom_q": 37,
 "p_top_q": null,
 "q_demoted": false,
-"p_path_q": 38,
+"p_path_q": 37,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 44
@@ -612,7 +612,7 @@
 "synth": false,
 "score": 4,
 "score_ok": false,
-"score_hit": 53,
+"score_hit": 52,
 "check": "좋음",
 "check_weak": false,
 "check_kind": "own",
@@ -766,9 +766,9 @@
 "price": 32.3,
 "chg_1d": 2.7,
 "lines": {
-"quarterly": "고점 대비 -14% 조정 중, 바닥 확률 35%",
-"big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 62%",
-"next_top": "다음 대바닥 50% 구간 24.4~31 (범위가 넓어 참고만)"
+"quarterly": "고점 대비 -12% 조정 중, 바닥 확률 53%",
+"big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 45%",
+"next_top": "다음 대바닥 50% 구간 24.7~36 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "혼합·대체",
@@ -785,10 +785,10 @@
 "q_phase": "down",
 "q_forced": true,
 "big_phase": "up",
-"p_bottom_q": 35,
+"p_bottom_q": 53,
 "p_top_q": null,
 "q_demoted": false,
-"p_path_q": 35,
+"p_path_q": 53,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 45
