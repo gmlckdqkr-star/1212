@@ -1,7 +1,7 @@
 {
- "asof": "2026-12-17",
- "generated_at": "2026-12-18T19:16:14Z",
- "data_time_note": "2026-12-17(목) 미국 장 마감 기준",
+ "asof": "2026-12-18",
+ "generated_at": "2026-12-18T21:38:42Z",
+ "data_time_note": "2026-12-18(금) 미국 장 마감 기준",
  "warnings": [
   {
    "level": "warn",
@@ -10,17 +10,13 @@
   },
   {
    "level": "warn",
-   "text": "뉴스 제목(구글 뉴스 검색·연준·MarketWatch): 실패: g_market, g_fed, g_semi → 마지막 정상값 사용"
-  },
-  {
-   "level": "warn",
    "text": "실적 발표일(야후·나스닥): 실패: nasdaq → 마지막 정상값 사용"
   }
  ],
  "changes_today": [
-  "SOXL 분기급 바닥 확률 41% → 72% (가격 36.0 → 45.1)",
-  "SOXX 분기급 바닥 확률 46% → 77% (가격 137.0 → 149.0)",
-  "VOO 분기급 바닥 확률 21% → 52% (가격 640.0 → 661.0)"
+  "SCHD 분기급 바닥 확률 28% → 45% (가격 33.7 → 34.2)",
+  "VEA 분기급 바닥 확률 43% → 27% (가격 65.8 → 64.7)",
+  "EWY 분기급 바닥 확률 53% → 42% (가격 129.0 → 125.0)"
  ],
  "ok": true,
  "close_verification": {
@@ -28,151 +24,151 @@
   "tickers": {
    "SOXL": {
     "status": "stale",
-    "primary_date": "2026-12-17",
+    "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
     "fetch_status": "skipped"
    },
    "USD": {
     "status": "stale",
-    "primary_date": "2026-12-17",
+    "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
     "fetch_status": "skipped"
    },
    "SOXX": {
     "status": "stale",
-    "primary_date": "2026-12-17",
+    "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
     "fetch_status": "skipped"
    },
    "TQQQ": {
     "status": "stale",
-    "primary_date": "2026-12-17",
+    "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
     "fetch_status": "skipped"
    },
    "QLD": {
     "status": "stale",
-    "primary_date": "2026-12-17",
+    "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
     "fetch_status": "skipped"
    },
    "QQQM": {
     "status": "stale",
-    "primary_date": "2026-12-17",
+    "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
     "fetch_status": "skipped"
    },
    "VOO": {
     "status": "stale",
-    "primary_date": "2026-12-17",
+    "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
     "fetch_status": "skipped"
    },
    "SCHD": {
     "status": "stale",
-    "primary_date": "2026-12-17",
+    "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
     "fetch_status": "skipped"
    },
    "IWM": {
     "status": "stale",
-    "primary_date": "2026-12-17",
+    "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
     "fetch_status": "skipped"
    },
    "VEA": {
     "status": "stale",
-    "primary_date": "2026-12-17",
+    "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "failed"
+    "fetch_status": "skipped"
    },
    "EWJ": {
     "status": "stale",
-    "primary_date": "2026-12-17",
+    "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "failed"
+    "fetch_status": "skipped"
    },
    "MCHI": {
     "status": "stale",
-    "primary_date": "2026-12-17",
+    "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "failed"
+    "fetch_status": "skipped"
    },
    "INDA": {
     "status": "stale",
-    "primary_date": "2026-12-17",
+    "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "fetch_status": "failed"
    },
    "VGK": {
     "status": "stale",
-    "primary_date": "2026-12-17",
+    "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "fetch_status": "failed"
    },
    "EWY": {
     "status": "stale",
-    "primary_date": "2026-12-17",
+    "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "fetch_status": "failed"
    },
    "EWT": {
     "status": "stale",
-    "primary_date": "2026-12-17",
+    "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
     "fetch_status": "skipped"
    },
    "XLE": {
     "status": "stale",
-    "primary_date": "2026-12-17",
+    "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
     "fetch_status": "skipped"
    },
    "XLV": {
     "status": "stale",
-    "primary_date": "2026-12-17",
+    "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
     "fetch_status": "skipped"
    },
    "XLF": {
     "status": "stale",
-    "primary_date": "2026-12-17",
+    "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
     "fetch_status": "skipped"
    },
    "SHLD": {
     "status": "stale",
-    "primary_date": "2026-12-17",
+    "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
     "fetch_status": "skipped"
    },
    "TLT": {
     "status": "stale",
-    "primary_date": "2026-12-17",
+    "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
     "fetch_status": "skipped"
    },
    "GLDM": {
     "status": "stale",
-    "primary_date": "2026-12-17",
+    "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
     "fetch_status": "skipped"
    },
    "GDE": {
     "status": "stale",
-    "primary_date": "2026-12-17",
+    "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
     "fetch_status": "skipped"
    },
    "RSST": {
     "status": "stale",
-    "primary_date": "2026-12-17",
+    "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
     "fetch_status": "skipped"
    },
    "DBMF": {
     "status": "stale",
-    "primary_date": "2026-12-17",
+    "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
     "fetch_status": "skipped"
    }
