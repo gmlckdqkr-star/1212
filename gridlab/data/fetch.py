@@ -201,10 +201,17 @@ def fetch_yahoo(d, st):
 def fetch_nasdaq(d, st):
     start = (pd.Timestamp.today() - pd.Timedelta(days=400)).strftime("%Y-%m-%d"); end = pd.Timestamp.today().strftime("%Y-%m-%d")
     bad = 0
-    for t in ETFS:
+    # Give symbols skipped last time the first chance after a partial outage.
+    # The sequence is frozen before fetching and the three-strike cap still applies.
+    order = sorted(ETFS, key=lambda t: (
+        st.s.get("nasdaq:" + t, {}).get("last_error") != "skipped: nasdaq unreachable",
+        st.s.get("nasdaq:" + t, {}).get("last_attempted", ""),
+    ))
+    for t in order:
         key = "nasdaq:" + t
         if bad >= 3:                      # 2026-12-18: 나스닥이 응답하지 않으면 종목마다 2분씩 기다려 받기 단계 전체(25분)를 다 써 버렸다. 3번 연속 실패면 그만둔다.
             st.fail(key, "skipped: nasdaq unreachable"); continue
+        attempted = pd.Timestamp.now("UTC").isoformat(timespec="seconds")
         try:
             j = _get(f"https://api.nasdaq.com/api/quote/{t}/historical?assetclass=etf&fromdate={start}&limit=9999&todate={end}", headers=UA_BROWSER, tries=2, timeout=(6, 15)).json()
             x = pd.DataFrame(j["data"]["tradesTable"]["rows"]); x["date"] = pd.to_datetime(x["date"])
@@ -214,6 +221,8 @@ def fetch_nasdaq(d, st):
             x.to_csv(os.path.join(d, f"nasdaq_{t}.csv")); st.ok(key, x.index[-1].date()); bad = 0
         except Exception as e:
             st.fail(key, e); bad += 1
+        with st._lock:
+            st.s[key]["last_attempted"] = attempted
         time.sleep(1.0)
 
 def fetch_fred(d, st, workers=6):
