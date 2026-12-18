@@ -1,11 +1,12 @@
 {
  "asof": "2026-12-17",
- "generated_at": "2026-12-18T13:03:28Z",
+ "generated_at": "2026-12-18T13:34:33Z",
  "data_time_note": "2026-12-17(목) 미국 장 마감 기준",
  "warnings": [
   {
    "level": "warn",
-   "text": "Nasdaq.com(종가 교차검증): 실패: SOXL, USD, SOXX, QQQM, QLD, TQQQ 외 → 마지막 정상값 사용"
+   "kind": "close_health",
+   "text": "종가 교차검증 미완료: 25종목. 표시 가격은 야후 기준입니다."
   },
   {
    "level": "warn",
@@ -18,6 +19,136 @@
   "VOO 분기급 바닥 확률 21% → 52% (가격 640.0 → 661.0)"
  ],
  "ok": true,
+ "close_verification": {
+  "ok": false,
+  "tickers": {
+   "SOXL": {
+    "status": "stale",
+    "primary_date": "2026-12-17",
+    "secondary_date": "2026-12-15"
+   },
+   "USD": {
+    "status": "stale",
+    "primary_date": "2026-12-17",
+    "secondary_date": "2026-12-15"
+   },
+   "SOXX": {
+    "status": "stale",
+    "primary_date": "2026-12-17",
+    "secondary_date": "2026-12-15"
+   },
+   "TQQQ": {
+    "status": "stale",
+    "primary_date": "2026-12-17",
+    "secondary_date": "2026-12-15"
+   },
+   "QLD": {
+    "status": "stale",
+    "primary_date": "2026-12-17",
+    "secondary_date": "2026-12-15"
+   },
+   "QQQM": {
+    "status": "stale",
+    "primary_date": "2026-12-17",
+    "secondary_date": "2026-12-15"
+   },
+   "VOO": {
+    "status": "stale",
+    "primary_date": "2026-12-17",
+    "secondary_date": "2026-12-15"
+   },
+   "SCHD": {
+    "status": "stale",
+    "primary_date": "2026-12-17",
+    "secondary_date": "2026-12-15"
+   },
+   "IWM": {
+    "status": "stale",
+    "primary_date": "2026-12-17",
+    "secondary_date": "2026-12-15"
+   },
+   "VEA": {
+    "status": "stale",
+    "primary_date": "2026-12-17",
+    "secondary_date": "2026-12-15"
+   },
+   "EWJ": {
+    "status": "stale",
+    "primary_date": "2026-12-17",
+    "secondary_date": "2026-12-15"
+   },
+   "MCHI": {
+    "status": "stale",
+    "primary_date": "2026-12-17",
+    "secondary_date": "2026-12-15"
+   },
+   "INDA": {
+    "status": "stale",
+    "primary_date": "2026-12-17",
+    "secondary_date": "2026-12-15"
+   },
+   "VGK": {
+    "status": "stale",
+    "primary_date": "2026-12-17",
+    "secondary_date": "2026-12-15"
+   },
+   "EWY": {
+    "status": "stale",
+    "primary_date": "2026-12-17",
+    "secondary_date": "2026-12-15"
+   },
+   "EWT": {
+    "status": "stale",
+    "primary_date": "2026-12-17",
+    "secondary_date": "2026-12-15"
+   },
+   "XLE": {
+    "status": "stale",
+    "primary_date": "2026-12-17",
+    "secondary_date": "2026-12-15"
+   },
+   "XLV": {
+    "status": "stale",
+    "primary_date": "2026-12-17",
+    "secondary_date": "2026-12-15"
+   },
+   "XLF": {
+    "status": "stale",
+    "primary_date": "2026-12-17",
+    "secondary_date": "2026-12-15"
+   },
+   "SHLD": {
+    "status": "stale",
+    "primary_date": "2026-12-17",
+    "secondary_date": "2026-12-15"
+   },
+   "TLT": {
+    "status": "stale",
+    "primary_date": "2026-12-17",
+    "secondary_date": "2026-12-15"
+   },
+   "GLDM": {
+    "status": "stale",
+    "primary_date": "2026-12-17",
+    "secondary_date": "2026-12-15"
+   },
+   "GDE": {
+    "status": "stale",
+    "primary_date": "2026-12-17",
+    "secondary_date": "2026-12-15"
+   },
+   "RSST": {
+    "status": "stale",
+    "primary_date": "2026-12-17",
+    "secondary_date": "2026-12-15"
+   },
+   "DBMF": {
+    "status": "stale",
+    "primary_date": "2026-12-17",
+    "secondary_date": "2026-12-15"
+   }
+  }
+ },
  "preset": "neutral",
  "disclaimer": "수리적 참고 자료이며 투자 조언이 아님"
 }
