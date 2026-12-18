@@ -38,8 +38,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 110
     steps:
+      # 2026-12-18: 줄 서서 기다린 실행도 '시작할 때의' 최신 자료부터 받는다(ref 없으면 실행을 만든 순간의 커밋을 받아,
+      # 그사이 앞 실행이 올린 자료와 부딪쳐 새 결과가 밀렸음: 12-18 04:05Z 실행).
       - uses: actions/checkout@v4
-        with: { fetch-depth: 400 }    # decide가 '계산 코드가 마지막 자료보다 새것인지' 보려고 최근 기록이 필요
+        with: { fetch-depth: 400, ref: '${{ github.ref_name }}' }    # decide가 '계산 코드가 마지막 자료보다 새것인지' 보려고 최근 기록이 필요
       - uses: actions/setup-python@v5
         with: { python-version: '3.11', cache: 'pip' }
       - run: pip install -q -r requirements.txt
@@ -87,7 +89,7 @@ jobs:
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add site/data/events.json site/data/growth.json 2>/dev/null || git add site/data/events.json
           git commit -m "data: schedules $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]" || exit 0
-          git pull --rebase -q -X ours && git push
+          git pull --rebase -q -X theirs && git push    # 부딪치면 방금 만든(더 새) 결과를 남긴다. rebase에서 theirs = 이 실행의 커밋
       - name: restore this week's backtest
         id: bt
         if: steps.d.outputs.skip != 'true'
@@ -158,7 +160,7 @@ jobs:
           git add site/data/growth.json 2>/dev/null || true
           [ "${{ steps.run.outcome }}" = "success" ] && git add site/data && git add track data_hist/cboe_equity_pc_daily.csv 2>/dev/null || true
           git commit -m "data: update $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]" || exit 0
-          git pull --rebase -q -X ours && git push
+          git pull --rebase -q -X theirs && git push    # 부딪치면 방금 만든(더 새) 결과를 남긴다. rebase에서 theirs = 이 실행의 커밋
       - name: send phone alerts (only newly triggered ones; dedup state is in site/data/alerts.json)
         if: success() && steps.d.outputs.skip != 'true' && steps.run.outcome == 'success'
         continue-on-error: true
