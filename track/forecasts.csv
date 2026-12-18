@@ -367,7 +367,7 @@ asof,ticker,kind,value,shown,base,ref,ref_date,validated,y,resolved,method
 2026-12-17,MCHI,bottom,16,1,46,45.17,2026-11-25,,,,table
 2026-12-17,QLD,bottom,60,1,65,62.5,2026-11-25,,,,table
 2026-12-17,QQQM,bottom,65,1,69,249.635,2026-11-20,,,,table
-2026-12-17,RSST,bottom,54,1,53,30.2,2026-11-20,,,,table
+2026-12-17,RSST,bottom,54,1,52,30.2,2026-11-20,,,,table
 2026-12-17,SCHD,bottom,28,1,44,32.81,2026-12-16,,,,table
 2026-12-17,SHLD,bottom,72,1,54,55.135,2026-11-20,,,,table
 2026-12-17,SOXL,bottom,72,1,48,24.61,2026-11-25,,,,table
