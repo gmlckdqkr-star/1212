@@ -1,31 +1,40 @@
-01:27:24   backtest reused from cache (weekly refresh)
-01:27:32   start grid_fair 
-01:27:34   grid_fair  -> ok (2s)
-01:27:34   start run_sim SOXL 200000
-01:27:34   start run_sim SOXX 200000
-01:27:34   start run_sim TQQQ 200000
-01:27:34   start run_sim USD 200000
-01:29:20   run_sim SOXL 200000 -> ok (106s)
-01:29:20   start run_sim QLD 200000
-01:29:20   run_sim TQQQ 200000 -> ok (106s)
-01:29:20   start run_sim QQQM 200000
-01:29:20   run_sim USD 200000 -> ok (106s)
-01:29:20   start run_sim VOO 200000
-01:29:20   run_sim SOXX 200000 -> ok (106s)
-01:29:20   start run_sim SCHD 200000
-01:31:09   run_sim QLD 200000 -> ok (109s)
-01:31:09   start run_sim IWM 200000
-01:31:10   run_sim QQQM 200000 -> ok (110s)
-01:31:10   start run_sim VEA 200000
-01:31:11   run_sim SCHD 200000 -> ok (110s)
-01:31:11   start run_sim EWJ 200000
-01:31:19   run_sim VOO 200000 -> ok (118s)
-01:31:19   start run_sim MCHI 200000
-01:32:57   run_sim EWJ 200000 -> ok (107s)
-01:32:57   start run_sim INDA 200000
-01:32:59   run_sim VEA 200000 -> ok (109s)
-01:32:59   start run_sim VGK 200000
-01:33:02   run_sim MCHI 200000 -> ok (103s)
-01:33:02   start run_sim EWY 200000
-01:33:05   run_sim IWM 200000 -> ok (116s)
-01:33:05   start run_sim EWT 200000
+03:24:25   big_generic EWT -> ok (74s)
+03:24:25   start big_generic SHLD
+03:24:36   big_generic XLE -> ok (77s)
+03:24:36   start big_generic TLT
+03:24:38   big_generic XLV -> ok (76s)
+03:24:38   start big_generic GLDM
+03:24:48   big_generic XLF -> ok (79s)
+03:24:48   start big_generic GDE
+03:25:40   big_generic SHLD -> ok (75s)
+03:25:40   start big_generic RSST
+03:25:57   big_generic TLT -> ok (81s)
+03:25:57   start big_generic DBMF
+03:25:58   big_generic GDE -> ok (70s)
+03:25:59   big_generic GLDM -> ok (80s)
+03:26:31   big_generic RSST -> ok (51s)
+03:26:40   big_generic DBMF -> ok (43s)
+03:26:45   start finalize SOXL USD SOXX TQQQ QLD QQQM VOO SCHD IWM VEA EWJ MCHI INDA VGK EWY EWT XLE XLV XLF SHLD TLT GLDM GDE RSST DBMF
+03:27:26   finalize SOXL USD SOXX TQQQ QLD QQQM VOO SCHD IWM VEA EWJ MCHI INDA VGK EWY EWT XLE XLV XLF SHLD TLT GLDM GDE RSST DBMF -> ok (41s)
+03:27:26   start touch_tables 
+03:27:29   touch_tables  -> ok (4s)
+03:27:29   start sensitivity 
+03:31:44   sensitivity  -> ok (255s)
+03:31:44   start build_report 
+03:31:46   build_report  -> ok (2s)
+03:31:46   start big2 
+03:31:47   big2  -> ok (2s)
+03:31:47   start big3 
+03:31:48   big3  -> ok (1s)
+03:31:48   start components 
+03:31:50   components  -> ok (1s)
+03:31:50   start sent_events 
+03:31:51   sent_events  -> ok (1s)
+03:31:51   start integrate 
+03:31:59   integrate  -> ok (9s)
+03:31:59   start presets 
+03:32:07   presets  -> ok (8s)
+03:32:07   start outlook 
+03:32:35   outlook  -> ok (28s)
+03:32:35   start score 
+03:32:47   score  -> ok (13s)

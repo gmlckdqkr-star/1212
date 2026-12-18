@@ -1,12 +1,12 @@
 {
  "since": "2026-12-08",
- "last": "2026-12-16",
- "days": 7,
+ "last": "2026-12-17",
+ "days": 8,
  "items": [
   {
    "kind": "bottom",
    "name": "바닥 확률 (과거 비율)",
-   "records": 11,
+   "records": 15,
    "episodes": 9,
    "resolved": 5,
    "held_pct": 0,
@@ -36,7 +36,7 @@
   {
    "kind": "bottom",
    "name": "바닥 확률 (예전 계산값)",
-   "records": 164,
+   "records": 185,
    "episodes": 38,
    "resolved": 17,
    "held_pct": 0,
@@ -66,19 +66,19 @@
   {
    "kind": "score",
    "name": "가격 위치 점수",
-   "records": 168,
+   "records": 192,
    "resolved": 0
   },
   {
    "kind": "crash",
    "name": "급락 위험(1년 안 −20%)",
-   "records": 7,
+   "records": 8,
    "resolved": 0
   },
   {
    "kind": "surge",
    "name": "급등(1년 안 +30%)",
-   "records": 7,
+   "records": 8,
    "resolved": 0
   }
  ],

@@ -1,158 +1,170 @@
 {
  "yahoo:SOXL": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:USD": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:SOXX": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:QQQM": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
+  "last_success": "2026-12-18T02:44+00:00",
   "last_obs": "2026-12-16"
  },
  "yahoo:QLD": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:TQQQ": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:SPY": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:SCHD": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:GDE": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
+  "last_success": "2026-12-18T02:44+00:00",
   "last_obs": "2026-12-16"
  },
  "yahoo:^SOX": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
+  "last_success": "2026-12-18T02:44+00:00",
   "last_obs": "2026-12-17"
  },
  "yahoo:^NDX": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
+  "last_success": "2026-12-18T02:44+00:00",
   "last_obs": "2026-12-17"
  },
  "yahoo:^GSPC": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
+  "last_success": "2026-12-18T02:44+00:00",
   "last_obs": "2026-12-17"
  },
  "yahoo:QQQ": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:GLD": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:GC=F": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
+  "last_success": "2026-12-18T02:44+00:00",
   "last_obs": "2026-12-17"
  },
  "yahoo:^IRX": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
+  "last_success": "2026-12-18T02:44+00:00",
   "last_obs": "2026-12-17"
  },
  "yahoo:VYM": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:DVY": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:^VIX": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
+  "last_success": "2026-12-18T02:44+00:00",
   "last_obs": "2026-12-17"
  },
  "yahoo:^VIX3M": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
+  "last_success": "2026-12-18T02:44+00:00",
   "last_obs": "2026-12-17"
  },
  "yahoo:^W5000": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:^TNX": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
+  "last_success": "2026-12-18T02:44+00:00",
   "last_obs": "2026-12-17"
  },
  "yahoo:^VXN": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
+  "last_success": "2026-12-18T02:44+00:00",
   "last_obs": "2026-12-17"
  },
  "yahoo:TLT": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:RSP": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "nasdaq:SOXL": {
-  "ok": true,
+  "ok": false,
   "last_success": "2026-12-16T22:13+00:00",
-  "last_obs": "2026-12-15"
+  "last_obs": "2026-12-15",
+  "last_error": "ReadTimeout",
+  "last_try": "2026-12-18T02:47+00:00"
  },
  "nasdaq:USD": {
-  "ok": true,
+  "ok": false,
   "last_success": "2026-12-16T22:13+00:00",
-  "last_obs": "2026-12-15"
+  "last_obs": "2026-12-15",
+  "last_error": "ReadTimeout",
+  "last_try": "2026-12-18T02:48+00:00"
  },
  "nasdaq:SOXX": {
-  "ok": true,
+  "ok": false,
   "last_success": "2026-12-16T22:13+00:00",
-  "last_obs": "2026-12-15"
+  "last_obs": "2026-12-15",
+  "last_error": "ReadTimeout",
+  "last_try": "2026-12-18T02:50+00:00"
  },
  "nasdaq:QQQM": {
-  "ok": true,
+  "ok": false,
   "last_success": "2026-12-16T22:13+00:00",
-  "last_obs": "2026-12-15"
+  "last_obs": "2026-12-15",
+  "last_error": "ReadTimeout",
+  "last_try": "2026-12-18T02:55+00:00"
  },
  "nasdaq:QLD": {
-  "ok": true,
+  "ok": false,
   "last_success": "2026-12-16T22:13+00:00",
-  "last_obs": "2026-12-15"
+  "last_obs": "2026-12-15",
+  "last_error": "ReadTimeout",
+  "last_try": "2026-12-18T02:54+00:00"
  },
  "nasdaq:TQQQ": {
-  "ok": true,
+  "ok": false,
   "last_success": "2026-12-16T22:13+00:00",
-  "last_obs": "2026-12-15"
+  "last_obs": "2026-12-15",
+  "last_error": "ReadTimeout",
+  "last_try": "2026-12-18T02:52+00:00"
  },
  "nasdaq:SPY": {
   "ok": true,
@@ -160,14 +172,18 @@
   "last_obs": "2026-12-04"
  },
  "nasdaq:SCHD": {
-  "ok": true,
+  "ok": false,
   "last_success": "2026-12-16T22:14+00:00",
-  "last_obs": "2026-12-15"
+  "last_obs": "2026-12-15",
+  "last_error": "ReadTimeout",
+  "last_try": "2026-12-18T02:59+00:00"
  },
  "nasdaq:GDE": {
-  "ok": true,
+  "ok": false,
   "last_success": "2026-12-16T22:14+00:00",
-  "last_obs": "2026-12-15"
+  "last_obs": "2026-12-15",
+  "last_error": "ReadTimeout",
+  "last_try": "2026-12-18T03:25+00:00"
  },
  "fred:GDP": {
   "ok": true,
@@ -526,37 +542,37 @@
  },
  "yahoo:XLE": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:XLV": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:^RUT": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
+  "last_success": "2026-12-18T02:44+00:00",
   "last_obs": "2026-12-17"
  },
  "yahoo:IWM": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:HG=F": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
+  "last_success": "2026-12-18T02:44+00:00",
   "last_obs": "2026-12-17"
  },
  "yahoo:CL=F": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
+  "last_success": "2026-12-18T02:44+00:00",
   "last_obs": "2026-12-17"
  },
  "yahoo:BTC-USD": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
+  "last_success": "2026-12-18T02:44+00:00",
   "last_obs": "2026-12-18"
  },
  "nasdaq:DIA": {
@@ -565,9 +581,11 @@
   "last_obs": "2026-12-04"
  },
  "nasdaq:TLT": {
-  "ok": true,
+  "ok": false,
   "last_success": "2026-12-16T22:14+00:00",
-  "last_obs": "2026-12-15"
+  "last_obs": "2026-12-15",
+  "last_error": "ReadTimeout",
+  "last_try": "2026-12-18T03:21+00:00"
  },
  "nasdaq:GLD": {
   "ok": true,
@@ -575,34 +593,40 @@
   "last_obs": "2026-12-04"
  },
  "nasdaq:XLE": {
-  "ok": true,
+  "ok": false,
   "last_success": "2026-12-16T22:14+00:00",
-  "last_obs": "2026-12-15"
+  "last_obs": "2026-12-15",
+  "last_error": "ReadTimeout",
+  "last_try": "2026-12-18T03:14+00:00"
  },
  "nasdaq:XLV": {
-  "ok": true,
+  "ok": false,
   "last_success": "2026-12-16T22:14+00:00",
-  "last_obs": "2026-12-15"
+  "last_obs": "2026-12-15",
+  "last_error": "ReadTimeout",
+  "last_try": "2026-12-18T03:16+00:00"
  },
  "yahoo:EFA": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:DBMF": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
+  "last_success": "2026-12-18T02:44+00:00",
   "last_obs": "2026-12-16"
  },
  "yahoo:DX-Y.NYB": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
+  "last_success": "2026-12-18T02:44+00:00",
   "last_obs": "2026-12-17"
  },
  "nasdaq:IWM": {
-  "ok": true,
+  "ok": false,
   "last_success": "2026-12-16T22:14+00:00",
-  "last_obs": "2026-12-15"
+  "last_obs": "2026-12-15",
+  "last_error": "ReadTimeout",
+  "last_try": "2026-12-18T03:00+00:00"
  },
  "nasdaq:EFA": {
   "ok": true,
@@ -610,9 +634,11 @@
   "last_obs": "2026-12-04"
  },
  "nasdaq:DBMF": {
-  "ok": true,
+  "ok": false,
   "last_success": "2026-12-16T22:14+00:00",
-  "last_obs": "2026-12-15"
+  "last_obs": "2026-12-15",
+  "last_error": "ReadTimeout",
+  "last_try": "2026-12-18T03:28+00:00"
  },
  "fred:BAA": {
   "ok": true,
@@ -626,98 +652,104 @@
  },
  "yahoo:XLF": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:SHLD": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
+  "last_success": "2026-12-18T02:44+00:00",
   "last_obs": "2026-12-16"
  },
  "yahoo:RSST": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
+  "last_success": "2026-12-18T02:44+00:00",
   "last_obs": "2026-12-16"
  },
  "yahoo:AQMIX": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:ASFYX": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:ITA": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:NVDA": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:MSFT": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:AAPL": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:AMZN": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:GOOGL": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:META": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
+  "last_success": "2026-12-18T02:45+00:00",
   "last_obs": "2026-12-16"
  },
  "yahoo:AVGO": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:TSLA": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:AMD": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:MU": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "nasdaq:XLF": {
-  "ok": true,
+  "ok": false,
   "last_success": "2026-12-16T22:14+00:00",
-  "last_obs": "2026-12-15"
+  "last_obs": "2026-12-15",
+  "last_error": "ReadTimeout",
+  "last_try": "2026-12-18T03:18+00:00"
  },
  "nasdaq:SHLD": {
-  "ok": true,
+  "ok": false,
   "last_success": "2026-12-16T22:14+00:00",
-  "last_obs": "2026-12-15"
+  "last_obs": "2026-12-15",
+  "last_error": "ReadTimeout",
+  "last_try": "2026-12-18T03:19+00:00"
  },
  "nasdaq:RSST": {
-  "ok": true,
+  "ok": false,
   "last_success": "2026-12-16T22:14+00:00",
-  "last_obs": "2026-12-15"
+  "last_obs": "2026-12-15",
+  "last_error": "ReadTimeout",
+  "last_try": "2026-12-18T03:26+00:00"
  },
  "news:fed": {
   "ok": true,
@@ -796,143 +828,149 @@
  },
  "yahoo:VOO": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:VEA": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:GLDM": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
+  "last_success": "2026-12-18T02:44+00:00",
   "last_obs": "2026-12-16"
  },
  "yahoo:LLY": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:WMT": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:JPM": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:V": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:ORCL": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:MA": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:XOM": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:NFLX": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:COST": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:JNJ": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:PLTR": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
+  "last_success": "2026-12-18T02:45+00:00",
   "last_obs": "2026-12-16"
  },
  "yahoo:HD": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:PG": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:ABBV": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
+  "last_success": "2026-12-18T02:45+00:00",
   "last_obs": "2026-12-16"
  },
  "yahoo:CSCO": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:IBM": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:INTC": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:QCOM": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:UNH": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:CVX": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:AMAT": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:LRCX": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:45+00:00",
+  "last_obs": "2026-12-17"
  },
  "nasdaq:VOO": {
-  "ok": true,
+  "ok": false,
   "last_success": "2026-12-16T22:14+00:00",
-  "last_obs": "2026-12-15"
+  "last_obs": "2026-12-15",
+  "last_error": "ReadTimeout",
+  "last_try": "2026-12-18T02:57+00:00"
  },
  "nasdaq:VEA": {
-  "ok": true,
+  "ok": false,
   "last_success": "2026-12-16T22:14+00:00",
-  "last_obs": "2026-12-15"
+  "last_obs": "2026-12-15",
+  "last_error": "ReadTimeout",
+  "last_try": "2026-12-18T03:02+00:00"
  },
  "nasdaq:GLDM": {
-  "ok": true,
+  "ok": false,
   "last_success": "2026-12-16T22:14+00:00",
-  "last_obs": "2026-12-15"
+  "last_obs": "2026-12-15",
+  "last_error": "ReadTimeout",
+  "last_try": "2026-12-18T03:23+00:00"
  },
  "edgar:LLY": {
   "ok": true,
@@ -1106,63 +1144,75 @@
  },
  "yahoo:EWJ": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:MCHI": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:INDA": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
+  "last_success": "2026-12-18T02:44+00:00",
   "last_obs": "2026-12-16"
  },
  "yahoo:VGK": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:EWY": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:EWT": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "nasdaq:EWJ": {
-  "ok": true,
+  "ok": false,
   "last_success": "2026-12-16T22:14+00:00",
-  "last_obs": "2026-12-15"
+  "last_obs": "2026-12-15",
+  "last_error": "ReadTimeout",
+  "last_try": "2026-12-18T03:04+00:00"
  },
  "nasdaq:MCHI": {
-  "ok": true,
+  "ok": false,
   "last_success": "2026-12-16T22:14+00:00",
-  "last_obs": "2026-12-15"
+  "last_obs": "2026-12-15",
+  "last_error": "ReadTimeout",
+  "last_try": "2026-12-18T03:06+00:00"
  },
  "nasdaq:INDA": {
-  "ok": true,
+  "ok": false,
   "last_success": "2026-12-16T22:14+00:00",
-  "last_obs": "2026-12-15"
+  "last_obs": "2026-12-15",
+  "last_error": "ReadTimeout",
+  "last_try": "2026-12-18T03:07+00:00"
  },
  "nasdaq:VGK": {
-  "ok": true,
+  "ok": false,
   "last_success": "2026-12-16T22:14+00:00",
-  "last_obs": "2026-12-15"
+  "last_obs": "2026-12-15",
+  "last_error": "ReadTimeout",
+  "last_try": "2026-12-18T03:09+00:00"
  },
  "nasdaq:EWY": {
-  "ok": true,
+  "ok": false,
   "last_success": "2026-12-16T22:14+00:00",
-  "last_obs": "2026-12-15"
+  "last_obs": "2026-12-15",
+  "last_error": "ReadTimeout",
+  "last_try": "2026-12-18T03:11+00:00"
  },
  "nasdaq:EWT": {
-  "ok": true,
+  "ok": false,
   "last_success": "2026-12-16T22:14+00:00",
-  "last_obs": "2026-12-15"
+  "last_obs": "2026-12-15",
+  "last_error": "ReadTimeout",
+  "last_try": "2026-12-18T03:13+00:00"
  },
  "fred:DFEDTARL": {
   "ok": true,
@@ -1171,43 +1221,43 @@
  },
  "yahoo:^N225": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
+  "last_success": "2026-12-18T02:44+00:00",
   "last_obs": "2026-12-18"
  },
  "yahoo:FXI": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:^HSCE": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-18"
  },
  "yahoo:EPI": {
   "ok": true,
-  "last_success": "2026-12-18T01:02+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:^BSESN": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:VEURX": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "yahoo:^KS11": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
+  "last_success": "2026-12-18T02:44+00:00",
   "last_obs": "2026-12-18"
  },
  "yahoo:^TWII": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-18"
  },
  "fred:DEXHKUS": {
   "ok": true,
@@ -1251,8 +1301,8 @@
  },
  "yahoo:VUSTX": {
   "ok": true,
-  "last_success": "2026-12-18T01:03+00:00",
-  "last_obs": "2026-12-16"
+  "last_success": "2026-12-18T02:44+00:00",
+  "last_obs": "2026-12-17"
  },
  "fred:PCU334413334413": {
   "ok": true,
