@@ -842,6 +842,14 @@ def main():
         state = source_state.get("nasdaq:" + t) or {}
         quality[t] = compare_close(os.path.join(S.DATA, f"nasdaq_{t}.csv"), asof, observed, price,
                                    source_ok=isinstance(state, dict) and state.get("ok") is True)
+        if isinstance(state, dict):
+            error = state.get("last_error")
+            quality[t]["fetch_status"] = (
+                "skipped" if error == "skipped: nasdaq unreachable"
+                else "failed" if error and state.get("ok") is not True
+                else "received" if state.get("ok") is True
+                else "unknown"
+            )
         if quality[t]["status"] == "primary_stale": continue
         nb = None; bl = "대단위급 계산 준비 중"
         if b and b.get("phase") == "up":
@@ -897,8 +905,11 @@ def main():
         warns.insert(0, dict(level="warn", kind="close_health", text="최신 종가를 받지 못한 종목은 이번 결과에서 제외했습니다: " + ", ".join(missing_primary)))
     if unverified:
         mismatch = [t for t, q in quality.items() if q["status"] == "mismatch"]
-        detail = " 종가 불일치: " + ", ".join(mismatch) + "." if mismatch else ""
-        warns.insert(0, dict(level="warn", kind="close_health", text=f"종가 교차검증 미완료: {len(unverified)}종목. 표시 가격은 야후 기준입니다." + detail))
+        skipped = sum(quality[t].get("fetch_status") == "skipped" for t in unverified)
+        failed = sum(quality[t].get("fetch_status") == "failed" for t in unverified)
+        detail = f" (조회 실패 {failed}, 조회 생략 {skipped})" if failed or skipped else ""
+        detail += " 종가 불일치: " + ", ".join(mismatch) + "." if mismatch else ""
+        warns.insert(0, dict(level="warn", kind="close_health", text=f"종가 교차검증 미완료: {len(unverified)}종목{detail}. 표시 가격은 야후 기준입니다."))
     for source in src:
         if source["name"] == SRC_NAMES["nasdaq"]:
             count = len(quality) - len(unverified)
