@@ -1,7 +1,7 @@
-VGK simulated n=200000 H=2520 in 79.2s
+VGK simulated n=200000 H=2520 in 78.1s
   P(bottom intraday low already in [81.66]) = 21.6% | P(closing low already in [82.25]) = 20.3% | bottom confirmed within horizon: 100.0%
   P(underlying closing trough already in) = 21.9%
-  new-low branch (78.4%): bottom price pct [5,10,25,50,75,90,95] = [40.06 46.9  61.57 73.53 78.77 80.68 81.2 ] ; date pct = ['2026-12-23', '2026-12-30', '2027-01-26', '2027-04-22', '2028-01-14', '2028-10-24', '2029-04-10']
+  new-low branch (78.4%): bottom price pct [5,10,25,50,75,90,95] = [40.07 46.9  61.56 73.53 78.76 80.69 81.2 ] ; date pct = ['2026-12-23', '2026-12-30', '2027-01-26', '2027-04-22', '2028-01-14', '2028-10-25', '2029-04-10']
   bottom price (all paths) pct [5,10,25,50,75,90] = [42.18 50.03 66.22 76.83 81.26 81.66]
   bottom confirmation date pct [10,25,50,75,90] = ['2027-02-23', '2027-04-07', '2027-07-16', '2028-03-17', '2029-02-20']
   top: recorded 100.0% (confirmed 98.4%, censored-in-progress 1.6%)

@@ -1,6 +1,6 @@
 {
  "asof": "2026-12-17",
- "generated_at": "2026-12-18T18:14:05Z",
+ "generated_at": "2026-12-18T18:41:40Z",
  "data_time_note": "2026-12-17(목) 미국 장 마감 기준",
  "warnings": [
   {
@@ -26,19 +26,19 @@
     "status": "stale",
     "primary_date": "2026-12-17",
     "secondary_date": "2026-12-15",
-    "fetch_status": "failed"
+    "fetch_status": "skipped"
    },
    "USD": {
     "status": "stale",
     "primary_date": "2026-12-17",
     "secondary_date": "2026-12-15",
-    "fetch_status": "failed"
+    "fetch_status": "skipped"
    },
    "SOXX": {
     "status": "stale",
     "primary_date": "2026-12-17",
     "secondary_date": "2026-12-15",
-    "fetch_status": "failed"
+    "fetch_status": "skipped"
    },
    "TQQQ": {
     "status": "stale",
@@ -62,19 +62,19 @@
     "status": "stale",
     "primary_date": "2026-12-17",
     "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "fetch_status": "failed"
    },
    "SCHD": {
     "status": "stale",
     "primary_date": "2026-12-17",
     "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "fetch_status": "failed"
    },
    "IWM": {
     "status": "stale",
     "primary_date": "2026-12-17",
     "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "fetch_status": "failed"
    },
    "VEA": {
     "status": "stale",
