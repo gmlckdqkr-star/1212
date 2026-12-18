@@ -240,7 +240,7 @@
 "lines": {
 "quarterly": "고점 대비 -7% 조정 중, 바닥 확률 28%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 48%",
-"next_top": "다음 대바닥 50% 구간 25.8~34.6 (범위가 넓어 참고만)"
+"next_top": "다음 대바닥 50% 구간 25.8~34.7 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "대형주",
@@ -612,7 +612,7 @@
 "synth": false,
 "score": 4,
 "score_ok": false,
-"score_hit": 53,
+"score_hit": 52,
 "check": "좋음",
 "check_weak": false,
 "check_kind": "own",

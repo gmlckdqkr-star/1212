@@ -856,11 +856,11 @@
   },
   {
    "name": "뉴스 제목(구글 뉴스 검색·연준·MarketWatch)",
-   "ok": true,
-   "ok_count": 5,
+   "ok": false,
+   "ok_count": 2,
    "total": 5,
    "last": "2026-12-18",
-   "note": null
+   "note": "실패: g_market, g_fed, g_semi → 마지막 정상값 사용"
   },
   {
    "name": "미국 SEC 공시(기업 재무)",
