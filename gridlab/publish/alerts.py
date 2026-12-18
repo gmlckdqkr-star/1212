@@ -65,6 +65,8 @@ def big_moves(asof):
             rows = [r for r in d["chart"]["daily"] if isinstance(r, list) and len(r) > 1 and _num(r[1]) and r[1] > 0]
         except Exception:
             continue
+        if (d.get("close_check") or {}).get("status") == "mismatch":
+            continue
         if len(rows) < 250 or rows[-1][0] != asof:
             continue
         rets = [(rows[i][1] / rows[i - 1][1] - 1) * 100 for i in range(1, len(rows))]
@@ -134,6 +136,11 @@ def build(now=None):
     asof = (tk or {}).get("asof") or (meta or {}).get("asof")
     if not asof:
         return None
+    health = (meta or {}).get("close_verification")
+    if isinstance(health, dict):
+        verified = health.get("tickers") or {}
+        tk = dict(tk or {}, tickers=[t for t in (tk or {}).get("tickers", [])
+                                     if (verified.get(t.get("ticker")) or {}).get("status") != "mismatch"])
     on, off = conditions(tk, outlook, asof)
     state = {k: v for k, v in (prev.get("state") or {}).items() if isinstance(v, dict)}
     fired = []
@@ -152,10 +159,15 @@ def build(now=None):
     active.sort(key=lambda a: (order.get(a["kind"], 9), a["key"]))
     gen = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     log = ([dict(f, at=gen) for f in fired] + [x for x in prev.get("log", []) if isinstance(x, dict)])[:LOG_MAX]
-    out = dict(asof=asof, generated_at=gen, rules=RULES, active=active, new=[f["key"] for f in fired], log=log, state=state,
+    out = dict(asof=asof, generated_at=gen, run_id=_run_identity(), rules=RULES, active=active, new=[f["key"] for f in fired], log=log, state=state,
                note="자료가 새로 계산될 때(평일 아침, 미국 장 마감 뒤)만 확인합니다. 장중 실시간 알림이 아닙니다.")
     json.dump(out, open(os.path.join(SITE_DATA, "alerts.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     return out
+
+
+def _run_identity():
+    run_id = os.environ.get("GITHUB_RUN_ID")
+    return run_id + ":" + os.environ.get("GITHUB_RUN_ATTEMPT", "1") if run_id else None
 
 
 def send(path):
@@ -165,6 +177,8 @@ def send(path):
         a = json.load(open(path, encoding="utf-8"))
     except Exception as e:
         print("alerts: no file", e); return
+    if _run_identity() and a.get("run_id") != _run_identity():
+        print("alerts: file not from this run -> skip"); return
     try:   # 이번 실행에서 알림 계산이 실패해 지난 파일이 남아 있으면 같은 알림을 다시 보내지 않는다
         age = dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(a["generated_at"].replace("Z", "+00:00"))
     except Exception:
