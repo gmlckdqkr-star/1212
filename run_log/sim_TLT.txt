@@ -1,4 +1,4 @@
-TLT simulated n=200000 H=2520 in 77.1s
+TLT simulated n=200000 H=2520 in 76.6s
   P(bottom intraday low already in [76.43]) = 39.7% | P(closing low already in [77.11]) = 37.1% | bottom confirmed within horizon: 100.0%
   P(underlying closing trough already in) = 46.6%
   new-low branch (60.3%): bottom price pct [5,10,25,50,75,90,95] = [42.59 48.14 58.01 67.55 73.02 75.24 75.87] ; date pct = ['2027-02-02', '2027-02-26', '2027-05-11', '2027-10-19', '2028-07-19', '2029-05-21', '2030-01-16']
