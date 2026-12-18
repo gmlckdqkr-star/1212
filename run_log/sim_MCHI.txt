@@ -1,7 +1,7 @@
-MCHI simulated n=200000 H=2520 in 74.8s
-  P(bottom intraday low already in [45.17]) = 10.7% | P(closing low already in [45.88]) = 5.6% | bottom confirmed within horizon: 100.0%
+MCHI simulated n=200000 H=2520 in 96.7s
+  P(bottom intraday low already in [45.17]) = 10.8% | P(closing low already in [45.88]) = 5.6% | bottom confirmed within horizon: 100.0%
   P(underlying closing trough already in) = 11.9%
-  new-low branch (89.3%): bottom price pct [5,10,25,50,75,90,95] = [15.7  20.11 29.64 38.15 42.53 44.28 44.75] ; date pct = ['2026-12-23', '2026-12-31', '2027-02-09', '2027-06-10', '2028-02-07', '2028-10-27', '2029-04-25']
+  new-low branch (89.2%): bottom price pct [5,10,25,50,75,90,95] = [15.7  20.11 29.64 38.15 42.53 44.28 44.75] ; date pct = ['2026-12-23', '2026-12-31', '2027-02-09', '2027-06-10', '2028-02-07', '2028-10-27', '2029-04-25']
   bottom price (all paths) pct [5,10,25,50,75,90] = [16.3  21.03 31.06 39.43 43.65 45.17]
   bottom confirmation date pct [10,25,50,75,90] = ['2027-03-24', '2027-05-18', '2027-09-10', '2028-04-25', '2029-01-30']
   top: recorded 100.0% (confirmed 100.0%, censored-in-progress 0.0%)
@@ -14,5 +14,5 @@ MCHI simulated n=200000 H=2520 in 74.8s
   horizon  504 d: close pct[5,25,50,75,95]=[ 18.9  33.1  46.6  64.3 104. ] | min pct[5,25,50,75]=[16.6 27.8 36.3 42.3] | max pct[25,50,75,95]=[ 49.8  58.6  75.2 116.4] | P(close>P0)=51%
   horizon  756 d: close pct[5,25,50,75,95]=[ 16.6  31.1  46.7  69.  121.3] | min pct[5,25,50,75]=[13.8 24.6 34.  41.5] | max pct[25,50,75,95]=[ 50.9  63.   85.2 141.6] | P(close>P0)=51%
   horizon 1260 d: close pct[5,25,50,75,95]=[ 12.8  28.   47.1  78.3 161.4] | min pct[5,25,50,75]=[10.2 20.4 30.6 40. ] | max pct[25,50,75,95]=[ 53.   70.6 104.2 196. ] | P(close>P0)=51%
-  horizon 2520 d: close pct[5,25,50,75,95]=[  7.2  22.4  48.4 104.  311.4] | min pct[5,25,50,75]=[ 5.4 14.4 25.1 37.4] | max pct[25,50,75,95]=[ 57.8  87.8 152.9 392.2] | P(close>P0)=52%
+  horizon 2520 d: close pct[5,25,50,75,95]=[  7.2  22.4  48.4 104.  311.3] | min pct[5,25,50,75]=[ 5.4 14.4 25.1 37.4] | max pct[25,50,75,95]=[ 57.8  87.8 152.9 392.2] | P(close>P0)=52%
   vol path median (ann %%) at t= [(1, 19), (20, 20), (60, 21), (125, 22), (250, 24), (500, 25), (1000, 25), (2500, 25)]
