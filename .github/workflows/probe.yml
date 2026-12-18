@@ -1,7 +1,7 @@
 name: probe-sources
 on:
   push:
-    branches: [claude/project-thread-bu8wdq, claude/project-thread-2s732i]
+    branches: [claude/project-thread-bu8wdq]
     paths: ['probe/p_*.py', '.github/workflows/probe.yml']
 permissions:
   contents: write
@@ -14,8 +14,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
-      - run: pip install -q -r requirements.txt
-      - { name: fetch, run: python probe/p_fetch.py, timeout-minutes: 30, continue-on-error: true }
+      - run: pip install -q numpy pandas requests yfinance
+      - { name: fred3, run: python probe/p_fred3.py, timeout-minutes: 15, continue-on-error: true }
       - name: commit result
         if: always()
         run: |
