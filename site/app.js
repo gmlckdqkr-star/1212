@@ -1506,6 +1506,20 @@
     return '<span class="tmeter ' + p.kind + '"><span class="tmbar"><i style="width:' + w + '%"></i></span>' +
       '<span class="tmlab">' + esc(p.word) + ' <b>' + fmt(p.v) + '%</b></span></span>';
   }
+  function dailyCashNote(t) {
+    var c = t.daily_cash_context;
+    if (!isObj(c)) return '';
+    var message = '';
+    if (c.status === 'cash' && c.date === t.asof && Number.isFinite(c.per_share) && Number.isFinite(c.cash_inclusive_pct)) {
+      message = '위 등락률은 종가 기준. ' + c.date + ' 분배금 주당 $' + c.per_share +
+        ' 포함 수익률 ' + (c.cash_inclusive_pct > 0 ? '+' : '') + c.cash_inclusive_pct + '% (세전)';
+    } else if (c.status === 'provisional') {
+      message = '종가는 잠정 수집값입니다. 분배금·분할은 확인되지 않았습니다.';
+    } else if (c.status === 'split' || c.status === 'unconfirmed') {
+      message = '종가 등락률입니다. 분배금·분할을 반영한 수익률은 표시하지 않습니다.';
+    }
+    return message ? '<p class="muted small">' + esc(message) + '</p>' : '';
+  }
   function tickerBtn(t) {
     if (!isObj(t) || !has(t.ticker)) return '';
     var l = isObj(t.lines) ? t.lines : {};
@@ -2854,7 +2868,7 @@
     chk = chk + (psc ? posPill(psc.score, !!psc.validated, true, isObj(psc.validation) ? psc.validation.hit : null) : row ? posPill(row.score, row.score_ok, true, row.score_hit) : '');
     h += '<header class="thead"><h1>' + esc(t.ticker || sym) + ' <span class="tname">' + esc(t.name || '') + '</span></h1>' +
       '<p class="tprice"><b>' + fmt(t.price) + '</b> ' + chg(t.chg_1d, '%') + '</p>' +
-      tickerCloseBadge(t, meta) +
+      tickerCloseBadge(t, meta) + dailyCashNote(t) +
       ((unc || chk) ? '<p class="tbadges">' + chk + (unc ? badge('불확실성 큼', 'warn') : '') + '</p>' : '') +
       (isObj(t.history) && t.history.synthetic ? '<div class="warnline">' + badge('합성 이력', 'warn') + ' ' + synthText(t.history) + '</div>' : '') +
       (isObj(t.history) && has(t.history.link) && !t.history.synthetic ? '<div class="linkline">' + linkText(t.history) + '</div>' : '') +

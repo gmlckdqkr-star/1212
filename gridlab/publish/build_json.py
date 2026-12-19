@@ -4,6 +4,7 @@ import json, os, glob
 import numpy as np, pandas as pd
 from .. import settings as S
 from .close_health import compare_close
+from .daily_cash_context import daily_cash_context
 from .fmt import sig, pct_int, p100, xun, month, span, num, zone
 
 SITE_DATA = os.environ.get("GRIDLAB_SITE_DATA", os.path.join(S.ROOT, "site", "data"))
@@ -876,6 +877,9 @@ def main():
                      next_top=nb or (f"다음 분기급 고점 50% 구간 {num(q['top']['p50_price'][0])}~{num(q['top']['p50_price'][1])}" if q['top'].get('p50_price') else "다음 고점 자료 없음"))
         doc = dict(ticker=t, name=NAMES[t], asof=observed, close_check=quality[t], price=sig(price), chg_1d=round((price / prev - 1) * 100, 1), lines=lines,
                    quarterly=q, big=b, chart=chart(t, q, b), scorecard=scorecard(t), score=score_of(t), history=_history(t), disclaimer=DISCLAIMER)
+        context = daily_cash_context(prev, price, e.iloc[-1], source_state.get("yahoo:" + t), observed)
+        if context is not None:
+            doc["daily_cash_context"] = context
         if b:
             ps = {"neutral": b}
             for k, tag in (("optimistic", "_opt"), ("pessimistic", "_pes"), ("rule", "_rule")):
