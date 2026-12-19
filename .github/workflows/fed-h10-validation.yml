@@ -1,0 +1,62 @@
+name: fed-h10-validation
+on:
+  pull_request:
+    branches: [claude/project-thread-bu8wdq]
+    paths: ['.github/workflows/fed-h10-validation.yml']
+permissions:
+  contents: read
+jobs:
+  read-only-h10:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check dated release, quote directions and nine source values
+        run: |
+          python3 - <<'PY'
+          import re
+          from decimal import Decimal
+          from html.parser import HTMLParser
+          from urllib.request import urlopen
+
+          class Table(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.rows = []
+                  self.row = None
+                  self.cell = None
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'tr':
+                      self.row = []
+                  if tag in ('th', 'td') and self.row is not None:
+                      self.cell = []
+              def handle_data(self, data):
+                  if self.cell is not None:
+                      self.cell.append(data)
+              def handle_endtag(self, tag):
+                  if tag in ('td', 'th') and self.cell is not None:
+                      self.row.append(' '.join(''.join(self.cell).split()))
+                      self.cell = None
+                  if tag == 'tr' and self.row is not None:
+                      self.rows.append(self.row)
+                      self.row = None
+
+          with urlopen('https://www.federalreserve.gov/releases/h10/20261214/', timeout=30) as r:
+              body = r.read(1000001)
+          assert len(body) <= 1000000
+          page = Table()
+          page.feed(body.decode('utf-8'))
+          expected = {
+              ('1) BROAD','JAN06=100'): '125.1602', ('*EMU MEMBERS','EURO'): '1.0790',
+              ('JAPAN','YEN'): '161.3300', ('CHINA, P.R.','YUAN'): '6.6808',
+              ('SOUTH KOREA','WON'): '1325.2800', ('*UNITED KINGDOM','POUND'): '1.2918',
+              ('HONG KONG','DOLLAR'): '7.8301', ('INDIA','RUPEE'): '92.3300',
+              ('TAIWAN','DOLLAR'): '33.0600',
+          }
+          normalized = [[re.sub(r'\s+', ' ', v).upper() for v in row] for row in page.rows]
+          for key, val in expected.items():
+              matches = [row for row in normalized if tuple(row[:2]) == key]
+              assert len(matches) == 1, (key, matches)
+              row = matches[0]
+              assert len(row) == 7 and Decimal(row[-1].replace(',', '')) == Decimal(val), (key, row)
+          print('H.10 Dec 14: all nine quote conventions and last columns verified')
+          PY
