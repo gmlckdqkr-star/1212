@@ -1,6 +1,6 @@
 {
  "asof": "2026-12-18",
- "generated_at": "2026-12-19T01:52:27Z",
+ "generated_at": "2026-12-19T03:01:15Z",
  "data_time_note": "2026-12-18(금) 미국 장 마감 기준",
  "warnings": [
   {
@@ -10,7 +10,7 @@
   },
   {
    "level": "warn",
-   "text": "FRED(미국 경제지표): 실패: GDP, NCBEILQ027S, BAMLH0A0HYM2, Baa-10년 스프레드(BAA10Y), 10년-3개월 금리차(T10Y3M), 30년 주택담보금리(MORTGAGE30US) 외 → 마지막 정상값 사용"
+   "text": "FRED(미국 경제지표): 실패: GDP, NCBEILQ027S, BAMLH0A0HYM2, Baa-10년 스프레드(BAA10Y), 10년-3개월 금리차(T10Y3M), 기준금리 상단(DFEDTARU) 외 → 마지막 정상값 사용"
   },
   {
    "level": "warn",
@@ -24,7 +24,7 @@
  "changes_today": [
   "SCHD 분기급 바닥 확률 28% → 45% (가격 33.7 → 34.2)",
   "VEA 분기급 바닥 확률 43% → 27% (가격 65.8 → 64.7)",
-  "EWY 분기급 바닥 확률 53% → 42% (가격 129.0 → 125.0)"
+  "VOO 분기급 바닥 확률 52% → 63% (가격 661.0 → 671.0)"
  ],
  "ok": true,
  "close_verification": {
@@ -142,37 +142,37 @@
     "status": "stale",
     "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "failed"
+    "fetch_status": "skipped"
    },
    "SHLD": {
     "status": "stale",
     "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "failed"
+    "fetch_status": "skipped"
    },
    "TLT": {
     "status": "stale",
     "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "failed"
+    "fetch_status": "skipped"
    },
    "GLDM": {
     "status": "stale",
     "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "fetch_status": "failed"
    },
    "GDE": {
     "status": "stale",
     "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "fetch_status": "failed"
    },
    "RSST": {
     "status": "stale",
     "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "fetch_status": "failed"
    },
    "DBMF": {
     "status": "stale",

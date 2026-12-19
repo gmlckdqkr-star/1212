@@ -205,16 +205,16 @@
 "price": 671.0,
 "chg_1d": 1.5,
 "lines": {
-"quarterly": "고점 대비 -7% 조정 중, 바닥 확률 60%",
+"quarterly": "고점 대비 -7% 조정 중, 바닥 확률 63%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 24%",
-"next_top": "다음 대바닥 50% 구간 499~783 (범위가 넓어 참고만)"
+"next_top": "다음 대바닥 50% 구간 499~781 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "대형주",
 "bundle": null,
 "short_years": null,
 "synth": false,
-"score": 3,
+"score": 4,
 "score_ok": false,
 "score_hit": 56,
 "check": "좋음",
@@ -224,10 +224,10 @@
 "q_phase": "down",
 "q_forced": true,
 "big_phase": "up",
-"p_bottom_q": 60,
+"p_bottom_q": 63,
 "p_top_q": null,
 "q_demoted": false,
-"p_path_q": 60,
+"p_path_q": 63,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 24
@@ -667,16 +667,16 @@
 "price": 80.3,
 "chg_1d": -0.3,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 52%",
+"quarterly": "분기급 하락 중, 바닥 확률 55%",
 "big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 22%",
-"next_top": "다음 대고점 50% 구간 80.8~113 (범위가 넓어 참고만)"
+"next_top": "다음 대고점 50% 구간 78.9~112 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "채권·금",
 "bundle": null,
 "short_years": null,
 "synth": false,
-"score": 4,
+"score": 5,
 "score_ok": false,
 "score_hit": 53,
 "check": "좋음",
@@ -686,10 +686,10 @@
 "q_phase": "down",
 "q_forced": false,
 "big_phase": "down",
-"p_bottom_q": 52,
+"p_bottom_q": 55,
 "p_top_q": null,
 "q_demoted": false,
-"p_path_q": 52,
+"p_path_q": 55,
 "p_base_q": null,
 "p_bottom_big": 22,
 "p_top_big": null
@@ -735,7 +735,7 @@
 "lines": {
 "quarterly": "분기급 하락 중, 바닥 확률 53%",
 "big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 52%",
-"next_top": "다음 대고점 50% 구간 54.2~87.8 (범위가 넓어 참고만)"
+"next_top": "다음 대고점 50% 구간 54.2~87.7 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "혼합·대체",
@@ -744,7 +744,7 @@
 "synth": false,
 "score": 2,
 "score_ok": false,
-"score_hit": 47,
+"score_hit": 48,
 "check": "좋음",
 "check_weak": false,
 "check_kind": "own",
