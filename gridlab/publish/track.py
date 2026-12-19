@@ -107,7 +107,7 @@ def split_forecasts(prior, incoming):
     first, revisions = [], []
     for row in incoming:
         key = forecast_key(row)
-        if key in keys:
+        if key in keys or row.get("score_eligibility") == "stale_snapshot":
             revisions.append(row)
         else:
             first.append(row)
@@ -136,6 +136,8 @@ def score_eligibility(row_asof, snapshot_asof, accepted):
     day = date.fromisoformat(row_asof) + timedelta(days=1)
     while regular_close(day) is None:
         day += timedelta(days=1)
+    if not 2026 <= day.year <= 2028:
+        return "calendar_unconfirmed"
     cutoff = datetime.combine(day, time(9, 30), NY)
     return "eligible" if accepted < cutoff else "late"
 
@@ -257,7 +259,7 @@ def summary(d):
         s["items"].append(it)
     s["notes"] = s.get("notes", []) + [
         "새 기록은 다음 거래일 개장 전에 검사를 통과한 최초 예측으로 채점합니다. 이전 기록은 기존 방식(마지막 재계산 값)으로 남습니다.",
-        f"화면에 표시되지 않은 참고용 바닥·고점 계산 {reference_count}건과 늦거나 기준일이 다른 기록 {late_count}건은 집계에서 제외합니다.",
+        f"화면에 표시되지 않은 참고용 바닥·고점 계산 {reference_count}건과 늦거나 거래일을 확인하지 못한 기록 {late_count}건은 집계에서 제외합니다.",
     ]
     return s
 
