@@ -11,6 +11,7 @@
 import io, json, os, re, time
 import pandas as pd
 import requests
+from gridlab.data.us_equity_session import NY, cutoff, latest_session, regular_close
 
 # FRED는 브라우저처럼 보이는 요청에 응답하지 않는다(2026-12 GitHub 실행기에서 확인). 일반 프로그램 이름을 쓴다.
 UA_PLAIN = {"User-Agent": "python-requests/2.32 gridlab"}
@@ -94,11 +95,11 @@ class Status:
             with open(tmp, "w") as f: json.dump(self.s, f, indent=1, ensure_ascii=False)
             os.replace(tmp, self.path)
 
-def drop_open_bar(df, now=None):
-    """미국 장이 아직 끝나지 않은 날의 줄(장중 값)은 뺀다. 화면의 '장 마감 기준'이 항상 사실이 되게 하려는 것.
-    뉴욕 시각 16:20 전에 받은 '오늘' 줄만 해당한다(마감 직후 값이 덜 굳는 20분도 같이 뺌). 일찍 끝나는 날은 조금 늦게 반영될 뿐이다."""
-    now = now if now is not None else pd.Timestamp.now(tz="America/New_York")
-    if len(df) and str(df.index[-1])[:10] == now.strftime("%Y-%m-%d") and (now.hour, now.minute) < (16, 20):
+def drop_open_bar(df, now=None, *, us_equity=True):
+    """Discard today's unsettled bar; leave other asset classes on the previous rule."""
+    now = (now if now is not None else pd.Timestamp.now(tz=NY)).astimezone(NY)
+    limit = cutoff(now.date()) if us_equity else now.replace(hour=16, minute=20, second=0, microsecond=0)
+    if len(df) and str(df.index[-1])[:10] == now.date().isoformat() and (limit is None or now < limit):
         df = df.iloc[:-1]
     while len(df) and "Close" in df.columns and pd.isna(df["Close"].iloc[-1]):     # 끝의 빈 줄(장 마감 직후 야후가 값 없이 먼저 만들어 두는 줄)도 뺀다.
         df = df.iloc[:-1]                                                          # 2026-12-10 01:38Z: 이런 줄 때문에 시뮬 가격이 모두 NaN이 되어 계산이 멈췄음
@@ -116,23 +117,21 @@ def _ny(t):
 
 def _meta_close(meta):
     """야후 차트 응답의 meta에서 (정규장 마지막 가격, 그 시각, 그날 정규장 끝 시각)을 꺼낸다(뉴욕 시각). 없으면 None들.
-    정규장 끝 시각은 currentTradingPeriod.regular.end(조기 폐장일 13:00도 맞게 나옴). 없거나 다른 날이면 16:00으로 본다."""
+    정규장 끝 시각은 currentTradingPeriod.regular.end(조기 폐장일 13:00도 맞게 나옴). 공식 달력과 다르면 공식 달력을 사용한다."""
     try:
         p, ts = meta.get("regularMarketPrice"), _ny(meta.get("regularMarketTime"))
         if p is None or ts is None or not float(p) > 0: return None, None, None
         end = _ny(((meta.get("currentTradingPeriod") or {}).get("regular") or {}).get("end"))
-        if end is None or end.normalize() != ts.normalize(): end = ts.normalize() + pd.Timedelta(hours=16)
+        official = regular_close(ts.date())
+        if official is None: return None, None, None
+        if end != official: end = pd.Timestamp(official)
         return float(p), ts, end
     except Exception:
         return None, None, None
 
 def last_session_day(now=None):
-    """마감 처리 시각(뉴욕 16:20)이 지난 가장 최근 평일. 휴장일은 모름(그날은 야후 meta가 앞 거래일을 가리켜 채우지 않음)."""
-    now = now if now is not None else pd.Timestamp.now(tz="America/New_York")
-    d = now.normalize()
-    while d.weekday() >= 5 or now < d + pd.Timedelta(hours=16, minutes=20):
-        d -= pd.Timedelta(days=1)
-    return d.strftime("%Y-%m-%d")
+    now = now if now is not None else pd.Timestamp.now(tz=NY)
+    return latest_session(now)[0].isoformat()
 
 def fill_last_close(df, meta, now=None):
     """2026-12-18: 야후 일봉은 장 마감 뒤 몇 시간(12-17엔 6시간+)이 지나도 그날 줄을 빈 값으로 두는 일이 잦다.
@@ -184,7 +183,7 @@ def fetch_yahoo(d, st):
                     pass
                 time.sleep(3 * (k + 1))
             if df is None or len(df) < 50: raise RuntimeError("empty")
-            df = drop_open_bar(df)
+            df = drop_open_bar(df, us_equity=not any(c in t for c in "^=-"))
             filled = None
             # 미국 상장 ETF·주식만(지수·선물·코인은 마감 시각이 달라 채우지 않음). 마지막 거래일 줄이 빠진 종목만 한 번 더 묻는다.
             if not any(c in t for c in "^=-") and str(df.index[-1])[:10] < last_session_day():
