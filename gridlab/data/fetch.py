@@ -234,7 +234,13 @@ def fetch_fred(d, st, workers=6):
             x = pd.read_csv(io.StringIO(r.text))
             x.columns = ["date", "value"]; x["value"] = pd.to_numeric(x["value"], errors="coerce"); x = x.dropna()
             if len(x) < 5: raise RuntimeError("too few rows")
-            x.to_csv(os.path.join(d, f"fred_{s}.csv"), index=False); st.ok(key, x["date"].iloc[-1])
+            path = os.path.join(d, f"fred_{s}.csv")
+            if s in ("DGS2", "DGS10", "T10Y2Y", "T10Y3M") and os.path.exists(path):
+                previous = pd.read_csv(path)
+                if len(previous) and str(previous["date"].iloc[-1]) > str(x["date"].iloc[-1]):
+                    st.fail(key, "FRED observation older than retained nominal history")
+                    return
+            x.to_csv(path, index=False); st.ok(key, x["date"].iloc[-1])
         except Exception as e:
             st.fail(key, e)
     with ThreadPoolExecutor(workers) as ex: list(ex.map(one, FRED))
