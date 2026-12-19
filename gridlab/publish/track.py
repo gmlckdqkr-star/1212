@@ -26,7 +26,7 @@ import numpy as np, pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LOG = os.path.join(ROOT, "track", "forecasts.csv")
-COLS = ["asof", "ticker", "kind", "value", "shown", "base", "ref", "ref_date", "validated", "y", "resolved", "method", "accepted_at", "snapshot_generated_at", "run_id", "run_attempt"]
+COLS = ["asof", "ticker", "kind", "value", "shown", "base", "ref", "ref_date", "validated", "y", "resolved", "method", "accepted_at", "snapshot_generated_at", "run_id", "run_attempt", "score_eligibility"]
 REVISIONS = os.path.join(ROOT, "track", "forecast_revisions.csv")
 H = 252
 
@@ -127,6 +127,19 @@ def append_revisions(rows):
     os.replace(tmp, REVISIONS)
 
 
+def score_eligibility(row_asof, snapshot_asof, accepted):
+    from datetime import date, datetime, time, timedelta
+    from ..data.us_equity_session import NY, regular_close
+    # An outlook carried over from a prior snapshot is not a new forecast of that window.
+    if row_asof != snapshot_asof:
+        return "stale_snapshot"
+    day = date.fromisoformat(row_asof) + timedelta(days=1)
+    while regular_close(day) is None:
+        day += timedelta(days=1)
+    cutoff = datetime.combine(day, time(9, 30), NY)
+    return "eligible" if accepted < cutoff else "late"
+
+
 def record(site, data):
     from datetime import datetime, timezone
     from pathlib import Path
@@ -139,10 +152,11 @@ def record(site, data):
     if timestamp.utcoffset() is None:
         raise ValueError("Forecast snapshot timestamp needs a timezone")
     run_id, attempt = (os.environ.get(k, "") for k in ("GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT"))
-    evidence = dict(accepted_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    accepted = datetime.now(timezone.utc)
+    evidence = dict(accepted_at=accepted.isoformat(timespec="seconds"),
                     snapshot_generated_at=stamp, run_id=run_id, run_attempt=attempt)
     for row in _exact_ref(rows, data):
-        row.update(evidence)
+        row.update(evidence, score_eligibility=score_eligibility(row['asof'], asof, max(timestamp, accepted)))
     new = pd.DataFrame(rows, columns=COLS).fillna("").astype(str).replace({"None": "", "nan": ""})
     d = load_log()
     first, revisions = split_forecasts(d, new.to_dict("records"))
@@ -160,11 +174,12 @@ def resolve(d, data):
     def px(t):
         if t not in cache: cache[t] = _prices(data, t)
         return cache[t]
+    eligible = d["score_eligibility"].isin(["", "eligible"]) if "score_eligibility" in d else pd.Series(True, index=d.index)
     phase = {}                                   # 종목별 기록일 → 그날 파동(bottom/top)
-    for _, r in d[d["kind"].isin(["bottom", "top"])].iterrows(): phase.setdefault(r["ticker"], {})[r["asof"]] = r["kind"]
+    for _, r in d[eligible & d["kind"].isin(["bottom", "top"])].iterrows(): phase.setdefault(r["ticker"], {})[r["asof"]] = r["kind"]
     out = d.copy()
     for i, r in d.iterrows():
-        if r["y"] != "": continue
+        if r["y"] != "" or not eligible.loc[i]: continue
         e = px(r["ticker"])
         if e is None: continue
         a = pd.Timestamp(r["asof"]); fut = e.loc[e.index > a]
@@ -193,12 +208,18 @@ def _f(x):
 
 
 def summary(d):
+    late_count = 0
+    if "score_eligibility" in d:
+        eligible = d["score_eligibility"].isin(["", "eligible"])
+        late_count = int((~eligible).sum())
+        d = d[eligible]
+    reference_count = int((d["kind"].isin(["bottom", "top"]) & (d["shown"] == "0")).sum())
     s = dict(since=min(d["asof"]) if len(d) else None, last=max(d["asof"]) if len(d) else None,
              days=int(d.loc[d["kind"] == "score", "asof"].nunique()) if len(d) else 0, items=[])
     if not len(d): return s
     if "method" not in d.columns: d = d.assign(method="")
     for kind, name in (("bottom", "바닥 확률"), ("top", "고점 확률")):
-        x = d[d["kind"] == kind]
+        x = d[(d["kind"] == kind) & (d["shown"] == "1")]
         if not len(x): continue
         ep = x.sort_values("asof").groupby(["ticker", "ref_date"], as_index=False).first()      # 하락(상승) 하나 = 처음 기록한 날
         parts = [(name, ep)]
@@ -234,7 +255,10 @@ def summary(d):
         if len(done):
             it["mean_pred"] = round(float(done["value"].map(_f).mean())); it["real_pct"] = round(float(done["y"].map(_f).mean()) * 100)
         s["items"].append(it)
-    s["notes"] = s.get("notes", []) + ["새 기록은 각 거래일 최초 발행 검사 통과 값으로 채점하며, 이전 기록은 당시 방식(마지막 재계산 값)으로 남습니다."]
+    s["notes"] = s.get("notes", []) + [
+        "새 기록은 다음 거래일 개장 전에 검사를 통과한 최초 예측으로 채점합니다. 이전 기록은 기존 방식(마지막 재계산 값)으로 남습니다.",
+        f"화면에 표시되지 않은 참고용 바닥·고점 계산 {reference_count}건과 늦거나 기준일이 다른 기록 {late_count}건은 집계에서 제외합니다.",
+    ]
     return s
 
 
