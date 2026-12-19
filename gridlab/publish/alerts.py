@@ -142,6 +142,18 @@ def build(now=None):
         tk = dict(tk or {}, tickers=[t for t in (tk or {}).get("tickers", [])
                                      if (verified.get(t.get("ticker")) or {}).get("status") != "mismatch"])
     on, off = conditions(tk, outlook, asof)
+    # A historical probability grade and this session's checked close are different.
+    checks = health.get("tickers") if isinstance(health, dict) and (meta or {}).get("asof") == asof else {}
+    checks = checks if isinstance(checks, dict) else {}
+    for k, alert in on.items():
+        kind, _, symbol = k.partition(":")
+        if kind not in {"bot", "top", "cheap", "dear"}:
+            continue
+        q = checks.get(symbol)
+        if not (isinstance(q, dict) and q.get("status") == "matched"
+                and q.get("primary_date") == asof and q.get("secondary_date") == asof):
+            alert["title"] += " · 종가 미검증"
+            alert["text"] += " (종가 교차검증 미완료)"
     state = {k: v for k, v in (prev.get("state") or {}).items() if isinstance(v, dict)}
     fired = []
     for k, a in on.items():
