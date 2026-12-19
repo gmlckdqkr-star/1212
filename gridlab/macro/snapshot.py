@@ -216,8 +216,12 @@ def build():
                             brier=None if rec is None or rec.get("brier") is None else round(float(rec["brier"]), 3),
                             brier_base=None if rec is None or rec.get("brier_base") is None else round(float(rec["brier_base"]), 3))
     recent = [(r, s, it) for r, s, it in flat.values() if stale_days(r["obs_date"]) is not None and (S.ASOF - pd.Timestamp(r["obs_date"])).days <= 45]
+    from ..data.treasury import SERIES as nominal_treasury_series
+    from ..data.us_equity_session import latest_session
+    expected = latest_session(pd.Timestamp(S.ASOF).tz_localize("America/New_York").replace(hour=23))[0].isoformat()
+    recent = [row for row in recent if row[0]["id"] not in nominal_treasury_series or row[0]["obs_date"] == expected]
     recent.sort(key=lambda x: -abs(x[0]["z"]))
-    changes = [dict(text=f"{r['name']} {r['value']}{r['unit']} (직전 {r['prev']}{r['unit']}, 변화가 과거 변동폭의 {abs(r['z']):.1f}배)", sigma=abs(r["z"]), id=r["id"])
+    changes = [dict(obs_date=r["obs_date"], text=f"{r['name']} {r['value']}{r['unit']} (직전 {r['prev']}{r['unit']}, 변화가 과거 변동폭의 {abs(r['z']):.1f}배)", sigma=abs(r["z"]), id=r["id"])
                for r, s, it in recent if abs(r["z"]) >= 1.0][:5]
     cal, cal_stale = calendar()
     out = dict(asof=S.ASOF.strftime("%Y-%m-%d"), headline=text, headline_parts=parts, regime=reg, changes=changes, groups=groups,
