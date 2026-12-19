@@ -2811,7 +2811,9 @@
       detail = '표시할 종가 없음';
     } else if (!day) {
       detail = '표시 가격 기준일 없음';
-    } else if (meta && meta.asof && meta.asof !== day) {
+    } else if (!meta || typeof meta.asof !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(meta.asof) || meta.ok === false || offline) {
+      detail = '최신 자료 기준일 확인 불가';
+    } else if (meta.asof !== day) {
       detail = '최신 자료와 기준일이 다름';
     } else if (q && q.primary_date === day) {
       var source = q.provider === 'alpaca_sip' ? 'Alpaca' : !q.provider || q.provider === 'nasdaq' ? '나스닥' : '보조 출처';

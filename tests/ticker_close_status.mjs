@@ -9,7 +9,7 @@ async function test(s) {
  const doc={getElementById(){return el;},querySelectorAll(){return[];},addEventListener(){}};
  const win={addEventListener(){}}, nav={}, loc={protocol:'file:',search:'',hash:''};
  let active;
- const fakeFetch=async (url)=>({ok:true,headers:{get(){return null;}},json:async()=>active[url.slice(5,-5)]});
+ const fakeFetch=async (url)=>({ok:true,headers:{get(key){return key==='X-SW-Fallback' && active.cached ? '1' : null;}},json:async()=>active[url.slice(5,-5)]});
  const variants=[
  ['stale response sample', SAMPLE.close_check, '종가 미검증', '나스닥 조회 생략'],
  ['match', {status:'matched',primary_date:day,secondary_date:day}, '종가 대조 완료','야후 · 나스닥'],
@@ -19,6 +19,10 @@ async function test(s) {
  ['wrong primary',{status:'matched',primary_date:older,secondary_date:older},'종가 미검증','대조 결과 없음'],
  ['wrong secondary',{status:'matched',primary_date:day,secondary_date:older},'종가 미검증','대조 결과 없음'],
  ['different snapshot',{status:'matched',primary_date:day,secondary_date:day},'종가 미검증','최신 자료와 기준일이 다름', '2026-12-21'],
+ ['missing metadata',{status:'matched',primary_date:day,secondary_date:day},'종가 미검증','최신 자료 기준일 확인 불가',null],
+ ['invalid metadata date',{status:'matched',primary_date:day,secondary_date:day},'종가 미검증','최신 자료 기준일 확인 불가','unknown'],
+ ['failed publication',{status:'matched',primary_date:day,secondary_date:day},'종가 미검증','최신 자료 기준일 확인 불가',day,false,false,false],
+ ['cached snapshot',{status:'matched',primary_date:day,secondary_date:day},'종가 미검증','최신 자료 기준일 확인 불가',day,false,false,true,true],
  ['missing detail',null,'종가 미검증','표시 가격 기준일 없음',day,true],
  ['backup match',{status:'matched',primary_date:day,secondary_date:day,provider:'alpaca_sip'},'종가 대조 완료','야후 · Alpaca'],
  ['no price',{status:'matched',primary_date:day,secondary_date:day},'종가 미검증','표시할 종가 없음',day,false,true]
@@ -26,8 +30,8 @@ async function test(s) {
  const code=s.replace(/\n  boot\(\);\n\n  if \('serviceWorker'/,'\n  return viewTicker;\n\n  if (\'serviceWorker\'').replace(/\}\)\(\);\s*$/,'})();');
  const make=new Function('document','window','navigator','location','fetch','return '+code.replace(/^\/\*[^]*?\*\/\s*/,''));
  let errors=[];
- for(const [name,check,label,reason,metaDay,noDetail,noPrice] of variants){
-  active={t_XLE:noDetail?null:{...SAMPLE,close_check:check,price:noPrice?null:SAMPLE.price},meta:{asof:metaDay||day},tickers:{tickers:[ROW]}};
+ for(const [name,check,label,reason,metaDay,noDetail,noPrice,metaOk,cached] of variants){
+  active={t_XLE:noDetail?null:{...SAMPLE,close_check:check,price:noPrice?null:SAMPLE.price},meta:metaDay===null?null:{asof:metaDay||day,ok:metaOk},cached,tickers:{tickers:[ROW]}};
   const render=make(doc,win,nav,loc,fakeFetch);
   const html=await render('XLE');
   const header=html.split('</header>')[0];
