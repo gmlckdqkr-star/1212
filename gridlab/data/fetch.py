@@ -238,7 +238,8 @@ def fetch_fred(d, st, workers=6):
             if s in ("DGS2", "DGS10", "T10Y2Y", "T10Y3M") and os.path.exists(path):
                 previous = pd.read_csv(path)
                 if len(previous) and str(previous["date"].iloc[-1]) > str(x["date"].iloc[-1]):
-                    st.fail(key, "FRED observation older than retained nominal history")
+                    # Keep the newer cache and its provenance; an older release is not a network error.
+                    st.ok(key, previous["date"].iloc[-1], "Retained newer nominal observation; FRED release was older")
                     return
             x.to_csv(path, index=False); st.ok(key, x["date"].iloc[-1])
         except Exception as e:
