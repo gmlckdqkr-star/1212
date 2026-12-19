@@ -1,6 +1,6 @@
 {
  "asof": "2026-12-18",
- "generated_at": "2026-12-19T12:17:05Z",
+ "generated_at": "2026-12-19T23:30:43Z",
  "data_time_note": "2026-12-18(금) 미국 장 마감 기준",
  "warnings": [
   {
@@ -96,37 +96,37 @@
     "status": "stale",
     "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "failed"
+    "fetch_status": "skipped"
    },
    "INDA": {
     "status": "stale",
     "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "failed"
+    "fetch_status": "skipped"
    },
    "VGK": {
     "status": "stale",
     "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "failed"
+    "fetch_status": "skipped"
    },
    "EWY": {
     "status": "stale",
     "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "fetch_status": "failed"
    },
    "EWT": {
     "status": "stale",
     "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "fetch_status": "failed"
    },
    "XLE": {
     "status": "stale",
     "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "fetch_status": "failed"
    },
    "XLV": {
     "status": "stale",

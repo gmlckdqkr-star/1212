@@ -1,7 +1,7 @@
-SOXX simulated n=200000 H=2520 in 53.7s
+SOXX simulated n=200000 H=2520 in 41.2s
   P(bottom intraday low already in [118.18]) = 66.5% | P(closing low already in [123.40]) = 64.5% | bottom confirmed within horizon: 100.0%
   P(underlying closing trough already in) = 64.7%
-  new-low branch (33.5%): bottom price pct [5,10,25,50,75,90,95] = [ 35.99  48.17  70.72  92.55 106.99 113.97 116.14] ; date pct = ['2027-01-04', '2027-01-08', '2027-01-26', '2027-03-01', '2027-05-10', '2027-10-19', '2028-04-28']
+  new-low branch (33.5%): bottom price pct [5,10,25,50,75,90,95] = [ 35.99  48.17  70.73  92.55 106.99 113.97 116.14] ; date pct = ['2027-01-04', '2027-01-08', '2027-01-26', '2027-03-01', '2027-05-10', '2027-10-19', '2028-04-28']
   bottom price (all paths) pct [5,10,25,50,75,90] = [ 57.28  75.77 106.8  118.18 118.18 118.18]
   bottom confirmation date pct [10,25,50,75,90] = ['2026-12-24', '2026-12-31', '2027-01-20', '2027-03-12', '2027-06-22']
   top: recorded 100.0% (confirmed 99.9%, censored-in-progress 0.1%)
