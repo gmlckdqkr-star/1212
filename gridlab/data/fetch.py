@@ -238,6 +238,40 @@ def fetch_fred(d, st, workers=6):
         except Exception as e:
             st.fail(key, e)
     with ThreadPoolExecutor(workers) as ex: list(ex.map(one, FRED))
+    _refresh_treasury_rates(d, st)
+
+
+def _refresh_treasury_rates(d, st, now=None):
+    from .treasury import SERIES, append_confirmed, month_urls, parse_month
+    now = now if now is not None else pd.Timestamp.now(tz=NY)
+    today = now.astimezone(NY).date()
+    obs = {symbol: {} for symbol in SERIES}
+    for url in month_urls(today):
+        try:
+            monthly = parse_month(_get(url, tries=1, timeout=(5, 15)).content, url[-6:], today)
+            for symbol in SERIES:
+                obs[symbol].update(monthly[symbol])
+        except Exception as e:
+            print(f"US Treasury nominal feed {url[-6:]}: {type(e).__name__}", flush=True)
+    for symbol in SERIES:
+        path = os.path.join(d, f"fred_{symbol}.csv")
+        try:
+            existing = pd.read_csv(path, dtype={"date": str})
+            updated = append_confirmed(existing, obs[symbol], today)
+            if updated is None:
+                continue
+            tmp = path + ".treasury.tmp"
+            updated.to_csv(tmp, index=False)
+            os.replace(tmp, path)
+            key = "fred:" + symbol
+            prior = st.s.get(key, {})
+            st.ok(key, updated["date"].iloc[-1],
+                  "US Treasury nominal CMT append; FRED "
+                  + ("latest available observation was older" if prior.get("ok")
+                     else f"request failed ({prior.get('last_error', 'unknown')})"))
+        except Exception as e:
+            print(f"US Treasury {symbol}: {type(e).__name__}; kept prior data", flush=True)
+
 
 def fetch_oecd(d, st):
     # 광의통화(MABM, 자국통화 XDC). 키는 9칸이어야 한다.
