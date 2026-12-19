@@ -154,7 +154,7 @@
       ['가격 위치 점수(1~10)', '그 종목의 긴 과거 가격과 견줘 1이면 싼 편, 10이면 비싼 편입니다. 기초지수가 자기 추세보다 얼마나 위·아래인지와 3년 고점 대비 하락폭을 섞어 매깁니다. 그래서 \'적정가와 괴리율\' 칸의 숫자와는 다릅니다.'],
       ['80% 구간', '과거 검증에서 실제 값이 약 80% 들어온 범위입니다. 실제 포함 비율이 80%에 가까울수록 잘 맞은 것입니다.'],
       ['50% 구간', '실제 값이 절반쯤 들어오는 범위입니다. 고점은 계산 결과의 가운데 절반(25%~75%)입니다. 바닥은 가운데 절반이 과거 검증에서 실제 바닥을 74~78%나 담을 만큼 넓어서, 더 좁게 잡고도 실제로 절반 넘게(57~63%) 들어온 범위를 씁니다. 옆에 ‘과거 적중’으로 그 비율을 적습니다. 더 넓은 80% 구간은 옆에 작게 적습니다(80% 구간이 50% 구간을 다 담지 못하면 적지 않습니다).'],
-      ['확률 검증 통과·겨우 통과·참고만·미통과', '바닥 확률이 과거 비슷한 하락에서, 늘 과거 평균만 말하는 것보다 더 잘 맞았는지 본 등급입니다(구별력 검증, 기준은 결과를 보기 전에 정함). ‘참고만’은 첫 시험은 넘었지만 여러 번 시험 걸러 내기를 못 넘은 것입니다. 통과하지 못한 종목은 큰 숫자 대신 과거 평균을 보여 주고, 계산값은 후보 표에만 작게 남깁니다. 2026년 12월부터 큰 숫자는 ‘과거 비율’(지금 위치를 반영해 센 값)이고, 이 값이 검증을 통과한 종목에 ‘통과’가 붙습니다.'],
+      ['과거 확률 검증 통과·겨우 통과·참고만·미통과', '바닥 확률이 과거 비슷한 하락에서, 늘 과거 평균만 말하는 것보다 더 잘 맞았는지 본 등급입니다(구별력 검증, 기준은 결과를 보기 전에 정함). ‘참고만’은 첫 시험은 넘었지만 여러 번 시험 걸러 내기를 못 넘은 것입니다. 통과하지 못한 종목은 큰 숫자 대신 과거 평균을 보여 주고, 계산값은 후보 표에만 작게 남깁니다. 2026년 12월부터 큰 숫자는 ‘과거 비율’(지금 위치를 반영해 센 값)이고, 이 값이 검증을 통과한 종목에 ‘통과’가 붙습니다.'],
       ['과거 평균(저점이 지켜진 비율)', '과거 비슷한 하락(저점에서 처음 반등했을 때)에서 그 저점이 끝내 바닥으로 남은 비율입니다. 지금 상황을 따로 따지지 않은 평균이라, 확률 계산이 평균보다 낫지 않은 종목에 대신 보여 줍니다.'],
       ['실전 기록장', '앱이 매일 낸 숫자를 그날그날 기록해 두고, 결과가 나오면 자동으로 채점한 성적입니다. 과거 자료로 다시 계산한 검증과 달리 실제로 낸 숫자만 채점하고, 기록은 나중에 고칠 수 없습니다.'],
       ['빌려 씀', '그 종목의 자료가 짧아, 같은 계열 지수로 한 검증 결과를 대신 쓴다는 표시입니다.'],
@@ -1479,12 +1479,12 @@
       '<span class="mrb">' + (isObj(c.reading) ? '<b class="favword ' + (typeof c.reading.fav === 'number' ? (TONE[c.reading.tone] || 'mid') : 'none') + '">' + (typeof c.reading.fav === 'number' ? esc(c.reading.tone) : '방향 없음') + '</b>' : esc(bandWord(c))) + '</span></a>';
   }
   /* 2026-12-09: '좋음' = 자기 자료로 구별력 검증 통과(늘 과거 평균만 말하는 것보다 나음). 빌림·미통과·없음은 흐리게(docs/bottom_skill_plan.md) */
-  var CHECK = { '좋음': ['확률 검증 통과', 'good'], '겨우 통과': ['확률 검증 겨우 통과', 'mid'], '빌림': ['확률 검증 빌려 씀', 'muted'], '미통과': ['확률 검증 미통과', 'warn'], '참고만': ['확률 검증 참고만', 'muted'], '보통': ['확률 검증 보통', 'mid'], '주의': ['확률 검증 주의', 'warn'], 'none': ['확률 검증 없음', 'muted'], 'pending': ['확률 검증 준비 중', 'muted'] };
-  /* 자기 자료로 확률 검증 통과(겨우 통과 포함). 2026-12-10: 목록 값도 화면 등급과 같은 말('겨우 통과')로 맞춤 */
+  var CHECK = { '좋음': ['과거 확률 검증 통과', 'good'], '겨우 통과': ['과거 확률 검증 겨우 통과', 'mid'], '빌림': ['과거 확률 검증 빌려 씀', 'muted'], '미통과': ['과거 확률 검증 미통과', 'warn'], '참고만': ['과거 확률 검증 참고만', 'muted'], '보통': ['과거 확률 검증 보통', 'mid'], '주의': ['과거 확률 검증 주의', 'warn'], 'none': ['과거 확률 검증 없음', 'muted'], 'pending': ['과거 확률 검증 준비 중', 'muted'] };
+  /* 자기 자료로 과거 확률 검증 통과(겨우 통과 포함). 2026-12-10: 목록 값도 화면 등급과 같은 말('겨우 통과')로 맞춤 */
   function ownOk(c) { return c === '좋음' || c === '겨우 통과'; }
   function checkBadge(v, weak) {
     if (!has(v)) return '';
-    var c = v === '좋음' && weak ? ['확률 검증 겨우 통과', 'mid'] : (CHECK[v] || ['검증 ' + v, 'muted']);
+    var c = v === '좋음' && weak ? ['과거 확률 검증 겨우 통과', 'mid'] : (CHECK[v] || ['검증 ' + v, 'muted']);
     return badge(c[0], c[1]);
   }
   /* 분기급 확률: 하락 파동이면 '바닥이 이미 형성됐을 확률', 상승 파동이면 '고점이 이미 형성됐을 확률' */
@@ -2613,7 +2613,7 @@
     var num, lab, bdg = '';
     if (demoted && base != null) { num = pct(base); lab = '이미 생겼을 확률'; bdg = badge(tb ? '과거 비율' : '과거 평균', tb ? 'good' : 'muted') + (tb && fd.small_sample ? badge('표본 적음', 'warn') : ''); }
     else if (demoted && pin.near_low === true) { num = '낮음'; lab = '이미 생겼을 가능성<br><small>새 저점 근처</small>'; bdg = badge('참고만', 'muted'); }   /* 깊은 조정의 새 저점 근처: 믿을 숫자가 없다(2026-12-14) */
-    else if (demoted) { num = '–'; lab = '확률 검증 안 됨'; bdg = badge('참고만', 'muted'); }
+    else if (demoted) { num = '–'; lab = '과거 확률 검증 안 됨'; bdg = badge('참고만', 'muted'); }
     else {
       num = has(p) ? pct(p) : '–'; lab = '이미 생겼을 확률';
       if (kind === 'q' && tb) bdg = badge('과거 비율', 'good');
@@ -2802,6 +2802,40 @@
     return '<div class="folds"><p class="foldcap muted small">자세한 계산 · 필요할 때만 펼쳐 보세요</p>' + folds + '</div>';
   }
 
+  // Close verification is separate from the historical probability grade.
+  function tickerCloseBadge(t, meta) {
+    var q = isObj(t.close_check) ? t.close_check : null;
+    var day = typeof t.asof === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.asof) ? t.asof : null;
+    var label = '종가 미검증', detail = '대조 결과 없음', tone = 'warn';
+    if (typeof t.price !== 'number' || !isFinite(t.price)) {
+      detail = '표시할 종가 없음';
+    } else if (!day) {
+      detail = '표시 가격 기준일 없음';
+    } else if (!meta || typeof meta.asof !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(meta.asof) || meta.ok === false || offline) {
+      detail = '최신 자료 기준일 확인 불가';
+    } else if (meta.asof !== day) {
+      detail = '최신 자료와 기준일이 다름';
+    } else if (q && q.primary_date === day) {
+      var source = q.provider === 'alpaca_sip' ? 'Alpaca' : !q.provider || q.provider === 'nasdaq' ? '나스닥' : '보조 출처';
+      var pair = '야후 · ' + source;
+      if (q.secondary_date === day && (q.status === 'matched' || q.status === 'mismatch')) {
+        label = q.status === 'matched' ? '종가 대조 완료' : '종가 불일치';
+        tone = q.status === 'matched' ? 'good' : 'warn';
+        detail = pair + (q.status === 'mismatch' ? ' (야후 가격 표시)' : '');
+      } else if (q.fetch_status === 'failed') {
+        detail = source + ' 조회 실패';
+      } else if (q.fetch_status === 'skipped') {
+        detail = source + ' 조회 생략';
+      } else if (q.status === 'stale') {
+        detail = source + ' 이전 거래일 자료';
+      } else if (q.status === 'unavailable' || q.status === 'invalid') {
+        detail = source + ' 당일 자료 확인 불가';
+      }
+    }
+    return '<p class="tbadges close-status">' + badge(label, tone) + ' <span class="muted small">' +
+      esc((day ? day + ' · ' : '') + detail) + '</span></p>';
+  }
+
   var tickerCtx = null;
   async function viewTicker(sym) {
     var r = await Promise.all([load('t_' + sym), load('meta'), load('info'), load('tickers'), load('outlook'), load('econ'), load('market')]);
@@ -2814,12 +2848,13 @@
       return h;
     }
     var unc = (row && row.uncertain) || get(t, 'quarterly.uncertain');
-    /* 확률 검증 딱지를 누르면 '이 숫자, 과거에 얼마나 맞았나' 칸으로 */
-    var chk = row && has(row.check) ? '<button type="button" class="badgebtn" data-act="goto" data-v="sc" aria-label="확률 검증 설명으로 이동">' + checkBadge(row.check, row.check_weak) + '</button>' : '';
+    /* 과거 확률 검증 딱지를 누르면 '이 숫자, 과거에 얼마나 맞았나' 칸으로 */
+    var chk = row && has(row.check) ? '<button type="button" class="badgebtn" data-act="goto" data-v="sc" aria-label="과거 확률 검증 설명으로 이동">' + checkBadge(row.check, row.check_weak) + '</button>' : '';
     var psc = isObj(t.score) ? t.score : null;
     chk = chk + (psc ? posPill(psc.score, !!psc.validated, true, isObj(psc.validation) ? psc.validation.hit : null) : row ? posPill(row.score, row.score_ok, true, row.score_hit) : '');
     h += '<header class="thead"><h1>' + esc(t.ticker || sym) + ' <span class="tname">' + esc(t.name || '') + '</span></h1>' +
       '<p class="tprice"><b>' + fmt(t.price) + '</b> ' + chg(t.chg_1d, '%') + '</p>' +
+      tickerCloseBadge(t, meta) +
       ((unc || chk) ? '<p class="tbadges">' + chk + (unc ? badge('불확실성 큼', 'warn') : '') + '</p>' : '') +
       (isObj(t.history) && t.history.synthetic ? '<div class="warnline">' + badge('합성 이력', 'warn') + ' ' + synthText(t.history) + '</div>' : '') +
       (isObj(t.history) && has(t.history.link) && !t.history.synthetic ? '<div class="linkline">' + linkText(t.history) + '</div>' : '') +
@@ -4301,7 +4336,7 @@
   /* ---------------- 브리핑 읽어 주기 (머리글 스피커 버튼) ----------------
      주요 사항을 30초 안팎으로 소리 내어 읽는다(2026-12-09 Hee 요청). 읽는 순서는 화면 중요도 규칙과 같다:
      자료 기준 → 알림 → 검증 '좋음' 종목의 바닥·고점 확률 → 어제와 달라진 점 → 시장 전망(예측 검증이 나은 카드만)
-     → 핵심 지표 여건 → 맺음말. 검증 미통과 숫자(가격 위치 '참고만', 확률 검증 '주의'·없음, 침체 확률 등)는 읽지 않는다.
+     → 핵심 지표 여건 → 맺음말. 검증 미통과 숫자(가격 위치 '참고만', 과거 확률 검증 '주의'·없음, 침체 확률 등)는 읽지 않는다.
      목소리는 세 갈래이고 앞에 있는 것을 먼저 쓴다.
        1) 녹음 목소리: voice/voice.json 이 있으면 씀(나중에 수노 등으로 만든 목소리를 넣는 자리).
           { "intro": "voice/intro.mp3" }                         → 인사말 녹음을 먼저 틀고, 나머지는 휴대폰 목소리로
