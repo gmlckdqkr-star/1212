@@ -409,8 +409,8 @@ asof,ticker,kind,value,shown,base,ref,ref_date,validated,y,resolved,method
 2026-12-17,SPY,surge,25,1,15,,,,,,
 2026-12-18,DBMF,bottom,49,1,38,30.96,2026-11-05,,,,table
 2026-12-18,EWJ,bottom,51,1,46,83.28,2026-11-20,,,,table
-2026-12-18,EWT,bottom,54,1,41,70.92,2026-12-15,,,,table
-2026-12-18,EWY,bottom,43,1,41,118.48,2026-12-15,,,,table
+2026-12-18,EWT,bottom,55,1,42,70.92,2026-12-15,,,,table
+2026-12-18,EWY,bottom,42,1,40,118.48,2026-12-15,,,,table
 2026-12-18,GDE,bottom,53,1,54,42.46,2026-11-25,,,,table
 2026-12-18,GLDM,bottom,41,1,58,67.78,2026-11-25,,,,table
 2026-12-18,INDA,bottom,83,1,41,45.21,2026-03-30,,,,table
@@ -418,7 +418,7 @@ asof,ticker,kind,value,shown,base,ref,ref_date,validated,y,resolved,method
 2026-12-18,MCHI,bottom,17,1,46,45.17,2026-11-25,,,,table
 2026-12-18,QLD,bottom,67,1,65,62.5,2026-11-25,,,,table
 2026-12-18,QQQM,bottom,71,1,69,249.635,2026-11-20,,,,table
-2026-12-18,RSST,bottom,63,1,53,30.2,2026-11-20,,,,table
+2026-12-18,RSST,bottom,63,1,52,30.2,2026-11-20,,,,table
 2026-12-18,SCHD,bottom,45,1,44,32.81,2026-12-16,,,,table
 2026-12-18,SHLD,bottom,82,1,54,55.135,2026-11-20,,,,table
 2026-12-18,SOXL,bottom,72,1,48,24.61,2026-11-25,,,,table

@@ -1,7 +1,7 @@
-EWY simulated n=200000 H=2520 in 51.7s
+EWY simulated n=200000 H=2520 in 71.8s
   P(bottom intraday low already in [118.48]) = 36.8% | P(closing low already in [119.32]) = 39.4% | bottom confirmed within horizon: 100.0%
   P(underlying closing trough already in) = 40.4%
-  new-low branch (63.2%): bottom price pct [5,10,25,50,75,90,95] = [ 47.1   60.03  80.52  99.38 111.47 116.11 117.35] ; date pct = ['2026-12-22', '2026-12-23', '2026-12-31', '2027-01-20', '2027-03-02', '2027-05-20', '2027-08-24']
+  new-low branch (63.2%): bottom price pct [5,10,25,50,75,90,95] = [ 47.1   60.03  80.52  99.37 111.47 116.11 117.35] ; date pct = ['2026-12-22', '2026-12-23', '2026-12-31', '2027-01-20', '2027-03-02', '2027-05-20', '2027-08-24']
   bottom price (all paths) pct [5,10,25,50,75,90] = [ 55.47  69.81  92.7  112.95 118.48 118.48]
   bottom confirmation date pct [10,25,50,75,90] = ['2026-12-24', '2026-12-31', '2027-01-20', '2027-03-03', '2027-05-19']
   top: recorded 100.0% (confirmed 100.0%, censored-in-progress 0.0%)
