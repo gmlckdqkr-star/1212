@@ -1,3 +1,4 @@
+from datetime import datetime
 import tempfile
 import unittest
 import os
@@ -38,3 +39,30 @@ class FirstForecast(unittest.TestCase):
                 rev = pd.read_csv(site / "revisions.csv")
                 self.assertEqual(rev["value"].tolist(), [63])
                 self.assertEqual(rev["run_id"].tolist(), [2])
+
+    def test_first_next_open_boundary_and_stale_outlook(self):
+        day = "2026-12-18"
+        for timestamp, expected in [("2026-12-21T14:29:59Z", "eligible"),
+                                    ("2026-12-21T14:30:00Z", "late"),
+                                    ("2026-12-21T21:01:00Z", "late")]:
+            self.assertEqual(track.score_eligibility(day, day, datetime.fromisoformat(timestamp)), expected)
+        self.assertEqual(track.score_eligibility(day, "2026-12-21", datetime.fromisoformat("2026-12-21T13:00Z")), "stale_snapshot")
+        self.assertEqual(track.score_eligibility("2026-12-24", "2026-12-24", datetime.fromisoformat("2026-12-28T14:29Z")), "eligible")
+
+    def test_late_cannot_count_already_known_break(self):
+        rows = [{"asof":"2026-12-18", "ticker":"VOO", "kind":"bottom", "value":"60",
+                 "shown":"1", "y":"", "resolved":"", "ref":"100", "score_eligibility":status}
+                for status in ("eligible", "late")]
+        candles = pd.DataFrame({"Low":[98]}, index=pd.to_datetime(["2026-12-21"]))
+        with patch.object(track, "_prices", return_value=candles):
+            result = track.resolve(pd.DataFrame(rows), "unused")
+        self.assertEqual(result["y"].tolist(), ["0", ""])
+
+    def test_reference_only_kept_out_of_summary_before_episode_group(self):
+        base = dict(ticker="EWT", kind="bottom", value="11", shown="0", y="0", method="", base="48",
+                    ref_date="2026-12-08", asof="2026-12-10", score_eligibility="")
+        d = pd.DataFrame([base, {**base, "asof":"2026-12-11", "shown":"1", "value":"30"}])
+        s = track.summary(d)
+        row = next(x for x in s["items"] if x["kind"] == "bottom")
+        self.assertEqual((row["records"], row["resolved"], row["mean_pred"]), (1, 1, 30))
+        self.assertEqual(len(d), 2)
