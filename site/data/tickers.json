@@ -438,7 +438,7 @@
 "lines": {
 "quarterly": "고점 대비 -11% 조정 중 (새 저점 근처라 바닥 확률은 참고만)",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 45%",
-"next_top": "다음 대바닥 50% 구간 52.8~87.2 (범위가 넓어 참고만)"
+"next_top": "다음 대바닥 50% 구간 52.8~87.1 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "나라별",
@@ -469,7 +469,7 @@
 "price": 125.0,
 "chg_1d": -2.6,
 "lines": {
-"quarterly": "고점 대비 -20% 조정 중, 바닥 확률 42%",
+"quarterly": "고점 대비 -20% 조정 중, 바닥 확률 43%",
 "big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 20%",
 "next_top": "다음 대고점 50% 구간 139~294 (범위가 넓어 참고만)"
 },
@@ -488,10 +488,10 @@
 "q_phase": "down",
 "q_forced": true,
 "big_phase": "down",
-"p_bottom_q": 42,
+"p_bottom_q": 43,
 "p_top_q": null,
 "q_demoted": false,
-"p_path_q": 42,
+"p_path_q": 43,
 "p_base_q": null,
 "p_bottom_big": 20,
 "p_top_big": null
