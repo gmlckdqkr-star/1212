@@ -4,7 +4,7 @@ name: daily-update
 # GitHub 예약 실행은 알림 없이 몇 시간씩 늦거나 빠지는 일이 있다(2026-12-08에는 약 9시간 늦음). 그래서 예비를 여러 번 둔다.
 # 실제로 재 보니(2026-12-08, 12-09 네 번) 이 저장소의 예약은 예정보다 8시간 반~9시간 반 늦게 돈다. 낮 시간대도 마찬가지였다.
 # 그래서 밤 예비(21:29, 22:23, 23:11 KST)를 둔다. 제때 돌면 할 일이 없어 건너뛰고, 그만큼 늦게 돌면 미국 장 마감 뒤(06:45~08:40 KST)라 아침 자료를 만든다.
-# 예비 실행은 이번 차례(가장 최근 평일의 21:40 UTC 뒤)에 만든 정상 결과가 이미 있으면 건너뛴다(약 40초).
+# 예비 실행은 이번 차례(가장 최근 거래일 마감 20분 뒤)에 만든 정상 결과가 이미 있으면 건너뛴다(약 40초).
 # 순차 백테스트·보정은 무거워서 주 1회(그 주 첫 실행)만 새로 하고, 나머지 날은 캐시를 재사용한다.
 # 2026-12-18: 이 예약들은 이제 예비다. 주로는 close-watch.yml(장 마감 지킴이)이 마감 가격이 들어오자마자 이 계산을 수동 실행으로 바로 시작시킨다.
 #   또 먼저 돌던 계산을 뒤에 온 예약이 취소하지 않게 했다(12-16·12-17에 거의 끝난 계산이 취소되고 처음부터 다시 돌아 30분+ 늦어졌음).
@@ -51,17 +51,14 @@ jobs:
         run: |
           python - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os, subprocess, datetime as dt
+          from gridlab.data.us_equity_session import latest_session
           skip = "false"
           try:
               m = json.load(open("site/data/meta.json"))
               gen = dt.datetime.fromisoformat(m["generated_at"].replace("Z", "+00:00"))
               now = dt.datetime.now(dt.timezone.utc)
-              start = now.replace(hour=21, minute=40, second=0, microsecond=0)      # 이번 차례의 시작(미국 장 마감 뒤)
-              if start > now: start -= dt.timedelta(days=1)
-              while start.weekday() >= 5: start -= dt.timedelta(days=1)             # 주말에는 새 자료가 없으므로 금요일 차례로 본다
-              # 2026-12-15: 장 마감 뒤에 돌았어도 야후가 그날 종가를 아직 안 채워 옛 날짜(asof)로 나온 결과는 '오늘 끝남'으로 치지 않는다.
-              # 늦게 도착한 예약 차례가 다시 받아 오게 함. 다만 차례 시작 14시간 뒤(휴장일 등)에는 그대로 건너뜀.
-              fresh = str(m.get("asof", "")) >= start.date().isoformat() or gen >= start + dt.timedelta(hours=14)
+              day, start = latest_session(now)
+              fresh = str(m.get("asof", ""))[:10] == day.isoformat()
               # 2026-12-18: 이제 앞 계산을 취소하지 않고 줄을 세우므로, 코드를 합친 뒤의 계산(push)이 기다리다 예약 실행에 밀릴 수 있다.
               # 계산 코드가 마지막 자료보다 새것이면 건너뛰지 않는다(12-10 PR #59 함정 방지).
               code = subprocess.run(["git", "log", "-1", "--format=%cI", "--", "gridlab", "run_all.py", "config", ".github/workflows/daily.yml"],
