@@ -56,3 +56,35 @@ def test_primary_last_bar_at_early_close():
     meta = {"regularMarketPrice": 2, "regularMarketTime": int(T("2026-12-24 13:00").timestamp())}
     _, day = fill_last_close(frame.iloc[:1], meta, T("2026-12-24 13:20"))
     assert day == "2026-12-24"
+
+
+def test_backup_workflow_uses_same_session(monkeypatch, tmp_path):
+    import datetime as dt
+    import json
+    from pathlib import Path
+    from types import SimpleNamespace
+    import yaml
+
+    workflow = Path(__file__).resolve().parents[1] / ".github/workflows/daily.yml"
+    steps = yaml.safe_load(workflow.read_text())["jobs"]["compute"]["steps"]
+    command = next(step["run"] for step in steps if step.get("id") == "d")
+    script = command.split("\n", 1)[1].rsplit("\nPY", 1)[0]
+    monkeypatch.chdir(tmp_path)
+    meta = Path("site/data/meta.json")
+    meta.parent.mkdir(parents=True)
+    monkeypatch.setattr(cw.subprocess, "run", lambda *a, **kw: SimpleNamespace(stdout=""))
+    cases = [
+        ("2026-12-24T18:19:00Z", "2026-12-23", "2026-12-23T22:00:00Z", True, "schedule", True),
+        ("2026-12-24T18:20:00Z", "2026-12-23", "2026-12-23T22:00:00Z", True, "schedule", False),
+        ("2026-12-25T22:30:00Z", "2026-12-24", "2026-12-24T19:00:00Z", True, "schedule", True),
+        ("2026-12-25T22:30:00Z", "2026-12-23", "2026-12-25T17:00:00Z", True, "schedule", False),
+        ("2026-12-25T22:30:00Z", "2026-12-24", "2026-12-24T19:00:00Z", False, "schedule", False),
+        ("2026-12-25T22:30:00Z", "2026-12-24", "2026-12-24T19:00:00Z", True, "workflow_dispatch", False),
+    ]
+    for now, asof, gen, ok, event, skip in cases:
+        meta.write_text(json.dumps(dict(asof=asof, generated_at=gen, close_verification={"ok": ok})))
+        monkeypatch.setenv("GITHUB_EVENT_NAME", event)
+        ns = {}
+        fixture = script.replace("dt.datetime.now(dt.timezone.utc)", f"dt.datetime.fromisoformat({now!r})")
+        exec(compile(fixture, str(workflow), "exec"), ns)
+        assert ns["skip"] == str(skip).lower(), (now, asof, event, ok)
