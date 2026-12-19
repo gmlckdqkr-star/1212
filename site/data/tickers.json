@@ -137,11 +137,11 @@
 "ticker": "QLD",
 "name": "나스닥100 2배",
 "price": 77.1,
-"chg_1d": 3.2,
+"chg_1d": 3.1,
 "lines": {
 "quarterly": "고점 대비 -24% 조정 중, 바닥 확률 67%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 25%",
-"next_top": "다음 대바닥 50% 구간 23.8~93.3 (범위가 넓어 참고만)"
+"next_top": "다음 대바닥 50% 구간 23.8~93 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "나스닥100",
@@ -502,7 +502,7 @@
 "price": 78.6,
 "chg_1d": -2.1,
 "lines": {
-"quarterly": "고점 대비 -17% 조정 중, 바닥 확률 54%",
+"quarterly": "고점 대비 -17% 조정 중, 바닥 확률 55%",
 "big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 22%",
 "next_top": "다음 대고점 50% 구간 96.8~181 (범위가 넓어 참고만)"
 },
@@ -521,10 +521,10 @@
 "q_phase": "down",
 "q_forced": true,
 "big_phase": "down",
-"p_bottom_q": 54,
+"p_bottom_q": 55,
 "p_top_q": null,
 "q_demoted": false,
-"p_path_q": 54,
+"p_path_q": 55,
 "p_base_q": null,
 "p_bottom_big": 22,
 "p_top_big": null
@@ -532,8 +532,8 @@
 {
 "ticker": "XLE",
 "name": "에너지",
-"price": 60.1,
-"chg_1d": 2.4,
+"price": 60.0,
+"chg_1d": 2.3,
 "lines": {
 "quarterly": "고점 대비 -14% 조정 중, 바닥 확률 36%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 22%",
@@ -601,7 +601,7 @@
 "price": 54.9,
 "chg_1d": 1.2,
 "lines": {
-"quarterly": "고점 대비 -9% 조정 중, 바닥 확률 49%",
+"quarterly": "고점 대비 -9% 조정 중, 바닥 확률 48%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 12%",
 "next_top": "다음 대바닥 50% 구간 30.4~56.5 (범위가 넓어 참고만)"
 },
@@ -620,10 +620,10 @@
 "q_phase": "down",
 "q_forced": true,
 "big_phase": "up",
-"p_bottom_q": 49,
+"p_bottom_q": 48,
 "p_top_q": null,
 "q_demoted": false,
-"p_path_q": 49,
+"p_path_q": 48,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 12
@@ -669,7 +669,7 @@
 "lines": {
 "quarterly": "분기급 하락 중, 바닥 확률 52%",
 "big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 22%",
-"next_top": "다음 대고점 50% 구간 80.8~113 (범위가 넓어 참고만)"
+"next_top": "다음 대고점 50% 구간 80.2~113 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "채권·금",

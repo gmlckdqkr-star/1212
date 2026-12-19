@@ -1,12 +1,16 @@
 {
  "asof": "2026-12-18",
- "generated_at": "2026-12-18T21:38:42Z",
+ "generated_at": "2026-12-19T01:13:14Z",
  "data_time_note": "2026-12-18(금) 미국 장 마감 기준",
  "warnings": [
   {
    "level": "warn",
    "kind": "close_health",
    "text": "종가 교차검증 미완료: 25종목 (조회 실패 3, 조회 생략 22). 표시 가격은 야후 기준입니다."
+  },
+  {
+   "level": "warn",
+   "text": "FRED(미국 경제지표): 실패: GDP, NCBEILQ027S, Baa-10년 스프레드(BAA10Y), 10년물 국채금리(DGS10), T10Y2Y, 기준금리 상단(DFEDTARU) 외 → 마지막 정상값 사용"
   },
   {
    "level": "warn",
@@ -98,37 +102,37 @@
     "status": "stale",
     "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "failed"
+    "fetch_status": "skipped"
    },
    "VGK": {
     "status": "stale",
     "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "failed"
+    "fetch_status": "skipped"
    },
    "EWY": {
     "status": "stale",
     "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "failed"
+    "fetch_status": "skipped"
    },
    "EWT": {
     "status": "stale",
     "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "fetch_status": "failed"
    },
    "XLE": {
     "status": "stale",
     "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "fetch_status": "failed"
    },
    "XLV": {
     "status": "stale",
     "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "fetch_status": "failed"
    },
    "XLF": {
     "status": "stale",
