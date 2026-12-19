@@ -1,6 +1,6 @@
 {
  "asof": "2026-12-18",
- "generated_at": "2026-12-19T03:01:15Z",
+ "generated_at": "2026-12-19T06:27:06Z",
  "data_time_note": "2026-12-18(금) 미국 장 마감 기준",
  "warnings": [
   {
@@ -10,11 +10,7 @@
   },
   {
    "level": "warn",
-   "text": "FRED(미국 경제지표): 실패: GDP, NCBEILQ027S, BAMLH0A0HYM2, Baa-10년 스프레드(BAA10Y), 10년-3개월 금리차(T10Y3M), 기준금리 상단(DFEDTARU) 외 → 마지막 정상값 사용"
-  },
-  {
-   "level": "warn",
-   "text": "WSTS 반도체 매출: 실패: wsts → 마지막 정상값 사용"
+   "text": "FRED(미국 경제지표): 실패: GDP, NCBEILQ027S, Baa-10년 스프레드(BAA10Y), 기준금리 상단(DFEDTARU), 30년 주택담보금리(MORTGAGE30US), USREC 외 → 마지막 정상값 사용"
   },
   {
    "level": "warn",
@@ -52,13 +48,13 @@
     "status": "stale",
     "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "fetch_status": "failed"
    },
    "QLD": {
     "status": "stale",
     "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "fetch_status": "failed"
    },
    "QQQM": {
     "status": "stale",
@@ -160,25 +156,25 @@
     "status": "stale",
     "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "failed"
+    "fetch_status": "skipped"
    },
    "GDE": {
     "status": "stale",
     "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "failed"
+    "fetch_status": "skipped"
    },
    "RSST": {
     "status": "stale",
     "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "failed"
+    "fetch_status": "skipped"
    },
    "DBMF": {
     "status": "stale",
     "primary_date": "2026-12-18",
     "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "fetch_status": "failed"
    }
   }
  },
