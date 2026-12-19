@@ -1,14 +1,14 @@
 """장 마감 지킴이 (2026-12-18, Hee "업데이트가 랜덤하고 느리다").
 
 GitHub 예약 실행은 정한 시각보다 3~9시간 늦게, 그때그때 다르게 도착한다(실제 기록: 12-08 8.5~9.5h, 12-17 3~5.5h).
-그래서 예약 시각에 바로 계산하지 않고, 이 지킴이가 먼저 깨어나서 미국 장 마감(뉴욕 16:20)까지 기다렸다가
+그래서 예약 시각에 바로 계산하지 않고, 이 지킴이가 먼저 깨어나서 미국 장 마감 20분 뒤까지 기다렸다가
 야후에 그날 마감 가격이 들어온 것을 확인하자마자 계산(daily.yml)을 바로 시작시킨다. 수동 실행(workflow_dispatch)은 늦지 않고 몇 초 만에 시작된다.
 
 판단(뉴욕 시각 기준):
-  · 대상 거래일 = 마감 처리 시각(16:20)이 이미 지난 가장 최근 평일.
+  · 대상 거래일 = 공식 거래일 마감에서 20분이 지난 가장 최근 거래일.
   · 앱 자료(meta.json)의 asof가 대상 거래일 이상이면 할 일 없음.
   · 계산(daily.yml)이 이미 돌고 있거나 기다리는 중이면 맡기고 끝.
-  · SPY의 마감 가격 날짜가 대상 거래일이면 계산 시작. 대상 거래일보다 앞이면 그날은 휴장 → 할 일 없음.
+  · SPY의 마감 가격 날짜가 대상 거래일이면 계산 시작. 대상 거래일보다 앞이면 데이터 지연으로 보고 다시 확인.
   · 다음 마감이 이 실행의 남은 시간 안에 오면 그때까지 잠들었다가 위를 다시 본다. 너무 멀면 끝낸다(다음 예약이 맡음).
 환경 변수: GH_TOKEN, GITHUB_REPOSITORY, BRANCH(기본 브랜치), BUDGET_MIN(이 실행이 쓸 수 있는 분, 기본 330)
 """
@@ -22,25 +22,12 @@ def ny_now():
     return pd.Timestamp.now(tz="America/New_York")
 
 
-def cutoff(day):
-    """그 날짜의 마감 처리 시각(뉴욕 16:20)."""
-    import pandas as pd
-    return pd.Timestamp(day.strftime("%Y-%m-%d") + " 16:20", tz="America/New_York")
+from gridlab.data.us_equity_session import latest_session, next_cutoff
 
 
 def target_day(now):
-    """16:20이 이미 지난 가장 최근 평일(날짜, 뉴욕)."""
-    d = now.normalize()
-    while d.weekday() >= 5 or now < cutoff(d):
-        d -= dt.timedelta(days=1)
-    return d
-
-
-def next_cutoff(now):
-    d = now.normalize()
-    while d.weekday() >= 5 or now >= cutoff(d):
-        d += dt.timedelta(days=1)
-    return cutoff(d)
+    import pandas as pd
+    return pd.Timestamp(latest_session(now)[0], tz="America/New_York")
 
 
 def gh(*args):
@@ -71,7 +58,7 @@ def spy_close_day():
     p, ts, end = _meta_close(_quote_meta("SPY"))
     if p is None: return None
     if ts >= end - pd.Timedelta(minutes=1): return ts.normalize()
-    return ts.normalize() - dt.timedelta(days=1)          # 장중 시각이면 그날은 아직 안 끝남
+    return target_day(ts)  # 장중이면 휴장일을 건너뛴 직전 거래일
 
 
 def dispatch(repo, branch):
@@ -79,15 +66,14 @@ def dispatch(repo, branch):
 
 
 def decide(now, asof, busy, spy_day):
-    """순수 판단(시험용). 반환: ('run'|'done'|'busy'|'wait_data'|'holiday', 대상 거래일 문자열)"""
+    """순수 판단(시험용). 반환: ('run'|'done'|'busy'|'wait_data', 대상 거래일 문자열)"""
     tgt = target_day(now)
     t = tgt.strftime("%Y-%m-%d")
     if asof >= t: return "done", t
     if busy: return "busy", t
     if spy_day is None: return "wait_data", t
     s = spy_day.strftime("%Y-%m-%d")
-    if s >= t: return "run", t
-    if now >= cutoff(tgt) + dt.timedelta(hours=2): return "holiday", t   # 마감 2시간 뒤에도 그날 가격이 없으면 휴장일
+    if s == t: return "run", t
     return "wait_data", t
 
 
@@ -111,7 +97,7 @@ def main():
             dispatch(repo, branch); print("  계산 시작시킴(daily.yml)", flush=True); return
         if what in ("wait_data", "busy") and left > dt.timedelta(minutes=10):
             time.sleep(300); continue                 # 계산 중이면 끝날 때까지 지켜봄(건너뛰기만 하는 40초짜리 예약 실행일 수도 있음)
-        # done / holiday / 시간이 모자람 → 다음 마감까지 기다릴 수 있으면 기다림
+        # done / 시간이 모자람 → 다음 마감까지 기다릴 수 있으면 기다림
         nc = next_cutoff(now)
         if nc - now < left - dt.timedelta(minutes=5):
             wait = (nc - now).total_seconds() + 30
