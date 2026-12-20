@@ -1,0 +1,69 @@
+name: japan-cpi-source-validation
+on:
+  pull_request:
+    branches: [claude/project-thread-bu8wdq]
+    paths: ['.github/workflows/japan-cpi-validation.yml']
+permissions:
+  contents: read
+jobs:
+  probe-public-sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Inspect published CPI CSV and cross-check OECD successor series
+        run: |
+          python3 - <<'PY'
+          import csv, io, re
+          from decimal import Decimal
+          from urllib.request import Request, urlopen
+
+          def read_csv(url):
+              with urlopen(Request(url, headers={'Accept': 'text/csv,*/*;q=0.5'}), timeout=40) as response:
+                  raw = response.read(6_000_001)
+                  assert 0 < len(raw) <= 6_000_000
+                  assert response.geturl().startswith(('https://www.e-stat.go.jp/', 'https://sdmx.oecd.org/'))
+              for encoding in ('utf-8-sig', 'cp932'):
+                  try:
+                      decoded = raw.decode(encoding)
+                      break
+                  except UnicodeDecodeError:
+                      continue
+              else:
+                  raise ValueError('Unknown encoding')
+              assert not decoded.lstrip().startswith('<'), 'Expected CSV, received markup'
+              return decoded
+
+          estat = 'https://www.e-stat.go.jp/en/stat-search/file-download?fileKind=1&statInfId=000040482953'
+          oecd = ('https://sdmx.oecd.org/public/rest/data/'
+                  'OECD.SDD.TPS,DSD_PRICES_COICOP2018@DF_PRICES_C2018_ALL,1.0/'
+                  'JPN.M.N.CPI.PA._T.N.GY?startPeriod=2026-09&format=csvfile')
+          errors = []
+          try:
+              rows = list(csv.reader(io.StringIO(read_csv(estat))))
+              print('e-Stat rows:', len(rows))
+              for row in rows[:12]:
+                  print('schema sample:', repr(row[:13]), 'last cells:', repr(row[-5:]))
+              hits = [row for row in rows if any(re.search(r'2026.?11|令和8年11月', c) for c in row)]
+              for row in hits[:4]:
+                  print('month sample:', repr(row[:13]), 'last cells:', repr(row[-5:]))
+              assert len(rows) > 6 and max(map(len, rows)) >= 6
+          except Exception as exc:
+              errors.append('e-Stat CSV: ' + repr(exc))
+          try:
+              rows = list(csv.DictReader(io.StringIO(read_csv(oecd))))
+              values = {}
+              for row in rows:
+                  assert row['REF_AREA'] == 'JPN' and row['FREQ'] == 'M'
+                  date = row['TIME_PERIOD']
+                  assert re.fullmatch(r'2026-(09|10|11|12)', date)
+                  assert date not in values
+                  values[date] = Decimal(row['OBS_VALUE'])
+              print('OECD successor fixture:', sorted(values.items()), 'dimensions:', tuple(rows[0]) if rows else ())
+              assert values.get('2026-11') == Decimal('2.5')
+          except Exception as exc:
+              errors.append('OECD successor: ' + repr(exc))
+          for error in errors:
+              print(error)
+          if errors:
+              raise SystemExit(1)
+          PY
