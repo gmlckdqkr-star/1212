@@ -229,16 +229,35 @@ def fetch_close2(d, st):
     from gridlab.data.close_backup import fetch_close_backups
     fetch_close_backups(d, st, ETFS, _get, UA_BROWSER)
 
+def parse_fred_api(payload):
+    """api.stlouisfed.org 의 observations 응답을 fredgraph.csv 와 같은 date,value 표로 바꾼다(빈 값 '.' 은 버린다)."""
+    x = pd.DataFrame([(o["date"], o["value"]) for o in payload["observations"]], columns=["date", "value"])
+    x["value"] = pd.to_numeric(x["value"], errors="coerce")
+    return x.dropna().reset_index(drop=True)
+
 def fetch_fred(d, st, workers=6):
     """2026-12-18: FRED는 계열 하나에 8~10초씩 걸려(서버가 느림) 64개를 차례로 받으면 10분이 넘었다. 6개씩 동시에 받는다(약 2분)."""
     from concurrent.futures import ThreadPoolExecutor
     def one(s):
         key = "fred:" + s
         try:
-            r = _get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={s}", timeout=(8, 60))
-            x = pd.read_csv(io.StringIO(r.text))
-            x.columns = ["date", "value"]; x["value"] = pd.to_numeric(x["value"], errors="coerce"); x = x.dropna()
-            if len(x) < 5: raise RuntimeError("too few rows")
+            x = None; via = None
+            if api_key and not api_off:
+                # 2026-12-21: 공식 API(무료 열쇠). 열쇠 없는 그래프 주소는 12-19부터 GitHub 실행기에 403을 준다(64개 중 1~8개만 성공).
+                # 열쇠는 주소에 들어가므로 오류 글에는 주소를 남기지 않는다(_get 은 상태 코드·오류 종류만 돌려준다).
+                try:
+                    x = parse_fred_api(_get(f"https://api.stlouisfed.org/fred/series/observations?series_id={s}&api_key={api_key}&file_type=json", tries=2, timeout=(8, 60)).json())
+                    if len(x) < 5: raise RuntimeError("too few rows")
+                    via = "FRED API"
+                except Exception as e:
+                    x = None; api_errors.append(str(e)[:40] if isinstance(e, RuntimeError) else type(e).__name__)
+                    if len(api_errors) >= 6 and not api_seen: api_off.append(True)      # 처음 여섯 번이 모두 실패면 열쇠가 틀렸거나 막힌 것: 나머지는 예전 길로만
+            if x is None:
+                r = _get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={s}", timeout=(8, 60))
+                x = pd.read_csv(io.StringIO(r.text))
+                x.columns = ["date", "value"]; x["value"] = pd.to_numeric(x["value"], errors="coerce"); x = x.dropna()
+                if len(x) < 5: raise RuntimeError("too few rows")
+            else: api_seen.append(s)
             path = os.path.join(d, f"fred_{s}.csv")
             if s in ("DGS2", "DGS10", "T10Y2Y", "T10Y3M") and os.path.exists(path):
                 previous = pd.read_csv(path)
@@ -246,10 +265,14 @@ def fetch_fred(d, st, workers=6):
                     # Keep the newer cache and its provenance; an older release is not a network error.
                     st.ok(key, previous["date"].iloc[-1], "Retained newer nominal observation; FRED release was older")
                     return
-            x.to_csv(path, index=False); st.ok(key, x["date"].iloc[-1])
+            x.to_csv(path, index=False); st.ok(key, x["date"].iloc[-1], via)
         except Exception as e:
             st.fail(key, e)
+    api_key = re.sub(r"[^0-9a-z]", "", os.environ.get("FRED_API_KEY", ""))       # 32자 소문자·숫자. 붙여 넣다 섞인 빈칸·줄바꿈은 버린다
+    api_seen = []; api_errors = []; api_off = []
     with ThreadPoolExecutor(workers) as ex: list(ex.map(one, FRED))
+    if api_key:
+        print(f"  fred api: {len(api_seen)}/{len(FRED)} via key" + (f", errors {sorted(set(api_errors))[:4]}" if api_errors else ""), flush=True)
     _refresh_treasury_rates(d, st)
 
 

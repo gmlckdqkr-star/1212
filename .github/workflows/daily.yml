@@ -113,6 +113,7 @@ jobs:
         if: steps.d.outputs.skip != 'true'
         timeout-minutes: 25
         continue-on-error: true
+        env: { FRED_API_KEY: '${{ secrets.FRED_API_KEY }}' }    # 2026-12-21: 있으면 FRED 공식 API로 받는다. 없으면 예전 길 그대로
         run: python -m gridlab.data.fetch data_raw
       - name: compute
         id: run
