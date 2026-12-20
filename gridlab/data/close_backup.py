@@ -19,7 +19,11 @@ KEEP_DAYS = 30
 CNBC_URL = ("https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols={}"
             "&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json")
 STOOQ_URL = "https://stooq.com/q/l/?s={}&f=sd2t2ohlcv&h&e=csv"
-CBOE_URL = "https://cdn.cboe.com/api/global/delayed_quotes/charts/historical/{}.json"
+STOOQ_DAILY_URL = "https://stooq.com/q/d/l/?s={}.us&i=d"
+# 2026-12-20 첫 실제 실행: charts/historical 은 HTTP 403(그 파일이 없을 때의 답). 같은 서버의 다른 주소를 차례로 시도한다.
+CBOE_URLS = (("quotes", "https://cdn.cboe.com/api/global/delayed_quotes/quotes/{}.json"),
+             ("options", "https://cdn.cboe.com/api/global/delayed_quotes/options/{}.json"),
+             ("historical", "https://cdn.cboe.com/api/global/delayed_quotes/charts/historical/{}.json"))
 _DAY = re.compile(r"^(\d{4}-\d{2}-\d{2})")
 
 
@@ -72,9 +76,24 @@ def parse_stooq(text):
     return out
 
 
+def parse_stooq_daily(text):
+    """[(day, close)] from the per-symbol daily CSV (Date,Open,High,Low,Close,Volume)."""
+    out = []
+    for row in list(csv.DictReader(io.StringIO(text)))[-15:]:
+        day = _iso_day(row.get("Date")); price = _num(row.get("Close"))
+        if day and price is not None:
+            out.append((day, price))
+    return out
+
+
 def parse_cboe(payload):
-    """[(day, close)] for the most recent daily bars."""
+    """[(day, close)]: either the latest quote (data.close + data.last_trade_time) or recent daily bars."""
     rows = payload.get("data") if isinstance(payload, dict) else payload
+    if isinstance(rows, dict) and ("last_trade_time" in rows or "current_price" in rows):
+        day = _iso_day(rows.get("last_trade_time"))
+        price = _num(rows.get("close"))
+        if price is None: price = _num(rows.get("current_price"))
+        return [(day, price)] if day and price is not None else []
     if isinstance(rows, dict):
         rows = rows.get("data") or rows.get("history") or []
     out = []
@@ -148,31 +167,38 @@ def fetch_close_backups(d, st, tickers, get, headers, now=None, pause=0.25):
     except Exception as e:
         record("cnbc", {}, e)
 
-    # 2) Stooq: one request for all symbols
+    def each(name, urls, parse):
+        """One small file per symbol. The first address that answers for the first symbol is used for the rest;
+        three failures in a row end the source for this run."""
+        got = {}; bad = 0; errs = {}; chosen = None
+        for t in tickers:
+            if bad >= 3:
+                break
+            for label, url in ([chosen] if chosen else urls):
+                try:
+                    r = get(url.format(t if name == "cboe" else t.lower()), headers=headers, tries=1, timeout=(6, 15))
+                    rows = parse(r)
+                    if not rows:
+                        raise RuntimeError(_shape(r.text))
+                    got[t] = rows; chosen = (label, url); break
+                except Exception as e:
+                    errs[label] = str(e)[:60]
+            bad = 0 if t in got else bad + 1
+            time.sleep(pause)
+        record(name, got, "; ".join(f"{k}: {v}" for k, v in errs.items()) or None)
+
+    # 2) Stooq: one request for all symbols; if that fails, the per-symbol daily file
     try:
         r = get(STOOQ_URL.format("+".join(t.lower() + ".us" for t in tickers)), headers=headers, tries=2, timeout=(6, 20))
         got = {t: [v] for t, v in parse_stooq(r.text).items()}
         if not got:
             raise RuntimeError(_shape(r.text))
         record("stooq", got)
-    except Exception as e:
-        record("stooq", {}, e)
+    except Exception:
+        each("stooq", (("daily", STOOQ_DAILY_URL),), lambda r: parse_stooq_daily(r.text))
 
-    # 3) Cboe: one small file per symbol; stop after three failures in a row
-    got = {}; bad = 0; err = None
-    for t in tickers:
-        if bad >= 3:
-            break
-        try:
-            r = get(CBOE_URL.format(t), headers=headers, tries=2, timeout=(6, 15))
-            rows = parse_cboe(r.json())
-            if not rows:
-                raise RuntimeError(_shape(r.text))
-            got[t] = rows; bad = 0
-        except Exception as e:
-            err = e; bad += 1
-        time.sleep(pause)
-    record("cboe", got, err)
+    # 3) Cboe
+    each("cboe", CBOE_URLS, lambda r: parse_cboe(r.json()))
 
     for t in tickers:
         if found[t] or os.path.exists(os.path.join(d, f"close2_{t}.csv")):

@@ -44,6 +44,20 @@ def backup_close(path, expected, primary_close, order=("cnbc", "stooq", "cboe"))
     return None
 
 
+def backup_seen(path, expected):
+    """What each backup source last said, for the published record when nothing could be confirmed."""
+    seen = {}
+    try:
+        with open(path, newline="", encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                day = date.fromisoformat(row["date"]).isoformat()
+                if day <= expected and row.get("provider") and day >= seen.get(row["provider"], [""])[0]:
+                    seen[row["provider"]] = [day, float(_price(row["close"]))]
+    except (OSError, KeyError, ValueError, InvalidOperation, csv.Error):
+        return {}
+    return seen
+
+
 def compare_close(path, expected, primary_date, primary_close, *, source_ok):
     result = dict(status="missing", primary_date=primary_date, secondary_date=None)
     if primary_date != expected:

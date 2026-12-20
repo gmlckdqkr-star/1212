@@ -3,7 +3,7 @@
 import json, os, glob
 import numpy as np, pandas as pd
 from .. import settings as S
-from .close_health import backup_close, compare_close
+from .close_health import backup_close, backup_seen, compare_close
 from .fmt import sig, pct_int, p100, xun, month, span, num, zone
 
 SITE_DATA = os.environ.get("GRIDLAB_SITE_DATA", os.path.join(S.ROOT, "site", "data"))
@@ -855,6 +855,9 @@ def main():
             # 나스닥이 '불일치'라고 한 종목은 덮어쓰지 않는다.
             alt = backup_close(os.path.join(S.DATA, f"close2_{t}.csv"), asof, price)
             if alt: quality[t] = dict(alt, primary_date=observed)
+            else:
+                seen = backup_seen(os.path.join(S.DATA, f"close2_{t}.csv"), asof)      # 대조하지 못한 까닭을 기록으로 남긴다
+                if seen: quality[t]["backup"] = seen
         if quality[t]["status"] == "primary_stale": continue
         nb = None; bl = "대단위급 계산 준비 중"
         if b and b.get("phase") == "up":
