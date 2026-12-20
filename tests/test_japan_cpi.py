@@ -1,4 +1,5 @@
 from datetime import date
+import os
 from decimal import Decimal
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -74,6 +75,15 @@ class JapanCpi(TestCase):
                 for stamp, visible in [("2026-12-19", False), ("2026-12-20", True), ("2027-02-01", False)]:
                     with mock.patch.object(intl.S, "ASOF", pd.Timestamp(stamp)):
                         self.assertEqual(intl._japan_official_cpi() is not None, visible)
+
+    def test_live_weekend_display_does_not_move_market_clock(self):
+        with TemporaryDirectory() as d, mock.patch.object(intl.S, "DATA", d), \
+                mock.patch.object(intl.S, "ASOF", pd.Timestamp("2026-12-18")):
+            (Path(d) / j.CACHE).write_text("month,yoy,observed\n2026-11-01,2.5,2026-12-20\n", encoding="utf-8")
+            self.assertIsNone(intl._japan_official_cpi())
+            with mock.patch.dict(os.environ, {"GRIDLAB_JAPAN_DISPLAY_ASOF": "2026-12-20"}):
+                self.assertEqual(intl._japan_official_cpi().iloc[-1], 2.5)
+                self.assertEqual(intl.S.ASOF, pd.Timestamp("2026-12-18"))
 
     def test_current_screen_changes_only_japan(self):
         with TemporaryDirectory() as d, mock.patch.object(intl.S, "DATA", d), mock.patch.object(intl.S, "OUT", d), \
