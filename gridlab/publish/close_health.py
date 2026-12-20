@@ -12,6 +12,38 @@ def _price(value):
     return p
 
 
+def _same(a, b):
+    # Allow one cent for source rounding, capped at 0.10% for low-priced ETFs.
+    return abs(a - b) <= min(Decimal("0.01"), min(a, b) * Decimal("0.001"))
+
+
+def backup_close(path, expected, primary_close, order=("cnbc", "stooq", "cboe")):
+    """Check the primary close against keyless backup sources (gridlab/data/close_backup.py).
+
+    Returns None when the backups prove nothing, so the caller keeps the Nasdaq result.
+    matched  : at least one backup has the same close for the same session.
+    mismatch : two or more backups agree with each other and differ from the primary.
+    One backup alone differing is not called a mismatch: a single new source can be wrong itself.
+    """
+    try:
+        primary = _price(primary_close)
+        seen = {}
+        with open(path, newline="", encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                if date.fromisoformat(row["date"]).isoformat() == expected and row.get("provider"):
+                    seen[row["provider"]] = _price(row["close"])
+    except (OSError, KeyError, ValueError, InvalidOperation, csv.Error):
+        return None
+    names = [p for p in order if p in seen] + sorted(p for p in seen if p not in order)
+    agree = [p for p in names if _same(primary, seen[p])]
+    base = dict(primary_date=expected, secondary_date=expected, checked=names)
+    if agree:
+        return dict(base, status="matched", provider=agree[0], agree=agree)
+    if len(names) >= 2 and all(_same(seen[names[0]], seen[p]) for p in names[1:]):
+        return dict(base, status="mismatch", provider=names[0], agree=[])
+    return None
+
+
 def compare_close(path, expected, primary_date, primary_close, *, source_ok):
     result = dict(status="missing", primary_date=primary_date, secondary_date=None)
     if primary_date != expected:
@@ -33,10 +65,6 @@ def compare_close(path, expected, primary_date, primary_close, *, source_ok):
             return dict(result, status="stale" if rows else "missing")
         if source_ok is not True:
             return dict(result, status="unavailable")
-        secondary = _price(rows[expected])
-        diff = abs(primary - secondary)
-        # Allow one cent for source rounding, capped at 0.10% for low-priced ETFs.
-        tolerance = min(Decimal("0.01"), min(primary, secondary) * Decimal("0.001"))
-        return dict(result, status="matched" if diff <= tolerance else "mismatch")
+        return dict(result, status="matched" if _same(primary, _price(rows[expected])) else "mismatch")
     except (OSError, KeyError, ValueError, InvalidOperation, csv.Error):
         return dict(result, status="invalid")

@@ -25,6 +25,8 @@ async function test(s) {
  ['cached snapshot',{status:'matched',primary_date:day,secondary_date:day},'종가 미검증','최신 자료 기준일 확인 불가',day,false,false,true,true],
  ['missing detail',null,'종가 미검증','표시 가격 기준일 없음',day,true],
  ['backup match',{status:'matched',primary_date:day,secondary_date:day,provider:'alpaca_sip'},'종가 대조 완료','야후 · Alpaca'],
+ ['keyless backup match',{status:'matched',primary_date:day,secondary_date:day,provider:'cnbc',agree:['cnbc','stooq']},'종가 대조 완료','야후 · CNBC'],
+ ['unknown backup match',{status:'matched',primary_date:day,secondary_date:day,provider:'other'},'종가 대조 완료','야후 · 보조 출처'],
  ['no price',{status:'matched',primary_date:day,secondary_date:day},'종가 미검증','표시할 종가 없음',day,false,true]
  ];
  const code=s.replace(/\n  boot\(\);\n\n  if \('serviceWorker'/,'\n  return viewTicker;\n\n  if (\'serviceWorker\'').replace(/\}\)\(\);\s*$/,'})();');
