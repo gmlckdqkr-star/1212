@@ -285,7 +285,7 @@ def fetch_japan_cpi(d, st, today=None):
     from urllib.parse import urlsplit
     from gridlab.data.japan_cpi import CACHE, HOST, LISTING, SOURCE, csv_url, parse_rates
 
-    today = today or pd.Timestamp.now(tz="Asia/Tokyo").date()
+    today = today or pd.Timestamp.now(tz="UTC").date()
     key = "estat:cpi:JPN"
     path = os.path.join(d, CACHE)
     try:
