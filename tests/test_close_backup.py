@@ -17,9 +17,10 @@ CNBC = {"FormattedQuoteResult": {"FormattedQuote": [
     {"symbol": "VOO", "last": "1,671.02", "last_time": "2026-12-18T16:00:00.000-0500", "curmktstatus": "POST_MKT"},
     {"symbol": "QLD", "last": "88.00", "last_time": "2026-12-21T10:01:00.000-0500", "curmktstatus": "REG_MKT"},
     {"symbol": "BAD", "last": "N/A", "last_time": "2026-12-18T16:00:00.000-0500"}]}}
-STOOQ = "Symbol,Date,Time,Open,High,Low,Close,Volume\r\nSOXL.US,2026-12-18,22:00:12,44,46,43.5,45.1,1000\r\nVOO.US,N/D,N/D,N/D,N/D,N/D,N/D,N/D\r\n"
-CBOE = {"symbol": "SOXL", "data": [{"date": "2026-12-17", "open": "40", "high": "46", "low": "40", "close": "44.02", "volume": "5"},
-                                   {"date": "2026-12-18", "open": "44", "high": "46", "low": "43.5", "close": "45.10", "volume": "9"}]}
+CHART = {"companyName": "X", "marketData": [{"Date": "2026-12-17 00:00:00", "Close": 44.02}, {"Date": "12/18/2026", "Close": "45.10"}]}
+TV = {"totalCount": 3, "data": [{"s": "AMEX:SOXL", "d": ["SOXL", 45.1, "AMEX", "fund"]}, {"s": "OTC:SOXL", "d": ["SOXL", 1.0, "OTC", "stock"]},
+                                {"s": "AMEX:VOO", "d": ["VOO", 671.0, "AMEX", "fund"]}, {"s": "NYSE:VOO", "d": ["VOO", 9.0, "NYSE", "fund"]},
+                                {"s": "AMEX:ZZZ", "d": ["ZZZ", 5.0, "AMEX", "fund"]}]}
 
 
 class Resp:
@@ -35,13 +36,22 @@ class St:
 
 def test_parsers_keep_only_usable_rows():
     assert cb.parse_cnbc(CNBC) == {"SOXL": (DAY, 45.10), "VOO": (DAY, 1671.02)}       # 장중 시세(QLD)와 숫자 아닌 값은 버림
-    assert cb.parse_stooq(STOOQ) == {"SOXL": (DAY, 45.1)}
-    assert cb.parse_cboe(CBOE) == [("2026-12-17", 44.02), (DAY, 45.10)]
-    assert cb.parse_cboe({"data": {"oops": 1}}) == [] and cb.parse_stooq("Get your apikey") == {}
+    assert cb.parse_nasdaq_chart(CHART) == [("2026-12-17", 44.02), (DAY, 45.10)]
+    assert cb.parse_nasdaq_chart({"marketData": None}) == [] and cb.parse_nasdaq_chart([]) == []
+    assert cb.parse_tradingview(TV, {"SOXL", "VOO"}) == {"SOXL": 45.1}                # 장외(OTC) 줄은 버리고, 값이 갈리는 종목은 쓰지 않는다
     with pytest.raises((KeyError, TypeError)): cb.parse_cnbc({"error": "x"})
+    with pytest.raises((KeyError, TypeError)): cb.parse_tradingview({"error": "x"}, {"SOXL"})
 
 
-def _run(tmp_path, answers):
+def test_a_dateless_quote_is_only_asked_between_the_close_and_the_next_premarket():
+    at = lambda s: datetime.fromisoformat(s).replace(tzinfo=timezone.utc)
+    assert not cb.quote_window(at("2026-12-18T21:10"), DAY)                            # 마감 10분 뒤: 아직 덜 굳음
+    assert cb.quote_window(at("2026-12-18T21:20"), DAY) and cb.quote_window(at("2026-12-20T09:30"), DAY)
+    assert cb.quote_window(at("2026-12-21T08:59"), DAY) and not cb.quote_window(at("2026-12-21T09:00"), DAY)   # 월요일 04:00 뉴욕부터 장전 거래
+    assert cb.quote_window(at("2026-12-25T20:00"), "2026-12-24")                       # 성탄절 휴장: 다음 장은 12-28
+
+
+def _run(tmp_path, answers, now=NOW):
     def get(url, headers=None, tries=1, timeout=None):
         for key, body in answers.items():
             if key in url:
@@ -49,41 +59,30 @@ def _run(tmp_path, answers):
                 return Resp(body)
         raise RuntimeError("HTTP 404")
     st = St()
-    cb.fetch_close_backups(str(tmp_path), st, ["SOXL", "VOO"], get, {}, now=NOW, pause=0)
+    cb.fetch_close_backups(str(tmp_path), st, ["SOXL", "VOO"], get, {}, now=now, pause=0, post=lambda url, payload, headers: get(url))
     return st
 
 
 def test_one_source_down_does_not_stop_the_others(tmp_path):
-    st = _run(tmp_path, {"cnbc.com": RuntimeError("ReadTimeout"), "stooq.com": STOOQ, "SOXL.json": CBOE})
-    assert st.s["close2:cnbc"]["ok"] is False and st.s["close2:stooq"]["ok"] is True and st.s["close2:cboe"]["ok"] is True
+    st = _run(tmp_path, {"cnbc.com": RuntimeError("ReadTimeout"), "symbol=SOXL": CHART, "tradingview.com": TV})
+    assert st.s["close2:cnbc"]["ok"] is False and st.s["close2:nasdaq_chart"]["ok"] is True and st.s["close2:tradingview"]["ok"] is True
     rows = list(csv.DictReader(open(tmp_path / "close2_SOXL.csv")))
-    assert {(r["date"], r["provider"]) for r in rows} == {(DAY, "stooq"), (DAY, "cboe"), ("2026-12-17", "cboe")}
+    assert {(r["date"], r["provider"]) for r in rows} == {(DAY, "nasdaq_chart"), ("2026-12-17", "nasdaq_chart"), (DAY, "tradingview")}
     assert not os.path.exists(tmp_path / "close2_VOO.csv")                             # 아무도 답하지 않은 종목은 파일을 만들지 않는다
-    assert backup_close(tmp_path / "close2_SOXL.csv", DAY, 45.1000137)["status"] == "matched"
+    r = backup_close(tmp_path / "close2_SOXL.csv", DAY, 45.1000137)
+    assert r["status"] == "matched" and r["provider"] == "nasdaq_chart" and r["agree"] == ["nasdaq_chart", "tradingview"]
     assert backup_close(tmp_path / "close2_VOO.csv", DAY, 671.0) is None
 
 
-def test_other_addresses_of_the_same_source_are_tried(tmp_path):
-    quote = {"timestamp": "2026-12-19 01:00:00", "data": {"symbol": "SOXL", "close": 45.1, "current_price": 45.3, "last_trade_time": "2026-12-18T16:00:00"}}
-    daily = "Date,Open,High,Low,Close,Volume\n2026-12-17,1,1,1,44.02,5\n2026-12-18,1,1,1,45.1,9\n"
-    st = _run(tmp_path, {"quotes/SOXL.json": RuntimeError("HTTP 403"), "options/SOXL.json": quote, "q/d/l/?s=soxl.us": daily})
-    assert st.s["close2:cboe"]["ok"] is True and st.s["close2:stooq"]["ok"] is True
-    rows = {(r["date"], r["provider"]): float(r["close"]) for r in csv.DictReader(open(tmp_path / "close2_SOXL.csv"))}
-    assert rows == {(DAY, "cboe"): 45.1, (DAY, "stooq"): 45.1, ("2026-12-17", "stooq"): 44.02}
-    assert cb.parse_cboe({"data": {"close": 0, "current_price": 45.3, "last_trade_time": "2026-12-18T16:00:00"}}) == [(DAY, 45.3)]
-    assert cb.parse_cboe({"data": {"close": 45.1, "current_price": 45.3}}) == []       # 날짜 없는 시세는 쓰지 않는다
-
-
-def test_unconfirmed_tickers_keep_what_the_backups_said(tmp_path):
-    p = tmp_path / "close2_X.csv"; p.write_text(f"date,close,provider\n2026-12-17,44.0,cnbc\n{DAY},46.0,cnbc\n2026-12-17,44.0,cboe\n")
-    assert backup_close(p, DAY, 45.10) is None
-    assert backup_seen(p, DAY) == {"cnbc": [DAY, 46.0], "cboe": ["2026-12-17", 44.0]} and backup_seen(tmp_path / "no.csv", DAY) == {}
-
-
 def test_unexpected_answers_are_failures_not_crashes(tmp_path):
-    st = _run(tmp_path, {"cnbc.com": "<html>blocked</html>", "stooq.com": "Get your apikey", "SOXL.json": {"data": []}})
+    st = _run(tmp_path, {"cnbc.com": "<html>blocked</html>", "nasdaq.com": "<html>no</html>", "tradingview.com": {"error": "bad"}})
     assert all(v["ok"] is False for v in st.s.values()) and len(st.s) == 3
-    assert "unexpected answer" in st.s["close2:stooq"]["last_error"]
+    assert "unexpected answer" in st.s["close2:tradingview"]["last_error"]
+
+
+def test_dateless_source_is_skipped_outside_the_window(tmp_path):
+    st = _run(tmp_path, {"cnbc.com": CNBC, "tradingview.com": TV}, now=datetime(2026, 12, 21, 13, 0, tzinfo=timezone.utc))   # 월요일 장전
+    assert "close2:tradingview" not in st.s and st.s["close2:cnbc"]["ok"] is True
 
 
 def test_quotes_from_an_unfinished_or_older_session_prove_nothing(tmp_path):
@@ -91,7 +90,7 @@ def test_quotes_from_an_unfinished_or_older_session_prove_nothing(tmp_path):
     st = _run(tmp_path, {"cnbc.com": late})
     assert backup_close(tmp_path / "close2_SOXL.csv", DAY, 45.10) is None              # 전날 시세는 오늘 종가를 확인해 주지 않는다
     assert backup_close(tmp_path / "close2_VOO.csv", DAY, 1671.02)["provider"] == "cnbc"
-    assert st.s["close2:cnbc"]["note"] == "1/2"
+    assert st.s["close2:cnbc"]["note"].startswith("1/2 없음 SOXL: None/45.10/2026-12-17")   # 못 준 종목과 까닭이 기록에 남는다
 
 
 def _file(tmp_path, rows):
@@ -101,23 +100,29 @@ def _file(tmp_path, rows):
 
 
 def test_backup_verdicts(tmp_path):
-    one_agrees = _file(tmp_path, [(DAY, 45.10, "stooq"), (DAY, 47.00, "cnbc")])
+    one_agrees = _file(tmp_path, [(DAY, 45.10, "tradingview"), (DAY, 47.00, "cnbc")])
     r = backup_close(one_agrees, DAY, 45.105)
-    assert r["status"] == "matched" and r["provider"] == "stooq" and r["secondary_date"] == DAY and r["checked"] == ["cnbc", "stooq"]
-    two_against = _file(tmp_path, [(DAY, 46.00, "stooq"), (DAY, 46.00, "cnbc")])
+    assert r["status"] == "matched" and r["provider"] == "tradingview" and r["secondary_date"] == DAY and r["checked"] == ["cnbc", "tradingview"]
+    two_against = _file(tmp_path, [(DAY, 46.00, "tradingview"), (DAY, 46.00, "cnbc")])
     assert backup_close(two_against, DAY, 45.10)["status"] == "mismatch"               # 두 곳이 서로 같고 야후만 다르면 불일치
-    lone_dissent = _file(tmp_path, [(DAY, 46.00, "stooq")])
+    lone_dissent = _file(tmp_path, [(DAY, 46.00, "tradingview")])
     assert backup_close(lone_dissent, DAY, 45.10) is None                              # 새 출처 한 곳만 다르면 판정하지 않는다(미검증 그대로)
-    scattered = _file(tmp_path, [(DAY, 46.00, "stooq"), (DAY, 44.00, "cnbc")])
+    scattered = _file(tmp_path, [(DAY, 46.00, "tradingview"), (DAY, 44.00, "cnbc")])
     assert backup_close(scattered, DAY, 45.10) is None
     assert backup_close(_file(tmp_path, [("2026-12-17", 45.10, "cnbc")]), DAY, 45.10) is None
     assert backup_close(one_agrees, DAY, float("nan")) is None and backup_close(tmp_path / "none.csv", DAY, 45.1) is None
 
 
+def test_unconfirmed_tickers_keep_what_the_backups_said(tmp_path):
+    p = tmp_path / "close2_X.csv"; p.write_text(f"date,close,provider\n2026-12-17,44.0,cnbc\n{DAY},46.0,cnbc\n2026-12-17,44.0,tradingview\n")
+    assert backup_close(p, DAY, 45.10) is None
+    assert backup_seen(p, DAY) == {"cnbc": [DAY, 46.0], "tradingview": ["2026-12-17", 44.0]} and backup_seen(tmp_path / "no.csv", DAY) == {}
+
+
 def test_old_rows_expire_and_reruns_do_not_duplicate(tmp_path):
     p = str(tmp_path / "close2_X.csv")
-    cb.merge_rows(p, [("2026-11-01", 1.0, "cboe"), (DAY, 45.1, "cboe"), ("2026-12-21", 50.0, "cboe")], DAY)
-    assert cb.merge_rows(p, [(DAY, 45.1, "cboe"), (DAY, 45.1, "stooq")], DAY) == 2
+    cb.merge_rows(p, [("2026-11-01", 1.0, "cnbc"), (DAY, 45.1, "cnbc"), ("2026-12-21", 50.0, "cnbc")], DAY)
+    assert cb.merge_rows(p, [(DAY, 45.1, "cnbc"), (DAY, 45.1, "tradingview")], DAY) == 2
 
 
 def test_nasdaq_check_is_unchanged(tmp_path):
