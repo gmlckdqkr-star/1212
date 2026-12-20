@@ -6,7 +6,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '../../site');
 const day = '2026-12-18';
-let mode = 'missing', requests = 0;
+let mode = 'missing', requests = 0, responses = 0, release;
 const server = http.createServer((req,res) => {
  const p = new URL(req.url,'http://localhost').pathname;
  const send = (status, type, data) => { res.writeHead(status, {'Content-Type':type,'Cache-Control':'no-store'}); res.end(data); };
@@ -15,6 +15,11 @@ const server = http.createServer((req,res) => {
  if (p === '/data/meta.json') return json({asof:day,ok:true});
  if (p === '/data/econ.json') {
   requests++;
+  res.once('finish',()=>responses++);
+  if (mode === 'delayed-bad') {
+   release = () => send(200,'application/json','{bogus');
+   return;
+  }
   if (mode === 'missing') return json(null,503);
   if (mode === 'bad') return send(200,'application/json','{bogus');
   if (mode === 'wrong') return json({asof:day});
@@ -40,16 +45,43 @@ const server = http.createServer((req,res) => {
   await note.waitFor();
   const refresh=async (next,toast,noteText) => {
     mode=next;
-    const count=requests;
+    console.log('refresh case:',next);
+    const count=requests, finished=responses;
+    await page.evaluate(() => {
+      const el=document.getElementById('toast');
+      const prop=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');
+      window.refreshedToast=null;
+      Object.defineProperty(el,'textContent',{
+        configurable:true,
+        get(){return prop.get.call(this);},
+        set(nextText){
+          prop.set.call(this,nextText);
+          window.refreshedToast=prop.get.call(this);
+        }
+      });
+    });
     await page.locator('#refresh').click();
-    await page.waitForFunction(s=>document.getElementById('toast').textContent===s,toast);
+    if(next==='delayed-bad') {
+      const deadline=Date.now()+5000;
+      while(!release && Date.now()<deadline) await new Promise(r=>setTimeout(r,10));
+      assert.ok(release,'worker requested the held response');
+      try { assert.equal(await page.evaluate(()=>window.refreshedToast),null,'prior toast cannot complete this refresh'); }
+      finally { release(); release=undefined; }
+    }
+    try { await page.waitForFunction(s=>window.refreshedToast===s,toast,{timeout:8000}); }
+    catch(e) {
+      console.error('refresh did not complete as expected',next,{requests,responses,errors,
+        state:await page.evaluate(()=>({current:document.getElementById('toast').textContent,observed:window.refreshedToast,hash:location.hash,entry:document.querySelector('#app > [role=status]')?.textContent}))});
+      throw e;
+    }
+    assert.ok(responses>finished,'server finished this refresh response');
     if(noteText) assert.equal(await note.textContent(),noteText);
     else assert.equal(await note.count(),0);
     assert.ok(requests>count);
   };
   await refresh('missing','경제 자료를 불러오지 못했습니다','경제 자료를 불러오지 못했습니다');
   await refresh('first','새로 고쳤습니다');
-  for(const next of ['bad','wrong','missing']) {
+  for(const next of ['bad','delayed-bad','wrong','missing']) {
    await refresh(next,'이전 경제 자료를 표시합니다','이전 경제 자료를 표시합니다');
    assert.equal(await page.evaluate(async ()=> (await (await caches.match('/data/econ.json')).json()).headline),'economy-first');
   }
