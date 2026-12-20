@@ -46,12 +46,13 @@ def _japan_official_cpi():
     if len(frame) != 1:
         return None
     row = frame.iloc[0]
+    display_asof = pd.Timestamp(os.environ.get("GRIDLAB_JAPAN_DISPLAY_ASOF", S.ASOF))
     obs = pd.to_datetime(row["month"], format="%Y-%m-%d")
     fetched = pd.to_datetime(row["observed"], format="%Y-%m-%d")
     value = float(row["yoy"])
     if (pd.isna(obs) or pd.isna(fetched) or obs.day != 1 or not np.isfinite(value) or abs(value) > 50
-            or obs.to_period("M") >= fetched.to_period("M") or fetched > S.ASOF
-            or (S.ASOF.year - obs.year) * 12 + S.ASOF.month - obs.month > 2):
+            or obs.to_period("M") >= fetched.to_period("M") or fetched > display_asof
+            or (display_asof.year - obs.year) * 12 + display_asof.month - obs.month > 2):
         return None
     return pd.Series([value], index=[obs + pd.offsets.MonthEnd(0)])
 
