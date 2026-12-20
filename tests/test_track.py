@@ -68,7 +68,7 @@ def test_table_method_scored_apart():
     assert b[1]["episodes"] == 1 and b[1]["records"] == 2 and b[1]["mean_pred"] == 30
     assert s.get("notes")
     s0 = tr.summary(pd.DataFrame(old[:1], columns=[c for c in tr.COLS if c != "method"]))        # method 칸이 없는 옛 기록만
-    assert [x["name"] for x in s0["items"] if x["kind"] == "bottom"] == ["바닥 확률"] and "notes" not in s0
+    assert [x["name"] for x in s0["items"] if x["kind"] == "bottom"] == ["바닥 확률"]      # 안내 문구(notes)는 12-20부터 옛 기록에도 항상 붙는다
 
 def test_today_rows_marks_table(tmp_path):
     import json
