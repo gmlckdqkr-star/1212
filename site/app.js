@@ -2831,7 +2831,7 @@
     } else if (meta.asof !== day) {
       detail = '최신 자료와 기준일이 다름';
     } else if (q && q.primary_date === day) {
-      var source = q.provider === 'alpaca_sip' ? 'Alpaca' : !q.provider || q.provider === 'nasdaq' ? '나스닥' : ({ cnbc: 'CNBC', stooq: 'Stooq', cboe: 'Cboe' })[q.provider] || '보조 출처';
+      var source = q.provider === 'alpaca_sip' ? 'Alpaca' : !q.provider || q.provider === 'nasdaq' ? '나스닥' : ({ cnbc: 'CNBC', nasdaq_chart: '나스닥 차트', tradingview: 'TradingView' })[q.provider] || '보조 출처';
       var pair = '야후 · ' + source;
       if (q.secondary_date === day && (q.status === 'matched' || q.status === 'mismatch')) {
         label = q.status === 'matched' ? '종가 대조 완료' : '종가 불일치';
