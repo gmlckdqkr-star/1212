@@ -1,0 +1,42 @@
+name: pce-summary-validation
+on:
+  pull_request:
+    branches: [claude/project-thread-bu8wdq]
+    paths: ['gridlab/macro/snapshot.py', '.github/workflows/pce-summary-validation.yml']
+permissions:
+  contents: read
+jobs:
+  labels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'pandas>=2.1,<3' pyyaml
+      - name: Check October PCE and absent or differently dated inputs
+        run: |
+          python - <<'PY'
+          import pandas as pd
+          from gridlab.macro.snapshot import headline
+          def row(value, day):
+              return (dict(value=value, obs_date=day), pd.Series([value], index=pd.to_datetime([day])), {})
+          f = dict(DFEDTARU=row(4.25,'2026-12-18'))
+          c = dict(PCEPILFE=row(3.26,'2026-10-01'))
+          h = dict(PCEPI=row(3.84,'2026-10-01'))
+          def parts(rows):
+              return {p['axis']:p for p in headline(rows, None)[1]}
+          regular = parts(f|c|h)
+          assert regular['물가']['evidence'] == '근원 PCE 3.3% (2026-10)'
+          assert '전체 PCE 기준' in regular['물가']['rule']
+          assert '단순 차이 +1.0%p' in regular['정책']['evidence']
+          assert '실질' not in regular['정책']['evidence']
+          fallback = parts(f|h)
+          assert fallback['물가']['evidence'] == '전체 PCE (근원 자료 없음) 3.8% (2026-10)'
+          assert '차이' not in fallback['정책']['evidence']
+          assert '물가' not in parts(f) and '차이' not in parts(f)['정책']['evidence']
+          mixed = parts(f|c|dict(PCEPI=row(4.0,'2026-11-01')))
+          assert mixed == regular
+          print('Four PCE provenance scenarios passed')
+          PY
