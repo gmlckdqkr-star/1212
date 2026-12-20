@@ -5,15 +5,38 @@ from .load import fred
 
 H = 12
 
-def features(asof=None):
+def input_coverage(raw, period, asof):
+    """Dates of observations actually used; not release dates or a freshness verdict."""
+    limits = {}
+    for sid, series in raw.items():
+        used_month = period.to_period("M") - (1 if sid == "UNRATE" else 0)
+        values = series[series.index.to_period("M") == used_month].dropna()
+        if not values.empty:
+            limits[sid] = values.index.max().strftime("%Y-%m-%d")
+    previous_u = raw["UNRATE"]
+    baseline = previous_u[previous_u.index.to_period("M") == period.to_period("M") - 7].dropna()
+    if not baseline.empty:
+        limits["UNRATE_BASE"] = baseline.index.max().strftime("%Y-%m-%d")
+    return dict(month=period.strftime("%Y-%m"), partial_month=bool(period.date() > asof.date()),
+                observation_through=limits, validation_basis="chronological_latest_revision")
+
+
+def features(asof=None, *, with_coverage=False):
+    from .. import settings as S
+    asof = pd.Timestamp(asof or S.ASOF)
+    raw = {}
     def m(sid, how="mean"):
         s = fred(sid, asof)
+        raw[sid] = s
         return None if s is None else (s.resample("ME").mean() if how == "mean" else s.resample("ME").last())
     t = m("T10Y3M"); b = m("BAA10Y"); u = m("UNRATE", "last"); n = m("NFCI")
     if any(x is None for x in (t, b, u, n)): return None
     X = pd.DataFrame({"spread_10y3m": t, "baa10y": b, "unrate_chg6": u - u.shift(6), "nfci": n})
     X["unrate_chg6"] = X["unrate_chg6"].shift(1)          # 실업률은 다음 달 초 발표 → 한 달 늦춰 사용
-    return X.dropna()
+    X = X.dropna()
+    if with_coverage:
+        return X, input_coverage(raw, X.index[-1], asof) if len(X) else None
+    return X
 
 def target(asof=None):
     r = fred("USREC", asof)
@@ -30,8 +53,9 @@ def _fit(X, y):
     return m
 
 def run(asof=None):
-    X = features(asof); y = target(asof)
-    if X is None or y is None: return None
+    data = features(asof, with_coverage=True); y = target(asof)
+    if data is None or y is None: return None
+    X, coverage = data
     d = X.join(y.rename("y"), how="left")
     train = d.dropna()
     if len(train) < 120: return None
@@ -66,4 +90,4 @@ def run(asof=None):
     hist = pd.Series(m.predict(sm.add_constant(X, has_constant="add")), index=X.index)
     return dict(p_now=p_now, asof_month=X.index[-1].strftime("%Y-%m"), coef={k: round(float(v), 3) for k, v in m.params.items()},
                 inputs={k: round(float(v), 2) for k, v in X.iloc[-1].items()}, oos_n=int(len(P)), brier=brier, brier_base=brier_base,
-                adopted=bool(adopted), calibration=cal, history=hist)
+                adopted=bool(adopted), calibration=cal, history=hist, input_coverage=coverage)

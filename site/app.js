@@ -3198,13 +3198,21 @@
     var recH = section('침체 신호', safe(function () {
       var rc = get(e, 'regime.recession');
       if (!isObj(rc)) return null;
+      var cov = rc.input_coverage;
+      var obs = isObj(cov) ? cov.observation_through : null;
+      var cutoff = isObj(obs) ? [['금리차', 'T10Y3M'], ['Baa 신용', 'BAA10Y'], ['금융여건', 'NFCI'], ['실업률', 'UNRATE']].filter(function (p) {
+        return typeof obs[p[1]] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(obs[p[1]]);
+      }).map(function (p) { return p[0] + ' ' + esc(obs[p[1]]); }).join(' · ') : '';
+      var coverageNote = isObj(cov) && typeof cov.month === 'string' && /^\d{4}-\d{2}$/.test(cov.month) ?
+        '<p class="muted small">' + esc(cov.month) + (cov.partial_month === true ? ' 월중 잠정 추정' : ' 관측월') +
+        (cutoff ? ' · 입력 관측일: ' + cutoff : '') + '.</p>' : '';
       return (kv([
         ['침체 확률 (금리차·신용·실업 모형)', !has(rc.probit) ? null : rc.probit_adopted === false ?
           pct(rc.probit) + ' <span class="muted small">참고용(검증 미통과)' + (has(rc.preset_p_rec) ? ', 계산에는 미리 정한 ' + pct(rc.preset_p_rec) + ' 사용' : '') + '</span>' :
           '<b class="numbig">' + pct(rc.probit) + '</b>' + (rc.probit_adopted === true ? ' <span class="muted small">검증 통과, 계산에 사용</span>' : '')],
         ['실업률 경고 지표 (삼의 법칙)', has(rc.sahm) ? fmt(rc.sahm) : null],
         ['10년-3개월 금리차', has(rc.curve_10y3m) ? sgn(rc.curve_10y3m) + '%p' + (rc.curve_10y3m < 0 ? ' <span class="muted small">(역전)</span>' : '') : null]
-      ]) || '') + (rc.probit_adopted === false && has(rc.brier) && has(rc.brier_base) ? '<p class="muted small">이 모형은 과거로 시험했을 때 늘 평균만 말하는 것보다 잘 맞히지 못했습니다. 그래서 SOXL 대단위급 계산에는 미리 정한 값을 쓰고, 나중에 시험을 통과하면 자동으로 이 값을 씁니다.</p>' : '') + (has(rc.sahm) && !has(rc.note) ? '<p class="muted small">실업률 경고 지표는 0.5 이상이면 침체 신호로 봅니다.</p>' : '') + (has(rc.note) ? '<p class="muted small">' + esc(rc.note) + '</p>' : '');
+      ]) || '') + coverageNote + (rc.probit_adopted === false && has(rc.brier) && has(rc.brier_base) ? '<p class="muted small">이 모형은 과거로 시험했을 때 늘 평균만 말하는 것보다 잘 맞히지 못했습니다. 그래서 SOXL 대단위급 계산에는 미리 정한 값을 쓰고, 나중에 시험을 통과하면 자동으로 이 값을 씁니다.</p>' : '') + (has(rc.sahm) && !has(rc.note) ? '<p class="muted small">실업률 경고 지표는 0.5 이상이면 침체 신호로 봅니다.</p>' : '') + (has(rc.note) ? '<p class="muted small">' + esc(rc.note) + '</p>' : '');
     }), isObj(rcx) && rcx.probit_adopted === false ? 'quiet refonly' : '');
     var recLow = isObj(rcx) && rcx.probit_adopted === false;
     if (!recLow) h += recH;

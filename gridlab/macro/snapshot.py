@@ -212,6 +212,7 @@ def build():
                             sahm=None if not sahm else sahm[0]["value"], sahm_trigger=bool(sahm and sahm[0]["value"] >= 0.5),
                             curve_10y3m=None if not curve else curve[0]["value"],
                             note="앞으로 12개월 안 침체 확률(금리차·Baa 스프레드·실업률 변화·금융여건 프로빗). 삼의 법칙 0.5 이상이면 침체 신호.",
+                            input_coverage=None if rec is None else rec.get("input_coverage"),
                             preset_p_rec=_preset_p_rec(),
                             brier=None if rec is None or rec.get("brier") is None else round(float(rec["brier"]), 3),
                             brier_base=None if rec is None or rec.get("brier_base") is None else round(float(rec["brier_base"]), 3))
