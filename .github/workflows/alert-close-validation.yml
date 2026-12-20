@@ -1,0 +1,13 @@
+name: alert-close-validation
+on:
+  pull_request:
+    branches: [claude/project-thread-bu8wdq]
+    paths: ['gridlab/publish/alerts.py', 'tests/test_alert_close_health.py', '.github/workflows/alert-close-validation.yml']
+permissions:
+  contents: read
+jobs:
+  test-alert-payload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -p test_alert_close_health.py -v
