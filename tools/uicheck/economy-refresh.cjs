@@ -47,16 +47,19 @@ const server = http.createServer((req,res) => {
     mode=next;
     console.log('refresh case:',next);
     const count=requests, finished=responses;
-    await page.evaluate((expected) => {
+    await page.evaluate(() => {
       const el=document.getElementById('toast');
-      el.dataset.expected=expected;
+      const prop=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');
       window.refreshedToast=null;
-      const observer=new MutationObserver(()=>{
-        window.refreshedToast=el.textContent;
-        if(window.refreshedToast===document.getElementById('toast').dataset.expected) observer.disconnect();
+      Object.defineProperty(el,'textContent',{
+        configurable:true,
+        get(){return prop.get.call(this);},
+        set(nextText){
+          prop.set.call(this,nextText);
+          window.refreshedToast=prop.get.call(this);
+        }
       });
-      observer.observe(el,{childList:true,characterData:true,subtree:true});
-    },toast);
+    });
     await page.locator('#refresh').click();
     if(next==='delayed-bad') {
       const deadline=Date.now()+5000;
