@@ -45,16 +45,18 @@ const server = http.createServer((req,res) => {
   await note.waitFor();
   const refresh=async (next,toast,noteText) => {
     mode=next;
+    console.log('refresh case:',next);
     const count=requests, finished=responses;
-    await page.evaluate(() => {
+    await page.evaluate((expected) => {
       const el=document.getElementById('toast');
+      el.dataset.expected=expected;
       window.refreshedToast=null;
       const observer=new MutationObserver(()=>{
         window.refreshedToast=el.textContent;
-        observer.disconnect();
+        if(window.refreshedToast===document.getElementById('toast').dataset.expected) observer.disconnect();
       });
       observer.observe(el,{childList:true,characterData:true,subtree:true});
-    });
+    },toast);
     await page.locator('#refresh').click();
     if(next==='delayed-bad') {
       const deadline=Date.now()+5000;
@@ -63,7 +65,12 @@ const server = http.createServer((req,res) => {
       try { assert.equal(await page.evaluate(()=>window.refreshedToast),null,'prior toast cannot complete this refresh'); }
       finally { release(); release=undefined; }
     }
-    await page.waitForFunction(s=>window.refreshedToast===s,toast);
+    try { await page.waitForFunction(s=>window.refreshedToast===s,toast,{timeout:8000}); }
+    catch(e) {
+      console.error('refresh did not complete as expected',next,{requests,responses,errors,
+        state:await page.evaluate(()=>({current:document.getElementById('toast').textContent,observed:window.refreshedToast,hash:location.hash,entry:document.querySelector('#app > [role=status]')?.textContent}))});
+      throw e;
+    }
     assert.ok(responses>finished,'server finished this refresh response');
     if(noteText) assert.equal(await note.textContent(),noteText);
     else assert.equal(await note.count(),0);
