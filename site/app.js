@@ -9,17 +9,32 @@
   /* ---------------- 자료 불러오기 ---------------- */
   var store = {};
   var offline = false;
+  var loadState = {};
+  var refreshSeq = 0;
+
+  function usableEconData(name, j) {
+    if (name === "econ") return isObj(j) && !j.sample && typeof j.asof === "string" && Array.isArray(j.groups);
+    if (name === "meta") return isObj(j) && !j.sample && typeof j.asof === "string";
+    return !!j && !j.sample;
+  }
 
   function load(name) {
     if (!store[name]) {
+      var states = loadState;
+      states[name] = 'missing';
       store[name] = fetch('data/' + name + '.json', { cache: 'no-cache' })
         .then(function (r) {
-          if (r.headers.get('X-SW-Fallback')) offline = true;
+          var cached = !!r.headers.get('X-SW-Fallback');
+          if (cached && states === loadState) offline = true;
           if (!r.ok) return null;
-          return r.json().then(function (j) { return j && j.sample ? null : j; }, function () { return null; });
+          return r.json().then(function (j) {
+            if (!usableEconData(name, j)) return null;
+            states[name] = cached ? 'cached' : 'live';
+            return j;
+          });
         })
         .catch(function () {
-          if (navigator.onLine === false) offline = true;
+          if (states === loadState && navigator.onLine === false) offline = true;
           return null;
         });
     }
@@ -4223,8 +4238,9 @@
   /* ---------------- 라우터 ---------------- */
   var tabs = document.querySelectorAll('.tabs a');
   var renderSeq = 0;
-  async function route() {
+  async function route(result) {
     var my = ++renderSeq;
+    var states = loadState, viewFailed = false;
     if (lock) {
       app.innerHTML = lockView();
       document.title = '초대 코드 · CH바닥탐지';
@@ -4258,9 +4274,14 @@
       else { html = await viewHome(); tab = 'home'; }
     } catch (e) {
       if (window.console && console.warn) console.warn(e);
+      viewFailed = true;
       html = na('화면을 그리지 못했습니다') + footer(null);
     }
-    if (my !== renderSeq) return false;
+    if (my !== renderSeq || states !== loadState) return false;
+    if (result) { result.tab = tab; result.viewFailed = viewFailed; }
+    if (tab === 'econ' && states.econ !== 'live') {
+      html = '<p class="muted" role="status">' + (states.econ === 'cached' ? '이전 경제 자료를 표시합니다' : '경제 자료를 불러오지 못했습니다') + '</p>' + html;
+    }
     if (anchor) { try { scrollTarget = decodeURIComponent(anchor); } catch (e) { scrollTarget = anchor; } }
     app.innerHTML = html;
     mountIcs();
@@ -4712,12 +4733,19 @@
 
 
   async function refreshData(showToast) {
+    var my = ++refreshSeq, result = {};
     store = {};
+    loadState = {};
     offline = navigator.onLine === false;
     var meta = await load('meta');
+    if (my !== refreshSeq) return;
     if (!meta) offline = true;
-    var rendered = await route();
-    if (showToast && rendered) toast(offline || !meta ? '최신 자료를 가져오지 못했습니다' :
+    var rendered = await route(result);
+    if (!showToast || !rendered || my !== refreshSeq) return;
+    if (result.viewFailed) toast('화면을 새로 고치지 못했습니다');
+    else if (result.tab === 'econ' && loadState.econ !== 'live') toast(loadState.econ === 'cached' ?
+      '이전 경제 자료를 표시합니다' : '경제 자료를 불러오지 못했습니다');
+    else toast(offline || !meta ? '최신 자료를 가져오지 못했습니다' :
       meta.ok === false ? '새 계산이 완료되지 않아 이전 결과를 표시합니다' : '새로 고쳤습니다');
   }
 
