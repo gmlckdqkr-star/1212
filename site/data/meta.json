@@ -1,6 +1,6 @@
 {
  "asof": "2026-12-18",
- "generated_at": "2026-12-20T18:17:34Z",
+ "generated_at": "2026-12-20T18:39:44Z",
  "data_time_note": "2026-12-18(금) 미국 장 마감 기준",
  "warnings": [
   {
@@ -8,8 +8,8 @@
    "text": "FRED(미국 경제지표): 실패: GDP, NCBEILQ027S, BAMLH0A0HYM2, Baa-10년 스프레드(BAA10Y), 10년물 국채금리(DGS10), T10Y2Y 외 → 마지막 정상값 사용"
   },
   {
-   "level": "warn",
-   "text": "실적 발표일(야후·나스닥): 실패: nasdaq → 마지막 정상값 사용"
+   "level": "info",
+   "text": "실적 발표가 장 시작 전인지 마감 뒤인지는 새로 받지 못했습니다(나스닥 달력 응답 없음). 발표 날짜는 야후에서 받은 최신 값입니다."
   }
  ],
  "changes_today": [
