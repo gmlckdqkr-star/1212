@@ -280,6 +280,42 @@ def _refresh_treasury_rates(d, st, now=None):
             print(f"US Treasury {symbol}: {type(e).__name__}; kept prior data", flush=True)
 
 
+def fetch_japan_cpi(d, st, today=None):
+    from datetime import date
+    from urllib.parse import urlsplit
+    from gridlab.data.japan_cpi import CACHE, HOST, LISTING, SOURCE, csv_url, parse_rates
+
+    today = today or pd.Timestamp.now(tz="Asia/Tokyo").date()
+    key = "estat:cpi:JPN"
+    path = os.path.join(d, CACHE)
+    try:
+        def read(url):
+            response = _get(url, tries=1, timeout=(5, 18))
+            if not response.url.startswith(HOST + "/") or urlsplit(response.url).hostname != "www.e-stat.go.jp":
+                raise ValueError("Unexpected e-Stat redirect")
+            return response.content
+        listing = read(LISTING)
+        if len(listing) > 1_000_000:
+            raise ValueError("Unexpected e-Stat listing size")
+        url = csv_url(listing.decode("utf-8-sig"))
+        period, rate = parse_rates(read(url), today)
+        if (today.year - period.year) * 12 + today.month - period.month > 2:
+            raise ValueError(f"Japan CPI observations stale: {period:%Y-%m}")
+        if os.path.exists(path):
+            last = pd.read_csv(path, dtype=str).iloc[0]
+            if date.fromisoformat(last["month"]) >= period:
+                if last["month"] == period.isoformat() and float(last["yoy"]) == float(rate):
+                    st.ok(key, period.strftime("%Y-%m"), SOURCE)
+                    return
+                raise ValueError("Unexpected revision or older Japan CPI month; kept first verified value")
+        tmp = path + ".tmp"
+        pd.DataFrame([dict(month=period.isoformat(), yoy=str(rate), observed=today.isoformat())]).to_csv(tmp, index=False)
+        os.replace(tmp, path)
+        st.ok(key, period.strftime("%Y-%m"), SOURCE)
+    except Exception as exc:
+        st.fail(key, exc)
+
+
 def fetch_oecd(d, st):
     # 광의통화(MABM, 자국통화 XDC). 키는 9칸이어야 한다.
     for nm, flow, key_tpl in (("money", "OECD.SDD.STES,DSD_STES@DF_MONAGG,", "{a}.M.MABM......"),
@@ -294,6 +330,8 @@ def fetch_oecd(d, st):
             time.sleep(2.0)
         if frames:
             pd.concat(frames).to_csv(os.path.join(d, f"oecd_{nm}.csv"), index=False)
+    fetch_japan_cpi(d, st)
+
 
 def fetch_ecb(d, st):
     # HICP: 2026년 불가리아 가입 뒤 옛 ICP U2 계열이 2025-12에서 멈춤 → 새 HICP 데이터셋(I10)을 먼저, 옛 계열로 앞부분을 이어 붙임
