@@ -4,6 +4,7 @@ import json, os, glob
 import numpy as np, pandas as pd
 from .. import settings as S
 from .close_health import compare_close
+from ..data.alpaca_close_backup import apply_backup
 from .fmt import sig, pct_int, p100, xun, month, span, num, zone
 
 SITE_DATA = os.environ.get("GRIDLAB_SITE_DATA", os.path.join(S.ROOT, "site", "data"))
@@ -825,6 +826,11 @@ def main():
     except (OSError, ValueError):
         source_state = {}
     if not isinstance(source_state, dict): source_state = {}
+    try:
+        with open(os.environ.get('GRIDLAB_SIP_BACKUP', ''), encoding='utf-8') as fh:
+            sip_backup = json.load(fh)
+    except (OSError, ValueError):
+        sip_backup = {}
     for t in ORDER:
         q = quarterly(t); b = big(t)
         if q is None:
@@ -850,6 +856,7 @@ def main():
                 else "received" if state.get("ok") is True
                 else "unknown"
             )
+        quality[t] = apply_backup(quality[t], sip_backup, t, asof, price)
         if quality[t]["status"] == "primary_stale": continue
         nb = None; bl = "대단위급 계산 준비 중"
         if b and b.get("phase") == "up":
@@ -910,11 +917,18 @@ def main():
         detail = f" (조회 실패 {failed}, 조회 생략 {skipped})" if failed or skipped else ""
         detail += " 종가 불일치: " + ", ".join(mismatch) + "." if mismatch else ""
         warns.insert(0, dict(level="warn", kind="close_health", text=f"종가 교차검증 미완료: {len(unverified)}종목{detail}. 표시 가격은 야후 기준입니다."))
+    alpaca = [q for q in quality.values() if q.get("provider") == "alpaca_sip"]
+    fallback_matches = sum(q["status"] == "matched" for q in alpaca)
+    nasdaq_matches = len(quality) - len(unverified) - fallback_matches
     for source in src:
         if source["name"] == SRC_NAMES["nasdaq"]:
-            count = len(quality) - len(unverified)
-            source.update(ok=bool(quality) and not unverified, ok_count=count, total=len(quality),
-                          note=None if not unverified else f"같은 날짜 종가 확인: {count}/{len(quality)}")
+            source.update(ok=bool(quality) and nasdaq_matches == len(quality),
+                          ok_count=nasdaq_matches, total=len(quality),
+                          note=f"나스닥 종가 일치: {nasdaq_matches}/{len(quality)}")
+    if alpaca:
+        src.append(dict(name="Alpaca SIP(백업 대조)", ok=fallback_matches == len(alpaca),
+                        ok_count=fallback_matches, total=len(alpaca), last=asof,
+                        note=f"백업 종가 일치: {fallback_matches}/{len(alpaca)}"))
     tf = os.path.join(S.OUT, "ticker_failed.txt")
     if os.path.exists(tf):
         names = sorted({ln.split(":")[0] for ln in open(tf) if ln.strip()})
