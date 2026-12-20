@@ -50,11 +50,19 @@ def main():
     if "fetch" in steps:
         from gridlab.data import fetch
         fetch.fetch_all(a.data)
+    # Keep model and market dates on the last US session. Only the live Japan CPI
+    # comparison may show an official release collected after that session.
+    live_publish = a.asof is None and "publish" in steps
     if a.asof is None:
         import pandas as pd
         a.asof = str(pd.read_csv(os.path.join(a.data, "yf_SPY.csv"), index_col=0).index[-1])[:10]
     if a.no_calib: os.environ["GRIDLAB_CALIB"] = "0"
     os.environ.update(GRIDLAB_ASOF=a.asof, GRIDLAB_DATA=os.path.abspath(a.data), GRIDLAB_OUT=os.path.abspath(a.out), GRIDLAB_PATHS=str(a.paths))
+    if live_publish:
+        import pandas as pd
+        os.environ["GRIDLAB_JAPAN_DISPLAY_ASOF"] = pd.Timestamp.now(tz="UTC").date().isoformat()
+    else:
+        os.environ.pop("GRIDLAB_JAPAN_DISPLAY_ASOF", None)
     os.makedirs(a.out, exist_ok=True); logs = os.path.join(a.out, "logs"); os.makedirs(logs, exist_ok=True)
     global PROGRESS; PROGRESS = os.path.join(logs, "progress.txt")
     for nm in ("big_failed.txt", "ticker_failed.txt"):
