@@ -1,16 +1,16 @@
 {
  "asof": "2026-12-18",
- "generated_at": "2026-12-20T09:46:18Z",
+ "generated_at": "2026-12-20T16:08:04Z",
  "data_time_note": "2026-12-18(금) 미국 장 마감 기준",
  "warnings": [
   {
    "level": "warn",
    "kind": "close_health",
-   "text": "종가 교차검증 미완료: 25종목 (조회 실패 3, 조회 생략 22). 표시 가격은 야후 기준입니다."
+   "text": "종가 교차검증 미완료: 2종목 (조회 실패 0, 조회 생략 2). 표시 가격은 야후 기준입니다."
   },
   {
    "level": "warn",
-   "text": "FRED(미국 경제지표): 실패: GDP, NCBEILQ027S, BAMLH0A0HYM2, Baa-10년 스프레드(BAA10Y), 10년물 국채금리(DGS10), T10Y2Y 외 → 마지막 정상값 사용"
+   "text": "FRED(미국 경제지표): 실패: GDP, NCBEILQ027S, Baa-10년 스프레드(BAA10Y), T10Y2Y, 10년-3개월 금리차(T10Y3M), 2년물 국채금리(DGS2) 외 → 마지막 정상값 사용"
   },
   {
    "level": "warn",
@@ -27,136 +27,268 @@
   "ok": false,
   "tickers": {
    "SOXL": {
-    "status": "stale",
     "primary_date": "2026-12-18",
-    "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "secondary_date": "2026-12-18",
+    "checked": [
+     "cnbc"
+    ],
+    "status": "matched",
+    "provider": "cnbc",
+    "agree": [
+     "cnbc"
+    ]
    },
    "USD": {
-    "status": "stale",
     "primary_date": "2026-12-18",
-    "secondary_date": "2026-12-15",
-    "fetch_status": "failed"
+    "secondary_date": "2026-12-18",
+    "checked": [
+     "cnbc"
+    ],
+    "status": "matched",
+    "provider": "cnbc",
+    "agree": [
+     "cnbc"
+    ]
    },
    "SOXX": {
-    "status": "stale",
     "primary_date": "2026-12-18",
-    "secondary_date": "2026-12-15",
-    "fetch_status": "failed"
+    "secondary_date": "2026-12-18",
+    "checked": [
+     "cnbc"
+    ],
+    "status": "matched",
+    "provider": "cnbc",
+    "agree": [
+     "cnbc"
+    ]
    },
    "TQQQ": {
-    "status": "stale",
     "primary_date": "2026-12-18",
-    "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "secondary_date": "2026-12-18",
+    "checked": [
+     "cnbc"
+    ],
+    "status": "matched",
+    "provider": "cnbc",
+    "agree": [
+     "cnbc"
+    ]
    },
    "QLD": {
-    "status": "stale",
     "primary_date": "2026-12-18",
-    "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "secondary_date": "2026-12-18",
+    "checked": [
+     "cnbc"
+    ],
+    "status": "matched",
+    "provider": "cnbc",
+    "agree": [
+     "cnbc"
+    ]
    },
    "QQQM": {
-    "status": "stale",
     "primary_date": "2026-12-18",
-    "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "secondary_date": "2026-12-18",
+    "checked": [
+     "cnbc"
+    ],
+    "status": "matched",
+    "provider": "cnbc",
+    "agree": [
+     "cnbc"
+    ]
    },
    "VOO": {
-    "status": "stale",
     "primary_date": "2026-12-18",
-    "secondary_date": "2026-12-15",
-    "fetch_status": "failed"
+    "secondary_date": "2026-12-18",
+    "checked": [
+     "cnbc"
+    ],
+    "status": "matched",
+    "provider": "cnbc",
+    "agree": [
+     "cnbc"
+    ]
    },
    "SCHD": {
-    "status": "stale",
     "primary_date": "2026-12-18",
-    "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "secondary_date": "2026-12-18",
+    "checked": [
+     "cnbc"
+    ],
+    "status": "matched",
+    "provider": "cnbc",
+    "agree": [
+     "cnbc"
+    ]
    },
    "IWM": {
-    "status": "stale",
     "primary_date": "2026-12-18",
-    "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "secondary_date": "2026-12-18",
+    "checked": [
+     "cnbc"
+    ],
+    "status": "matched",
+    "provider": "cnbc",
+    "agree": [
+     "cnbc"
+    ]
    },
    "VEA": {
-    "status": "stale",
     "primary_date": "2026-12-18",
-    "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "secondary_date": "2026-12-18",
+    "checked": [
+     "cnbc"
+    ],
+    "status": "matched",
+    "provider": "cnbc",
+    "agree": [
+     "cnbc"
+    ]
    },
    "EWJ": {
-    "status": "stale",
     "primary_date": "2026-12-18",
-    "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "secondary_date": "2026-12-18",
+    "checked": [
+     "cnbc"
+    ],
+    "status": "matched",
+    "provider": "cnbc",
+    "agree": [
+     "cnbc"
+    ]
    },
    "MCHI": {
-    "status": "stale",
     "primary_date": "2026-12-18",
-    "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "secondary_date": "2026-12-18",
+    "checked": [
+     "cnbc"
+    ],
+    "status": "matched",
+    "provider": "cnbc",
+    "agree": [
+     "cnbc"
+    ]
    },
    "INDA": {
-    "status": "stale",
     "primary_date": "2026-12-18",
-    "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "secondary_date": "2026-12-18",
+    "checked": [
+     "cnbc"
+    ],
+    "status": "matched",
+    "provider": "cnbc",
+    "agree": [
+     "cnbc"
+    ]
    },
    "VGK": {
-    "status": "stale",
     "primary_date": "2026-12-18",
-    "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "secondary_date": "2026-12-18",
+    "checked": [
+     "cnbc"
+    ],
+    "status": "matched",
+    "provider": "cnbc",
+    "agree": [
+     "cnbc"
+    ]
    },
    "EWY": {
-    "status": "stale",
     "primary_date": "2026-12-18",
-    "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "secondary_date": "2026-12-18",
+    "checked": [
+     "cnbc"
+    ],
+    "status": "matched",
+    "provider": "cnbc",
+    "agree": [
+     "cnbc"
+    ]
    },
    "EWT": {
-    "status": "stale",
     "primary_date": "2026-12-18",
-    "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "secondary_date": "2026-12-18",
+    "checked": [
+     "cnbc"
+    ],
+    "status": "matched",
+    "provider": "cnbc",
+    "agree": [
+     "cnbc"
+    ]
    },
    "XLE": {
-    "status": "stale",
     "primary_date": "2026-12-18",
-    "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "secondary_date": "2026-12-18",
+    "checked": [
+     "cnbc"
+    ],
+    "status": "matched",
+    "provider": "cnbc",
+    "agree": [
+     "cnbc"
+    ]
    },
    "XLV": {
-    "status": "stale",
     "primary_date": "2026-12-18",
-    "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "secondary_date": "2026-12-18",
+    "checked": [
+     "cnbc"
+    ],
+    "status": "matched",
+    "provider": "cnbc",
+    "agree": [
+     "cnbc"
+    ]
    },
    "XLF": {
-    "status": "stale",
     "primary_date": "2026-12-18",
-    "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "secondary_date": "2026-12-18",
+    "checked": [
+     "cnbc"
+    ],
+    "status": "matched",
+    "provider": "cnbc",
+    "agree": [
+     "cnbc"
+    ]
    },
    "SHLD": {
-    "status": "stale",
     "primary_date": "2026-12-18",
-    "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "secondary_date": "2026-12-18",
+    "checked": [
+     "cnbc"
+    ],
+    "status": "matched",
+    "provider": "cnbc",
+    "agree": [
+     "cnbc"
+    ]
    },
    "TLT": {
-    "status": "stale",
     "primary_date": "2026-12-18",
-    "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "secondary_date": "2026-12-18",
+    "checked": [
+     "cnbc"
+    ],
+    "status": "matched",
+    "provider": "cnbc",
+    "agree": [
+     "cnbc"
+    ]
    },
    "GLDM": {
-    "status": "stale",
     "primary_date": "2026-12-18",
-    "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "secondary_date": "2026-12-18",
+    "checked": [
+     "cnbc"
+    ],
+    "status": "matched",
+    "provider": "cnbc",
+    "agree": [
+     "cnbc"
+    ]
    },
    "GDE": {
     "status": "stale",
@@ -171,10 +303,16 @@
     "fetch_status": "skipped"
    },
    "DBMF": {
-    "status": "stale",
     "primary_date": "2026-12-18",
-    "secondary_date": "2026-12-15",
-    "fetch_status": "skipped"
+    "secondary_date": "2026-12-18",
+    "checked": [
+     "cnbc"
+    ],
+    "status": "matched",
+    "provider": "cnbc",
+    "agree": [
+     "cnbc"
+    ]
    }
   }
  },
