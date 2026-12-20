@@ -224,6 +224,11 @@ def fetch_nasdaq(d, st):
             st.s[key]["last_attempted"] = attempted
         time.sleep(1.0)
 
+def fetch_close2(d, st):
+    """2026-12-21: 나스닥이 응답하지 않는 날에도 종가를 대조할 수 있게, 키 없이 쓰는 보조 출처 여러 곳에 같은 종가를 묻는다(gridlab/data/close_backup.py)."""
+    from gridlab.data.close_backup import fetch_close_backups
+    fetch_close_backups(d, st, ETFS, _get, UA_BROWSER)
+
 def fetch_fred(d, st, workers=6):
     """2026-12-18: FRED는 계열 하나에 8~10초씩 걸려(서버가 느림) 64개를 차례로 받으면 10분이 넘었다. 6개씩 동시에 받는다(약 2분)."""
     from concurrent.futures import ThreadPoolExecutor
@@ -584,12 +589,12 @@ def fetch_edgar(d, st):
 
 # 2026-12-18: 출처들을 차례로 받으면 느린 곳(FRED 10분, 응답 없는 나스닥 20분+) 하나가 뒤의 출처를 모두 막았다.
 # 서로 다른 서버끼리는 동시에 받는다. 같은 서버(야후끼리, 나스닥끼리)는 한 줄에 두어 차단을 피한다.
-FETCH_LANES = [["yahoo", "earn"], ["fred"], ["nasdaq"], ["cnn", "oecd", "ecb", "bis", "wsts", "gpr", "cal", "news", "edgar", "sent"]]
+FETCH_LANES = [["yahoo", "earn"], ["fred"], ["nasdaq"], ["close2"], ["cnn", "oecd", "ecb", "bis", "wsts", "gpr", "cal", "news", "edgar", "sent"]]
 
 def fetch_all(d, parts=None):
     from concurrent.futures import ThreadPoolExecutor
     os.makedirs(d, exist_ok=True); st = Status(d)
-    jobs = dict(yahoo=fetch_yahoo, nasdaq=fetch_nasdaq, fred=fetch_fred, oecd=fetch_oecd, ecb=fetch_ecb, bis=fetch_bis, cnn=fetch_cnn, wsts=fetch_wsts, gpr=fetch_gpr, cal=fetch_calendars, earn=fetch_earnings, news=fetch_news, edgar=fetch_edgar, sent=fetch_sent)
+    jobs = dict(yahoo=fetch_yahoo, nasdaq=fetch_nasdaq, close2=fetch_close2, fred=fetch_fred, oecd=fetch_oecd, ecb=fetch_ecb, bis=fetch_bis, cnn=fetch_cnn, wsts=fetch_wsts, gpr=fetch_gpr, cal=fetch_calendars, earn=fetch_earnings, news=fetch_news, edgar=fetch_edgar, sent=fetch_sent)
     lanes = [[k for k in lane if k in jobs and (not parts or k in parts)] for lane in FETCH_LANES]
     lanes.append([k for k in jobs if not any(k in l for l in FETCH_LANES) and (not parts or k in parts)])
     def run_lane(lane):

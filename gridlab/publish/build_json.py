@@ -3,7 +3,7 @@
 import json, os, glob
 import numpy as np, pandas as pd
 from .. import settings as S
-from .close_health import compare_close
+from .close_health import backup_close, compare_close
 from .fmt import sig, pct_int, p100, xun, month, span, num, zone
 
 SITE_DATA = os.environ.get("GRIDLAB_SITE_DATA", os.path.join(S.ROOT, "site", "data"))
@@ -739,7 +739,7 @@ def publish_macro(asof):
             e["global_risk"] = g
         json.dump(e, open(os.path.join(SITE_DATA, "econ.json"), "w"), ensure_ascii=False, separators=(",", ":"), default=float)
 
-SRC_NAMES = {"yahoo": "야후 파이낸스(가격·VIX·윌셔5000)", "nasdaq": "Nasdaq.com(종가 교차검증)", "fred": "FRED(미국 경제지표)", "oecd_money": "OECD 통화량",
+SRC_NAMES = {"yahoo": "야후 파이낸스(가격·VIX·윌셔5000)", "nasdaq": "Nasdaq.com(종가 교차검증)", "close2": "보조 종가 출처(CNBC·Stooq·Cboe)", "fred": "FRED(미국 경제지표)", "oecd_money": "OECD 통화량",
              "oecd_cpi": "OECD 물가", "ecb": "ECB(유로존 통화량·물가)", "bis": "BIS 정책금리", "reer": "BIS 실질실효환율", "cnn_fg": "CNN 공포탐욕", "wsts": "WSTS 반도체 매출", "cal": "연준·BEA 일정", "earn": "실적 발표일(야후·나스닥)",
              "news": "뉴스 제목(구글 뉴스 검색·연준·MarketWatch)", "gpr": "지정학 위험 지수(Caldara·Iacoviello)", "edgar": "미국 SEC 공시(기업 재무)",
              "aaii": "AAII 개인투자자 심리 조사", "naaim": "NAAIM 운용사 주식 비중", "cboe_pc": "CBOE 풋/콜 비율", "finra": "FINRA 신용 융자", "ff49": "파마·프렌치 업종 수익률"}
@@ -850,6 +850,11 @@ def main():
                 else "received" if state.get("ok") is True
                 else "unknown"
             )
+        if quality[t]["status"] not in ("matched", "mismatch", "primary_stale"):
+            # 2026-12-21: 나스닥이 답하지 않아도 다른 출처가 같은 날 같은 종가를 주면 대조 완료다.
+            # 나스닥이 '불일치'라고 한 종목은 덮어쓰지 않는다.
+            alt = backup_close(os.path.join(S.DATA, f"close2_{t}.csv"), asof, price)
+            if alt: quality[t] = dict(alt, primary_date=observed)
         if quality[t]["status"] == "primary_stale": continue
         nb = None; bl = "대단위급 계산 준비 중"
         if b and b.get("phase") == "up":
@@ -898,7 +903,7 @@ def main():
     try: outlook(asof)
     except Exception as ex: print("outlook publish failed:", repr(ex))
     src = sources_status()
-    warns = [dict(level="warn", text=f"{x['name']}: {x['note']}") for x in src if not x["ok"] and x["name"] != SRC_NAMES["nasdaq"]]
+    warns = [dict(level="warn", text=f"{x['name']}: {x['note']}") for x in src if not x["ok"] and x["name"] not in (SRC_NAMES["nasdaq"], SRC_NAMES["close2"])]
     unverified = [t for t, q in quality.items() if q["status"] != "matched"]
     missing_primary = [t for t, q in quality.items() if q["status"] in ("missing_primary", "primary_stale")]
     if missing_primary:
@@ -913,8 +918,13 @@ def main():
     for source in src:
         if source["name"] == SRC_NAMES["nasdaq"]:
             count = len(quality) - len(unverified)
+            own = sum(q["status"] in ("matched", "mismatch") and not q.get("provider") for q in quality.values())
             source.update(ok=bool(quality) and not unverified, ok_count=count, total=len(quality),
-                          note=None if not unverified else f"같은 날짜 종가 확인: {count}/{len(quality)}")
+                          note=f"같은 날짜 종가 확인: {count}/{len(quality)}" if unverified
+                          else f"나스닥 응답 없음: 보조 출처로 {len(quality) - own}종목 대조" if own < len(quality) else None)
+        elif source["name"] == SRC_NAMES["close2"]:      # 2026-12-21: 보조 출처는 일부가 답하지 않아도 대조가 끝났으면 정상이다
+            source.update(ok=(bool(quality) and not unverified) or source["ok"],
+                          note=None if source["ok_count"] == source["total"] else f"응답한 곳 {source['ok_count']}/{source['total']}")
     tf = os.path.join(S.OUT, "ticker_failed.txt")
     if os.path.exists(tf):
         names = sorted({ln.split(":")[0] for ln in open(tf) if ln.strip()})
