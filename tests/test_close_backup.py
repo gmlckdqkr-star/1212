@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 import pytest
 
 from gridlab.data import close_backup as cb
-from gridlab.publish.close_health import backup_close, compare_close
+from gridlab.publish.close_health import backup_close, backup_seen, compare_close
 
 DAY = "2026-12-18"
 NOW = datetime(2026, 12, 20, 9, 30, tzinfo=timezone.utc)          # 일요일: 끝난 마지막 장은 12-18(금)
@@ -61,6 +61,23 @@ def test_one_source_down_does_not_stop_the_others(tmp_path):
     assert not os.path.exists(tmp_path / "close2_VOO.csv")                             # 아무도 답하지 않은 종목은 파일을 만들지 않는다
     assert backup_close(tmp_path / "close2_SOXL.csv", DAY, 45.1000137)["status"] == "matched"
     assert backup_close(tmp_path / "close2_VOO.csv", DAY, 671.0) is None
+
+
+def test_other_addresses_of_the_same_source_are_tried(tmp_path):
+    quote = {"timestamp": "2026-12-19 01:00:00", "data": {"symbol": "SOXL", "close": 45.1, "current_price": 45.3, "last_trade_time": "2026-12-18T16:00:00"}}
+    daily = "Date,Open,High,Low,Close,Volume\n2026-12-17,1,1,1,44.02,5\n2026-12-18,1,1,1,45.1,9\n"
+    st = _run(tmp_path, {"quotes/SOXL.json": RuntimeError("HTTP 403"), "options/SOXL.json": quote, "q/d/l/?s=soxl.us": daily})
+    assert st.s["close2:cboe"]["ok"] is True and st.s["close2:stooq"]["ok"] is True
+    rows = {(r["date"], r["provider"]): float(r["close"]) for r in csv.DictReader(open(tmp_path / "close2_SOXL.csv"))}
+    assert rows == {(DAY, "cboe"): 45.1, (DAY, "stooq"): 45.1, ("2026-12-17", "stooq"): 44.02}
+    assert cb.parse_cboe({"data": {"close": 0, "current_price": 45.3, "last_trade_time": "2026-12-18T16:00:00"}}) == [(DAY, 45.3)]
+    assert cb.parse_cboe({"data": {"close": 45.1, "current_price": 45.3}}) == []       # 날짜 없는 시세는 쓰지 않는다
+
+
+def test_unconfirmed_tickers_keep_what_the_backups_said(tmp_path):
+    p = tmp_path / "close2_X.csv"; p.write_text(f"date,close,provider\n2026-12-17,44.0,cnbc\n{DAY},46.0,cnbc\n2026-12-17,44.0,cboe\n")
+    assert backup_close(p, DAY, 45.10) is None
+    assert backup_seen(p, DAY) == {"cnbc": [DAY, 46.0], "cboe": ["2026-12-17", 44.0]} and backup_seen(tmp_path / "no.csv", DAY) == {}
 
 
 def test_unexpected_answers_are_failures_not_crashes(tmp_path):
