@@ -176,7 +176,7 @@ def resolve(d, data):
     def px(t):
         if t not in cache: cache[t] = _prices(data, t)
         return cache[t]
-    eligible = d["score_eligibility"].isin(["", "eligible"]) if "score_eligibility" in d else pd.Series(True, index=d.index)
+    eligible = d["score_eligibility"].fillna("").isin(["", "eligible"]) if "score_eligibility" in d else pd.Series(True, index=d.index)
     phase = {}                                   # 종목별 기록일 → 그날 파동(bottom/top)
     for _, r in d[eligible & d["kind"].isin(["bottom", "top"])].iterrows(): phase.setdefault(r["ticker"], {})[r["asof"]] = r["kind"]
     out = d.copy()
@@ -212,7 +212,7 @@ def _f(x):
 def summary(d):
     late_count = 0
     if "score_eligibility" in d:
-        eligible = d["score_eligibility"].isin(["", "eligible"])
+        eligible = d["score_eligibility"].fillna("").isin(["", "eligible"])
         late_count = int((~eligible).sum())
         d = d[eligible]
     reference_count = int((d["kind"].isin(["bottom", "top"]) & (d["shown"] == "0")).sum())
