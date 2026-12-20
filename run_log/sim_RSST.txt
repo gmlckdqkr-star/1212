@@ -1,7 +1,7 @@
-RSST simulated n=200000 H=2520 in 48.8s
+RSST simulated n=200000 H=2520 in 56.3s
   P(bottom intraday low already in [30.20]) = 53.3% | P(closing low already in [30.27]) = 56.6% | bottom confirmed within horizon: 100.0%
   P(underlying closing trough already in) = 56.6%
-  new-low branch (46.7%): bottom price pct [5,10,25,50,75,90,95] = [14.4  17.11 21.93 26.26 28.66 29.66 29.94] ; date pct = ['2027-01-07', '2027-01-15', '2027-02-16', '2027-05-10', '2027-11-26', '2028-07-27', '2028-12-01']
+  new-low branch (46.7%): bottom price pct [5,10,25,50,75,90,95] = [14.4  17.12 21.93 26.26 28.66 29.66 29.94] ; date pct = ['2027-01-07', '2027-01-15', '2027-02-16', '2027-05-10', '2027-11-24', '2028-07-27', '2028-12-01']
   bottom price (all paths) pct [5,10,25,50,75,90] = [17.4  21.   26.67 30.2  30.2  30.2 ]
   bottom confirmation date pct [10,25,50,75,90] = ['2027-01-22', '2027-02-12', '2027-04-14', '2027-09-03', '2028-06-05']
   top: recorded 100.0% (confirmed 99.9%, censored-in-progress 0.1%)
