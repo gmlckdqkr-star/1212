@@ -137,14 +137,16 @@ def build(now=None):
     if not asof:
         return None
     health = (meta or {}).get("close_verification")
-    if isinstance(health, dict):
-        verified = health.get("tickers") or {}
-        tk = dict(tk or {}, tickers=[t for t in (tk or {}).get("tickers", [])
-                                     if (verified.get(t.get("ticker")) or {}).get("status") != "mismatch"])
-    on, off = conditions(tk, outlook, asof)
     # A historical probability grade and this session's checked close are different.
     checks = health.get("tickers") if isinstance(health, dict) and (meta or {}).get("asof") == asof else {}
     checks = checks if isinstance(checks, dict) else {}
+    def mismatch(ticker):
+        row = checks.get(ticker)
+        return (isinstance(row, dict) and row.get("status") == "mismatch"
+                and row.get("primary_date") == asof and row.get("secondary_date") == asof)
+    if checks:
+        tk = dict(tk or {}, tickers=[t for t in (tk or {}).get("tickers", []) if not mismatch(t.get("ticker"))])
+    on, off = conditions(tk, outlook, asof)
     for k, alert in on.items():
         kind, _, symbol = k.partition(":")
         if kind not in {"bot", "top", "cheap", "dear"}:
