@@ -118,16 +118,21 @@ def headline(flat, rec):
     g = flat.get("A191RL1Q225SBEA"); c = flat.get("CFNAI")
     if g:
         gp = g[0]["pctile"]; parts.append(dict(axis="성장", state=_word(gp, "견조", "보통", "둔화"), evidence=f"GDP {g[0]['value']:+.1f}%"))
-    p = flat.get("PCEPILFE") or flat.get("PCEPI")
+    core_pce = flat.get("PCEPILFE")
+    p = core_pce or flat.get("PCEPI")
     if p:
-        v = p[0]["value"]; parts.append(dict(axis="물가", state="높음" if v >= 3 else ("보통" if v >= 2 else "낮음"), evidence=f"근원 PCE {v:.1f}%",
-                                             rule="연준 목표 2% 기준: 3% 이상 높음, 2~3% 보통"))
+        v = p[0]["value"]
+        label = "근원 PCE" if core_pce else "전체 PCE (근원 자료 없음)"
+        month = str(p[0].get("obs_date") or "")[:7]
+        parts.append(dict(axis="물가", state="높음" if v >= 3 else ("보통" if v >= 2 else "낮음"),
+                          evidence=f"{label} {v:.1f}%" + (f" ({month})" if month else ""),
+                          rule="이 앱의 구간: 3% 이상 높음, 2% 이상 3% 미만 보통. 연준의 2% 목표는 전체 PCE 기준."))
     f = flat.get("DFEDTARU")
     if f:
         s = f[1]; ch6 = float(s.iloc[-1] - s.loc[: s.index[-1] - pd.DateOffset(months=6)].iloc[-1]) if len(s) > 200 else 0.0
-        core = p[0]["value"] if p else None; real = None if core is None else f[0]["value"] - core
+        gap = None if not core_pce else f[0]["value"] - core_pce[0]["value"]
         st = "인상 중" if ch6 > 0 else ("인하 중" if ch6 < 0 else "동결")
-        parts.append(dict(axis="정책", state=st, evidence=(f"기준금리 {f[0]['range'][0]:.2f}~{f[0]['range'][1]:.2f}%" if f[0].get("range") else f"기준금리 상단 {f[0]['value']:.2f}%") + ("" if real is None else f", 실질 {real:+.1f}%p")))
+        parts.append(dict(axis="정책", state=st, evidence=(f"기준금리 {f[0]['range'][0]:.2f}~{f[0]['range'][1]:.2f}%" if f[0].get("range") else f"기준금리 상단 {f[0]['value']:.2f}%") + ("" if gap is None else f", 상단−근원 PCE 단순 차이 {gap:+.1f}%p")))
     m = flat.get("M2SL")
     if m:
         v = m[0]["value"]; st = "확대" if v >= 6 else ("완만 확대" if v >= 2 else ("정체" if v >= 0 else "축소"))
