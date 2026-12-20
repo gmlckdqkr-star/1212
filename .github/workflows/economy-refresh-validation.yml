@@ -2,13 +2,13 @@ name: economy-refresh-validation
 on:
   pull_request:
     branches: [claude/project-thread-bu8wdq]
-    paths: ['site/app.js', 'site/sw.js', '.github/workflows/economy-refresh-validation.yml']
+    paths: ['site/app.js', 'site/sw.js', 'tools/uicheck/economy-refresh.cjs', '.github/workflows/economy-refresh-validation.yml']
 permissions:
   contents: read
 jobs:
   replay:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 9
     steps:
       - uses: actions/checkout@v4
       - run: node --check site/app.js && node --check site/sw.js
@@ -60,3 +60,8 @@ jobs:
             console.log('Economy refresh cache, failure and overlap cases passed');
           })().catch(e => { console.error(e); process.exitCode=1; });
           JS
+      - name: Chromium smoke with a real service worker
+        run: |
+          npm install --no-save --no-package-lock playwright@1.51.1
+          npx playwright install --with-deps chromium
+          node tools/uicheck/economy-refresh.cjs
