@@ -772,6 +772,13 @@ def sources_status():
                  note=None if not a["failed"] else "실패: " + ", ".join(_series_name(x) for x in a["failed"][:6]) + (" 외" if len(a["failed"]) > 6 else "") + " → 마지막 정상값 사용")
             for g, a in agg.items()]
 
+def source_warning(x):
+    """출처 하나가 실패했을 때 홈에 띄울 글. 2026-12-21: 실적 발표일은 야후에서 날짜를, 나스닥 달력에서 '장 시작 전/마감 뒤' 구분만 받는다.
+    나스닥 달력만 실패한 날은 날짜가 최신이므로, '실패 → 마지막 정상값'이 아니라 무엇이 빠졌는지를 그대로 알린다(안내 수준)."""
+    if x["name"] == SRC_NAMES["earn"] and x.get("note") == "실패: nasdaq → 마지막 정상값 사용":
+        return dict(level="info", text="실적 발표가 장 시작 전인지 마감 뒤인지는 새로 받지 못했습니다(나스닥 달력 응답 없음). 발표 날짜는 야후에서 받은 최신 값입니다.")
+    return dict(level="warn", text=f"{x['name']}: {x['note']}")
+
 def _changes(base_rows, summary):
     """직전 거래일 값(base_rows)과 오늘 값(summary)을 견줘 확률이 5%p 이상 달라진 종목 문장을 만든다(큰 순서로 3개)."""
     out = []
@@ -906,7 +913,7 @@ def main():
     try: outlook(asof)
     except Exception as ex: print("outlook publish failed:", repr(ex))
     src = sources_status()
-    warns = [dict(level="warn", text=f"{x['name']}: {x['note']}") for x in src if not x["ok"] and x["name"] not in (SRC_NAMES["nasdaq"], SRC_NAMES["close2"])]
+    warns = [source_warning(x) for x in src if not x["ok"] and x["name"] not in (SRC_NAMES["nasdaq"], SRC_NAMES["close2"])]
     unverified = [t for t, q in quality.items() if q["status"] != "matched"]
     missing_primary = [t for t, q in quality.items() if q["status"] in ("missing_primary", "primary_stale")]
     if missing_primary:
