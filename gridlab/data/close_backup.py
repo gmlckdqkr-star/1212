@@ -9,8 +9,11 @@ What real runs showed (2026-12-20, GitHub runners):
   CNBC quote service       answered; 23 of 25 closes equal to Yahoo (no usable quote for GDE, RSST)
   Stooq                    404 on the multi-symbol address, an HTML page on the per-symbol file
   Cboe delayed quotes      403 on quotes/, options/ and charts/historical/
-Stooq and Cboe were removed again. TradingView's screener and Nasdaq's chart host were added to
-cover the two tickers CNBC does not have and so that one host going quiet is not the end again.
+  Nasdaq chart host        403
+  TradingView screener     answered; 25 of 25 closes equal to Yahoo
+Stooq, Cboe and the Nasdaq chart host were removed again. That leaves two unrelated sources that
+answer runners: 23 tickers are confirmed by both, GDE and RSST by TradingView (CNBC's quote for
+those two is a stale one still marked as in-session, which parse_cnbc drops).
 
 Each source writes rows into data_raw/close2_<TICKER>.csv (date,close,provider). Only rows for a
 finished regular session are kept. gridlab/publish/close_health.backup_close() decides what the
@@ -21,11 +24,10 @@ from datetime import datetime, time as _clock, timezone, timedelta
 
 from gridlab.data.us_equity_session import NY, cutoff, latest_session, regular_close
 
-PROVIDERS = ("cnbc", "nasdaq_chart", "tradingview")     # order = which name is shown first when several agree
+PROVIDERS = ("cnbc", "tradingview")     # order = which name is shown first when several agree
 KEEP_DAYS = 30
 CNBC_URL = ("https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols={}"
             "&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json")
-NASDAQ_CHART_URL = "https://charting.nasdaq.com/data/charting/historical?symbol={}&date={}~{}&"
 TV_URL = "https://scanner.tradingview.com/america/scan"
 _DAY = re.compile(r"^(\d{4}-\d{2}-\d{2})")
 
@@ -65,22 +67,6 @@ def parse_cnbc(payload):
         sym = str(x.get("symbol") or "").upper()
         if sym and day and price is not None:
             out[sym] = (day, price)
-    return out
-
-
-def parse_nasdaq_chart(payload):
-    """[(day, close)] from charting.nasdaq.com (marketData rows with Date and Close)."""
-    rows = payload.get("marketData") if isinstance(payload, dict) else None
-    out = []
-    for x in (rows or [])[-15:]:
-        if not isinstance(x, dict):
-            continue
-        raw = str(x.get("Date") or "").strip(); day = _iso_day(raw)
-        if day is None and re.match(r"^\d{1,2}/\d{1,2}/\d{4}", raw):          # 12/18/2026
-            m, dd, y = raw.split()[0].split("/"); day = _iso_day(f"{y}-{int(m):02d}-{int(dd):02d}")
-        price = _num(x.get("Close"))
-        if day and price is not None:
-            out.append((day, price))
     return out
 
 
@@ -161,6 +147,9 @@ def fetch_close_backups(d, st, tickers, get, headers, now=None, pause=0.25, post
     now = now or datetime.now(timezone.utc)
     session_day = latest_session(now)[0].isoformat()
     found = {t: [] for t in tickers}
+    with st._lock:                                 # sources tried and removed must not linger in the status file as failures
+        for key in [k for k in st.s if k.startswith("close2:") and k.split(":", 1)[1] not in PROVIDERS]:
+            del st.s[key]
 
     def record(name, got, err=None, extra=""):
         """got: {ticker: [(day, close)]}. A quote counts only for the finished session."""
@@ -192,24 +181,7 @@ def fetch_close_backups(d, st, tickers, get, headers, now=None, pause=0.25, post
     except Exception as e:
         record("cnbc", {}, e)
 
-    # 2) Nasdaq's chart host (not the api host that stopped answering): daily bars with dates, one file per symbol
-    got = {}; bad = 0; err = None
-    start = (datetime.strptime(session_day, "%Y-%m-%d") - timedelta(days=10)).strftime("%Y-%m-%d")
-    for t in tickers:
-        if bad >= 3:                               # three failures in a row end this source for the run
-            break
-        try:
-            r = get(NASDAQ_CHART_URL.format(t, start, session_day), headers=headers, tries=1, timeout=(6, 12))
-            rows = parse_nasdaq_chart(r.json())
-            if not rows:
-                raise RuntimeError(_shape(r.text))
-            got[t] = rows; bad = 0
-        except Exception as e:
-            err = e; bad += 1
-        time.sleep(pause)
-    record("nasdaq_chart", got, err)
-
-    # 3) TradingView screener: one request, no date in the answer, so only inside the quote window
+    # 2) TradingView screener: one request, no date in the answer, so only inside the quote window
     if quote_window(now, session_day):
         try:
             r = post(TV_URL, tradingview_query(tickers), dict(headers, **{"Content-Type": "application/json"}))

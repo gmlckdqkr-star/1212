@@ -17,7 +17,7 @@ def _same(a, b):
     return abs(a - b) <= min(Decimal("0.01"), min(a, b) * Decimal("0.001"))
 
 
-def backup_close(path, expected, primary_close, order=("cnbc", "nasdaq_chart", "tradingview")):
+def backup_close(path, expected, primary_close, order=("cnbc", "tradingview")):
     """Check the primary close against keyless backup sources (gridlab/data/close_backup.py).
 
     Returns None when the backups prove nothing, so the caller keeps the Nasdaq result.

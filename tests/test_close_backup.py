@@ -17,7 +17,6 @@ CNBC = {"FormattedQuoteResult": {"FormattedQuote": [
     {"symbol": "VOO", "last": "1,671.02", "last_time": "2026-12-18T16:00:00.000-0500", "curmktstatus": "POST_MKT"},
     {"symbol": "QLD", "last": "88.00", "last_time": "2026-12-21T10:01:00.000-0500", "curmktstatus": "REG_MKT"},
     {"symbol": "BAD", "last": "N/A", "last_time": "2026-12-18T16:00:00.000-0500"}]}}
-CHART = {"companyName": "X", "marketData": [{"Date": "2026-12-17 00:00:00", "Close": 44.02}, {"Date": "12/18/2026", "Close": "45.10"}]}
 TV = {"totalCount": 3, "data": [{"s": "AMEX:SOXL", "d": ["SOXL", 45.1, "AMEX", "fund"]}, {"s": "OTC:SOXL", "d": ["SOXL", 1.0, "OTC", "stock"]},
                                 {"s": "AMEX:VOO", "d": ["VOO", 671.0, "AMEX", "fund"]}, {"s": "NYSE:VOO", "d": ["VOO", 9.0, "NYSE", "fund"]},
                                 {"s": "AMEX:ZZZ", "d": ["ZZZ", 5.0, "AMEX", "fund"]}]}
@@ -29,15 +28,15 @@ class Resp:
 
 
 class St:
-    def __init__(self): self.s = {}
+    def __init__(self):
+        import threading
+        self.s = {"close2:stooq": dict(ok=False), "nasdaq:SOXL": dict(ok=False)}; self._lock = threading.Lock()
     def ok(self, key, last_obs=None, note=None): self.s[key] = dict(ok=True, last_obs=last_obs, note=note)
     def fail(self, key, err): self.s[key] = dict(ok=False, last_error=str(err)[:160])
 
 
 def test_parsers_keep_only_usable_rows():
     assert cb.parse_cnbc(CNBC) == {"SOXL": (DAY, 45.10), "VOO": (DAY, 1671.02)}       # 장중 시세(QLD)와 숫자 아닌 값은 버림
-    assert cb.parse_nasdaq_chart(CHART) == [("2026-12-17", 44.02), (DAY, 45.10)]
-    assert cb.parse_nasdaq_chart({"marketData": None}) == [] and cb.parse_nasdaq_chart([]) == []
     assert cb.parse_tradingview(TV, {"SOXL", "VOO"}) == {"SOXL": 45.1}                # 장외(OTC) 줄은 버리고, 값이 갈리는 종목은 쓰지 않는다
     with pytest.raises((KeyError, TypeError)): cb.parse_cnbc({"error": "x"})
     with pytest.raises((KeyError, TypeError)): cb.parse_tradingview({"error": "x"}, {"SOXL"})
@@ -64,19 +63,22 @@ def _run(tmp_path, answers, now=NOW):
 
 
 def test_one_source_down_does_not_stop_the_others(tmp_path):
-    st = _run(tmp_path, {"cnbc.com": RuntimeError("ReadTimeout"), "symbol=SOXL": CHART, "tradingview.com": TV})
-    assert st.s["close2:cnbc"]["ok"] is False and st.s["close2:nasdaq_chart"]["ok"] is True and st.s["close2:tradingview"]["ok"] is True
+    st = _run(tmp_path, {"cnbc.com": RuntimeError("ReadTimeout"), "tradingview.com": TV})
+    assert st.s["close2:cnbc"]["ok"] is False and st.s["close2:tradingview"]["ok"] is True
+    assert "close2:stooq" not in st.s and "nasdaq:SOXL" in st.s                        # 뺀 출처의 옛 실패 기록은 지우고, 다른 기록은 그대로
     rows = list(csv.DictReader(open(tmp_path / "close2_SOXL.csv")))
-    assert {(r["date"], r["provider"]) for r in rows} == {(DAY, "nasdaq_chart"), ("2026-12-17", "nasdaq_chart"), (DAY, "tradingview")}
+    assert {(r["date"], r["provider"]) for r in rows} == {(DAY, "tradingview")}
     assert not os.path.exists(tmp_path / "close2_VOO.csv")                             # 아무도 답하지 않은 종목은 파일을 만들지 않는다
     r = backup_close(tmp_path / "close2_SOXL.csv", DAY, 45.1000137)
-    assert r["status"] == "matched" and r["provider"] == "nasdaq_chart" and r["agree"] == ["nasdaq_chart", "tradingview"]
+    assert r["status"] == "matched" and r["provider"] == "tradingview" and r["agree"] == ["tradingview"]
     assert backup_close(tmp_path / "close2_VOO.csv", DAY, 671.0) is None
+    both = _run(tmp_path, {"cnbc.com": CNBC, "tradingview.com": TV})
+    assert backup_close(tmp_path / "close2_SOXL.csv", DAY, 45.10)["agree"] == ["cnbc", "tradingview"] and both.s["close2:cnbc"]["ok"] is True
 
 
 def test_unexpected_answers_are_failures_not_crashes(tmp_path):
-    st = _run(tmp_path, {"cnbc.com": "<html>blocked</html>", "nasdaq.com": "<html>no</html>", "tradingview.com": {"error": "bad"}})
-    assert all(v["ok"] is False for v in st.s.values()) and len(st.s) == 3
+    st = _run(tmp_path, {"cnbc.com": "<html>blocked</html>", "tradingview.com": {"error": "bad"}})
+    assert st.s["close2:cnbc"]["ok"] is False and st.s["close2:tradingview"]["ok"] is False
     assert "unexpected answer" in st.s["close2:tradingview"]["last_error"]
 
 
