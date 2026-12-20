@@ -35,6 +35,27 @@ def _ecb(nm):
     d = pd.read_csv(f); s = pd.Series(d["OBS_VALUE"].astype(float).values, index=pd.to_datetime(d["TIME_PERIOD"]) + pd.offsets.MonthEnd(0)).sort_index()
     return s.loc[:S.ASOF]
 
+def _japan_official_cpi():
+    # This cache is for the current comparison screen only, not a historical model input.
+    from ..data.japan_cpi import CACHE
+
+    path = os.path.join(S.DATA, CACHE)
+    if not os.path.exists(path):
+        return None
+    frame = pd.read_csv(path, dtype=str)
+    if len(frame) != 1:
+        return None
+    row = frame.iloc[0]
+    obs = pd.to_datetime(row["month"], format="%Y-%m-%d")
+    fetched = pd.to_datetime(row["observed"], format="%Y-%m-%d")
+    value = float(row["yoy"])
+    if (pd.isna(obs) or pd.isna(fetched) or obs.day != 1 or not np.isfinite(value) or abs(value) > 50
+            or obs.to_period("M") >= fetched.to_period("M") or fetched > S.ASOF
+            or (S.ASOF.year - obs.year) * 12 + S.ASOF.month - obs.month > 2):
+        return None
+    return pd.Series([value], index=[obs + pd.offsets.MonthEnd(0)])
+
+
 def _yoy(s): return L.yoy(s, 4)
 
 def _ds(s):
@@ -118,6 +139,16 @@ def build():
                 c = fred("CPIAUCSL"); s = _yoy(c.resample("ME").last()) if c is not None else None; src = "FRED CPI"
             elif a == "EA20":
                 s = _ecb("HICP"); src = "ECB HICP"
+            elif a == "JPN":
+                from ..data.japan_cpi import SOURCE
+                try:
+                    s = _japan_official_cpi()
+                except (OSError, ValueError, KeyError, TypeError):
+                    s = None
+                if s is not None:
+                    src = SOURCE
+                else:
+                    s = _oecd("cpi", a); src = "OECD CPI"
             else:
                 s = _oecd("cpi", a); src = "OECD CPI"
             if s is None or len(s) == 0 or (S.ASOF - s.index[-1]).days > 200:
