@@ -1,0 +1,45 @@
+name: fed-g17-validation
+on:
+  pull_request:
+    branches: [claude/project-thread-bu8wdq]
+    paths: ['.github/workflows/fed-g17-validation.yml']
+permissions:
+  contents: read
+jobs:
+  read-only-g17:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate seasonally adjusted production and utilization observations
+        run: |
+          python3 - <<'PY'
+          from decimal import Decimal
+          from urllib.request import urlopen
+          root = 'https://www.federalreserve.gov/Releases/G17/Current/ipdisk/'
+
+          def parse(lines, code, year):
+              rows = [l for l in lines if l[:16].strip() == f'"{code}"' and l[16:20] == str(year)]
+              assert len(rows) == 1, (code, year, len(rows))
+              row = rows[0]
+              assert not row[20:25].strip()
+              fields = [row[25+10*i:35+10*i].strip() for i in range(12)]
+              return [Decimal(field) if field and field.upper() not in {'NA', 'ND'} else None for field in fields]
+
+          fixture = '"G3344"         2026     '
+          values = parse([fixture + f'{1.25:10.4f}' + ' '*10 + f'{3.75:10.4f}'], 'G3344', 2026)
+          assert values[:3] == [Decimal('1.2500'), None, Decimal('3.7500')]
+          for file, expected in {
+              'ip_sa.txt': {'B50001': ('102.2902', None), 'G3344': ('137.2035', '136.0575')},
+              'utl_sa.txt': {'G3344': ('80.0252', None)},
+          }.items():
+              with urlopen(root + file, timeout=30) as r:
+                  body = r.read(8_000_001)
+              assert 0 < len(body) <= 8_000_000
+              lines = body.decode('utf-8-sig').splitlines()
+              for code, (nov, oct_) in expected.items():
+                  values = parse(lines, code, 2026)
+                  assert values[10] == Decimal(nov), (file, code, values[10])
+                  if oct_:
+                      assert values[9] == Decimal(oct_), (file, code, values[9])
+                  print(file, code, '2026-11', values[10])
+          PY
