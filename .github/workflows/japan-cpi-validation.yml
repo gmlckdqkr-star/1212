@@ -10,60 +10,52 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Inspect published CPI CSV and cross-check OECD successor series
+      - name: Verify nationwide all-items rates and discover latest table route
         run: |
           python3 - <<'PY'
           import csv, io, re
           from decimal import Decimal
-          from urllib.request import Request, urlopen
+          from html import unescape
+          from urllib.request import urlopen
+          from urllib.parse import urlparse
 
-          def read_csv(url):
-              with urlopen(Request(url, headers={'Accept': 'text/csv,*/*;q=0.5'}), timeout=40) as response:
+          def get(url):
+              with urlopen(url, timeout=25) as response:
+                  assert urlparse(response.geturl()).hostname == 'www.e-stat.go.jp'
                   raw = response.read(6_000_001)
-                  assert 0 < len(raw) <= 6_000_000
-                  assert response.geturl().startswith(('https://www.e-stat.go.jp/', 'https://sdmx.oecd.org/'))
+              assert 0 < len(raw) <= 6_000_000
               for encoding in ('utf-8-sig', 'cp932'):
                   try:
-                      decoded = raw.decode(encoding)
-                      break
+                      return raw.decode(encoding)
                   except UnicodeDecodeError:
-                      continue
-              else:
-                  raise ValueError('Unknown encoding')
-              assert not decoded.lstrip().startswith('<'), 'Expected CSV, received markup'
-              return decoded
+                      pass
+              raise ValueError('Unknown encoding')
 
-          estat = 'https://www.e-stat.go.jp/en/stat-search/file-download?fileKind=1&statInfId=000040482953'
-          oecd = ('https://sdmx.oecd.org/public/rest/data/'
-                  'OECD.SDD.TPS,DSD_PRICES_COICOP2018@DF_PRICES_C2018_ALL,1.0/'
-                  'JPN.M.N.CPI.PA._T.N.GY?startPeriod=2026-09&format=csvfile')
-          errors = []
-          try:
-              rows = list(csv.reader(io.StringIO(read_csv(estat))))
-              print('e-Stat rows:', len(rows))
-              for row in rows[:12]:
-                  print('schema sample:', repr(row[:13]), 'last cells:', repr(row[-5:]))
-              hits = [row for row in rows if any(re.search(r'2026.?11|令和8年11月', c) for c in row)]
-              for row in hits[:4]:
-                  print('month sample:', repr(row[:13]), 'last cells:', repr(row[-5:]))
-              assert len(rows) > 6 and max(map(len, rows)) >= 6
-          except Exception as exc:
-              errors.append('e-Stat CSV: ' + repr(exc))
-          try:
-              rows = list(csv.DictReader(io.StringIO(read_csv(oecd))))
-              values = {}
-              for row in rows:
-                  assert row['REF_AREA'] == 'JPN' and row['FREQ'] == 'M'
-                  date = row['TIME_PERIOD']
-                  assert re.fullmatch(r'2026-(09|10|11|12)', date)
-                  assert date not in values
-                  values[date] = Decimal(row['OBS_VALUE'])
-              print('OECD successor fixture:', sorted(values.items()), 'dimensions:', tuple(rows[0]) if rows else ())
-              assert values.get('2026-11') == Decimal('2.5')
-          except Exception as exc:
-              errors.append('OECD successor: ' + repr(exc))
-          for error in errors:
-              print(error)
-          if errors:
-              raise SystemExit(1)
+          host = 'https://www.e-stat.go.jp'
+          rows = list(csv.reader(io.StringIO(get(host + '/en/stat-search/file-download?fileKind=1&statInfId=000040482953'))))
+          assert rows[0][:3] == ['類・品目', '総合', '生鮮食品を除く総合']
+          assert rows[1][:3] == ['Group/Item', 'All items', 'All items, less fresh food']
+          assert rows[2][1:3] == ['0001', '0161']
+          dates = [r[0] for r in rows if r and re.fullmatch(r'[0-9]{4}(0[1-9]|1[0-2])', r[0])]
+          assert len(dates) == len(set(dates))
+          rates = {r[0]: Decimal(r[1]) for r in rows if r and r[0] in dates and r[1].strip()}
+          assert max(rates) >= '202611' and rates['202611'] == Decimal('2.5')
+          nov = next(r for r in rows if r and r[0] == '202611')
+          assert (nov[2], nov[5]) == ('2.6', '2.2')
+          print('Nationwide all-items CPI YoY', min(rates), max(rates), len(rates), '202611', rates['202611'])
+          query = '?cycle=0&layout=datalist&tclass1=000001243880&tclass2=000001243881&tclass3=000001243883&tclass4=000001243886&tclass5val=0&toukei=00200573&tstat=000001243876'
+          for locale in ('/en', ''):
+              try:
+                  page = get(host + locale + '/stat-search/files' + query)
+                  links = re.findall(r'href=["\x27]([^"\x27]+)', page)
+                  print('Listing', locale, 'length', len(page), 'pinned ID found', '000040482953' in page)
+                  for href in links:
+                      if 'file-download' in href:
+                          print('table download', repr(unescape(href))[:270])
+                  for marker in ('000040482953', 'Percentage Change', '前年同月比'):
+                      i = page.lower().find(marker.lower())
+                      if i >= 0:
+                          print('table context', repr(page[max(0,i-220):i+220]))
+              except Exception as exc:
+                  print('Listing not available', locale, repr(exc))
           PY
