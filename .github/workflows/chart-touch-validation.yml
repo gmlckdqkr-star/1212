@@ -1,0 +1,53 @@
+name: chart-touch-validation
+# 모든 차트를 휴대폰 크기 화면(412×860)에서 손가락 터치로 눌러 보는 점검: 기간 버튼, 두 손가락 확대·축소,
+# 확대 뒤 한 손가락 이동, 원래대로, 두 번 누르기, 값 상자, 꾹 눌러 따라가기, 세로 스크롤.
+# tools/uicheck/interact.js 는 한 번에 30~40분 걸려서 화면 묶음 넷으로 나눠 함께 돌린다.
+# 화면 코드(site/app.js, style.css)를 고친 뒤에는 Actions 에서 이 점검을 수동으로 한 번 돌려 본다.
+on:
+  pull_request:
+    branches: [claude/project-thread-bu8wdq]
+    paths: ['tools/uicheck/interact.js', '.github/workflows/chart-touch-validation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: 'chart-touch-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  touch:
+    name: 'touch (${{ matrix.part.name }})'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          - { name: tickers-a-i, filter: '^#/t/[A-I0-9]' }
+          - { name: tickers-j-s, filter: '^#/t/[J-S]' }
+          - { name: tickers-t-z, filter: '^#/t/[T-Z]' }
+          - { name: outlook-market-economy, filter: '^#/(outlook|market|econ)' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Mobile UI setup
+        run: |
+          npm install --no-save --no-package-lock playwright@1.51.1
+          npx playwright install --with-deps chromium
+          cp -a site "$RUNNER_TEMP/site"
+          printf '{"enabled":false}' > "$RUNNER_TEMP/site/access.json"
+          # 점검용 복사본에만: 기간을 화면 글 대신 차트가 실제로 쓰는 범위로 잰다 (tools/uicheck/README.md)
+          sed -i 's/^  function mountIcs() {$/&\n    window.__ics = ics;/' "$RUNNER_TEMP/site/app.js"
+          grep -q 'window.__ics = ics;' "$RUNNER_TEMP/site/app.js"
+          node --check "$RUNNER_TEMP/site/app.js"
+          python3 -m http.server 8765 --directory "$RUNNER_TEMP/site" > "$RUNNER_TEMP/http.log" 2>&1 &
+      - name: Chart touch check
+        env:
+          FILTER: '${{ matrix.part.filter }}'
+        run: |
+          node tools/uicheck/interact.js touch-results.json "$FILTER"
+          node -e 'const r=require("./touch-results.json"); console.log(JSON.stringify(r.stats), "fails", r.fails.length, "notes", r.notes.length); for (const f of r.fails.slice(0, 60)) console.log("FAIL", f.where, f.msg, JSON.stringify(f.extra || "").slice(0, 300)); if (r.crash || r.fails.length || r.stats.charts < 1) process.exit(1)'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: 'chart-touch-${{ matrix.part.name }}'
+          path: touch-results.json
