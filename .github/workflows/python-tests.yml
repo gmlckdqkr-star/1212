@@ -1,0 +1,21 @@
+name: python-tests
+# 계산 코드의 파이썬 시험 전체(tests/ 와 맨 위의 test_*.py)를 돌린다.
+# 다른 점검들은 시험 파일 몇 개씩만 돌려서, numba 가 필요한 시험(범위·국가 이력·보유 표·국면)은 자동으로 돌지 않았다.
+on:
+  pull_request:
+    branches: [claude/project-thread-bu8wdq]
+    paths: ['gridlab/**', 'tests/**', 'test_*.py', 'run_all.py', 'config/**', 'requirements.txt', '.github/workflows/python-tests.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: 'python-tests-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11', cache: 'pip' }
+      - run: pip install -q -r requirements.txt 'pytest>=8,<10'
+      - run: python -m pytest -q tests test_close_health.py test_publication.py
