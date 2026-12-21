@@ -113,7 +113,9 @@ jobs:
         if: steps.d.outputs.skip != 'true'
         timeout-minutes: 25
         continue-on-error: true
-        env: { FRED_API_KEY: '${{ secrets.FRED_API_KEY }}' }    # 2026-12-21: 있으면 FRED 공식 API로 받는다. 없으면 예전 길 그대로
+        # 2026-12-21: 열쇠가 있으면 FRED 공식 API로 받는다. 없으면 예전 길 그대로.
+        # 저장소에는 열쇠가 FRED 라는 이름으로 들어 있다(12-21 확인). FRED_API_KEY 라는 이름으로 넣어도 읽는다. 값은 기록에 *** 로만 찍힌다.
+        env: { FRED_API_KEY: '${{ secrets.FRED_API_KEY || secrets.FRED }}' }
         run: python -m gridlab.data.fetch data_raw
       - name: compute
         id: run
