@@ -792,11 +792,11 @@
   },
   {
    "name": "FRED(미국 경제지표)",
-   "ok": false,
-   "ok_count": 13,
+   "ok": true,
+   "ok_count": 64,
    "total": 64,
    "last": "2026-12-20",
-   "note": "실패: GDP, NCBEILQ027S, Baa-10년 스프레드(BAA10Y), T10Y2Y, 2년물 국채금리(DGS2), 10년 실질금리(DFII10) 외 → 마지막 정상값 사용"
+   "note": null
   },
   {
    "name": "OECD 통화량",
