@@ -57,3 +57,13 @@ def next_due(day):
     while cutoff(nxt) is None:
         nxt += _ONE_DAY
     return cutoff(nxt).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def late_after(day):
+    """UTC ISO time when data still at `day` has missed one whole session: the second close after `day`.
+
+    A run that is a few hours late fixes itself (nine scheduled tries a day), so the app stays quiet until then."""
+    nxt = day + _ONE_DAY
+    while cutoff(nxt) is None:
+        nxt += _ONE_DAY
+    return next_due(nxt)

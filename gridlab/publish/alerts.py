@@ -154,8 +154,7 @@ def build(now=None):
         q = checks.get(symbol)
         if not (isinstance(q, dict) and q.get("status") == "matched"
                 and q.get("primary_date") == asof and q.get("secondary_date") == asof):
-            alert["title"] += " · 종가 미검증"
-            alert["text"] += " (종가 교차검증 미완료)"
+            alert["text"] += " (야후 한 곳의 종가 기준)"      # 다른 곳이 답하지 않은 날. 두 곳이 서로 다르면 위에서 알림 자체를 뺀다
     state = {k: v for k, v in (prev.get("state") or {}).items() if isinstance(v, dict)}
     fired = []
     for k, a in on.items():

@@ -201,14 +201,15 @@ def fetch_nasdaq(d, st):
     start = (pd.Timestamp.today() - pd.Timedelta(days=400)).strftime("%Y-%m-%d"); end = pd.Timestamp.today().strftime("%Y-%m-%d")
     bad = 0
     # Give symbols skipped last time the first chance after a partial outage.
-    # The sequence is frozen before fetching and the three-strike cap still applies.
+    # The sequence is frozen before fetching; one failure ends the attempt.
     order = sorted(ETFS, key=lambda t: (
         st.s.get("nasdaq:" + t, {}).get("last_error") != "skipped: nasdaq unreachable",
         st.s.get("nasdaq:" + t, {}).get("last_attempted", ""),
     ))
     for t in order:
         key = "nasdaq:" + t
-        if bad >= 3:                      # 2026-12-18: 나스닥이 응답하지 않으면 종목마다 2분씩 기다려 받기 단계 전체(25분)를 다 써 버렸다. 3번 연속 실패면 그만둔다.
+        if bad >= 1:                      # 2026-12-18: 나스닥이 응답하지 않으면 종목마다 2분씩 기다려 받기 단계 전체(25분)를 다 써 버렸다.
+            # 2026-12-22: 12-17부터 계속 답이 없어 한 종목만 두드려 본다(다시 열리면 저절로 세 번째 대조 출처가 된다). 대조는 close_backup.py가 맡는다.
             st.fail(key, "skipped: nasdaq unreachable"); continue
         attempted = pd.Timestamp.now("UTC").isoformat(timespec="seconds")
         try:
@@ -515,16 +516,33 @@ def fetch_calendars(d, st):
         except Exception as e:
             st.fail("cal:" + nm, e)
 
-def fetch_earnings(d, st, days=75):
+def filing_habit(sub, need=3):
+    """SEC 제출 목록에서 최근 실적 공시(8-K의 2.02항) 네 번이 장 시작 전이었나 마감 뒤였나. 뚜렷하지 않으면 None.
+    접수 시각은 UTC. 발표 날(reportDate)과 접수 날이 다르면(다음 날 아침에 낸 회사) 그 번은 세지 않는다."""
+    r = ((sub.get("filings") or {}).get("recent")) or {}
+    got = []
+    for form, items, at, day in zip(r.get("form") or [], r.get("items") or [], r.get("acceptanceDateTime") or [], r.get("reportDate") or []):
+        if form != "8-K" or "2.02" not in str(items): continue
+        try: t = pd.Timestamp(at)
+        except ValueError: continue
+        t = (t if t.tzinfo else t.tz_localize("UTC")).tz_convert("America/New_York")
+        hm = t.hour * 60 + t.minute
+        got.append(None if t.strftime("%Y-%m-%d") != str(day)[:10] else "pre" if hm < 9 * 60 + 30 else "after" if hm >= 16 * 60 else None)
+        if len(got) == 4: break
+    kinds = {g for g in got if g}
+    return kinds.pop() if len(kinds) == 1 and sum(g is not None for g in got) >= need else None
+
+def fetch_earnings(d, st):
     """주요 기업(config/companies.yaml 후보)의 다음 실적 발표일. 결과: earn_dates.json
     · 야후(yfinance calendar): 회사별 다음 발표일. 날짜가 둘(범위)이면 회사가 아직 확정하지 않은 추정.
-    · 나스닥 실적 달력(api.nasdaq.com, 가격 교차검증에 이미 쓰는 곳): 앞으로 days일 동안 날짜별 목록에서 후보 기업만. 장 시작 전/마감 뒤 구분이 있다.
-    둘 다 실패하면 이전 파일을 그대로 둔다."""
-    syms = list(COMPANIES)
-    out = dict(fetched_at=pd.Timestamp.now("UTC").isoformat(timespec="minutes"), yahoo={}, nasdaq={})
+    · SEC 제출 목록: 장 시작 전/마감 뒤 가운데 늘 어느 쪽이었나(최근 네 번). 2026-12-22: 예전에는 나스닥 실적 달력에서 받았는데
+      12-17부터 답이 없어 홈에 알림이 계속 떴고, 확정 전인 회사는 나스닥의 낡은 날짜가 남았다. 그래서 출처를 바꿨다.
+    실패한 쪽은 이전에 받은 것을 쓴다(지난 날짜는 화면 만들 때 걸러짐)."""
+    out = dict(fetched_at=pd.Timestamp.now("UTC").isoformat(timespec="minutes"), yahoo={}, habit={})
+    with st._lock: st.s.pop("earn:nasdaq", None)           # 뺀 출처의 옛 실패 기록이 남아 알림이 되지 않게
     try:
         import yfinance as yf
-        for t in syms:
+        for t in COMPANIES:
             try:
                 cal = yf.Ticker(t).calendar or {}
                 ds = [str(x)[:10] for x in (cal.get("Earnings Date") or []) if x is not None]
@@ -536,32 +554,25 @@ def fetch_earnings(d, st, days=75):
         else: st.fail("earn:yahoo", "no dates")
     except Exception as e:
         st.fail("earn:yahoo", e)
-    try:
-        start = pd.Timestamp.now(tz="America/New_York").normalize().tz_localize(None)
-        bad = 0
-        for day in pd.bdate_range(start - pd.Timedelta(days=3), start + pd.Timedelta(days=days)):
-            ds = day.strftime("%Y-%m-%d")
-            try:
-                j = _get(f"https://api.nasdaq.com/api/calendar/earnings?date={ds}", headers=UA_BROWSER, tries=1, timeout=(6, 15)).json()
-                for r in ((j.get("data") or {}).get("rows") or []):
-                    sym = str(r.get("symbol") or "").strip().upper()
-                    if sym in COMPANIES and sym not in out["nasdaq"]:
-                        out["nasdaq"][sym] = dict(date=ds, time=str(r.get("time") or ""), fq=str(r.get("fiscalQuarterEnding") or ""))
-                bad = 0
-            except Exception:
-                bad += 1
-                if bad >= 4: raise RuntimeError("nasdaq calendar unreachable")
-            time.sleep(0.5)
-        st.ok("earn:nasdaq", pd.Timestamp.now("UTC").date())
-    except Exception as e:
-        st.fail("earn:nasdaq", e)
+    n = 0; err = None
+    for t, v in COMPANIES.items():
+        try:
+            h = filing_habit(_get(f"https://data.sec.gov/submissions/CIK{int(v['cik']):010d}.json", headers=UA_SEC, tries=2, timeout=(8, 30)).json())
+            n += 1
+            if h: out["habit"][t] = h
+        except Exception as e:
+            err = e
+            if n == 0 and t != next(iter(COMPANIES)): break       # 앞의 두 회사가 모두 실패하면 이번에는 그만둔다
+        time.sleep(0.25)
+    if n: st.ok("earn:sec", pd.Timestamp.now("UTC").date(), f"{len(out['habit'])}/{n}")
+    else: st.fail("earn:sec", err)
     f = os.path.join(d, "earn_dates.json")
     try: prev = json.load(open(f)) if os.path.exists(f) else {}
     except Exception: prev = {}
-    for k in ("yahoo", "nasdaq"):          # 한쪽이 실패하면 그쪽은 이전에 받은 것을 쓴다(지난 날짜는 화면 만들 때 걸러짐)
-        if not out[k] and prev.get(k): out[k] = prev[k]; out[k + "_old"] = True
-    if out["yahoo"] or out["nasdaq"]:
-        json.dump(out, open(os.path.join(d, "earn_dates.json"), "w"), indent=1)
+    out["habit"] = {**(prev.get("habit") or {}), **out["habit"]}
+    if not out["yahoo"] and prev.get("yahoo"): out["yahoo"] = prev["yahoo"]; out["yahoo_old"] = True
+    if out["yahoo"] or out["habit"]:
+        json.dump(out, open(f, "w"), indent=1)
 
 def fetch_news(d, st):
     """뉴스 제목·링크·시각만 모은다(본문은 받지 않음). 결과: news_raw.json"""
