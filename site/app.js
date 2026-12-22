@@ -4275,7 +4275,7 @@
       var held = arr(meta && meta.warnings).filter(function (w) { return isObj(w) && w.check && has(w.text); })[0];      /* 홈에 띄우지 않는 짧은 멈춤도 여기에는 늘 적는다 */
       return (held ? '<p class="small">ⓘ ' + esc(held.text) + '</p>' : '') + '<p class="muted small">한 번 못 받아도 마지막으로 받은 값을 쓰고, 다음 계산에서 다시 받습니다. 정해 둔 날수보다 오래 못 받으면 홈에 알립니다.</p><ul class="src">' + s.map(function (x) {
         return '<li><span class="sn">' + (x.ok ? '● ' : '○ ') + esc(x.name || '–') + '</span><span class="ss">' + (x.ok ? '정상' : badge('이번에 못 받음', 'muted')) +
-          ' <span class="muted small">' + (has(x.last) ? '마지막 ' + esc(x.last) : '받은 기록 없음') + '</span></span>' +
+          ' <span class="muted small">' + (has(x.last) ? '마지막 ' + esc(x.last) : x.ok ? '' : '받은 기록 없음') + '</span></span>' +
           (has(x.note) ? '<span class="muted small sn2">' + esc(x.note) + '</span>' : '') + '</li>';
       }).join('') + '</ul>';
     });
