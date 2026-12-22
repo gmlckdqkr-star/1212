@@ -35,17 +35,6 @@ jobs:
           node tools/uicheck/ticker-close-status.cjs
           node tools/uicheck/ui.js ui-results.json
           node -e 'const r=require("./ui-results.json"); if(r.crash || r.fails.length || r.stats.checks < 350) process.exit(1); console.log(r.stats)'
-      - name: TEMP home picture in the log (removed before merge)
-        if: always()
-        run: |
-          cat > "$RUNNER_TEMP/shot.cjs" <<'E'
-          const { chromium } = require(process.cwd() + '/node_modules/playwright');
-          (async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 412, height: 860 }, deviceScaleFactor: 1, colorScheme: 'dark' });
-          await p.goto('http://localhost:8765/index.html#/', { waitUntil: 'networkidle' }); await p.waitForTimeout(500);
-          const e = (await p.$$('.slist'))[0]; const s = await e.screenshot({ type: 'jpeg', quality: 45 });
-          console.log('SHOT ' + s.toString('base64')); await b.close(); })();
-          E
-          node "$RUNNER_TEMP/shot.cjs"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

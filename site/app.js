@@ -4349,14 +4349,17 @@
   function spotSave() {
     if (spotKey) SPOT[spotKey] = { y: window.pageYOffset, open: spotOpen() };
   }
+  function spotRestore(m) {
+    var ds = app.querySelectorAll('details'), y = m.y;
+    m.open.forEach(function (i) { if (ds[i]) ds[i].open = true; });
+    window.scrollTo(0, y);
+  }
   function afterRoute(done) {
     if (!done) return;
     var k = history.state && history.state.gk, m = k ? SPOT[k] : null;
     if (m) {
       spotKey = k;
-      var ds = app.querySelectorAll('details');
-      m.open.forEach(function (i) { if (ds[i]) ds[i].open = true; });
-      window.scrollTo(0, m.y);
+      spotRestore(m);
       return;
     }
     if (!k) {
@@ -4775,6 +4778,10 @@
       meta.ok === false ? '새 계산이 완료되지 않아 이전 결과를 표시합니다' : '새로 고쳤습니다');
   }
 
+  document.getElementById('refresh').addEventListener('click', function () {
+    refreshData(true);
+    recheck();
+  });
   /* 2026-12-22: 앱을 띄워 둔 채 다른 일을 하다 돌아오면 어제 숫자가 그대로 있었다(갤럭시 앱은 30분 넘게 쉬면 스스로 다시 불러온다. 브라우저·홈 화면 앱에는 그 장치가 없음).
      10분 넘게 지나 돌아오면 자료 시각만 살짝 확인하고, 새 자료가 올라와 있을 때만 보던 자리 그대로 바꾼다. */
   var lastLook = Date.now(), LOOK_MS = 10 * 60000;
@@ -4790,15 +4797,14 @@
     } catch (e) { return; }
     if (!usableEconData('meta', fresh) || (shown && shown.generated_at === fresh.generated_at)) return;
     spotSave();
-    if (await refreshData(false)) { afterRoute(true); toast('새 자료로 바꿨습니다'); }
+    var m = spotKey ? SPOT[spotKey] : null;
+    if (!(await refreshData(false))) return;
+    if (m) spotRestore(m);
+    toast('새 자료로 바꿨습니다');
   }
   document.addEventListener('visibilitychange', lookForNew);
   window.addEventListener('focus', lookForNew);
 
-  document.getElementById('refresh').addEventListener('click', function () {
-    refreshData(true);
-    recheck();
-  });
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('[data-mode]');
     if (b) setMode(b.dataset.mode);
