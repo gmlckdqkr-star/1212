@@ -9,6 +9,7 @@
    "records": 77,
    "episodes": 18,
    "resolved": 5,
+   "held_n": 0,
    "held_pct": 0,
    "mean_pred": 20,
    "bins": [
@@ -39,6 +40,7 @@
    "records": 92,
    "episodes": 18,
    "resolved": 8,
+   "held_n": 0,
    "held_pct": 0,
    "mean_pred": 47,
    "bins": [

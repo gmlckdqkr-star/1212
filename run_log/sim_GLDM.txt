@@ -1,4 +1,4 @@
-GLDM simulated n=200000 H=2520 in 82.1s
+GLDM simulated n=200000 H=2520 in 56.4s
   P(bottom intraday low already in [67.78]) = 36.4% | P(closing low already in [69.71]) = 26.4% | bottom confirmed within horizon: 100.0%
   P(underlying closing trough already in) = 26.4%
   new-low branch (63.6%): bottom price pct [5,10,25,50,75,90,95] = [41.81 47.23 55.18 61.45 65.17 66.82 67.31] ; date pct = ['2026-12-30', '2027-01-06', '2027-01-26', '2027-03-11', '2027-06-29', '2028-02-09', '2028-07-25']

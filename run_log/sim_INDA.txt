@@ -1,4 +1,4 @@
-INDA simulated n=200000 H=2520 in 84.9s
+INDA simulated n=200000 H=2520 in 59.4s
   P(bottom intraday low already in [45.21]) = 75.9% | P(closing low already in [45.42]) = 76.2% | bottom confirmed within horizon: 100.0%
   P(underlying closing trough already in) = 76.2%
   new-low branch (24.1%): bottom price pct [5,10,25,50,75,90,95] = [18.95 22.26 28.37 35.96 41.55 43.93 44.6 ] ; date pct = ['2027-02-23', '2027-03-23', '2027-06-24', '2028-01-12', '2028-09-05', '2029-04-30', '2029-11-13']
