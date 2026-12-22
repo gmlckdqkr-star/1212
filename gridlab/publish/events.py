@@ -123,29 +123,22 @@ def _shown_companies(site_dir):
 
 def earnings_events(raw_dir, site_dir, today):
     """화면 '주요 기업'에 나오는 회사들의 다음 실적 발표.
-    날짜 고르기: 야후 날짜가 하나(회사 확정)면 그것, 아니면 나스닥 날짜, 둘 다 없으면 야후 범위의 첫날(추정 표시).
-    시각: 나스닥의 장 시작 전/마감 뒤 구분(같은 날짜일 때만). 정확한 분 단위는 회사마다 달라 '쯤'으로 적는다."""
+    날짜: 야후 날짜가 하나(회사 확정)면 그것, 범위면 첫날(추정 표시).
+    시각: 그 회사가 최근 네 번 실적 공시를 늘 장 시작 전에 냈는지 마감 뒤에 냈는지(SEC). 분 단위는 달라 '쯤'으로 적는다."""
     today = pd.Timestamp(today).normalize()
     f = os.path.join(raw_dir, "earn_dates.json")
     if not os.path.exists(f): return [], False
     j = json.load(open(f))
-    yh, nq = j.get("yahoo") or {}, j.get("nasdaq") or {}
+    yh, habit = j.get("yahoo") or {}, j.get("habit") or {}
     out = []
     for tk, name in _shown_companies(site_dir):
         ys = sorted(d for d in (yh.get(tk) or []) if pd.Timestamp(d) >= today - pd.Timedelta(days=1))
-        n = nq.get(tk) if isinstance(nq.get(tk), dict) and pd.Timestamp(nq[tk]["date"]) >= today - pd.Timedelta(days=1) else None
-        est = False
-        if len(ys) == 1: day = ys[0]
-        elif n: day = n["date"]
-        elif ys: day, est = ys[0], True
-        else: continue
+        if not ys: continue
+        day, est = ys[0], len(ys) > 1
         if (pd.Timestamp(day) - today).days > HORIZON_DAYS: continue
-        tm = (n or {}).get("time", "") if n and n["date"] == day else ""
-        hhmm, when = ("08:00", "장 시작 전") if "pre" in tm else ("16:30", "장 마감 뒤") if "after" in tm else (None, None)
-        src = "야후" if (len(ys) == 1 or est) else "나스닥"
-        if n and n["date"] == day and len(ys) == 1: src = "야후·나스닥"
-        out.append(_item(day, "earn", f"{name} 실적 발표", src, hhmm, approx=bool(hhmm), tk=tk, when=when, est=est))
-    return out, bool(j.get("yahoo_old") and j.get("nasdaq_old"))
+        hhmm, when = {"pre": ("08:00", "보통 장 시작 전"), "after": ("16:30", "보통 장 마감 뒤")}.get(habit.get(tk), (None, None))
+        out.append(_item(day, "earn", f"{name} 실적 발표", "야후", hhmm, approx=bool(hhmm), tk=tk, when=when, est=est))
+    return out, bool(j.get("yahoo_old"))
 
 
 def build(site_dir, raw_dir=None, now=None):
@@ -176,7 +169,7 @@ def build(site_dir, raw_dir=None, now=None):
         if x.get("kind") == "earn" and x.get("tk") in recent and pd.Timestamp(x["end"]) >= now and recent[x["tk"]] >= x["date"]: recent.pop(x["tk"])
     out = dict(generated_at=now.strftime("%Y-%m-%dT%H:%M:%SZ"), today_et=today.strftime("%Y-%m-%d"), items=items, recent_earn=recent,
                econ_stale=manual_stale(today), earn_old=earn_old,
-               note="시각은 휴대폰 시각(한국이면 한국 시각)으로 바꿔 보여 줍니다. 실적 발표 시각은 회사마다 조금씩 달라 '쯤'으로 적었습니다. "
+               note="시각은 휴대폰 시각(한국이면 한국 시각)으로 바꿔 보여 줍니다. 실적 발표 시각은 그 회사가 지난 네 번 공시를 낸 때로 어림한 것이라 '쯤'으로 적었습니다. "
                     "실적 날짜 가운데 '추정'은 회사가 아직 확정하지 않은 날짜입니다. 경제 발표는 연준·BEA·BLS 공식 일정, 휴장일은 NYSE 발표입니다.")
     tmp = path + ".tmp"
     json.dump(out, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent=0)

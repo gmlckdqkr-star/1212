@@ -88,3 +88,14 @@ def test_backup_workflow_uses_same_session(monkeypatch, tmp_path):
         fixture = script.replace("dt.datetime.now(dt.timezone.utc)", f"dt.datetime.fromisoformat({now!r})")
         exec(compile(fixture, str(workflow), "exec"), ns)
         assert ns["skip"] == str(skip).lower(), (now, asof, event, ok)
+
+
+def test_next_due_skips_holidays_and_early_close():
+    """앱이 '자료가 늦었다'를 판단하는 시각(meta.next_due). 휴장일은 건너뛰고 일찍 마감하는 날은 그 시각으로."""
+    from datetime import date
+    from gridlab.data.us_equity_session import next_due
+    assert next_due(date(2026, 12, 21)) == "2026-12-22T21:20:00Z"
+    assert next_due(date(2026, 12, 23)) == "2026-12-24T18:20:00Z"        # 성탄 전날 13:00 마감
+    assert next_due(date(2026, 12, 24)) == "2026-12-28T21:20:00Z"        # 휴장 + 주말
+    assert next_due(date(2026, 12, 31)) == "2027-01-04T21:20:00Z"
+    assert next_due(date(2027, 3, 25)) == "2027-03-29T20:20:00Z"         # 서머타임

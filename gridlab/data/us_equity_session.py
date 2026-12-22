@@ -3,7 +3,7 @@
 Source: https://www.nyse.com/trade/hours-calendars
 Outside the published range use the previous weekday/16:00 behavior.
 """
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 NY = ZoneInfo("America/New_York")
@@ -47,3 +47,23 @@ def latest_session(now):
 
 def next_cutoff(now):
     return _session(now, 1)[1]
+
+
+def next_due(day):
+    """UTC ISO time when the session after `day` is over and its close can be calculated.
+
+    The app compares its own clock with this, so holidays and early closes never look like an outage."""
+    nxt = day + _ONE_DAY
+    while cutoff(nxt) is None:
+        nxt += _ONE_DAY
+    return cutoff(nxt).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def late_after(day):
+    """UTC ISO time when data still at `day` has missed one whole session: the second close after `day`.
+
+    A run that is a few hours late fixes itself (nine scheduled tries a day), so the app stays quiet until then."""
+    nxt = day + _ONE_DAY
+    while cutoff(nxt) is None:
+        nxt += _ONE_DAY
+    return next_due(nxt)

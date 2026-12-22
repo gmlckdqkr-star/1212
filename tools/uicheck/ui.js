@@ -66,6 +66,68 @@ function ok(c, msg, extra) { stats.checks++; if (!c) bad(msg, extra); return c; 
     const y1 = await p.evaluate(() => scrollY);
     ok(Number.isFinite(y0) && Math.abs(y1 - y0) <= 80, 'back from ' + href + ' did not restore scroll', { y0, y1 });
   }
+  // 종목 목록(2026-12-22): 25종목 모두 가격이 있고, 좁은 화면에서도 칸이 겹치거나 넘치지 않는다
+  cur = 'home ticker rows';
+  for (const w of [360, 412]) {
+    await p.setViewportSize({ width: w, height: 860 });
+    await p.goto(base + 'index.html#/', { waitUntil: 'networkidle' }); await sleep(p, 300);
+    const rows = await p.evaluate(() => [...document.querySelectorAll('.tkrow')].map(r => {
+      const c = [...r.children].map(x => x.getBoundingClientRect()), R = r.getBoundingClientRect();
+      return { t: r.querySelector('.tkn b').textContent, px: r.querySelector('.tkp b').textContent, q: r.querySelector('.tkq').textContent.trim(), h: R.height,
+        hit: c[0].right > c[1].left + 0.5 || c[1].right > c[2].left + 0.5 || c[2].right > R.right + 0.5, over: [...r.querySelectorAll('.tkp, .tkq')].some(x => x.scrollWidth > x.clientWidth + 1), name: c[0].width };
+    }));
+    ok(rows.length === tk.tickers.length && new Set(rows.map(r => r.t)).size === rows.length, 'ticker rows do not match the list', { n: rows.length });
+    for (const r of rows) {
+      const t = tk.tickers.find(x => x.ticker === r.t) || {}, v = typeof t.p_bottom_q === 'number' ? t.p_bottom_q : t.p_top_q;
+      ok(r.px !== '–' && r.h >= 44 && !r.hit && !r.over && r.name >= 60, 'ticker row layout ' + w, r);
+      ok(typeof v === 'number' ? r.q.endsWith(v + '%') : ['–', '낮음', '상승 중'].includes(r.q), 'ticker row probability ' + r.t, r);
+    }
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'home is wider than the screen ' + w);
+  }
+  // 확률을 적지 않는 까닭 셋을 갈라 적는다(지금 자료에 없는 상태라 목록만 바꿔 넣어 본다): 오늘이 최고가 / 새 저점 근처 / 과거 시험 미통과
+  cur = 'home rows without a probability';
+  {
+    const own = tk.tickers.filter(t => t.check === '좋음' && typeof t.p_bottom_q === 'number'), up = own[0].ticker, low = own[1].ticker, fail = own[2].ticker, none = { p_bottom_q: null, p_top_q: null, q_demoted: true };
+    const fake = Object.assign({}, tk, { tickers: tk.tickers.map(t => t.ticker === up ? Object.assign({}, t, none, { q_phase: 'up', q_forced: false }) : t.ticker === low ? Object.assign({}, t, none, { q_near: true }) : t.ticker === fail ? Object.assign({}, t, none, { q_near: false, check: '참고만' }) : t) });
+    await ctx.route('**/data/tickers.json*', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(fake) }));
+    await p.setViewportSize({ width: 360, height: 860 });
+    await p.goto('about:blank'); await p.goto(base + 'index.html#/', { waitUntil: 'networkidle' }); await sleep(p, 300);
+    const g = await p.evaluate(() => { const o = {}; document.querySelectorAll('.tkrow').forEach(r => { const q = r.querySelector('.tkq'); o[r.querySelector('.tkn b').textContent] = { q: q.textContent.trim(), over: q.scrollWidth > q.clientWidth + 1 || q.getBoundingClientRect().right > r.getBoundingClientRect().right + 0.5 }; }); return { o, note: document.querySelector('.slist + .tapnote').textContent }; });
+    ok(g.o[up].q === '상승 중' && !g.o[up].over, 'new high row', g.o[up]);
+    ok(g.o[low].q === '낮음' && !g.o[low].over, 'new low row', g.o[low]);
+    ok(g.o[fail].q === '–' && g.note.includes(fail), 'failed row', g.o[fail]);
+    ok(/상승 중:/.test(g.note) && /낮음:/.test(g.note) && !new RegExp('\\((?:[^)]*, )?(?:' + up + '|' + low + ')\\b').test(g.note), 'footnote must not say these failed the test', g.note);
+    await ctx.unroute('**/data/tickers.json*');
+    await p.setViewportSize({ width: 412, height: 860 });
+    await p.goto('about:blank');
+  }
+  // 앱으로 돌아왔을 때: 새 자료가 있으면 보던 자리에서 바뀌고, 없으면 그대로
+  cur = 'come back';
+  await p.goto(base + 'index.html#/', { waitUntil: 'networkidle' }); await sleep(p, 300);
+  await p.evaluate(() => window.scrollTo(0, 900)); await sleep(p, 150);
+  const back = async (min) => { await p.evaluate(m => { const n = Date.now; const at = n() + m * 60000; Date.now = () => at; document.dispatchEvent(new Event('visibilitychange')); Date.now = n; }, min); await sleep(p, 900); };
+  await back(11);
+  ok(!/새 자료/.test(await toast(p)), 'same data: should not refresh');
+  const m0 = await j('meta.json');
+  await ctx.route('**/data/meta.json*', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(Object.assign({}, m0, { generated_at: '2099-01-01T00:00:00Z', data_time_note: '새 자료 시험' })) }));
+  await back(5);
+  ok(!/새 자료/.test(await toast(p)), 'came back within 10 minutes: should not refresh');
+  await back(40);
+  ok(/새 자료로 바꿨/.test(await toast(p)), 'new data: no refresh after coming back', { t: await toast(p) });
+  ok(/새 자료 시험/.test(await p.evaluate(() => document.querySelector('.foot').textContent)), 'new data: page still shows the old time');
+  ok(Math.abs(await p.evaluate(() => scrollY) - 900) <= 80, 'new data: scroll position lost', { y: await p.evaluate(() => scrollY) });
+  // 홈 알림(2026-12-22): 거래일 하나를 통째로 놓쳤을 때만 늦음을 알리고, 발행 전 검사에 잠깐 걸린 것은 띄우지 않는다. 진짜 문제(종가 불일치)는 바로 띄운다
+  cur = 'home notices';
+  const held = { level: 'warn', check: true, text: '발행 전 검사 시험 글' }, clash = { level: 'warn', kind: 'close_health', text: '두 곳의 종가가 서로 다릅니다: 시험' };
+  for (const [h, ws, late, shown] of [[13, [], false, []], [23, [], false, []], [25, [], true, []], [2, [held, clash], false, [clash]], [13, [held], false, [held]]]) {
+    await ctx.unroute('**/data/meta.json*');
+    await ctx.route('**/data/meta.json*', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(Object.assign({}, m0, { warnings: ws, generated_at: '2020-01-01T00:00:00Z', next_due: new Date(Date.now() - h * 3600000).toISOString(), late_after: new Date(Date.now() - (h - 24) * 3600000).toISOString() })) }));
+    await p.reload({ waitUntil: 'networkidle' }); await sleep(p, 300);
+    const tx = await p.evaluate(() => document.querySelector('#app').innerText);
+    ok(/들어오지 않았습니다/.test(tx) === late, 'late note at ' + h + 'h');
+    for (const w of [held, clash]) ok(tx.includes(w.text) === shown.includes(w), 'notice at ' + h + 'h: ' + w.text);
+  }
+  await ctx.unroute('**/data/meta.json*');
   // 홈 버튼: 알림 닫기, 알림 끄기
   cur = 'home buttons';
   await p.goto(base + 'index.html#/', { waitUntil: 'networkidle' }); await sleep(p, 300);

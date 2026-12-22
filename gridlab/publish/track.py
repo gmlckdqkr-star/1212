@@ -235,6 +235,7 @@ def summary(d):
             it = dict(kind=kind, name=nm, records=int(sum(k in keys for k in zip(x["ticker"], x["ref_date"]))), episodes=int(len(e)), resolved=int(len(done)))
             if len(done):
                 v = done["value"].map(_f) / 100; y = done["y"].map(_f); b = done["base"].map(_f)
+                it["held_n"] = int(y.sum())
                 it["held_pct"] = round(float(y.mean()) * 100); it["mean_pred"] = round(float(v.mean()) * 100)
                 it["bins"] = [dict(label=lb, n=int(m.sum()), held=round(float(y[m].mean()) * 100) if m.sum() else None)
                               for lb, m in (("40% 미만", v < 0.4), ("40~60%", (v >= 0.4) & (v < 0.6)), ("60% 이상", v >= 0.6))]

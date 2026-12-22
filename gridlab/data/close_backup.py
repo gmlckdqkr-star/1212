@@ -15,6 +15,10 @@ Stooq, Cboe and the Nasdaq chart host were removed again. That leaves two unrela
 answer runners: 23 tickers are confirmed by both, GDE and RSST by TradingView (CNBC's quote for
 those two is a stale one still marked as in-session, which parse_cnbc drops).
 
+2026-12-22: stockanalysis.com was added as a standby. Its history page carries dated closes, so it also
+works outside TradingView's window. It is asked for every ticker the first two could not confirm; on a
+normal day it is asked for one ticker only, so the run log shows whether the standby still answers.
+
 Each source writes rows into data_raw/close2_<TICKER>.csv (date,close,provider). Only rows for a
 finished regular session are kept. gridlab/publish/close_health.backup_close() decides what the
 rows prove; this file only collects them.
@@ -24,11 +28,12 @@ from datetime import datetime, time as _clock, timezone, timedelta
 
 from gridlab.data.us_equity_session import NY, cutoff, latest_session, regular_close
 
-PROVIDERS = ("cnbc", "tradingview")     # order = which name is shown first when several agree
+PROVIDERS = ("cnbc", "tradingview", "stockanalysis")     # order = which name is shown first when several agree
 KEEP_DAYS = 30
 CNBC_URL = ("https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols={}"
             "&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json")
 TV_URL = "https://scanner.tradingview.com/america/scan"
+SA_URL = "https://stockanalysis.com/etf/{}/history/"
 _DAY = re.compile(r"^(\d{4}-\d{2}-\d{2})")
 
 
@@ -67,6 +72,27 @@ def parse_cnbc(payload):
         sym = str(x.get("symbol") or "").upper()
         if sym and day and price is not None:
             out[sym] = (day, price)
+    return out
+
+
+def parse_stockanalysis(page):
+    """[(session day, close)] from the history table. The columns are read from the header row, never assumed."""
+    rows = [[re.sub(r"<!--.*?-->|<[^>]+>", "", c, flags=re.S).strip() for c in re.findall(r"<t[hd]\b[^>]*>(.*?)</t[hd]>", r, re.S)]
+            for r in re.findall(r"<tr\b[^>]*>(.*?)</tr>", str(page), re.S)]
+    head = next((r for r in rows if "Date" in r and "Close" in r), None)
+    if head is None:
+        raise ValueError("no history table")
+    di, ci = head.index("Date"), head.index("Close"); out = []
+    for r in rows:
+        if r is head or len(r) != len(head):
+            continue
+        try:
+            day = datetime.strptime(r[di], "%b %d, %Y").date().isoformat()
+        except ValueError:
+            continue
+        price = _num(r[ci])
+        if price is not None:
+            out.append((day, price))
     return out
 
 
@@ -194,6 +220,24 @@ def fetch_close_backups(d, st, tickers, get, headers, now=None, pause=0.25, post
             record("tradingview", {t: [(session_day, c)] for t, c in parsed.items()})
         except Exception as e:
             record("tradingview", {}, e)
+
+    # 3) stockanalysis.com, one page per ticker: whatever is still unconfirmed, or a single health check
+    short = [t for t in tickers if not any(day == session_day for day, _, _ in found[t])]
+    got = {}; err = None; asked = short or list(tickers[:1])
+    for i, t in enumerate(asked):
+        try:
+            r = get(SA_URL.format(t.lower()), headers=headers, tries=1, timeout=(6, 15))
+            try:
+                got[t] = parse_stockanalysis(r.text)
+            except ValueError:
+                raise RuntimeError(_shape(r.text))
+        except Exception as e:
+            err = e
+            if i >= 1 and not got:                 # two misses in a row: the site is not answering this runner
+                break
+        if i + 1 < len(asked):
+            time.sleep(pause)
+    record("stockanalysis", got, err, extra=" (대기 출처 확인)" if not short else "")
 
     for t in tickers:
         if found[t] or os.path.exists(os.path.join(d, f"close2_{t}.csv")):

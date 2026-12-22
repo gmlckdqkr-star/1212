@@ -76,6 +76,36 @@ def test_one_source_down_does_not_stop_the_others(tmp_path):
     assert backup_close(tmp_path / "close2_SOXL.csv", DAY, 45.10)["agree"] == ["cnbc", "tradingview"] and both.s["close2:cnbc"]["ok"] is True
 
 
+SA = ('<table><thead><tr><th>Date</th><th class="x">Open</th><th>High</th><th>Low</th><th>Close</th><th>Adj. Close</th><th>Change</th><th>Volume</th></tr></thead><tbody>'
+      '<tr class="a"><td>Dec 21, 2026</td><td>1</td><td>1</td><td>1</td><td>99.00</td><td>98</td><td>1%</td><td>5</td></tr>'
+      '<tr><td><!--[-->Dec 18, 2026<!--]--></td><td>670.1</td><td>672</td><td>669</td><td>1,671.02</td><td>671.00</td><td>0.2%</td><td>5,000</td></tr></tbody></table>')
+
+
+def test_standby_fills_only_what_the_first_two_could_not_confirm(tmp_path):
+    assert cb.parse_stockanalysis(SA) == [("2026-12-21", 99.0), (DAY, 1671.02)]          # 조정 종가(Adj. Close)가 아니라 종가
+    with pytest.raises(ValueError): cb.parse_stockanalysis("<html>blocked</html>")
+    asked = []
+    def get(url, headers=None, tries=1, timeout=None):
+        asked.append(url)
+        if "tradingview" in url: return Resp(TV)
+        if "stockanalysis" in url: return Resp(SA)
+        raise RuntimeError("ReadTimeout")
+    st = St(); cb.fetch_close_backups(str(tmp_path), st, ["SOXL", "VOO"], get, {}, now=NOW, pause=0, post=lambda u, p, h: get(u))
+    assert [u for u in asked if "stockanalysis" in u] == ["https://stockanalysis.com/etf/voo/history/"]
+    assert backup_close(tmp_path / "close2_VOO.csv", DAY, 1671.02)["provider"] == "stockanalysis"
+    asked.clear()
+    good = {"cnbc.com": CNBC, "tradingview.com": TV, "stockanalysis.com": SA}
+    st = _run(tmp_path, good)
+    assert "대기 출처 확인" in st.s["close2:stockanalysis"]["note"]                         # 평소에는 한 종목만 두드려 본다
+
+
+def test_all_sources_down_stops_early(tmp_path):
+    n = []
+    def get(url, headers=None, tries=1, timeout=None): n.append(url); raise RuntimeError("ReadTimeout")
+    st = St(); cb.fetch_close_backups(str(tmp_path), st, [f"T{i}" for i in range(25)], get, {}, now=NOW, pause=0, post=lambda u, p, h: get(u))
+    assert sum("stockanalysis" in u for u in n) == 2 and all(st.s["close2:" + p]["ok"] is False for p in cb.PROVIDERS)
+
+
 def test_unexpected_answers_are_failures_not_crashes(tmp_path):
     st = _run(tmp_path, {"cnbc.com": "<html>blocked</html>", "tradingview.com": {"error": "bad"}})
     assert st.s["close2:cnbc"]["ok"] is False and st.s["close2:tradingview"]["ok"] is False
