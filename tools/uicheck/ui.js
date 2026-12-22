@@ -80,21 +80,22 @@ function ok(c, msg, extra) { stats.checks++; if (!c) bad(msg, extra); return c; 
     for (const r of rows) {
       const t = tk.tickers.find(x => x.ticker === r.t) || {}, v = typeof t.p_bottom_q === 'number' ? t.p_bottom_q : t.p_top_q;
       ok(r.px !== '–' && r.h >= 44 && !r.hit && !r.over && r.name >= 60, 'ticker row layout ' + w, r);
-      ok(typeof v === 'number' ? r.q.endsWith(v + '%') : r.q === '–', 'ticker row probability ' + r.t, r);
+      ok(typeof v === 'number' ? r.q.endsWith(v + '%') : ['–', '낮음', '상승 중'].includes(r.q), 'ticker row probability ' + r.t, r);
     }
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'home is wider than the screen ' + w);
   }
   // 확률을 적지 않는 까닭 셋을 갈라 적는다(지금 자료에 없는 상태라 목록만 바꿔 넣어 본다): 오늘이 최고가 / 새 저점 근처 / 과거 시험 미통과
   cur = 'home rows without a probability';
   {
-    const own = tk.tickers.filter(t => t.check === '좋음' && typeof t.p_bottom_q === 'number'), up = own[0].ticker, low = own[1].ticker, none = { p_bottom_q: null, p_top_q: null, q_demoted: true };
-    const fake = Object.assign({}, tk, { tickers: tk.tickers.map(t => t.ticker === up ? Object.assign({}, t, none, { q_phase: 'up', q_forced: false }) : t.ticker === low ? Object.assign({}, t, none) : t) });
+    const own = tk.tickers.filter(t => t.check === '좋음' && typeof t.p_bottom_q === 'number'), up = own[0].ticker, low = own[1].ticker, fail = own[2].ticker, none = { p_bottom_q: null, p_top_q: null, q_demoted: true };
+    const fake = Object.assign({}, tk, { tickers: tk.tickers.map(t => t.ticker === up ? Object.assign({}, t, none, { q_phase: 'up', q_forced: false }) : t.ticker === low ? Object.assign({}, t, none, { q_near: true }) : t.ticker === fail ? Object.assign({}, t, none, { q_near: false, check: '참고만' }) : t) });
     await ctx.route('**/data/tickers.json*', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(fake) }));
     await p.setViewportSize({ width: 360, height: 860 });
     await p.goto('about:blank'); await p.goto(base + 'index.html#/', { waitUntil: 'networkidle' }); await sleep(p, 300);
     const g = await p.evaluate(() => { const o = {}; document.querySelectorAll('.tkrow').forEach(r => { const q = r.querySelector('.tkq'); o[r.querySelector('.tkn b').textContent] = { q: q.textContent.trim(), over: q.scrollWidth > q.clientWidth + 1 || q.getBoundingClientRect().right > r.getBoundingClientRect().right + 0.5 }; }); return { o, note: document.querySelector('.slist + .tapnote').textContent }; });
     ok(g.o[up].q === '상승 중' && !g.o[up].over, 'new high row', g.o[up]);
     ok(g.o[low].q === '낮음' && !g.o[low].over, 'new low row', g.o[low]);
+    ok(g.o[fail].q === '–' && g.note.includes(fail), 'failed row', g.o[fail]);
     ok(/상승 중:/.test(g.note) && /낮음:/.test(g.note) && !new RegExp('\\((?:[^)]*, )?(?:' + up + '|' + low + ')\\b').test(g.note), 'footnote must not say these failed the test', g.note);
     await ctx.unroute('**/data/tickers.json*');
     await p.setViewportSize({ width: 412, height: 860 });

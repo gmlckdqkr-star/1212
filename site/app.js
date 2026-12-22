@@ -148,7 +148,7 @@
       ['백분위', '과거 기록 가운데 지금 값보다 낮았던 비율입니다. 90이면 과거의 90%보다 높은, 역사적으로 높은 편이라는 뜻입니다.'],
       ['수준 5칸', '왼쪽부터 극단 낮음(하위 5%)·낮음(5~20%)·보통·높음(80~95%)·극단 높음(상위 5%)이고, 지금 위치 한 칸만 칠합니다. 공포탐욕지수만 CNN 구간(25·45·55·75)을 씁니다.'],
       ['우호 · 중립 · 부담', '그 지표가 지금 주식시장에 좋은 쪽인지 나쁜 쪽인지입니다. 과거에 같은 구간(낮은·가운데·높은 3분의 1)이었을 때 1년 뒤 S&P500(반도체 매출은 반도체지수) 수익률이 근거이고, 과거 기간을 반으로 나눠 봐도 같은 방향일 때만 자료로 정합니다. 막대는 오른쪽일수록 우호적이며, 위의 수준 5칸과는 다른 눈금입니다.'],
-      ['통념', '과거 자료로는 방향이 뚜렷하지 않거나 시기마다 반대여서, 흔히 알려진 해석을 대신 따랐다는 표시입니다.'],
+      ['통념', '흔히 알려진 해석이지만 과거 자료로는 방향이 뚜렷하지 않거나 시기마다 반대였던 것입니다. 화면에는 우호·부담으로 적지 않고, 지표 카드의 ‘근거’ 칸에만 적습니다.'],
       ['색', '초록은 시장에 우호적, 주황은 부담이라는 뜻입니다. 빨강 ▲·파랑 ▼는 가격이 오르고 내린 방향일 뿐 좋고 나쁨이 아닙니다. 지표 카드의 오르내림은 회색으로 적습니다.'],
       ['자료 짧음', '자료가 30년이 안 돼, 과거 자료로 정한 좋은 쪽·나쁜 쪽이 우연일 수 있다는 표시입니다.'],
       ['스피커 버튼', '맨 위 스피커를 누르면 알림, 검증이 좋은 종목의 바닥·고점 확률, 어제와 달라진 점, 시장 전망, 핵심 지표 여건을 짧게 읽어 줍니다. 검증을 넘지 못한 숫자는 읽지 않습니다. 다시 누르면 멈춥니다.'],
@@ -1295,7 +1295,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.69';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v69)와 같이 올린다 */
+  var APP_VER = '1.70';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v70)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls, id) {
     if (FOLD_ALL) return details(id || 'i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -1449,16 +1449,18 @@
   function cardHref(c) { return '#/market' + (has(c.id) ? '/' + encodeURIComponent(c.id) : ''); }
   /* 같은 방향 눈금: 오른쪽일수록 시장에 우호적, 왼쪽일수록 부담 */
   var TONE = { '우호적': 'good', '부담': 'bad', '중립': 'mid' };
+  function dirOk(c) { var r = isObj(c) && isObj(c.reading) ? c.reading : null; return !!r && r.basis === 'data' && typeof r.fav === 'number'; }
   function favBar(c, full) {
     var r = isObj(c) && isObj(c.reading) ? c.reading : null;
     if (!r) return '';
-    var hasFav = typeof r.fav === 'number';
+    /* 2026-12-22: 과거 자료로 확인된 방향(basis 'data')만 '우호·부담'이라 적는다. 전에는 흔한 해석(통념)도 같은 막대로 그리고 '통념' 딱지를 붙여,
+       핵심 지표 6개 가운데 4개에 '믿기 어렵다'는 표시가 붙었다. 이제 그런 지표는 수준만 보이고, 흔한 해석은 자세히 보기의 '근거' 칸에 있다 */
+    var hasFav = dirOk(c);
+    if (!hasFav && !full) return '';
     var cls = hasFav ? (TONE[r.tone] || 'mid') : 'none';
-    var conv = r.basis === 'convention' || r.basis === 'data_short';
-    var tag = r.basis === 'convention' ? '통념' : r.basis === 'data_short' ? '자료 짧음' : '';
-    var lab = '<b class="favword ' + cls + '">' + (hasFav ? esc(r.tone || '') : '방향 없음') + '</b>' + (tag && hasFav ? '<small class="favtag">' + tag + '</small>' : '');
+    var lab = hasFav ? '<b class="favword ' + cls + '">' + esc(r.tone || '') + '</b>' : '';
     /* 방향이 없으면 빈 막대를 그리지 않는다(2026-12-09 단순하게) */
-    var bar = hasFav ? '<span class="favtrack' + (conv ? ' conv' : '') + '" aria-hidden="true"><i class="' + cls + '" style="left:' + Math.max(0, Math.min(100, r.fav)) + '%"></i></span>' : '';
+    var bar = hasFav ? '<span class="favtrack" aria-hidden="true"><i class="' + cls + '" style="left:' + Math.max(0, Math.min(100, r.fav)) + '%"></i></span>' : '';
     if (!full) return '<span class="fav' + (hasFav ? '' : ' nofav') + '" title="' + esc(r.note || '') + '">' + bar + lab + '</span>';
     /* 자료로 정한 방향이면, 지금 값이 과거 어느 구간(3분의 1)인지와 그 구간의 1년 뒤 평균을 한 줄로 이어 준다.
        통념·방향 없음은 이 줄 대신 왜 그런지(r.note)를 바로 보인다. 숫자가 '우호/부담' 글과 어긋나 보이지 않게(2026-12-09 Hee 질문). */
@@ -1468,13 +1470,11 @@
       if (isObj(z) && typeof z.mean === 'number') now = '<p class="favnote">지금은 과거 기록의 ' + (p <= 50 ? '하위 ' + fmt(p) : '상위 ' + fmt(100 - p)) + '%로 <b>' + esc(z.label) + '</b>입니다. 과거 이 구간일 때 ' + esc(r.target || 'S&P500') + ' 1년 뒤 평균 <b>' + sgn(z.mean) + '%</b>' + (typeof r.all_mean === 'number' ? ' (전체 평균 ' + sgn(r.all_mean) + '%)' : '') + '.</p>';
     }
     if (!now) {          // 통념·방향 없음: 한 줄로 줄이고, 숫자가 든 긴 글은 접힌 '근거'에
-      var dw = r.good === 'low' ? '낮을수록' : r.good === 'high' ? '높을수록' : '';
-      now = r.basis === 'convention' && dw ? '통념상 ' + dw + ' 우호적입니다. 과거 자료로는 ' + (r.split ? '시기마다 방향이 반대였습니다.' : r.unverified ? '앞·뒤 기간으로 나눠 확인하지 못했습니다.' : '차이가 뚜렷하지 않았습니다.')
-        : r.basis === 'none' && has(r.zones) ? '높낮이와 1년 뒤 수익률 사이에 뚜렷한 관계가 없었습니다.' : (has(r.note) ? esc(r.note) : '');
+      now = r.basis === 'none' || r.basis === 'convention' ? '높낮이와 1년 뒤 수익률 사이에 뚜렷한 관계가 없던 지표라, 좋고 나쁨 없이 수준만 보여 줍니다.' : (has(r.note) ? esc(r.note) : '');
       now = now ? '<p class="favnote">' + now + '</p>' : '';
     }
     return '<div class="favfull">' + (hasFav ? '<div class="favends"><span>부담</span><span>시장에 우호적</span></div>' : '') +
-      '<div class="fav">' + bar + lab + '</div>' + now + '</div>';
+      (hasFav ? '<div class="fav">' + bar + lab + '</div>' : '') + now + '</div>';
   }
   function marketMini(c) {
     if (!isObj(c)) return '';
@@ -1492,10 +1492,10 @@
     if (!isObj(c)) return '';
     return '<a class="mrowlink" href="' + cardHref(c) + '"><span class="mrn">' + esc(c.name || '–') + '</span>' + spark(sparkPts(c)) +
       '<span class="mrv">' + fmt(c.value) + '<small>' + esc(c.unit || '') + '</small></span>' +
-      '<span class="mrb">' + (isObj(c.reading) ? '<b class="favword ' + (typeof c.reading.fav === 'number' ? (TONE[c.reading.tone] || 'mid') : 'none') + '">' + (typeof c.reading.fav === 'number' ? esc(c.reading.tone) : '방향 없음') + '</b>' : esc(bandWord(c))) + '</span></a>';
+      '<span class="mrb">' + (dirOk(c) ? '<b class="favword ' + (TONE[c.reading.tone] || 'mid') + '">' + esc(c.reading.tone) + '</b>' : esc(bandWord(c))) + '</span></a>';
   }
   /* 2026-12-09: '좋음' = 자기 자료로 구별력 검증 통과(늘 과거 평균만 말하는 것보다 나음). 빌림·미통과·없음은 흐리게(docs/bottom_skill_plan.md) */
-  var CHECK = { '좋음': ['과거 확률 검증 통과', 'good'], '겨우 통과': ['과거 확률 검증 겨우 통과', 'mid'], '빌림': ['과거 확률 검증 빌려 씀', 'muted'], '미통과': ['과거 확률 검증 미통과', 'warn'], '참고만': ['과거 확률 검증 참고만', 'muted'], '보통': ['과거 확률 검증 보통', 'mid'], '주의': ['과거 확률 검증 주의', 'warn'], 'none': ['과거 확률 검증 없음', 'muted'], 'pending': ['과거 확률 검증 준비 중', 'muted'] };
+  var CHECK = { '좋음': ['과거 확률 검증 통과', 'good'], '겨우 통과': ['과거 확률 검증 겨우 통과', 'mid'], '빌림': ['과거 확률 검증 빌려 씀', 'muted'], '미통과': ['과거 확률 검증 미통과', 'warn'], '참고만': ['바닥 확률 없음 · 시험 미통과', 'muted'], '보통': ['과거 확률 검증 보통', 'mid'], '주의': ['과거 확률 검증 주의', 'warn'], 'none': ['과거 확률 검증 없음', 'muted'], 'pending': ['과거 확률 검증 준비 중', 'muted'] };
   /* 자기 자료로 과거 확률 검증 통과(겨우 통과 포함). 2026-12-10: 목록 값도 화면 등급과 같은 말('겨우 통과')로 맞춤 */
   function ownOk(c) { return c === '좋음' || c === '겨우 통과'; }
   function checkBadge(v, weak) {
@@ -1526,7 +1526,7 @@
     if (!isObj(t) || !has(t.ticker)) return '';
     var l = isObj(t.lines) ? t.lines : {};
     /* 2026-12-22: 대부분 통과라 '통과'는 적지 않고 예외만 적는다. 검증 안 된 가격 위치 점수는 종목 화면에서만 보인다 */
-    var badges = (ownOk(t.check) && !t.check_weak ? '' : checkBadge(t.check, t.check_weak)) + (t.score_ok ? posPill(t.score, t.score_ok, false, t.score_hit) : '') + (t.synth ? badge('합성 이력', 'warn') : '') + (has(t.short_years) ? badge('자료 ' + fmt(t.short_years) + '년뿐', 'warn') : '') + (t.uncertain ? badge('불확실성 큼', 'warn') : '');
+    var badges = ((ownOk(t.check) && !t.check_weak) || nearLow(t) ? '' : checkBadge(t.check, t.check_weak)) + (t.score_ok ? posPill(t.score, t.score_ok, false, t.score_hit) : '') + (t.synth ? badge('합성 이력', 'warn') : '') + (has(t.short_years) ? badge('자료 ' + fmt(t.short_years) + '년뿐', 'warn') : '');
     return '<a class="tbtn" href="#/t/' + encodeURIComponent(t.ticker) + '">' +
       '<span class="trow"><span class="tid"><b>' + esc(t.ticker) + '</b><span class="tname">' + esc(t.name || '') + '</span></span>' +
       '<span class="tpx"><b>' + fmt(t.price) + '</b>' + chg(t.chg_1d, '%') + '</span></span>' +
@@ -1538,24 +1538,30 @@
   }
   /* 마지막 계산 뒤 지난 시간. 평일마다 계산하므로 주말을 넘겨도 약 3일. 100시간을 넘으면 멈춘 것으로 본다.
      계산이 멈추면 자료 파일도 그대로라서, 멈췄는지는 화면에서 지금 시각과 비교해 판단한다. */
+  /* 홈에 띄울 경고. '발행 전 검사에 걸려 이전 결과를 둔다'(check)는 화면 숫자가 아직 최신 거래일 것이면 달라지는 것이 없어 띄우지 않고,
+     새 거래일 자료가 12시간 넘게 막혀 있을 때만 띄운다(12-10에 네 번 떴는데 모두 몇 시간 안에 저절로 풀렸음). 정보 탭의 출처 상태에는 늘 적는다. */
+  function homeWarns(meta) {
+    var due = Date.parse(meta && meta.next_due);
+    return arr(meta && meta.warnings).filter(function (w) {
+      return isObj(w) && has(w.text) && w.level !== 'info' && !(w.check && isFinite(due) && Date.now() - due < 12 * 3600000);
+    });
+  }
   function keyDataWarning(meta) {
     if (!meta) return '최신 자료 상태를 확인하지 못했습니다.';
-    return arr(meta.warnings).filter(function (w) {
-      return isObj(w) && has(w.text) && (w.check || w.kind === 'close_health');
-    }).map(function (w) { return w.text; }).join(' ');
+    return homeWarns(meta).filter(function (w) { return w.check || w.kind === 'close_health'; }).map(function (w) { return w.text; }).join(' ');
   }
 
   /* 늦었으면 { text: 화면 문장, say: 읽어 주기 문장 }, 아니면 null.
      2026-12-22: 예전에는 마지막 계산 뒤 100시간이 지나야 알렸다. 그래서 평일 계산이 멈춰도 나흘 동안 몰랐고, 휴장일이 낀 연휴에는 멀쩡한데도 뜰 수 있었다.
-     이제 계산이 '다음 자료가 들어올 시각'(meta.next_due, 공식 휴장일·일찍 마감 반영)을 함께 적고, 그 시각에서 12시간이 지나도 그대로면 알린다. */
-  var LATE_GRACE_H = 12;
+     이제 계산이 '거래일 하나를 통째로 놓친 때'(meta.late_after, 공식 휴장일·일찍 마감 반영)를 함께 적고, 그때가 지나도 그대로면 알린다.
+     몇 시간 늦는 것은 하루 아홉 번 예약된 다시 받기가 스스로 고치므로 알리지 않는다(화면 위 '자료 기준' 날짜로 알 수 있음). */
   function lateNote(meta) {
     if (!isObj(meta)) return null;
-    var now = Date.now(), due = Date.parse(meta.next_due), forced = isObj(meta.stale) && meta.stale.is_stale;
-    if (!forced && isFinite(due)) {
-      if (now - due <= LATE_GRACE_H * 3600000) return null;
-      var d = String(meta.next_due).slice(5, 10).split('-'), days = Math.floor((now - due) / 86400000);
-      var t = Number(d[0]) + '월 ' + Number(d[1]) + '일 미국 장 마감 자료' + (days >= 2 ? '부터 ' + days + '일째' : '가 아직') + ' 들어오지 않았습니다.';
+    var now = Date.now(), due = Date.parse(meta.next_due), late = Date.parse(meta.late_after), forced = isObj(meta.stale) && meta.stale.is_stale;
+    if (!forced && isFinite(due) && isFinite(late)) {
+      if (now <= late) return null;
+      var d = String(meta.next_due).slice(5, 10).split('-');
+      var t = Number(d[0]) + '월 ' + Number(d[1]) + '일 미국 장 마감 자료부터 ' + Math.max(2, Math.ceil((now - due) / 86400000)) + '일째 들어오지 않았습니다.';
       return { text: t, say: t };
     }
     var g = Date.parse(meta.generated_at), hrs = forced ? Number(meta.stale.hours) || 100 : isFinite(g) ? (now - g) / 3600000 : 0;
@@ -1613,7 +1619,7 @@
       (fz ? '<small class="muted"> (고점에서 내려온 조정 중 · 분기급 하락은 아직 아님)</small>' : ''));
     if (tp != null) parts.push('분기급 고점이 이미 났을 확률 ' + fmt(tp) + '%' + (tp >= SIT_HI ? ' → <b>높음</b>' : tp < SIT_LO ? ' → 아직 오르는 중일 수 있음' : ' → 반반') + weak);
     if (!parts.length) return { parts: [], read: noProbWord(t) === '상승 중' ? '오늘이 이번 상승의 최고가입니다. 고점이 났는지의 확률은 과거 시험을 하지 못해 여기 적지 않습니다.' :
-      noProbWord(t) === '낮음' ? '깊이 내려와 새 저점 근처입니다. 과거 이런 위치에서 저점이 그대로 지켜진 경우는 적었습니다.' : '이 종목은 엄한 검증을 통과한 숫자가 없습니다. 아래 숫자는 참고로만 보세요.', tone: 'none', agree: null, strong: false };
+      noProbWord(t) === '낮음' ? '깊이 내려와 새 저점 근처입니다. 과거 이런 위치에서 저점이 그대로 지켜진 경우는 적었습니다.' : '이 종목은 바닥 확률이 과거 시험을 통과하지 못해 적지 않습니다. 아래 가격 범위로 보세요(과거에 실제로 얼마나 들어왔는지 함께 적었습니다).', tone: 'none', agree: null, strong: false };
     var read = '';
     if (pos === 'cheap') {
       if (bp != null && bp >= SIT_HI) { read = '두 신호가 같은 쪽입니다: 싸고, ' + botw + '도 이미 났을 가능성이 높습니다.'; agree = true; tone = 'good'; }
@@ -1626,7 +1632,7 @@
       else { read = '길게 보면 비싼 쪽입니다. 과거에 이런 구간은 1년 뒤 성적이 평소보다 낮은 편이었습니다.'; tone = 'warn'; }
     } else if (bp != null && bp >= SIT_HI) {
       read = botw + '이 이미 났을 가능성이 높습니다.' + (fz ? ' 고점에서 내려온 조정이 끝났을 수 있다는 뜻이고, 분기급 하락이 있었던 것은 아닙니다.' : '') + (pos === 'mid' ? ' 가격은 길게 보면 중간입니다(싸지도 비싸지도 않음).' :
-        ' 바닥이 났다는 뜻이지 싸다는 뜻은 아닙니다. 싼지 비싼지는 가격 위치로 보는데' + (typeof t.score === 'number' ? ' 지금 ' + fmt(t.score) + '/10(' + posWord(t.score) + ')이고,' : '') + ' 검증을 통과하지 못해 참고만입니다.');
+        ' 바닥이 났다는 뜻이지 싸다는 뜻은 아닙니다.');
     } else if (bp != null && bp < SIT_LO && pos !== 'mid') {      /* 40% 미만은 '뚜렷하지 않음'이 아니라 깨진 쪽이 더 많았던 위치다(2026-12-22) */
       read = botw + '은 아직일 수 있습니다. 과거 같은 위치에서는 그 저점이 지켜진 때보다 깨진 때가 더 많았습니다.';
     } else if (tp != null && tp >= SIT_HI) {
@@ -1767,8 +1773,12 @@
   function outlookBlock(o) {
     var items = outItems(o);
     if (!items.length) return '';
-    return '<section class="card lead-sec outlook"><h2>시장 전망</h2><div class="ogrid">' + items.map(outCard).join('') + '</div>' +
-      '<p class="muted small tapnote">‘평소’는 과거 아무 때나 골랐을 때의 빈도입니다. ‘예측 검증’ 딱지는 위험의 크기가 아니라 이 확률이 과거에 얼마나 맞았는지입니다.</p></section>';
+    /* 2026-12-22: 평소 비율보다 잘 맞힌 전망만 앞에. 나머지는 접어 둔다 */
+    var ok = items.filter(function (it) { return isObj(it.verdict) && it.verdict.key === 'good'; }), rest = items.filter(function (it) { return ok.indexOf(it) < 0; });
+    var grid = function (l) { return '<div class="ogrid">' + l.map(outCard).join('') + '</div>'; };
+    return '<section class="card lead-sec outlook"><h2>시장 전망</h2>' + (ok.length ? grid(ok) : '') +
+      (rest.length ? subFold('out-rest', (ok.length ? '그 밖의 전망 ' : '전망 ') + rest.length + '개', '<p class="muted small">과거 시험에서 늘 평소 비율만 말하는 것보다 잘 맞히지 못한 전망입니다. 숫자보다 ‘평소’를 먼저 보세요.</p>' + grid(rest)) : '') +
+      '<p class="muted small tapnote">‘평소’는 과거 아무 때나 골랐을 때의 빈도입니다.</p></section>';
   }
 
   /* ---------------- 종목 묶음 (분야별 목차) ---------------- */
@@ -1790,8 +1800,10 @@
   }
   /* 2026-12-22: 목록의 숫자를 바꿨다. 예전에는 가격 위치 점수만 있었는데, 그 점수는 25종목 모두 과거 검증을 넘지 못했고
      (대부분 적중 50% 안팎) 정작 검증을 통과한 바닥 확률과 오늘 가격은 종목을 하나씩 열어야 보였다. 가격 위치는 종목 화면에 그대로 있다. */
-  /* 확률을 적지 않는 까닭은 셋이라 갈라 적는다: 오늘이 이번 상승의 최고가(고점 확률은 시험한 적 없음) / 깊은 조정의 새 저점 근처(종목 화면도 '낮음') / 과거 시험 미통과 */
-  function noProbWord(t) { return t.q_phase === 'up' ? '상승 중' : ownOk(t.check) && t.q_demoted === true ? '낮음' : '–'; }
+  /* 확률을 적지 않는 까닭은 셋이라 갈라 적는다: 오늘이 이번 상승의 최고가(고점 확률은 시험한 적 없음) / 깊은 조정의 새 저점 근처(종목 화면도 '낮음') / 과거 시험 미통과.
+     2026-12-22: 새 저점 근처인 종목(그날 VGK·XLV)이 목록에서는 시험에 떨어진 종목처럼 보였다. 며칠 뒤 저점에서 벗어나면 숫자가 다시 나온다 */
+  function nearLow(t) { return isObj(t) && (t.q_near === true || (t.q_near == null && t.q_phase !== 'up' && !qProb(t) && /새 저점 근처/.test(String(isObj(t.lines) ? t.lines.quarterly : '')))); }
+  function noProbWord(t) { return t.q_phase === 'up' ? '상승 중' : nearLow(t) ? '낮음' : '–'; }
   function tkRow(t) {
     var p = qProb(t), forced = !!p && p.kind === 'bot' && t.q_forced === true, v = t.chg_1d;
     var lab = !p ? '' : p.kind === 'top' ? '고점' : forced ? '조정' : '바닥';
@@ -1913,7 +1925,7 @@
       if (has(scd.hold_pred) && has(scd.hold_real) && scd.hold_pred - scd.hold_real >= 5) sub += ' · 과거엔 실제보다 높게 나온 편(평균 ' + fmt(scd.hold_pred) + '%로 냈고 실제 ' + fmt(scd.hold_real) + '%)';
       var mean = bot ? '몇 달 단위 흐름에서 이번 하락의 바닥이 이미 지났을 가능성이 높다는 계산입니다.' : '몇 달 단위 흐름에서 이번 상승의 고점이 이미 났을 가능성이 높다는 계산입니다.';
       if (t.score_ok && typeof t.score === 'number') mean += ' 길게 보면 가격은 ' + posWord(t.score) + '(가격 위치 ' + fmt(t.score) + '/10, 검증됨)입니다.';
-      else if (bot) mean += ' 바닥이 났다는 뜻이지 싸다는 뜻은 아닙니다' + (typeof t.score === 'number' ? '(가격 위치 ' + fmt(t.score) + '/10 ' + posWord(t.score) + ', 참고만)' : '') + '.';
+      else if (bot) mean += ' 바닥이 났다는 뜻이지 싸다는 뜻은 아닙니다.';
       rows.push({ kind: 'q', bot: bot, weak: !!t.check_weak, nm: conName(t), tier: 3, lift: p, tk: [t.ticker], cls: bot ? 'good' : 'bad', big: p + '%', lab: bot ? '분기급 바닥이 이미 났을 확률' : '분기급 고점이 이미 났을 확률',
         title: t.ticker + ' ' + (t.name || '') + ': 몇 달 흐름의 ' + (bot ? '바닥' : '고점') + '이 지났을 가능성 높음', sub: sub, mean: mean,
         href: '#/t/' + encodeURIComponent(t.ticker) + '@both' });
@@ -2022,25 +2034,25 @@
     var rows = SIMPLE_IND.map(function (id) {
       var c = cards.filter(function (x) { return x.id === id; })[0] || null;
       var rd = c && isObj(c.reading) ? c.reading : null;
-      var cls = rd && typeof rd.fav === 'number' ? (TONE[rd.tone] || 'mid') : 'none';
+      var cls = dirOk(c) ? (TONE[rd.tone] || 'mid') : 'none';
       n[cls]++;
-      if (rd && rd.basis === 'data') nData++;
+      if (dirOk(c)) nData++;
       return '<button type="button" class="onerow" data-act="godetail" data-v="' + (c ? cardHref(c) : '#/market') + '">' +
         '<i class="onedot ' + cls + '" aria-hidden="true"></i><span class="onelab">' + SIMPLE_LAB[id] + '</span>' +
         '<span class="onenm">' + esc(c ? String(c.name || id).replace(/\(.*$/, '') : id) + '</span>' +
-        '<b class="oneword ' + cls + '">' + (WORD[cls] || (c ? '방향 없음' : '자료 없음')) + '</b></button>';
+        '<b class="oneword ' + cls + '">' + (c ? (WORD[cls] || esc(bandWord(c))) : '자료 없음') + '</b></button>';
     }).join('');
     var verdict = simpleVerdict(n);
     var late = lateNote(meta);
-    /* 2026-12-10 점검: 다섯 지표 방향이 모두 통념이면 이 결론도 검증 안 된 읽기라, 화면 규칙대로 흐리게 하고 제목에 밝힌다 */
+    /* 2026-12-22: 다섯 가운데 셋 이상이 과거 자료로 방향이 확인된 날에만 '우호적·부담' 한 줄 결론을 낸다. 아니면 결론 없이 지금 수준만 적는다
+       (전에는 '통념 기준'이라는 딱지를 붙이고도 결론을 크게 보였다) */
     var h = '<h1 class="sr">홈</h1>' +
-      (keyDataWarning(meta) ? '<p class="onewarn">' + esc(keyDataWarning(meta)) + '</p>' : '') + alertBlock(alerts) + (con ? conclusionBlock(con, sm) : '') + '<section class="card onehead ' + verdict[1] + (nData ? '' : ' refonly') + '"><p class="onekick">오늘 시장 여건' + (nData ? '' : ' <small>(통념 기준)</small>') + '</p><p class="oneverd">' + verdict[0] + '</p>' +
-      '<p class="muted small">핵심 지표 5개 가운데 우호 ' + n.good + ' · 중립 ' + n.mid + ' · 부담 ' + n.bad + (n.none ? ' · 방향 없음 ' + n.none : '') + '</p>' +
-      /* 2026-12-10: 위 결론은 지표 방향 대부분이 '통념'(과거 자료로 확인 안 됨)이라는 것을 밝히고, 검증된 시장 신호를 한 줄 덧붙인다 */
-      (nData < 5 ? '<p class="muted small">' + (nData ? '5개 중 ' + (5 - nData) + '개는' : '5개 모두') + ' 과거 자료로 확인된 방향이 아닙니다.</p>' : '') +
-      (sm && !con ? '<p class="onesit"><span class="muted small">검증된 신호</span> <b class="' + sm.cls + '">' + esc(sm.word) + '</b></p>' : '') +
-      (late ? '<p class="onewarn">⚠ ' + esc(late.text) + '</p>' : '') + '</section>';
-    h += '<section class="card onelist">' + rows;
+      (keyDataWarning(meta) ? '<p class="onewarn">' + esc(keyDataWarning(meta)) + '</p>' : '') + (late ? '<p class="onewarn">⚠ ' + esc(late.text) + '</p>' : '') +
+      alertBlock(alerts) + (con ? conclusionBlock(con, sm) : '') +
+      (nData >= 3 ? '<section class="card onehead ' + verdict[1] + '"><p class="onekick">오늘 시장 여건</p><p class="oneverd">' + verdict[0] + '</p>' +
+        '<p class="muted small">과거 자료로 방향이 확인된 지표 ' + nData + '개 가운데 우호 ' + n.good + ' · 중립 ' + n.mid + ' · 부담 ' + n.bad + '</p></section>' : '') +
+      (sm && !con ? '<section class="card"><p class="onesit"><span class="muted small">검증된 신호</span> <b class="' + sm.cls + '">' + esc(sm.word) + '</b></p></section>' : '');
+    h += '<section class="card onelist"><p class="onekick">핵심 지표 지금 수준</p>' + rows;
     /* 종목 한 줄: 분기급 바닥(없으면 고점) 형성 확률이 가장 높은 종목 */
     var list = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker) && qProb(t); });
     /* 2026-12-10: 자기 자료로 검증을 통과한 종목(check '좋음')을 먼저 고른다. 빌린 검증 종목이 한 줄 대표로 뜨던 것 고침 */
@@ -2075,7 +2087,7 @@
     /* 1. 자료 시각과 경고 — 경고가 없으면 한 줄로만 */
     var late = lateNote(meta);
     /* 안내(level info)는 숫자와 상관없는 말이라 홈에 띄우지 않는다. 지금은 실적 발표 시간대 안내뿐이고, 일정 화면에 적는다(2026-12-22) */
-    var warns = arr(meta && meta.warnings).filter(function (w) { return isObj(w) && has(w.text) && w.level !== 'info'; });
+    var warns = homeWarns(meta);
     var hasWarn = !meta || !!late || warns.length > 0;
     h += '<section class="' + (hasWarn ? 'card timecard' : 'timeline') + '" aria-label="자료 기준"><p class="dtime"><span class="muted">자료 기준</span> <b>' + dataTime(meta, tk) + '</b></p>';
     if (late) h += '<div class="banner warn" role="alert">⚠ ' + esc(late.text) + ' 마지막 결과를 보여 드립니다. 자동 실행이 늦거나 멈췄을 수 있습니다.</div>';
@@ -2146,7 +2158,7 @@
     var sp = splitCore(market && market.cards);
     h += '<section class="card lead-sec"><h2>핵심 지표</h2>' + safe(function () {
       if (!sp.core.length) return null;
-      return '<div class="mgrid">' + (SIMPLE ? simpleCards(sp.core.concat(sp.rest)).slice(0, 4) : sp.core).map(marketMini).join('') + '</div><p class="muted small tapnote">막대는 오른쪽일수록 시장에 우호적(초록), 왼쪽일수록 부담(주황)입니다. ‘통념’은 과거 자료로 확인되지 않았다는 표시입니다.</p>';
+      return '<div class="mgrid">' + (SIMPLE ? simpleCards(sp.core.concat(sp.rest)).slice(0, 4) : sp.core).map(marketMini).join('') + '</div><p class="muted small tapnote">수준은 자기 과거와 견준 높낮이입니다.' + (sp.core.some(dirOk) ? ' 막대가 있는 지표는 높낮이에 따라 1년 뒤 성적이 달랐던 것으로, 오른쪽일수록 시장에 우호적(초록), 왼쪽일수록 부담(주황)입니다.' : '') + '</p>';
     }) + '</section>';
 
     /* 6. 그 밖의 것: 경제 한 줄과 나머지 지표를 한 칸에(2026-12-10 단순화) */
@@ -2279,7 +2291,7 @@
       ['중간값', has(mid) ? fmt(mid) : null],
       ['괴리율', has(f.gap_pct) ? sgn(f.gap_pct) + '%' : null],
       ['변동성 밴드', range80(f.vol_band)],
-      ['방법별 차이', has(f.spread_ratio) ? '최고/최저 ' + fmt(f.spread_ratio) + '배' : null]
+      ['방법별 차이', has(f.spread_ratio) ? '최고/최저 ' + fmt(f.spread_ratio) + '배' + (f.spread_ratio > 4 ? ' <span class="muted small">방법마다 크게 달라 이 종목의 적정가는 맞는 값으로 보기 어렵습니다</span>' : '') : null]
     ]) || '';
     h += gl('괴리율');
     if (isObj(f.methods)) {
@@ -2652,9 +2664,9 @@
     var p = pin.value, demoted = pin.demoted === true, base = demoted && has(pin.base) ? pin.base : null;
     var tb = isObj(pin.table) && pin.table.used === true;   /* 신뢰도 높이기 3차: 지금 위치의 과거 비율(검증 통과) */
     var num, lab, bdg = '';
-    if (demoted && base != null) { num = pct(base); lab = '이미 생겼을 확률'; bdg = badge(tb ? '과거 비율' : '과거 평균', tb ? 'good' : 'muted') + (tb && fd.small_sample ? badge('표본 적음', 'warn') : ''); }
-    else if (demoted && pin.near_low === true) { num = '낮음'; lab = '이미 생겼을 가능성<br><small>새 저점 근처</small>'; bdg = badge('참고만', 'muted'); }   /* 깊은 조정의 새 저점 근처: 믿을 숫자가 없다(2026-12-14) */
-    else if (demoted) { num = '–'; lab = '과거 확률 검증 안 됨'; bdg = badge('참고만', 'muted'); }
+    if (demoted && base != null) { num = pct(base); lab = '이미 생겼을 확률'; bdg = badge(tb ? '과거 비율' : '과거 평균', tb ? 'good' : 'muted'); if (tb && fd.small_sample) lab += '<br><small>10%p쯤 어긋날 수 있음</small>'; }
+    else if (demoted && pin.near_low === true) { num = '낮음'; lab = '이미 생겼을 가능성<br><small>새 저점 근처</small>'; }   /* 깊은 조정의 새 저점 근처: 믿을 숫자가 없다(2026-12-14) */
+    else if (demoted) { num = '–'; lab = up && kind === 'q' ? '아직 오르는 중' : '과거 시험을 통과하지 못해<br>적지 않음'; }
     else {
       num = has(p) ? pct(p) : '–'; lab = '이미 생겼을 확률';
       if (kind === 'q' && tb) bdg = badge('과거 비율', 'good');
@@ -2695,7 +2707,7 @@
         : '짧게 봐도 길게 봐도 ' + bd + '입니다.') + '</p>';
     }
     h += '<p class="muted small center">지금 파동 쪽은 확률, 반대쪽은 다음 가격 범위(절반 확률로 들어올 구간)입니다. ' +
-      '바닥 확률은 이번 하락이 끝났는지를 보는 숫자라 <b>싸다는 뜻이 아닙니다</b>. 자기 과거에 견준 가격 높낮이는 위의 ‘가격 위치’(1 싼 편 ~ 10 비싼 편)에 있습니다' + (isObj(t.score) && t.score.validated === true ? '' : '. 다만 이 점수는 1년 뒤를 맞히는 시험을 통과하지 못해 참고만 하세요') + '.</p>';
+      '바닥 확률은 이번 하락이 끝났는지를 보는 숫자라 <b>싸다는 뜻이 아닙니다</b>. ' + (isObj(t.score) && t.score.validated === true ? '싼지 비싼지는 위의 ‘가격 위치’(1 싼 편 ~ 10 비싼 편)로 봅니다.' : '') + '</p>';
     if (b && isObj(b.top) && has(b.top.pooled_note) && pb !== 'up') h += '<p class="muted small center refonly">대단위급 ' + esc(b.top.pooled_note) + '</p>';
     return h + '</section>';
   }
@@ -2732,9 +2744,10 @@
         '<p class="hero-num">' + (has(p) ? pct(p) : '–') + '</p>' + (badges ? '<p class="badges">' + badges + '</p>' : '') + '</div>';
     }
     /* 큰 숫자는 위의 나란히 칸(bothBlock)이 보여 주므로, 여기서는 그 숫자의 설명만 남긴다 */
-    if (noHero) h = '<p class="dethead">' + (kind === 'big' ? '대단위급' : '분기급') + ' 자세히 · ' + (near ? '바닥이 이미 생겼을 가능성 낮음 (새 저점 근처 · 참고만)</p>' : (up ? (kind === 'big' ? '대고점' : '고점') : (kind === 'big' ? '대바닥' : '바닥')) + ' 확률 ' +
-      (demoted ? (base != null ? pct(base) + (tbUsed ? ' (과거 비율)' : ' (과거 평균)') : '검증 안 됨') : (has(p) ? pct(p) + (tbUsed ? ' (과거 비율)' : '') : '–')) + '</p>') +
-      (demoted ? '<p class="muted small center refonly">' + (tbUsed ? '경로 계산값 ' : '지금 상황에 맞춘 계산값 ') + (has(p) ? pct(p) : '–') + ' · ' + calcWhy + '</p>' +
+    if (noHero) h = '<p class="dethead">' + (kind === 'big' ? '대단위급' : '분기급') + ' 자세히 · ' + (near ? '바닥이 이미 생겼을 가능성 낮음 (새 저점 근처)</p>' : (up ? (kind === 'big' ? '대고점' : '고점') : (kind === 'big' ? '대바닥' : '바닥')) + ' 확률 ' +
+      (demoted ? (base != null ? pct(base) + (tbUsed ? ' (과거 비율)' : ' (과거 평균)') : '없음') : (has(p) ? pct(p) + (tbUsed ? ' (과거 비율)' : '') : '–')) + '</p>') +
+      /* 2026-12-22: 시험을 통과하지 못한 계산값은 여기 세우지 않는다('방법별 결과' 칸에는 그대로 있음) */
+      (demoted ? (base == null && !near ? '<p class="muted small center">' + (up ? '고점 확률은 과거 시험을 하지 못해 적지 않습니다.' : '과거 시험을 통과하지 못해 확률을 적지 않습니다.') + '</p>' : '') +
         (tbUsed && has(pin.base_note) ? '<p class="muted small center">' + esc(pin.base_note) + '</p>' : '') : '');
     if (kind === 'big' && isObj(fd.extreme) && has(fd.extreme.price)) {
       h += '<p class="state">' + (up ? '지금까지 최고 ' : '지금까지 최저 ') + fmt(fd.extreme.price) + (has(fd.extreme.date) ? ' (' + esc(fd.extreme.date) + ')' : '') + '</p>';
@@ -2769,13 +2782,13 @@
         : demoted && base != null ? '과거 비슷한 하락(저점에서 처음 반등했을 때)에서 그 저점이 끝내 바닥으로 남은 비율입니다. 지금 이 종목 상황을 따로 따진 숫자는 아닙니다.'
         : up ? '이번 상승의 최고가가 고점으로 굳었을 가능성입니다.'
         : '직전 저점' + (has(st.prior_low) ? '(' + fmt(st.prior_low) + ')' : '') + '이 이번 하락의 바닥으로 굳었을 가능성입니다.') +
-        ' 몇 주에서 몇 달짜리 파동을 보는 숫자입니다. 가격이 싼지 비싼지는 가격 위치가 따로 보여 줍니다.</p>';
+        ' 몇 주에서 몇 달짜리 파동을 보는 숫자이고, 싸다는 뜻은 아닙니다.</p>';
       if (!demoted && has(p) && scn != null && p >= 60 && (up ? scn <= 3 : scn >= 8)) {
         h += '<p class="small center">' + (up
           ? '가격 위치는 낮은 편(' + fmt(scn) + '/10)인데 고점 확률이 높게 나옵니다. 낮은 수준에서 생긴 반등이 끝났을 가능성이 높다는 뜻이라 서로 어긋나지 않습니다.'
           : '가격 위치는 높은 편(' + fmt(scn) + '/10)인데 바닥 확률도 높게 나옵니다. 비싼 수준에서 생긴 작은 조정이 끝났을 가능성이 높다는 뜻이라 서로 어긋나지 않습니다.') + '</p>';
       }
-      var pill = SIMPLE ? '' : scorePill(sc);
+      var pill = SIMPLE || near ? '' : scorePill(sc);
       if (pill) h += '<p class="center pillrow">' + pill + '</p>';
     }
     return h;
@@ -2852,17 +2865,22 @@
       detail = '표시할 종가 없음';
     } else if (!day) {
       detail = '표시 가격 기준일 없음';
-    } else if (!meta || typeof meta.asof !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(meta.asof) || meta.ok === false || offline) {
+    } else if (!meta || typeof meta.asof !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(meta.asof) ) {
       detail = '최신 자료 기준일 확인 불가';
+    } else if (offline) {
+      label = '저장된 종가'; tone = 'muted'; detail = '인터넷 연결 없이 보는 지난 자료';
     } else if (meta.asof !== day) {
       detail = '최신 자료와 기준일이 다름';
     } else if (q && q.primary_date === day) {
-      var source = q.provider === 'alpaca_sip' ? 'Alpaca' : !q.provider || q.provider === 'nasdaq' ? '나스닥' : ({ cnbc: 'CNBC', nasdaq_chart: '나스닥 차트', tradingview: 'TradingView' })[q.provider] || '보조 출처';
+      var source = q.provider === 'alpaca_sip' ? 'Alpaca' : !q.provider || q.provider === 'nasdaq' ? '나스닥' : ({ cnbc: 'CNBC', nasdaq_chart: '나스닥 차트', tradingview: 'TradingView', stockanalysis: 'StockAnalysis' })[q.provider] || '보조 출처';
       var pair = '야후 · ' + source;
       if (q.secondary_date === day && (q.status === 'matched' || q.status === 'mismatch')) {
         label = q.status === 'matched' ? '종가 대조 완료' : '종가 불일치';
         tone = q.status === 'matched' ? 'good' : 'warn';
         detail = pair + (q.status === 'mismatch' ? ' (야후 가격 표시)' : '');
+      } else if (q.status !== 'matched' && q.status !== 'mismatch' && !(typeof q.since === 'string' && q.since < day)) {
+        /* 둘째 출처가 하루 답하지 않은 것. 가격이 틀렸다는 뜻이 아니라 아직 견주지 못한 것이고, 예약 실행이 다시 견준다 */
+        label = '야후 종가'; tone = 'muted'; detail = '다른 곳과는 다음 계산에서 다시 견줍니다';
       } else if (q.fetch_status === 'failed') {
         detail = source + ' 조회 실패';
       } else if (q.fetch_status === 'skipped') {
@@ -2888,15 +2906,15 @@
       h += '<h1>' + esc(sym) + '</h1>' + na('이 종목 자료 없음') + footer(meta);
       return h;
     }
-    var unc = (row && row.uncertain) || get(t, 'quarterly.uncertain');
     /* 과거 확률 검증 딱지를 누르면 '이 숫자, 과거에 얼마나 맞았나' 칸으로 */
-    var chk = row && has(row.check) ? '<button type="button" class="badgebtn" data-act="goto" data-v="sc" aria-label="과거 확률 검증 설명으로 이동">' + checkBadge(row.check, row.check_weak) + '</button>' : '';
+    var chk = row && has(row.check) ? '<button type="button" class="badgebtn" data-act="goto" data-v="sc" aria-label="과거 확률 검증 설명으로 이동">' + (nearLow(row) ? badge('새 저점 근처', 'muted') : checkBadge(row.check, row.check_weak)) + '</button>' : '';
     var psc = isObj(t.score) ? t.score : null;
-    chk = chk + (psc ? posPill(psc.score, !!psc.validated, true, isObj(psc.validation) ? psc.validation.hit : null) : row ? posPill(row.score, row.score_ok, true, row.score_hit) : '');
+    /* 2026-12-22 Hee "신뢰도 부족이 자주 뜬다": 시험을 통과하지 못한 점수를 머리에 세우고 '참고만'을 붙이던 것을 그만둔다. 통과한 것만 머리에 두고, 못 한 것은 맨 아래 접힌 칸에 */
+    if (psc && psc.validated) chk += posPill(psc.score, true, true, isObj(psc.validation) ? psc.validation.hit : null);
     h += '<header class="thead"><h1>' + esc(t.ticker || sym) + ' <span class="tname">' + esc(t.name || '') + '</span></h1>' +
       '<p class="tprice"><b>' + fmt(t.price) + '</b> ' + chg(t.chg_1d, '%') + '</p>' +
       tickerCloseBadge(t, meta) +
-      ((unc || chk) ? '<p class="tbadges">' + chk + (unc ? badge('불확실성 큼', 'warn') : '') + '</p>' : '') +
+      (chk ? '<p class="tbadges">' + chk + '</p>' : '') +
       (isObj(t.history) && t.history.synthetic ? '<div class="warnline">' + badge('합성 이력', 'warn') + ' ' + synthText(t.history) + '</div>' : '') +
       (isObj(t.history) && has(t.history.link) && !t.history.synthetic ? '<div class="linkline">' + linkText(t.history) + '</div>' : '') +
       (isObj(t.history) && t.history.short && !t.history.synthetic ? '<p class="warnline">' + badge('자료 짧음', 'warn') + ' ' + esc(t.history.since) + '년부터의 자료 ' + fmt(t.history.years) + '년치로만 계산했습니다. 겪어 본 사이클이 몇 번 안 되니 아래 숫자는 참고만 하세요.</p>' : '') +
@@ -2921,9 +2939,8 @@
     h += '<div id="frame">' + fb.rest + '</div>';
     /* 가격 위치 점수는 바닥·고점 확률 뒤에 둔다. 검증을 통과하지 못한 종목은 접어서 흐리게(2026-12-08 Hee: 중요도 순) */
     if (psc) {
-      var hitv = isObj(psc.validation) && typeof psc.validation.hit === 'number' ? psc.validation.hit : null;
       h += psc.validated ? ''
-        : '<details class="fold possec refonly" id="pos" data-k="pos"><summary><span>가격 위치 점수 <small class="muted">' + (typeof psc.score === 'number' ? fmt(psc.score) + '/10 · ' : '') + '참고만' + (hitv != null ? ' · 과거 적중 ' + fmt(hitv) + '%' : '') + '</small></span></summary><div class="fold-body">' + safe(function () { return posBlock(psc); }) + '</div></details>';
+        : '<details class="fold possec refonly" id="pos" data-k="pos"><summary><span>과거에 견준 가격 높낮이 <small class="muted">' + (typeof psc.score === 'number' ? fmt(psc.score) + '/10 ' + posWord(psc.score) : '') + '</small></span></summary><div class="fold-body">' + safe(function () { return posBlock(psc); }) + '</div></details>';
     }
     h += '<div id="folds">' + (SIMPLE ? '' : foldsBlock(t, info, meta)) + '</div>' + simpleNote();
     h += footer(meta);
@@ -3149,12 +3166,12 @@
     if (has(sm.answer)) h += '<p class="small sitnote"><b>“7:3이면 반전하나?”</b> 과거 자료로 본 답: ' + esc(sm.answer) + '</p>';
     var sref = function (it) { return sentRow(it, sm.asof); };
     h += ok.length ? '<ul class="plain grlist">' + ok.map(sref).join('') + '</ul>' : '<p class="muted">과거 검증을 통과한 심리 신호가 없습니다.</p>';
-    if (ref.length) h += '<details class="fold sub refonly" data-k="sentref"><summary><span>지금 심리 값 ' + ref.length + '개 (검증 미통과, 참고만)</span></summary><div class="fold-body"><p class="small muted">아래 값은 7:3·과거 30%·극단 10% 모두 과거 검증을 통과하지 못했습니다(쏠린 뒤 6개월이 평소와 뚜렷하게 다르지 않았거나 횟수가 적었음). 지금 어느 쪽인지만 보세요.</p><ul class="plain grlist">' + ref.map(sref).join('') + '</ul>' +
+    if (ref.length) h += '<details class="fold sub refonly" data-k="sentref"><summary><span>지금 심리 값 ' + ref.length + '개 더 보기</span></summary><div class="fold-body"><p class="small muted">아래 값은 7:3·과거 30%·극단 10% 모두 과거 검증을 통과하지 못했습니다(쏠린 뒤 6개월이 평소와 뚜렷하게 다르지 않았거나 횟수가 적었음). 지금 어느 쪽인지만 보세요.</p><ul class="plain grlist">' + ref.map(sref).join('') + '</ul>' +
       (dead.length ? '<p class="small muted">새 자료가 끊겨 뺀 것: ' + dead.map(function (it) { return esc(it.name || it.id) + '(마지막 ' + esc(String(it.asof).slice(0, 10)) + ')'; }).join(', ') + '</p>' : '') + '</div></details>';
     var se = arr(sm.semis).filter(isObj);
     if (se.length) {
       var sp = se.filter(function (x) { return x.passed === true; }).length;
-      h += '<details class="fold sub refonly" data-k="semiref"><summary><span>반도체 가격·업황 신호 ' + se.length + '개 (' + (sp ? '통과 ' + sp + '개' : '모두 검증 미통과, 참고만') + ')</span></summary><div class="fold-body"><ul class="plain grlist">' + se.map(function (x) {
+      h += '<details class="fold sub refonly" data-k="semiref"><summary><span>반도체 가격·업황 신호 ' + se.length + '개' + (sp ? ' (통과 ' + sp + '개)' : ' 더 보기') + '</span></summary><div class="fold-body"><ul class="plain grlist">' + se.map(function (x) {
         var on = arr(x.sigs).filter(function (g) { return isObj(g) && g.on === true; }).map(function (g) { return g.name; });
         return '<li class="grrow"><p class="grhead"><b>' + esc(x.name || x.id) + '</b>' + (has(x.value) ? ' <span class="muted small">' + (x.id === 'cu' ? fmt(x.value) + '%' : sgn(x.value) + '%') + (has(x.asof) ? ' (' + esc(x.asof) + ')' : '') + '</span>' : '') + '</p>' +
           (on.length ? '' : '<p class="small muted">지금 켜진 신호 없음</p>') +
@@ -3204,8 +3221,8 @@
     if (!items.length) return '';
     var ok = items.filter(function (it) { return it.passed === true; }), ref = items.filter(function (it) { return it.passed !== true; });
     var h = gl('세계 위험 신호');
-    h += ok.length ? '<ul class="plain grlist">' + ok.map(grRow).join('') + '</ul>' : '<p class="muted">과거 검증을 통과한 신호가 없습니다.</p>';
-    if (ref.length) h += '<details class="fold sub refonly" data-k="grref"><summary><span>검증을 통과하지 못한 신호 ' + ref.length + '개 (참고만)</span></summary><div class="fold-body"><ul class="plain grlist">' + ref.map(grRow).join('') + '</ul></div></details>';
+    h += ok.length ? '<ul class="plain grlist">' + ok.map(grRow).join('') + '</ul>' : '';
+    if (ref.length) h += '<details class="fold sub refonly" data-k="grref"><summary><span>지켜보기만 하는 신호 ' + ref.length + '개</span></summary><div class="fold-body"><p class="small muted">과거 시험을 통과하지 못해 이 앱의 판단에는 쓰지 않습니다. 켜짐·꺼짐만 보세요.</p><ul class="plain grlist">' + ref.map(grRow).join('') + '</ul></div></details>';
     h += '<p class="muted small">전쟁·파산 같은 사건 자체는 미리 알 수 없습니다. 사건이 유가·곡물값·금리 같은 숫자로 드러난 뒤에 켜지는 신호입니다. 통과 기준은 결과를 보기 전에 정했고, 켜졌다고 꼭 떨어지는 것은 아닙니다.</p>';
     return section('세계 위험 신호', h, '', 'gr');
   }
@@ -3221,7 +3238,9 @@
         (has(r.growth_mom) || has(r.infl_mom) ? ' <span class="muted small">(석 달 전보다 성장 ' + (has(r.growth_mom) ? esc(r.growth_mom) : '–') + ', 물가 ' + (has(r.infl_mom) ? esc(r.infl_mom) : '–') + ')</span>' : '') + '</p>';
       return body || null;
     }));
-    h += safe(function () { return globalRiskBlock(e.global_risk); }) || '';
+    /* 통과한 신호가 하나도 없으면 위에 세우지 않고 아래로 내린다(2026-12-22) */
+    var grH = safe(function () { return globalRiskBlock(e.global_risk); }) || '', grTop = arr(isObj(e.global_risk) && e.global_risk.items).some(function (it) { return isObj(it) && it.passed === true; });
+    if (grTop) h += grH;
     h += section('달라진 점', safe(function () {
       var c = arr(e.changes).filter(function (x) { return isObj(x) ? has(x.text) : has(x); });
       if (!c.length) return Array.isArray(e.changes) ? '<p class="muted">크게 달라진 지표가 없습니다.</p>' : null;
@@ -3252,12 +3271,11 @@
         '<p class="muted small">' + esc(cov.month) + (cov.partial_month === true ? ' 월중 잠정 추정' : ' 관측월') +
         (cutoff ? ' · 입력 관측일: ' + cutoff : '') + '.</p>' : '';
       return (kv([
-        ['침체 확률 (금리차·신용·실업 모형)', !has(rc.probit) ? null : rc.probit_adopted === false ?
-          pct(rc.probit) + ' <span class="muted small">참고용(검증 미통과)' + (has(rc.preset_p_rec) ? ', 계산에는 미리 정한 ' + pct(rc.preset_p_rec) + ' 사용' : '') + '</span>' :
+        ['침체 확률 (금리차·신용·실업 모형)', !has(rc.probit) || rc.probit_adopted === false ? null :
           '<b class="numbig">' + pct(rc.probit) + '</b>' + (rc.probit_adopted === true ? ' <span class="muted small">검증 통과, 계산에 사용</span>' : '')],
         ['실업률 경고 지표 (삼의 법칙)', has(rc.sahm) ? fmt(rc.sahm) : null],
         ['10년-3개월 금리차', has(rc.curve_10y3m) ? sgn(rc.curve_10y3m) + '%p' + (rc.curve_10y3m < 0 ? ' <span class="muted small">(역전)</span>' : '') : null]
-      ]) || '') + coverageNote + (rc.probit_adopted === false && has(rc.brier) && has(rc.brier_base) ? '<p class="muted small">이 모형은 과거로 시험했을 때 늘 평균만 말하는 것보다 잘 맞히지 못했습니다. 그래서 SOXL 대단위급 계산에는 미리 정한 값을 쓰고, 나중에 시험을 통과하면 자동으로 이 값을 씁니다.</p>' : '') + (has(rc.sahm) && !has(rc.note) ? '<p class="muted small">실업률 경고 지표는 0.5 이상이면 침체 신호로 봅니다.</p>' : '') + (has(rc.note) ? '<p class="muted small">' + esc(rc.note) + '</p>' : '');
+      ]) || '') + coverageNote + (rc.probit_adopted === false && has(rc.brier) && has(rc.brier_base) ? '<p class="muted small">침체 확률 모형(지금 ' + pct(rc.probit) + ')은 과거로 시험했을 때 늘 평균만 말하는 것보다 잘 맞히지 못했습니다. 그래서 SOXL 대단위급 계산에는 미리 정한 값' + (has(rc.preset_p_rec) ? '(' + pct(rc.preset_p_rec) + ')' : '') + '을 쓰고, 나중에 시험을 통과하면 자동으로 이 값을 씁니다.</p>' : '') + (has(rc.sahm) && !has(rc.note) ? '<p class="muted small">실업률 경고 지표는 0.5 이상이면 침체 신호로 봅니다.</p>' : '') + (has(rc.note) ? '<p class="muted small">' + esc(rc.note) + '</p>' : '');
     }), isObj(rcx) && rcx.probit_adopted === false ? 'quiet refonly' : '');
     var recLow = isObj(rcx) && rcx.probit_adopted === false;
     if (!recLow) h += recH;
@@ -3282,6 +3300,7 @@
         tb + '<p class="muted small">숫자는 수익률 중앙값입니다.</p>';
     }));
     h += '<a class="more evlink" href="#/econ/cal">다가오는 경제 발표·실적 발표 일정 보기 ›</a>';
+    if (!grTop) h += grH;
     if (recLow) h += recH;          /* 검증 못 넘은 침체 확률은 맨 아래, 흐리게 */
     return h;
   }
@@ -3340,7 +3359,7 @@
           var va = isObj(x.validation) ? x.validation : {}, ok = va.passed === true && has(x.score);
           var u = x.krw_unit > 1 ? fmt(x.krw_unit) : '1';
           out += '<li><div class="fxh"><b>' + esc(x.cur || '') + '</b> <small class="muted">' + esc(x.area || '') + '</small><span class="fxs">' +
-            (ok ? '위치 <b>' + fmt(x.score) + '</b>/10 ' + badge('참고만', 'mid') : badge('참고만', 'mid')) + '</span></div>' +
+            (ok ? '위치 <b>' + fmt(x.score) + '</b>/10' : '') + '</span></div>' +
             '<p class="muted small">' + (has(x.rel_vs_avg) ? '원화에 견준 실질 가치가 ' + (has(x.since) ? esc(x.since) + '년부터의 ' : '') + '평균보다 <b>' + fmt(Math.abs(x.rel_vs_avg)) + '% ' + (x.rel_vs_avg >= 0 ? '높음' : '낮음') + '</b>' : esc(x.reason || '계산할 수 없음')) +
             (has(x.krw) ? ' · ' + u + esc(x.cur || '') + ' = ' + fmt(x.krw) + '원' + (has(x.krw_ref) ? ' (' + shortDate(x.krw_ref) + ')' : '') : '') + '</p>' +
             (ok && isObj(x.cur_group) && has(x.cur_group.mean3) ? '<p class="muted small">과거에 ' + esc(x.cur_group.label) + '이던 달 뒤 3년: 원화 기준 평균 <b>' + sgn(x.cur_group.mean3) + '%</b>' + (has(x.cur_group.up3) ? ', 오른 경우 ' + fmt(x.cur_group.up3) + '%' : '') + '</p>' : '') +
@@ -3349,7 +3368,7 @@
         out += '</ul>';
         /* 2026-12-14 표시 점검: 이 점수는 첫 시험(우연일 가능성 10% 미만)만 거쳤다. 앱 전체의 '검증됨' 기준(여러 번 시험 걸러 내기 + 다른 자료 재확인)과 맞추려고 '참고만'으로 적는다 */
         var fxok = pos.filter(function (x) { return isObj(x.validation) && x.validation.passed === true && has(x.score); }).map(function (x) { return x.cur; });
-        if (fxok.length) out += '<p class="muted small">' + esc(fxok.join('·')) + ' 점수는 미리 정한 첫 시험(우연일 가능성 10% 미만)은 넘었습니다. 다만 원화 환율의 역사는 하나뿐이라 다른 자료로 다시 확인할 수 없어, 이 앱의 ‘검증됨’ 기준(여러 번 시험 걸러 내기와 다른 자료 재확인)에는 미치지 못합니다. 그래서 ‘참고만’으로 표시합니다.</p>';
+        if (fxok.length) out += '<p class="muted small">' + esc(fxok.join('·')) + ' 점수는 미리 정한 첫 시험(우연일 가능성 10% 미만)은 넘었습니다. 다만 원화 환율의 역사는 하나뿐이라 다른 자료로 다시 확인할 수 없어, 이 앱의 ‘검증됨’ 기준(여러 번 시험 걸러 내기와 다른 자료 재확인)에는 미치지 못합니다. 그래서 참고만 하세요.</p>';
         out += '<p class="muted small">점수는 그 통화가 <b>원화에 견줘 자기 과거보다 싼지 비싼지</b>만 나타냅니다. 실질실효환율이 평균 쪽으로 돌아가는 데는 보통 몇 년이 걸리고, 돌아가지 않을 수도 있습니다. 가까운 날의 환율 방향은 알려 주지 않습니다.</p>';
         var vt = '';
         pos.forEach(function (x) {
@@ -4253,8 +4272,9 @@
     addX('x-src', '자료 출처 상태', function () {
       var s = arr(ip.sources).filter(isObj);
       if (!s.length) return null;
-      return '<ul class="src">' + s.map(function (x) {
-        return '<li><span class="sn">' + (x.ok ? '● ' : '○ ') + esc(x.name || '–') + '</span><span class="ss">' + (x.ok ? '정상' : badge('문제', 'warn')) +
+      var held = arr(meta && meta.warnings).filter(function (w) { return isObj(w) && w.check && has(w.text); })[0];      /* 홈에 띄우지 않는 짧은 멈춤도 여기에는 늘 적는다 */
+      return (held ? '<p class="small">ⓘ ' + esc(held.text) + '</p>' : '') + '<p class="muted small">한 번 못 받아도 마지막으로 받은 값을 쓰고, 다음 계산에서 다시 받습니다. 정해 둔 날수보다 오래 못 받으면 홈에 알립니다.</p><ul class="src">' + s.map(function (x) {
+        return '<li><span class="sn">' + (x.ok ? '● ' : '○ ') + esc(x.name || '–') + '</span><span class="ss">' + (x.ok ? '정상' : badge('이번에 못 받음', 'muted')) +
           ' <span class="muted small">' + (has(x.last) ? '마지막 ' + esc(x.last) : '받은 기록 없음') + '</span></span>' +
           (has(x.note) ? '<span class="muted small sn2">' + esc(x.note) + '</span>' : '') + '</li>';
       }).join('') + '</ul>';
@@ -4430,7 +4450,7 @@
     SIMPLE_IND.forEach(function (id) {
       var c = arr(cards).filter(function (x) { return isObj(x) && x.id === id; })[0];
       var rd = c && isObj(c.reading) ? c.reading : null;
-      n[rd && typeof rd.fav === 'number' ? (TONE[rd.tone] || 'mid') : 'none']++;
+      n[dirOk(c) ? (TONE[rd.tone] || 'mid') : 'none']++;
     });
     return n;
   }
@@ -4511,7 +4531,12 @@
     /* 핵심 지표 5개 여건 */
     var n = simpleTally(market && market.cards), v = simpleVerdict(n);
     var KN = ['없음', '하나', '둘', '셋', '넷', '다섯'];   /* '1'을 '일'로 읽지 않게 */
-    if (v[1] !== 'none') L.push('핵심 지표 다섯 개는 우호 ' + KN[n.good] + ', 중립 ' + KN[n.mid] + ', 부담 ' + KN[n.bad] + (v[1] === 'mid' ? '로 엇갈립니다.' : '로 ' + v[0] + '입니다.') + (SIMPLE_IND.filter(function (id) { var c = arr(market && market.cards).filter(function (x) { return isObj(x) && x.id === id; })[0]; return c && isObj(c.reading) && c.reading.basis === 'data'; }).length <= 2 ? ' 다만 ' + (SIMPLE_IND.some(function (id) { var c = arr(market && market.cards).filter(function (x) { return isObj(x) && x.id === id; })[0]; return c && isObj(c.reading) && c.reading.basis === 'data'; }) ? '대부분' : '다섯 개 모두') + ' 과거 자료로 확인되지 않은 통념 기준입니다.' : ''));
+    if (v[1] !== 'none') L.push('방향이 확인된 핵심 지표는 우호 ' + KN[n.good] + ', 중립 ' + KN[n.mid] + ', 부담 ' + KN[n.bad] + (v[1] === 'mid' ? '로 엇갈립니다.' : '로 ' + v[0] + '입니다.'));
+    else {
+      var lv = SIMPLE_IND.map(function (id) { return arr(market && market.cards).filter(function (x) { return isObj(x) && x.id === id; })[0]; }).filter(function (c) { return c && has(c.value); })
+        .map(function (c) { return String(c.name || c.id).replace(/\(.*$/, '') + ' ' + bandWord(c); });
+      if (lv.length) L.push('핵심 지표의 지금 수준은 ' + lv.join(', ') + '입니다.');
+    }
 
     L.push('수리적 참고 자료이며 투자 조언이 아닙니다.');
     return L;

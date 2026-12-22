@@ -877,7 +877,7 @@ def main():
             fp = q["state"].get("pull_from_peak_pct"); fp = q["state"]["from_peak_pct"] if fp is None else fp      # 이번 조정이 시작된 고점 기준
             head = f"고점 대비 {fp}% 조정 중" if q["state"].get("forced") else "분기급 하락 중"
             if not qp.get("demoted"): ql = f"{head}, 바닥 확률 {qp['value']}%"
-            elif qp.get("near_low"): ql = f"{head} (새 저점 근처라 바닥 확률은 참고만)"
+            elif qp.get("near_low"): ql = f"{head} (새 저점 근처, 저점이 이미 났을 가능성 낮음)"
             elif qp.get("base") is not None: ql = f"{head}, 비슷한 하락에서 저점이 지켜진 비율 {qp['base']}% (과거 평균)"
             else: ql = f"{head} (바닥 확률은 검증할 과거가 없어 참고만)"
         lines = dict(quarterly=ql,
@@ -895,7 +895,7 @@ def main():
         summary.append(dict(ticker=t, name=NAMES[t], price=doc["price"], chg_1d=doc["chg_1d"], lines=lines, uncertain=q["uncertain"],
                             group=GROUPS.get(t, ""), bundle=_TK[t].get("bundle"), short_years=(doc["history"] or {}).get("years") if (doc["history"] or {}).get("short") else None, synth=bool((doc["history"] or {}).get("synthetic")), score=(doc["score"] or {}).get("score"), score_ok=bool((doc["score"] or {}).get("validated")), score_hit=((doc["score"] or {}).get("validation") or {}).get("hit"), check=_check(doc["scorecard"]), check_weak=bool((q.get("skill") or {}).get("weak")), check_kind=doc["scorecard"]["kind"], check_family=doc["scorecard"].get("family"), q_phase=q.get("phase", "down"), q_forced=bool((q.get("state") or {}).get("forced")), big_phase=(b or {}).get("phase", "down") if b else None,
                             p_bottom_q=None if qp.get("demoted") else qp.get("value"), p_top_q=None if qt.get("demoted") else qt.get("value"),
-                            q_demoted=bool(qp.get("demoted") or qt.get("demoted")), p_path_q=qp.get("value", qt.get("value")), p_base_q=qp.get("base"), p_bottom_big=_bigp(b, "p_bottom_in"), p_top_big=_bigp(b, "p_top_in")))
+                            q_near=bool(qp.get("near_low")), q_demoted=bool(qp.get("demoted") or qt.get("demoted")), p_path_q=qp.get("value", qt.get("value")), p_base_q=qp.get("base"), p_bottom_big=_bigp(b, "p_bottom_in"), p_top_big=_bigp(b, "p_top_in")))
     changes, prev_day = changes_vs_previous(summary, asof)
     json.dump(dict(asof=asof, tickers=summary, prev=prev_day), open(os.path.join(SITE_DATA, "tickers.json"), "w"), ensure_ascii=False, indent=0)
     current_tickers = {x["ticker"] for x in summary}

@@ -8,7 +8,8 @@ const row = { ticker: 'XLE', name: '에너지', price: 60.1, check: '좋음' };
 const cases = [
   ['match', match, {asof:day}, '종가 대조 완료', '야후 · 나스닥'],
   ['mismatch', {...match,status:'mismatch'}, {asof:day}, '종가 불일치', '야후 가격 표시'],
-  ['stale ticker', {...match,status:'stale',fetch_status:'skipped',secondary_date:'2026-12-15'}, {asof:day}, '종가 미검증', '나스닥 조회 생략'],
+  ['stale ticker', {...match,status:'stale',fetch_status:'skipped',secondary_date:'2026-12-15'}, {asof:day}, '야후 종가', '다음 계산에서 다시 견줍니다'],
+  ['stale for days', {...match,status:'stale',fetch_status:'skipped',secondary_date:'2026-12-15',since:'2026-12-16'}, {asof:day}, '종가 미검증', '나스닥 조회 생략'],
   ['missing metadata', match, null, '종가 미검증', '최신 자료 기준일 확인 불가'],
   ['newer snapshot', match, {asof:'2026-12-21'}, '종가 미검증', '최신 자료와 기준일이 다름'],
   ['missing ticker', null, {asof:day}, '종가 미검증', '표시 가격 기준일 없음'],
