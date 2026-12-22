@@ -64,7 +64,7 @@ def test_table_method_scored_apart():
     s = tr.summary(d)
     b = [x for x in s["items"] if x["kind"] == "bottom"]
     assert [x["name"] for x in b] == ["바닥 확률 (과거 비율)", "바닥 확률 (예전 계산값)"]
-    assert b[0]["episodes"] == 1 and b[0]["records"] == 2 and b[0]["mean_pred"] == 80 and b[0]["held_pct"] == 100
+    assert b[0]["episodes"] == 1 and b[0]["records"] == 2 and b[0]["mean_pred"] == 80 and b[0]["held_pct"] == 100 and b[0]["held_n"] == 1
     assert b[1]["episodes"] == 1 and b[1]["records"] == 2 and b[1]["mean_pred"] == 30
     assert s.get("notes")
     s0 = tr.summary(pd.DataFrame(old[:1], columns=[c for c in tr.COLS if c != "method"]))        # method 칸이 없는 옛 기록만

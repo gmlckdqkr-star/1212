@@ -1294,7 +1294,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.63';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v63)와 같이 올린다 */
+  var APP_VER = '1.69';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v69)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls, id) {
     if (FOLD_ALL) return details(id || 'i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -1524,7 +1524,8 @@
   function tickerBtn(t) {
     if (!isObj(t) || !has(t.ticker)) return '';
     var l = isObj(t.lines) ? t.lines : {};
-    var badges = checkBadge(t.check, t.check_weak) + posPill(t.score, t.score_ok, false, t.score_hit) + (t.synth ? badge('합성 이력', 'warn') : '') + (has(t.short_years) ? badge('자료 ' + fmt(t.short_years) + '년뿐', 'warn') : '') + (t.uncertain ? badge('불확실성 큼', 'warn') : '');
+    /* 2026-12-22: 대부분 통과라 '통과'는 적지 않고 예외만 적는다. 검증 안 된 가격 위치 점수는 종목 화면에서만 보인다 */
+    var badges = (ownOk(t.check) && !t.check_weak ? '' : checkBadge(t.check, t.check_weak)) + (t.score_ok ? posPill(t.score, t.score_ok, false, t.score_hit) : '') + (t.synth ? badge('합성 이력', 'warn') : '') + (has(t.short_years) ? badge('자료 ' + fmt(t.short_years) + '년뿐', 'warn') : '') + (t.uncertain ? badge('불확실성 큼', 'warn') : '');
     return '<a class="tbtn" href="#/t/' + encodeURIComponent(t.ticker) + '">' +
       '<span class="trow"><span class="tid"><b>' + esc(t.ticker) + '</b><span class="tname">' + esc(t.name || '') + '</span></span>' +
       '<span class="tpx"><b>' + fmt(t.price) + '</b>' + chg(t.chg_1d, '%') + '</span></span>' +
@@ -1543,13 +1544,23 @@
     }).map(function (w) { return w.text; }).join(' ');
   }
 
-  function staleHours(meta) {
+  /* 늦었으면 { text: 화면 문장, say: 읽어 주기 문장 }, 아니면 null.
+     2026-12-22: 예전에는 마지막 계산 뒤 100시간이 지나야 알렸다. 그래서 평일 계산이 멈춰도 나흘 동안 몰랐고, 휴장일이 낀 연휴에는 멀쩡한데도 뜰 수 있었다.
+     이제 계산이 '다음 자료가 들어올 시각'(meta.next_due, 공식 휴장일·일찍 마감 반영)을 함께 적고, 그 시각에서 12시간이 지나도 그대로면 알린다. */
+  var LATE_GRACE_H = 12;
+  function lateNote(meta) {
     if (!isObj(meta)) return null;
-    if (isObj(meta.stale) && meta.stale.is_stale) return has(meta.stale.hours) ? Number(meta.stale.hours) || 100 : 100;
-    var g = Date.parse(meta.generated_at);
-    if (!isFinite(g)) return null;
-    var hrs = (Date.now() - g) / 3600000;
-    return hrs > 100 ? hrs : null;
+    var now = Date.now(), due = Date.parse(meta.next_due), forced = isObj(meta.stale) && meta.stale.is_stale;
+    if (!forced && isFinite(due)) {
+      if (now - due <= LATE_GRACE_H * 3600000) return null;
+      var d = String(meta.next_due).slice(5, 10).split('-'), days = Math.floor((now - due) / 86400000);
+      var t = Number(d[0]) + '월 ' + Number(d[1]) + '일 미국 장 마감 자료' + (days >= 2 ? '부터 ' + days + '일째' : '가 아직') + ' 들어오지 않았습니다.';
+      return { text: t, say: t };
+    }
+    var g = Date.parse(meta.generated_at), hrs = forced ? Number(meta.stale.hours) || 100 : isFinite(g) ? (now - g) / 3600000 : 0;
+    if (hrs <= 100 && !forced) return null;
+    var w = '자료가 ' + (hrs >= 48 ? Math.floor(hrs / 24) + '일째' : Math.round(hrs) + '시간째') + ' 갱신되지 않았습니다.';
+    return { text: w, say: w };
   }
 
   /* ---------------- 지금 상황 한눈에 (2026-12-10 Hee 5번 목표: 여러 정보를 합친 상황별 통찰) ----------------
@@ -1773,19 +1784,27 @@
     });
     return { order: order, by: by };
   }
-  function posChip(t) {
-    var sc = typeof t.score === 'number' ? t.score : null;
-    return '<span class="pchip ' + (sc == null ? 'none' : t.score_ok ? 'ok' : 'ref') + '">' + esc(t.ticker) + (sc == null ? '' : ' <b>' + fmt(sc) + '</b>') + '</span>';
+  /* 2026-12-22: 목록의 숫자를 바꿨다. 예전에는 가격 위치 점수만 있었는데, 그 점수는 25종목 모두 과거 검증을 넘지 못했고
+     (대부분 적중 50% 안팎) 정작 검증을 통과한 바닥 확률과 오늘 가격은 종목을 하나씩 열어야 보였다. 가격 위치는 종목 화면에 그대로 있다. */
+  function tkRow(t) {
+    var p = qProb(t), forced = !!p && p.kind === 'bot' && t.q_forced === true, v = t.chg_1d;
+    var lab = !p ? '' : p.kind === 'top' ? '고점' : forced ? '조정' : '바닥';
+    return '<a class="tkrow" href="#/t/' + encodeURIComponent(t.ticker) + '">' +
+      '<span class="tkn"><b>' + esc(t.ticker) + '</b><small>' + esc(t.name || '') + '</small></span>' +
+      '<span class="tkp"><b>' + fmt(t.price) + '</b>' + (typeof v === 'number' ? '<span class="chg' + (v > 0 ? ' up' : v < 0 ? ' down' : '') + '">' + arrow(v) + ' ' + fmt(Math.abs(v)) + '%</span>' : '<span class="chg">–</span>') + '</span>' +
+      '<span class="tkq ' + (p ? p.kind : 'none') + (p && !ownOk(t.check) ? ' refonly' : '') + '">' + (p ? '<small>' + lab + '</small> <b>' + fmt(p.v) + '%</b>' : '<span class="muted">–</span>') + '</span></a>';
   }
   function sectorRows(list) {
-    var g = groupsOf(list);
+    var g = groupsOf(list), noP = list.filter(function (t) { return !qProb(t); }).map(function (t) { return t.ticker; });
     return '<div class="slist">' + g.order.map(function (name) {
-      var ts = g.by[name];
-      return '<a class="srow" href="#/g/' + encodeURIComponent(name) + '">' +
-        '<span class="shead"><b>' + esc(name) + '</b><span class="muted">' + ts.length + '개</span><span class="schev" aria-hidden="true">›</span></span>' +
-        '<span class="schips">' + ts.map(posChip).join('') + '</span></a>';
+      var ts = g.by[name], again = ts.every(function (t) { return grpName(t) !== name; });       /* 한 번 더 묶은 것(bundle)은 줄을 되풀이하지 않고 이름만 */
+      return '<div class="sgrp"><a class="shead" href="#/g/' + encodeURIComponent(name) + '"><b>' + esc(name) + '</b><span class="muted">' +
+        (again ? esc(ts.map(function (t) { return t.ticker; }).join(' · ')) : ts.length + '개') + '</span><span class="schev" aria-hidden="true">›</span></a>' +
+        (again ? '' : ts.map(tkRow).join('')) + '</div>';
     }).join('') + '</div>' +
-      '<p class="muted small tapnote">숫자는 <b>가격 위치</b> 1(쌈)~10(비쌈)이며 바닥 확률과는 다른 숫자입니다. 색이 찬 칸은 과거 검증을 통과한 점수, 흐린 칸은 참고만.</p>';
+      '<p class="muted small tapnote"><b>바닥</b>: 이번 하락의 저점이 이미 났을 확률. <b>조정</b>: 고점에서 조금 내려온 종목이라, 이번 조정의 저점이 이미 났을 확률.' +
+      (list.some(function (t) { var p = qProb(t); return p && p.kind === 'top'; }) ? ' <b>고점</b>: 이번 상승의 고점이 이미 났을 확률.' : '') +
+      ' 싸다는 뜻은 아닙니다.' + (noP.length ? ' –는 과거 시험을 통과하지 못해 확률을 적지 않은 종목입니다(' + esc(noP.join(', ')) + ').' : '') + '</p>';
   }
 
   /* ---------------- 심플 보기: 스크롤 없는 한 화면 ----------------
@@ -2005,7 +2024,7 @@
         '<b class="oneword ' + cls + '">' + (WORD[cls] || (c ? '방향 없음' : '자료 없음')) + '</b></button>';
     }).join('');
     var verdict = simpleVerdict(n);
-    var staleH = staleHours(meta);
+    var late = lateNote(meta);
     /* 2026-12-10 점검: 다섯 지표 방향이 모두 통념이면 이 결론도 검증 안 된 읽기라, 화면 규칙대로 흐리게 하고 제목에 밝힌다 */
     var h = '<h1 class="sr">홈</h1>' +
       (keyDataWarning(meta) ? '<p class="onewarn">' + esc(keyDataWarning(meta)) + '</p>' : '') + alertBlock(alerts) + (con ? conclusionBlock(con, sm) : '') + '<section class="card onehead ' + verdict[1] + (nData ? '' : ' refonly') + '"><p class="onekick">오늘 시장 여건' + (nData ? '' : ' <small>(통념 기준)</small>') + '</p><p class="oneverd">' + verdict[0] + '</p>' +
@@ -2013,7 +2032,7 @@
       /* 2026-12-10: 위 결론은 지표 방향 대부분이 '통념'(과거 자료로 확인 안 됨)이라는 것을 밝히고, 검증된 시장 신호를 한 줄 덧붙인다 */
       (nData < 5 ? '<p class="muted small">' + (nData ? '5개 중 ' + (5 - nData) + '개는' : '5개 모두') + ' 과거 자료로 확인된 방향이 아닙니다.</p>' : '') +
       (sm && !con ? '<p class="onesit"><span class="muted small">검증된 신호</span> <b class="' + sm.cls + '">' + esc(sm.word) + '</b></p>' : '') +
-      (staleH != null ? '<p class="onewarn">⚠ 자료가 ' + (staleH >= 48 ? Math.floor(staleH / 24) + '일째 ' : Math.round(staleH) + '시간째 ') + '갱신되지 않았습니다.</p>' : '') + '</section>';
+      (late ? '<p class="onewarn">⚠ ' + esc(late.text) + '</p>' : '') + '</section>';
     h += '<section class="card onelist">' + rows;
     /* 종목 한 줄: 분기급 바닥(없으면 고점) 형성 확률이 가장 높은 종목 */
     var list = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker) && qProb(t); });
@@ -2047,14 +2066,13 @@
     var meta = r[0], tk = r[1], market = r[2], econ = r[3], outlook = r[4], news = r[5], events = r[7];
     var h = '<h1 class="sr">홈</h1>' + alertBlock(r[6]);
     /* 1. 자료 시각과 경고 — 경고가 없으면 한 줄로만 */
-    var staleH = staleHours(meta);
-    var hasWarn = !meta || staleH != null || arr(meta && meta.warnings).some(function (w) { return isObj(w) && has(w.text); });
+    var late = lateNote(meta);
+    /* 안내(level info)는 숫자와 상관없는 말이라 홈에 띄우지 않는다. 지금은 실적 발표 시간대 안내뿐이고, 일정 화면에 적는다(2026-12-22) */
+    var warns = arr(meta && meta.warnings).filter(function (w) { return isObj(w) && has(w.text) && w.level !== 'info'; });
+    var hasWarn = !meta || !!late || warns.length > 0;
     h += '<section class="' + (hasWarn ? 'card timecard' : 'timeline') + '" aria-label="자료 기준"><p class="dtime"><span class="muted">자료 기준</span> <b>' + dataTime(meta, tk) + '</b></p>';
-    if (staleH != null) {
-      h += '<div class="banner warn" role="alert">⚠ 자료가 ' + (staleH >= 48 ? Math.floor(staleH / 24) + '일째 ' : Math.round(staleH) + '시간째 ') + '갱신되지 않았습니다. 마지막 결과를 보여 드립니다. 자동 실행이 멈췄을 수 있습니다.</div>';
-    }
+    if (late) h += '<div class="banner warn" role="alert">⚠ ' + esc(late.text) + ' 마지막 결과를 보여 드립니다. 자동 실행이 늦거나 멈췄을 수 있습니다.</div>';
     if (!meta) h += '<p class="muted small">자료 기준 정보(meta)를 받지 못했습니다.</p>';
-    var warns = arr(meta && meta.warnings).filter(function (w) { return isObj(w) && has(w.text); });
     if (warns.length) {
       /* 발행 전 검사 경고는 뒤에 붙는 기술 내용(검사 항목 이름 등)을 작은 글씨로 내린다(초보자는 앞 문장만 읽으면 되게) */
       var wli = function (w) {
@@ -3025,7 +3043,7 @@
     h += '<header class="thead"><h1>' + esc(name || '종목') + (list.length ? ' <span class="tname">' + list.length + '개</span>' : '') + '</h1>' +
       '<p class="muted small">자료 기준 ' + dataTime(meta, tk) + '</p></header>';
     if (!list.length) return h + na('이 묶음 자료 없음') + footer(meta);
-    h += '<section class="card lead-sec">' + gl('분기급', '대단위급', '위치') + '<div class="tlist">' + list.map(tickerBtn).join('') + '</div>' +
+    h += '<section class="card lead-sec">' + (list.some(function (t) { return t.score_ok; }) ? gl('분기급', '대단위급', '위치') : gl('분기급', '대단위급')) + '<div class="tlist">' + list.map(tickerBtn).join('') + '</div>' +
       (GROUP_NOTE[name] ? '<p class="muted small tapnote">ⓘ ' + esc(GROUP_NOTE[name]) + '</p>' : '') + '</section>';
     h += footer(meta);
     return h;
@@ -3115,12 +3133,16 @@
   function sentBlock(sm) {
     var items = arr(isObj(sm) && sm.items).filter(isObj);
     if (!items.length) return '';
-    var ok = items.filter(function (it) { return it.passed === true; }), ref = items.filter(function (it) { return it.passed !== true; });
+    /* 2026-12-22: 새 값이 더 나오지 않는 참고용 자료는 몇 달 전 값을 '지금 심리'로 보이지 않게 뺀다(운용사 비중은 2026-08부터 유료, 개인투자자 조사는 공개 파일이 2026-09에 멈춤).
+       원래 한두 달 늦게 나오는 자료(lag 1 이상)와 검증된 신호는 그대로 두고 몇 주 전 자료인지 적는다. 새 값이 다시 들어오면 저절로 다시 보인다. */
+    var dead = items.filter(function (it) { return it.passed !== true && !(it.lag >= 1) && sentStaleWeeks(it, sm.asof) > 0; });
+    var ok = items.filter(function (it) { return it.passed === true; }), ref = items.filter(function (it) { return it.passed !== true && dead.indexOf(it) < 0; });
     var h = '';
     if (has(sm.answer)) h += '<p class="small sitnote"><b>“7:3이면 반전하나?”</b> 과거 자료로 본 답: ' + esc(sm.answer) + '</p>';
     var sref = function (it) { return sentRow(it, sm.asof); };
     h += ok.length ? '<ul class="plain grlist">' + ok.map(sref).join('') + '</ul>' : '<p class="muted">과거 검증을 통과한 심리 신호가 없습니다.</p>';
-    if (ref.length) h += '<details class="fold sub refonly" data-k="sentref"><summary><span>지금 심리 값 ' + ref.length + '개 (검증 미통과, 참고만)</span></summary><div class="fold-body"><p class="small muted">아래 값은 7:3·과거 30%·극단 10% 모두 과거 검증을 통과하지 못했습니다(쏠린 뒤 6개월이 평소와 뚜렷하게 다르지 않았거나 횟수가 적었음). 지금 어느 쪽인지만 보세요.</p><ul class="plain grlist">' + ref.map(sref).join('') + '</ul></div></details>';
+    if (ref.length) h += '<details class="fold sub refonly" data-k="sentref"><summary><span>지금 심리 값 ' + ref.length + '개 (검증 미통과, 참고만)</span></summary><div class="fold-body"><p class="small muted">아래 값은 7:3·과거 30%·극단 10% 모두 과거 검증을 통과하지 못했습니다(쏠린 뒤 6개월이 평소와 뚜렷하게 다르지 않았거나 횟수가 적었음). 지금 어느 쪽인지만 보세요.</p><ul class="plain grlist">' + ref.map(sref).join('') + '</ul>' +
+      (dead.length ? '<p class="small muted">새 자료가 끊겨 뺀 것: ' + dead.map(function (it) { return esc(it.name || it.id) + '(마지막 ' + esc(String(it.asof).slice(0, 10)) + ')'; }).join(', ') + '</p>' : '') + '</div></details>';
     var se = arr(sm.semis).filter(isObj);
     if (se.length) {
       var sp = se.filter(function (x) { return x.passed === true; }).length;
@@ -3486,7 +3508,7 @@
     return '<section class="card evcard"><h2>다가오는 일정</h2><ul class="evlist">' + pick.map(function (x) { return evLine(x); }).join('') + '</ul>' +
       '<a class="more" href="#/econ/cal">일정 모두 보기 ›</a></section>';
   }
-  function evView(ev, econ) {
+  function evView(ev, econ, infos) {
     var list = evItems(ev, econ);
     var h = '<p class="muted small">이미 지난 일정은 자동으로 빠집니다. 시각은 이 휴대폰 시각(한국이면 한국 시각)입니다.</p>';
     if (!list.length) return h + na('다가오는 일정 자료가 아직 없습니다. 다음 자동 실행 뒤에 채워집니다.');
@@ -3503,6 +3525,7 @@
       if (ev.econ_stale) warn.push('경제 발표 일정(BLS)이 얼마 남지 않았습니다. 일정 목록을 새로 넣어야 합니다.');
       if (ev.earn_old) warn.push('이번에 실적 발표일을 새로 받지 못해 이전에 받은 날짜를 보여 줍니다.');
       if (warn.length) h += '<ul class="notes">' + warn.map(function (w) { return '<li>⚠ ' + esc(w) + '</li>'; }).join('') + '</ul>';
+      if (arr(infos).length) h += '<ul class="notes">' + infos.map(function (w) { return '<li>ⓘ ' + esc(w.text) + '</li>'; }).join('') + '</ul>';
       h += '<p class="muted small">' + (has(ev.note) ? esc(ev.note) + ' ' : '') + (has(ev.generated_at) ? '일정 확인 ' + esc(fmtUtcLocal(ev.generated_at)) : '') + '</p>';
     }
     return h;
@@ -3591,7 +3614,7 @@
       '<a role="tab" href="#/econ/intl" aria-selected="' + (sub === 'intl') + '">주요국</a>' +
       '<a role="tab" href="#/econ/co" aria-selected="' + (sub === 'co') + '">주요 기업</a></div>';
     if (sub === 'co') { var rc = await Promise.all([load('fundamentals'), load('events')]); return h + companiesView(rc[0], rc[1]) + footer(meta); }
-    if (sub === 'cal') return h + evView(await load('events'), e) + footer(meta);
+    if (sub === 'cal') return h + evView(await load('events'), e, arr(meta && meta.warnings).filter(function (w) { return isObj(w) && w.level === 'info' && has(w.text); })) + footer(meta);
     if (!isObj(e)) {
       h += section(sub === 'us' ? '미국 스냅샷' : '주요국 비교', na());
     } else {
@@ -4113,18 +4136,21 @@
     var h = '<p>' + esc(tr.since) + '부터 매일 기록 중' + (has(tr.days) ? ' (' + fmt(tr.days) + '일)' : '') + '. 결과가 나온 것부터 자동으로 채점합니다.</p>';
     var rows = arr(tr.items).filter(isObj).map(function (it) {
       var res;
-      if (!it.resolved) res = '아직 결과 없음';
+      if (!it.resolved) res = it.episodes ? '아직 지켜지는 중 ' + fmt(it.episodes) + '번' : '아직 결과 없음';
       else if (it.kind === 'score') {
         var lo = it.low_ok || {}, hi = it.high_ok || {};
         res = '1년 뒤: 낮은 점수 ' + (has(lo.mean1) ? sgn(lo.mean1) + '%' : '–') + ' (' + fmt(lo.n || 0) + '건), 높은 점수 ' + (has(hi.mean1) ? sgn(hi.mean1) + '%' : '–') + ' (' + fmt(hi.n || 0) + '건)';
       } else if (it.kind === 'bottom' || it.kind === 'top') {
-        res = '확정 ' + fmt(it.resolved) + '번: 평균 ' + fmt(it.mean_pred) + '%로 냈고 실제 ' + fmt(it.held_pct) + '%' + (isObj(it.vs_base) && has(it.vs_base.better_pct) && it.vs_base.n >= TRACK_MIN_N ? ', 늘 평균만 말한 것보다 ' + (it.vs_base.better_pct >= 0 ? fmt(it.vs_base.better_pct) + '% 나음' : fmt(-it.vs_base.better_pct) + '% 못함') : isObj(it.vs_base) ? ' (평균과 견주기엔 아직 적음)' : '');
+        /* 2026-12-22: 깨진 하락은 그날 확정되고 지켜진 하락은 몇 주~몇 달 뒤에야 확정된다. 초반에 '실제 0%'라고만 적으면 다 틀린 것처럼 읽혀,
+           확정이 충분히 쌓이기 전에는 %로 견주지 않고 깨짐·지켜짐·아직 지켜지는 중을 그대로 센다 */
+        if (it.resolved < TRACK_MIN_N && has(it.held_n)) res = (it.kind === 'top' ? '고점 넘어섬 ' : '저점 깨짐 ') + fmt(it.resolved - it.held_n) + '번 · 끝까지 지켜짐 ' + fmt(it.held_n) + '번 · 아직 지켜지는 중 ' + fmt(it.episodes - it.resolved) + '번';
+        else res = '확정 ' + fmt(it.resolved) + '번: 평균 ' + fmt(it.mean_pred) + '%로 냈고 실제 ' + fmt(it.held_pct) + '%' + (isObj(it.vs_base) && has(it.vs_base.better_pct) && it.vs_base.n >= TRACK_MIN_N ? ', 늘 평균만 말한 것보다 ' + (it.vs_base.better_pct >= 0 ? fmt(it.vs_base.better_pct) + '% 나음' : fmt(-it.vs_base.better_pct) + '% 못함') : isObj(it.vs_base) ? ' (평균과 견주기엔 아직 적음)' : '');
       } else res = '확정 ' + fmt(it.resolved) + '번: 평균 ' + fmt(it.mean_pred) + '%로 냈고 실제 ' + fmt(it.real_pct) + '%';
       return [esc(it.name || it.kind), fmt(it.records) + (has(it.episodes) ? ' (하락 ' + fmt(it.episodes) + '번)' : ''), esc(res)];
     });
     if (rows.length) h += '<div class="tw"><table><thead><tr><th scope="col">숫자</th><th scope="col" class="num">기록</th><th scope="col">채점</th></tr></thead><tbody>' + rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td class="num">' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('') + '</tbody></table></div>';
     arr(tr.notes).filter(has).forEach(function (x) { h += '<p class="muted small">' + esc(x) + '</p>'; });
-    return h + '<p class="muted small">바닥 확률은 하락 하나를 한 번으로 셉니다(그 하락에서 처음 표시 대상으로 기록한 값). 평균과 견준 성적은 확정된 하락이 ' + TRACK_MIN_N + '번 이상 쌓인 뒤에 적습니다. 가격 위치는 1년, 급락·급등은 1년이 지나야 결과가 나옵니다. 기록 원본: 저장소의 track/forecasts.csv</p>';
+    return h + '<p class="muted small">바닥 확률은 하락 하나를 한 번으로 셉니다(그 하락에서 처음 표시 대상으로 기록한 값). 저점이 깨지면 그날 바로 확정되지만, 지켜진 것은 몇 주에서 몇 달 뒤에야 확정됩니다. 그래서 초반에는 깨진 것이 먼저 쌓입니다. 예측과 실제를 %로 견주는 성적은 확정된 하락이 ' + TRACK_MIN_N + '번 이상 쌓인 뒤에 적습니다. 가격 위치는 1년, 급락·급등은 1년이 지나야 결과가 나옵니다. 기록 원본: 저장소의 track/forecasts.csv</p>';
   }
   function viewInfoBody(info, meta, al, tr) {
     /* 2026-12-10 단순화: 14칸 → 5칸. 자주 쓰는 것(설정·용어·기록장·한계)만 위에, 전문 표들은 맨 아래 한 칸에 모아 접는다 */
@@ -4417,8 +4443,8 @@
     if (keyDataWarning(meta)) L.push('주의. ' + keyDataWarning(meta));
     var d = spkDate(meta && meta.asof);
     L.push('CH바닥탐지 브리핑입니다.' + (d ? ' ' + d + ' 장 마감 자료 기준입니다.' : ''));
-    var staleH = staleHours(meta);
-    if (staleH != null) L.push('주의. 자료가 ' + (staleH >= 48 ? Math.floor(staleH / 24) + '일째' : Math.round(staleH) + '시간째') + ' 갱신되지 않았습니다.');
+    var late = lateNote(meta);
+    if (late) L.push('주의. ' + late.say);
 
     /* 2026-12-10: 검증된 신호로 본 시장 전체 상황 한 문장 */
     try {
@@ -4741,13 +4767,33 @@
     if (my !== refreshSeq) return;
     if (!meta) offline = true;
     var rendered = await route(result);
-    if (!showToast || !rendered || my !== refreshSeq) return;
+    if (!showToast || !rendered || my !== refreshSeq) return rendered;
     if (result.viewFailed) toast('화면을 새로 고치지 못했습니다');
     else if (result.tab === 'econ' && loadState.econ !== 'live') toast(loadState.econ === 'cached' ?
       '이전 경제 자료를 표시합니다' : '경제 자료를 불러오지 못했습니다');
     else toast(offline || !meta ? '최신 자료를 가져오지 못했습니다' :
       meta.ok === false ? '새 계산이 완료되지 않아 이전 결과를 표시합니다' : '새로 고쳤습니다');
   }
+
+  /* 2026-12-22: 앱을 띄워 둔 채 다른 일을 하다 돌아오면 어제 숫자가 그대로 있었다(갤럭시 앱은 30분 넘게 쉬면 스스로 다시 불러온다. 브라우저·홈 화면 앱에는 그 장치가 없음).
+     10분 넘게 지나 돌아오면 자료 시각만 살짝 확인하고, 새 자료가 올라와 있을 때만 보던 자리 그대로 바꾼다. */
+  var lastLook = Date.now(), LOOK_MS = 10 * 60000;
+  async function lookForNew() {
+    if (document.hidden || lock || !booted || Date.now() - lastLook < LOOK_MS) return;
+    var ae = document.activeElement;
+    if (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) return;          /* 계산기에 쓰는 중이면 건드리지 않는다 */
+    lastLook = Date.now();
+    var shown = await load('meta'), fresh = null;
+    try {
+      var r = await fetch('data/meta.json', { cache: 'no-cache' });
+      if (r.ok && !r.headers.get('X-SW-Fallback')) fresh = await r.json();
+    } catch (e) { return; }
+    if (!usableEconData('meta', fresh) || (shown && shown.generated_at === fresh.generated_at)) return;
+    spotSave();
+    if (await refreshData(false)) { afterRoute(true); toast('새 자료로 바꿨습니다'); }
+  }
+  document.addEventListener('visibilitychange', lookForNew);
+  window.addEventListener('focus', lookForNew);
 
   document.getElementById('refresh').addEventListener('click', function () {
     refreshData(true);

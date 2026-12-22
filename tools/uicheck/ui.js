@@ -66,6 +66,48 @@ function ok(c, msg, extra) { stats.checks++; if (!c) bad(msg, extra); return c; 
     const y1 = await p.evaluate(() => scrollY);
     ok(Number.isFinite(y0) && Math.abs(y1 - y0) <= 80, 'back from ' + href + ' did not restore scroll', { y0, y1 });
   }
+  // 종목 목록(2026-12-22): 25종목 모두 가격이 있고, 좁은 화면에서도 칸이 겹치거나 넘치지 않는다
+  cur = 'home ticker rows';
+  for (const w of [360, 412]) {
+    await p.setViewportSize({ width: w, height: 860 });
+    await p.goto(base + 'index.html#/', { waitUntil: 'networkidle' }); await sleep(p, 300);
+    const rows = await p.evaluate(() => [...document.querySelectorAll('.tkrow')].map(r => {
+      const c = [...r.children].map(x => x.getBoundingClientRect()), R = r.getBoundingClientRect();
+      return { t: r.querySelector('.tkn b').textContent, px: r.querySelector('.tkp b').textContent, q: r.querySelector('.tkq').textContent.trim(), h: R.height,
+        hit: c[0].right > c[1].left + 0.5 || c[1].right > c[2].left + 0.5 || c[2].right > R.right + 0.5, over: [...r.querySelectorAll('.tkp, .tkq')].some(x => x.scrollWidth > x.clientWidth + 1), name: c[0].width };
+    }));
+    ok(rows.length === tk.tickers.length && new Set(rows.map(r => r.t)).size === rows.length, 'ticker rows do not match the list', { n: rows.length });
+    for (const r of rows) {
+      const t = tk.tickers.find(x => x.ticker === r.t) || {}, v = typeof t.p_bottom_q === 'number' ? t.p_bottom_q : t.p_top_q;
+      ok(r.px !== '–' && r.h >= 44 && !r.hit && !r.over && r.name >= 60, 'ticker row layout ' + w, r);
+      ok(typeof v === 'number' ? r.q.endsWith(v + '%') : r.q === '–', 'ticker row probability ' + r.t, r);
+    }
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'home is wider than the screen ' + w);
+  }
+  // 앱으로 돌아왔을 때: 새 자료가 있으면 보던 자리에서 바뀌고, 없으면 그대로
+  cur = 'come back';
+  await p.goto(base + 'index.html#/', { waitUntil: 'networkidle' }); await sleep(p, 300);
+  await p.evaluate(() => window.scrollTo(0, 900)); await sleep(p, 150);
+  const back = async (min) => { await p.evaluate(m => { const n = Date.now; const at = n() + m * 60000; Date.now = () => at; document.dispatchEvent(new Event('visibilitychange')); Date.now = n; }, min); await sleep(p, 900); };
+  await back(11);
+  ok(!/새 자료/.test(await toast(p)), 'same data: should not refresh');
+  const m0 = await j('meta.json');
+  await ctx.route('**/data/meta.json*', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(Object.assign({}, m0, { generated_at: '2099-01-01T00:00:00Z', data_time_note: '새 자료 시험' })) }));
+  await back(5);
+  ok(!/새 자료/.test(await toast(p)), 'came back within 10 minutes: should not refresh');
+  await back(40);
+  ok(/새 자료로 바꿨/.test(await toast(p)), 'new data: no refresh after coming back', { t: await toast(p) });
+  ok(/새 자료 시험/.test(await p.evaluate(() => document.querySelector('.foot').textContent)), 'new data: page still shows the old time');
+  ok(Math.abs(await p.evaluate(() => scrollY) - 900) <= 80, 'new data: scroll position lost', { y: await p.evaluate(() => scrollY) });
+  // 자료가 늦었을 때의 알림(휴장일을 아는 next_due 기준)
+  cur = 'late data note';
+  for (const [h, want] of [[11, false], [13, true]]) {
+    await ctx.unroute('**/data/meta.json*');
+    await ctx.route('**/data/meta.json*', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(Object.assign({}, m0, { warnings: [], generated_at: '2020-01-01T00:00:00Z', next_due: new Date(Date.now() - h * 3600000).toISOString() })) }));
+    await p.reload({ waitUntil: 'networkidle' }); await sleep(p, 300);
+    ok(await p.evaluate(() => /들어오지 않았습니다/.test(document.querySelector('#app').innerText)) === want, 'late note at ' + h + 'h');
+  }
+  await ctx.unroute('**/data/meta.json*');
   // 홈 버튼: 알림 닫기, 알림 끄기
   cur = 'home buttons';
   await p.goto(base + 'index.html#/', { waitUntil: 'networkidle' }); await sleep(p, 300);

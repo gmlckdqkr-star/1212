@@ -978,7 +978,8 @@ def main():
         except Exception as e:
             print(f"  {label}: {e!r}", flush=True); warns.append(dict(level="warn", text=f"{label} 자료를 새로 만들지 못해 이전 것을 보여 줍니다 ({type(e).__name__})"))
     wd = "월화수목금토일"[S.ASOF.weekday()]
-    meta = dict(asof=asof, generated_at=pd.Timestamp.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), data_time_note=f"{asof}({wd}) 미국 장 마감 기준",
+    from ..data.us_equity_session import next_due
+    meta = dict(asof=asof, next_due=next_due(S.ASOF.date()), generated_at=pd.Timestamp.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), data_time_note=f"{asof}({wd}) 미국 장 마감 기준",
                 warnings=warns, changes_today=changes, ok=True,
                 close_verification=dict(ok=bool(quality) and not unverified, tickers=quality), preset="neutral", disclaimer=DISCLAIMER)
     json.dump(meta, open(os.path.join(SITE_DATA, "meta.json"), "w"), ensure_ascii=False, indent=1)
