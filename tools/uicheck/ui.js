@@ -116,13 +116,16 @@ function ok(c, msg, extra) { stats.checks++; if (!c) bad(msg, extra); return c; 
   ok(/새 자료로 바꿨/.test(await toast(p)), 'new data: no refresh after coming back', { t: await toast(p) });
   ok(/새 자료 시험/.test(await p.evaluate(() => document.querySelector('.foot').textContent)), 'new data: page still shows the old time');
   ok(Math.abs(await p.evaluate(() => scrollY) - 900) <= 80, 'new data: scroll position lost', { y: await p.evaluate(() => scrollY) });
-  // 자료가 늦었을 때의 알림(휴장일을 아는 next_due 기준)
-  cur = 'late data note';
-  for (const [h, want] of [[11, false], [13, true]]) {
+  // 홈 알림(2026-12-22): 거래일 하나를 통째로 놓쳤을 때만 늦음을 알리고, 발행 전 검사에 잠깐 걸린 것은 띄우지 않는다. 진짜 문제(종가 불일치)는 바로 띄운다
+  cur = 'home notices';
+  const held = { level: 'warn', check: true, text: '발행 전 검사 시험 글' }, clash = { level: 'warn', kind: 'close_health', text: '두 곳의 종가가 서로 다릅니다: 시험' };
+  for (const [h, ws, late, shown] of [[13, [], false, []], [23, [], false, []], [25, [], true, []], [2, [held, clash], false, [clash]], [13, [held], false, [held]]]) {
     await ctx.unroute('**/data/meta.json*');
-    await ctx.route('**/data/meta.json*', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(Object.assign({}, m0, { warnings: [], generated_at: '2020-01-01T00:00:00Z', next_due: new Date(Date.now() - h * 3600000).toISOString() })) }));
+    await ctx.route('**/data/meta.json*', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(Object.assign({}, m0, { warnings: ws, generated_at: '2020-01-01T00:00:00Z', next_due: new Date(Date.now() - h * 3600000).toISOString(), late_after: new Date(Date.now() - (h - 24) * 3600000).toISOString() })) }));
     await p.reload({ waitUntil: 'networkidle' }); await sleep(p, 300);
-    ok(await p.evaluate(() => /들어오지 않았습니다/.test(document.querySelector('#app').innerText)) === want, 'late note at ' + h + 'h');
+    const tx = await p.evaluate(() => document.querySelector('#app').innerText);
+    ok(/들어오지 않았습니다/.test(tx) === late, 'late note at ' + h + 'h');
+    for (const w of [held, clash]) ok(tx.includes(w.text) === shown.includes(w), 'notice at ' + h + 'h: ' + w.text);
   }
   await ctx.unroute('**/data/meta.json*');
   // 홈 버튼: 알림 닫기, 알림 끄기
