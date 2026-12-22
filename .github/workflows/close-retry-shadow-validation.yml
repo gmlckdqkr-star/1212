@@ -1,0 +1,57 @@
+name: close-retry-shadow-validation
+on:
+  pull_request:
+    branches: [claude/project-thread-bu8wdq]
+    paths: ['gridlab/publish/close_retry_shadow.py', '.github/workflows/close-retry-shadow-validation.yml']
+permissions:
+  contents: read
+jobs:
+  fixture-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify retry routing and same-session diagnostics without network data
+        run: |
+          python - <<'PY'
+          from copy import deepcopy
+          import json
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from gridlab.publish.close_retry_shadow import BASIS, route, diagnose
+          day, gate = '2026-12-18', '2026-12-18T21:20:00Z'
+          stamp = '2026-12-20T06:05:09Z'
+          symbols = ['EWY', 'XLF', 'SOXL']
+          snapshot = dict(asof=day, generated_at=stamp, ok=True, close_verification=dict(
+              ok=False, tickers={t: dict(primary_date=day, status='stale') for t in symbols}))
+          receipt = dict(asof=day, generated_at=stamp, basis=BASIS, source='yahoo',
+                         primary_input_sha256='a'*64, closes=dict(EWY='50.017', XLF='55.019', SOXL='10.003'))
+          assert route('schedule', day, gate, False, snapshot, receipt) == 'verify_shadow'
+          assert route('schedule', day, gate, False, snapshot, None) == 'full'
+          assert route('schedule', day, gate, False, snapshot, dict(receipt, generated_at=gate)) == 'full'
+          assert route('schedule', day, gate, False, snapshot, dict(receipt, basis='adjusted')) == 'full'
+          assert route('schedule', day, gate, False, snapshot, dict(receipt, closes={})) == 'full'
+          assert route('schedule', '2026-12-21', gate, False, snapshot, receipt) == 'full'
+          assert route('workflow_dispatch', day, gate, False, snapshot, receipt) == 'full'
+          assert route('push', day, gate, False, snapshot, receipt) == 'full'
+          assert route('schedule', day, gate, True, snapshot, receipt) == 'full'
+          assert route('schedule', day, gate, False, dict(snapshot, ok=False), receipt) == 'full'
+          assert route('schedule', day, gate, False, dict(snapshot, ok=None), receipt) == 'full'
+          prior = deepcopy(snapshot)
+          for row in prior['close_verification']['tickers'].values():
+              row['status'] = 'matched'
+          prior['close_verification']['ok'] = True
+          assert route('schedule', day, gate, False, prior, None) == 'schedules_only'
+          with TemporaryDirectory() as d:
+              out = Path(d)
+              (out/'nasdaq_EWY.csv').write_text('date,close\n2026-12-18,50.02\n')
+              (out/'nasdaq_XLF.csv').write_text('date,close\n2026-12-18,55.00\n')
+              (out/'nasdaq_SOXL.csv').write_text('date,close\n2026-12-17,10.00\n2026-12-21,10.00\n')
+              before = {p.name:p.read_bytes() for p in out.iterdir()}
+              s = json.dumps(snapshot)
+              result = diagnose(snapshot, receipt, d, set(symbols))
+              assert [result[t]['status'] for t in symbols] == ['matched', 'mismatch', 'stale']
+              assert diagnose(snapshot, receipt, d, set())['EWY']['status'] == 'unavailable'
+              assert json.dumps(snapshot) == s and {p.name:p.read_bytes() for p in out.iterdir()} == before
+          print('All shadow cases passed; no production state changed')
+          PY
