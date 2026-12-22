@@ -159,6 +159,7 @@
     ]],
     ['종목(ETF) 화면', [
       ['바닥 확률', '최근에 찍은 저점이 깨지지 않고 이번 파동의 바닥으로 남을 가능성입니다. 가격이 싼지 비싼지와는 다른 이야기입니다.'],
+      ['조정 · 조정 저점', '고점에서 내려왔지만 분기급 하락이라 할 만큼은 아닌 상태가 조정입니다. 조정 저점 확률은 이번 조정에서 찍은 저점이 깨지지 않고 전고점을 되찾을 가능성입니다.'],
       ['고점 확률', '최근에 찍은 고점이 이번 파동의 꼭대기로 남을 가능성입니다.'],
       ['분기급', '몇 주~몇 달짜리 파동입니다. 분기급 바닥·고점은 이 짧은 파동의 저점·고점입니다.'],
       ['대단위급 · 대바닥', '1~5년짜리 큰 사이클입니다. 대바닥·대고점은 몇 년에 한 번 나오는 큰 저점·고점입니다.'],
@@ -1505,7 +1506,7 @@
   /* 분기급 확률: 하락 파동이면 '바닥이 이미 형성됐을 확률', 상승 파동이면 '고점이 이미 형성됐을 확률' */
   function qProb(t) {
     if (!isObj(t)) return null;
-    if (typeof t.p_bottom_q === 'number') return { v: t.p_bottom_q, kind: 'bot', word: '바닥 형성' };
+    if (typeof t.p_bottom_q === 'number') return { v: t.p_bottom_q, kind: 'bot', word: t.q_forced === true ? '조정 저점' : '바닥 형성' };   /* 분기급 하락이 확정되지 않은 조정은 '바닥'이라 부르지 않는다 */
     if (typeof t.p_top_q === 'number') return { v: t.p_top_q, kind: 'top', word: '고점 형성' };
     return null;
   }
@@ -1611,7 +1612,8 @@
     if (bp != null) parts.push((fz ? '이번 조정의 저점이 이미 났을 확률 ' : '분기급 바닥이 이미 났을 확률 ') + fmt(bp) + '%' + (bp >= SIT_HI ? ' → <b>높음</b>' : bp < SIT_LO ? ' → <b>아직일 수 있음</b>' : ' → 반반') + weak +
       (fz ? '<small class="muted"> (고점에서 내려온 조정 중 · 분기급 하락은 아직 아님)</small>' : ''));
     if (tp != null) parts.push('분기급 고점이 이미 났을 확률 ' + fmt(tp) + '%' + (tp >= SIT_HI ? ' → <b>높음</b>' : tp < SIT_LO ? ' → 아직 오르는 중일 수 있음' : ' → 반반') + weak);
-    if (!parts.length) return { parts: [], read: '이 종목은 엄한 검증을 통과한 숫자가 없습니다. 아래 숫자는 참고로만 보세요.', tone: 'none', agree: null, strong: false };
+    if (!parts.length) return { parts: [], read: noProbWord(t) === '상승 중' ? '오늘이 이번 상승의 최고가입니다. 고점이 났는지의 확률은 과거 시험을 하지 못해 여기 적지 않습니다.' :
+      noProbWord(t) === '낮음' ? '깊이 내려와 새 저점 근처입니다. 과거 이런 위치에서 저점이 그대로 지켜진 경우는 적었습니다.' : '이 종목은 엄한 검증을 통과한 숫자가 없습니다. 아래 숫자는 참고로만 보세요.', tone: 'none', agree: null, strong: false };
     var read = '';
     if (pos === 'cheap') {
       if (bp != null && bp >= SIT_HI) { read = '두 신호가 같은 쪽입니다: 싸고, ' + botw + '도 이미 났을 가능성이 높습니다.'; agree = true; tone = 'good'; }
@@ -1623,8 +1625,10 @@
       else if (bp != null && bp >= SIT_HI) { read = '엇갈립니다: 길게 보면 비싸지만, ' + botw + '은 이미 났을 가능성이 높습니다.'; agree = false; }
       else { read = '길게 보면 비싼 쪽입니다. 과거에 이런 구간은 1년 뒤 성적이 평소보다 낮은 편이었습니다.'; tone = 'warn'; }
     } else if (bp != null && bp >= SIT_HI) {
-      read = botw + '이 이미 났을 가능성이 높습니다.' + (fz ? ' 고점에서 조금 내려온 조정이 끝났을 수 있다는 뜻이고, 분기급 하락이 있었던 것은 아닙니다.' : '') + (pos === 'mid' ? ' 가격은 길게 보면 중간입니다(싸지도 비싸지도 않음).' :
+      read = botw + '이 이미 났을 가능성이 높습니다.' + (fz ? ' 고점에서 내려온 조정이 끝났을 수 있다는 뜻이고, 분기급 하락이 있었던 것은 아닙니다.' : '') + (pos === 'mid' ? ' 가격은 길게 보면 중간입니다(싸지도 비싸지도 않음).' :
         ' 바닥이 났다는 뜻이지 싸다는 뜻은 아닙니다. 싼지 비싼지는 가격 위치로 보는데' + (typeof t.score === 'number' ? ' 지금 ' + fmt(t.score) + '/10(' + posWord(t.score) + ')이고,' : '') + ' 검증을 통과하지 못해 참고만입니다.');
+    } else if (bp != null && bp < SIT_LO && pos !== 'mid') {      /* 40% 미만은 '뚜렷하지 않음'이 아니라 깨진 쪽이 더 많았던 위치다(2026-12-22) */
+      read = botw + '은 아직일 수 있습니다. 과거 같은 위치에서는 그 저점이 지켜진 때보다 깨진 때가 더 많았습니다.';
     } else if (tp != null && tp >= SIT_HI) {
       read = '몇 달 흐름의 고점이 이미 났을 가능성이 높습니다.' + (pos === 'mid' ? ' 가격은 길게 보면 중간입니다.' : '');
     } else {
@@ -1786,25 +1790,28 @@
   }
   /* 2026-12-22: 목록의 숫자를 바꿨다. 예전에는 가격 위치 점수만 있었는데, 그 점수는 25종목 모두 과거 검증을 넘지 못했고
      (대부분 적중 50% 안팎) 정작 검증을 통과한 바닥 확률과 오늘 가격은 종목을 하나씩 열어야 보였다. 가격 위치는 종목 화면에 그대로 있다. */
+  /* 확률을 적지 않는 까닭은 셋이라 갈라 적는다: 오늘이 이번 상승의 최고가(고점 확률은 시험한 적 없음) / 깊은 조정의 새 저점 근처(종목 화면도 '낮음') / 과거 시험 미통과 */
+  function noProbWord(t) { return t.q_phase === 'up' ? '상승 중' : ownOk(t.check) && t.q_demoted === true ? '낮음' : '–'; }
   function tkRow(t) {
     var p = qProb(t), forced = !!p && p.kind === 'bot' && t.q_forced === true, v = t.chg_1d;
     var lab = !p ? '' : p.kind === 'top' ? '고점' : forced ? '조정' : '바닥';
     return '<a class="tkrow" href="#/t/' + encodeURIComponent(t.ticker) + '">' +
       '<span class="tkn"><b>' + esc(t.ticker) + '</b><small>' + esc(t.name || '') + '</small></span>' +
       '<span class="tkp"><b>' + fmt(t.price) + '</b>' + (typeof v === 'number' ? '<span class="chg' + (v > 0 ? ' up' : v < 0 ? ' down' : '') + '">' + arrow(v) + ' ' + fmt(Math.abs(v)) + '%</span>' : '<span class="chg">–</span>') + '</span>' +
-      '<span class="tkq ' + (p ? p.kind : 'none') + (p && !ownOk(t.check) ? ' refonly' : '') + '">' + (p ? '<small>' + lab + '</small> <b>' + fmt(p.v) + '%</b>' : '<span class="muted">–</span>') + '</span></a>';
+      '<span class="tkq ' + (p ? p.kind : 'none') + (p && !ownOk(t.check) ? ' refonly' : '') + '">' + (p ? '<small>' + lab + '</small> <b>' + fmt(p.v) + '%</b>' : '<small>' + noProbWord(t) + '</small>') + '</span></a>';
   }
   function sectorRows(list) {
-    var g = groupsOf(list), noP = list.filter(function (t) { return !qProb(t); }).map(function (t) { return t.ticker; });
+    var g = groupsOf(list), no = function (w) { return list.filter(function (t) { return !qProb(t) && noProbWord(t) === w; }).map(function (t) { return t.ticker; }); }, noP = no('–');
     return '<div class="slist">' + g.order.map(function (name) {
       var ts = g.by[name], again = ts.every(function (t) { return grpName(t) !== name; });       /* 한 번 더 묶은 것(bundle)은 줄을 되풀이하지 않고 이름만 */
       return '<div class="sgrp"><a class="shead" href="#/g/' + encodeURIComponent(name) + '"><b>' + esc(name) + '</b><span class="muted">' +
         (again ? esc(ts.map(function (t) { return t.ticker; }).join(' · ')) : ts.length + '개') + '</span><span class="schev" aria-hidden="true">›</span></a>' +
         (again ? '' : ts.map(tkRow).join('')) + '</div>';
     }).join('') + '</div>' +
-      '<p class="muted small tapnote"><b>바닥</b>: 이번 하락의 저점이 이미 났을 확률. <b>조정</b>: 고점에서 조금 내려온 종목이라, 이번 조정의 저점이 이미 났을 확률.' +
+      '<p class="muted small tapnote"><b>바닥</b>: 이번 하락의 저점이 이미 났을 확률. <b>조정</b>: 고점에서 내려왔지만 분기급 하락이라 할 만큼은 아닌 종목으로, 이번 조정의 저점이 이미 났을 확률.' +
       (list.some(function (t) { var p = qProb(t); return p && p.kind === 'top'; }) ? ' <b>고점</b>: 이번 상승의 고점이 이미 났을 확률.' : '') +
-      ' 싸다는 뜻은 아닙니다.' + (noP.length ? ' –는 과거 시험을 통과하지 못해 확률을 적지 않은 종목입니다(' + esc(noP.join(', ')) + ').' : '') + '</p>';
+      ' 싸다는 뜻은 아닙니다.' + (no('상승 중').length ? ' <b>상승 중</b>: 오늘이 이번 상승의 최고가라 아직 내려온 적이 없는 종목(고점 확률은 과거 시험을 하지 못해 적지 않음).' : '') +
+      (no('낮음').length ? ' <b>낮음</b>: 깊이 내려와 새 저점 근처라, 저점이 이미 났을 확률이 낮은 종목.' : '') + (noP.length ? ' –는 과거 시험을 통과하지 못해 확률을 적지 않은 종목입니다(' + esc(noP.join(', ')) + ').' : '') + '</p>';
   }
 
   /* ---------------- 심플 보기: 스크롤 없는 한 화면 ----------------
@@ -2290,7 +2297,8 @@
     return '<td class="num heat ' + (side === 'up' ? 'hu' : 'hd') + '" style="--h:' + a.toFixed(2) + '">' + pct(v) + '</td>';
   }
   function heatKey() {
-    return '<p class="muted small heatkey"><span class="hsw hu"></span>위로 닿을 확률 <span class="hsw hd"></span>아래로 닿을 확률 · 색이 진할수록 가능성이 높다는 뜻이고, 언제 사고팔지 정해 주는 신호는 아닙니다.</p>';
+    return '<p class="muted small heatkey"><span class="hsw hu"></span>위로 닿을 확률 <span class="hsw hd"></span>아래로 닿을 확률 · 색이 진할수록 가능성이 높다는 뜻이고, 언제 사고팔지 정해 주는 신호는 아닙니다.</p>' +
+      '<p class="muted small">바닥 확률과 더해 100%가 되지 않습니다. 이번 하락의 바닥으로 굳은 저점도, 몇 달 뒤 새로 시작된 하락에서 다시 닿을 수 있습니다.</p>';
   }
   function ladderQ(q, price) {
     var rows = arr(q && q.ladder).filter(function (r) { return isObj(r) && typeof r.level === 'number'; });
@@ -2687,7 +2695,7 @@
         : '짧게 봐도 길게 봐도 ' + bd + '입니다.') + '</p>';
     }
     h += '<p class="muted small center">지금 파동 쪽은 확률, 반대쪽은 다음 가격 범위(절반 확률로 들어올 구간)입니다. ' +
-      '바닥 확률은 이번 하락이 끝났는지를 보는 숫자라 <b>싸다는 뜻이 아닙니다</b>. 싼지 비싼지는 위의 ‘가격 위치’(1 싼 편 ~ 10 비싼 편)로 봅니다.</p>';
+      '바닥 확률은 이번 하락이 끝났는지를 보는 숫자라 <b>싸다는 뜻이 아닙니다</b>. 자기 과거에 견준 가격 높낮이는 위의 ‘가격 위치’(1 싼 편 ~ 10 비싼 편)에 있습니다' + (isObj(t.score) && t.score.validated === true ? '' : '. 다만 이 점수는 1년 뒤를 맞히는 시험을 통과하지 못해 참고만 하세요') + '.</p>';
     if (b && isObj(b.top) && has(b.top.pooled_note) && pb !== 'up') h += '<p class="muted small center refonly">대단위급 ' + esc(b.top.pooled_note) + '</p>';
     return h + '</section>';
   }

@@ -25,6 +25,12 @@ def test_same_day_rerun_keeps_previous_day_base(tmp_path, monkeypatch):
     assert ch2 == ch and prev2 == prev
 
 
+def test_pullback_low_is_not_called_a_quarterly_bottom(tmp_path, monkeypatch):
+    bj = _bj(tmp_path, monkeypatch)
+    base = {"AAA": dict(price=10, p_bottom_q=30, p_top_q=None)}
+    assert bj._changes(base, [dict(_row("AAA", 11, 40), q_forced=True)]) == ["AAA 조정 저점 확률 30% → 40% (가격 10 → 11)"]
+
+
 def test_no_base_keeps_written_sentences(tmp_path, monkeypatch):
     bj = _bj(tmp_path, monkeypatch)
     today = [_row("AAA", 9, 18)]

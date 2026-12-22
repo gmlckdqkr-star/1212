@@ -800,10 +800,11 @@ def _changes(base_rows, summary):
     for x in summary:
         p = (base_rows or {}).get(x["ticker"])
         if not p: continue
-        for key, word in (("p_bottom_q", "바닥"), ("p_top_q", "고점")):
+        # 고점에서 조금 내려온 조정(분기급 하락 미확정)의 저점은 '분기급 바닥'이라 부르지 않는다(목록·종목 화면과 같은 말)
+        for key, word in (("p_bottom_q", "조정 저점" if x.get("q_forced") else "분기급 바닥"), ("p_top_q", "분기급 고점")):
             a, b = p.get(key), x.get(key)
             if a is not None and b is not None and abs(a - b) >= 5:
-                out.append(dict(text=f"{x['ticker']} 분기급 {word} 확률 {a}% → {b}% (가격 {p.get('price')} → {x['price']})", delta=b - a))
+                out.append(dict(text=f"{x['ticker']} {word} 확률 {a}% → {b}% (가격 {p.get('price')} → {x['price']})", delta=b - a))
     out.sort(key=lambda d: -abs(d["delta"]))
     return [d["text"] for d in out[:3]]
 
