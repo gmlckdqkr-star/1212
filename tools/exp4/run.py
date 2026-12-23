@@ -1,5 +1,5 @@
 """분기급 바닥 확률을 하루 등락에 덜 흔들리게. 계획: docs/steady_plan.md(결과 계산 전에 커밋).
-실행: python tools/exp4/run.py fetch | part P1|P1n|P2|P3|R1|R2|R3 | judge   (묶음마다 따로 돌려 한꺼번에 돌릴 수 있다)"""
+실행: python tools/exp4/run.py fetch | part P1|P1n|P2|P3|R1|R2|R3|F1|F3 | judge   (묶음마다 따로 돌려 한꺼번에 돌릴 수 있다)"""
 import os, sys, json, time, warnings
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 for p in (ROOT, os.path.join(ROOT, "tools", "exp2"), os.path.join(ROOT, "tools", "exp3")): sys.path.insert(0, p)
@@ -8,8 +8,9 @@ import numpy as np, pandas as pd
 from gridlab import settings as S
 from gridlab.calib import hold_table as ht
 
-OUT = os.path.join(S.OUT, "exp4"); CAND = {"A3": ("p", 3), "A5": ("p", 5), "B3": ("x", 3), "B5": ("x", 5)}
-ALPHA = 0.10 / 312; REPS = 5000; SEED = 11
+OUT = os.path.join(S.OUT, "exp4"); CAND = {"A3": ("p", 3), "A5": ("p", 5), "B3": ("x", 3), "B5": ("x", 5), "E": ("ema", 0.5)}
+ALPHA = 0.10 / 313; REPS = 5000; SEED = 11
+FRESH7 = ["^IXIC", "^DJI", "^RUT", "^N225", "^KS11", "^TWII", "^BSESN"]          # 계획서 7절: 둘째 시험에만 쓰는 새 자료(파마·프렌치 업종 6개와 함께)
 FOREIGN13 = ["^GDAXI", "^FTSE", "^HSI", "^FCHI", "^SSMI", "^AXJO", "^GSPTSE", "^AEX", "^IBEX", "^MXX", "^BVSP", "^STI", "^NZ50"]
 
 
@@ -38,6 +39,7 @@ def candidates(days):
     days = days.sort_values(["fam", "i"]).reset_index(drop=True); W = walk_daily(days)
     for c, (what, n) in CAND.items():
         if what == "p": W[c] = roll(W, "p", n)
+        elif what == "ema": W[c] = W.groupby(["fam", "eid"], sort=False)["p"].transform(lambda v: v.ewm(alpha=n, adjust=False).mean())
         else:
             x = roll(days, "s", n); d2 = days.assign(s=x, b=ht._bucket(x.values))
             W = W.merge(walk_daily(d2)[["fam", "i", "p"]].rename(columns={"p": c}), on=["fam", "i"], how="inner")
@@ -78,15 +80,21 @@ def part(name):
     else:
         import common as c2
         info = {}; U = gl.build_underlyings(); rf = gl.rf_series(); L = int(name[1])
-        for t in FOREIGN13:                             # exp2/common.setup과 같은 만들기(같은 θ, 배당 2%)
+        for t in (FOREIGN13 if name[0] == "R" else FRESH7):      # exp2/common.setup과 같은 만들기(같은 θ, 배당 가정)
             try:
-                d = gl.load(t, local_dates=True); d = d.loc[c2.START[t]:] if t in c2.START else d; d = d[d["Close"] > 0]
-                r = d["Close"].pct_change(); r = r.where(r.abs() < 0.5); fr = gl._frame(r + 0.02 / 252, gl._intraday(d))
+                us = t in c2.US; d = gl.load(t, local_dates=not us); d = d.loc[c2.START[t]:] if t in c2.START else d; d = d[d["Close"] > 0]
+                r = d["Close"].pct_change(); r = r.where(r.abs() < 0.5); fr = gl._frame(r + c2.US.get(t, 0.02) / 252, gl._intraday(d))
                 fr["logr"] = np.log1p(fr["r"]); fr["idx"] = np.exp(fr["logr"].cumsum()); U[c2.fam_name(t)] = fr; info[c2.fam_name(t)] = c2.NEW[t]
             except Exception as ex: print("skip", t, repr(ex))
-        fams = list(info); th = info
+        if name[0] == "F":
+            ff = c2.ff_parse("ff49_daily.zip"); vs = U["SPX"]["logr"].std()
+            for c in c2.FF6:
+                x = ff[c].dropna(); nan = np.full(len(x), np.nan); fr = gl._frame(x, pd.DataFrame({"lo": nan, "hi": nan, "rc": nan, "valid": False}, index=x.index))
+                fr["logr"] = np.log1p(fr["r"]); fr["idx"] = np.exp(fr["logr"].cumsum()); U["FF_" + c] = fr; info["FF_" + c] = c2.theta_of_ratio(fr["logr"].std() / vs)
+            rf = c2.rf_long()
+        fams = list(info); th = info; print(name, info, flush=True)
     B = R.build(U, rf, fams, L, th, split_f=split)[0]; W = candidates(B); res = dict(fams=fams, asof=str(S.ASOF.date()))
-    if name[0] == "R": res[name] = measure(W, R)
+    if name[0] in "RF": res[name] = measure(W, R)
     else:
         for g, mem in R.GROUPS.items():
             if mem[0][1] != L or (L == 1 and (g in ("T4", "T5")) == split): continue      # 나라·업종은 나누지 않은 표
@@ -97,9 +105,9 @@ def part(name):
 
 def judge():
     G = {}
-    for f in ("P1", "P1n", "P2", "P3", "R1", "R2", "R3"):
-        G.update({k: v for k, v in json.load(open(os.path.join(OUT, f + ".json"))).items() if k[0] in "TR"})
-    T = [f"T{k}" for k in range(1, 8)]; RR = ["R1", "R2", "R3"]; V = {}
+    for f in ("P1", "P1n", "P2", "P3", "R1", "R2", "R3", "F1", "F3"):
+        G.update({k: v for k, v in json.load(open(os.path.join(OUT, f + ".json"))).items() if k[0] in "TRF"})
+    T = [f"T{k}" for k in range(1, 8)]; RR = ["R1", "R2", "R3", "F1", "F3"]; V = {}
     for c in CAND:
         crit = {}
         for g in T:
@@ -123,7 +131,7 @@ def judge():
 
 def fetch():
     import yfinance as yf
-    for t in FOREIGN13:
+    for t in FOREIGN13 + FRESH7:
         for k in range(3):
             try:
                 df = yf.Ticker(t).history(period="max", auto_adjust=False, actions=True)

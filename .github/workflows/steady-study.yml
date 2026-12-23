@@ -21,10 +21,10 @@ jobs:
       - uses: actions/cache/restore@v4
         with: { path: data_raw, key: 'raw-none', restore-keys: 'raw-', fail-on-cache-miss: true }
       - run: python tools/exp4/run.py fetch
-      - name: seven groups, four at a time
+      - name: nine groups, four at a time
         run: |
           python -c "from gridlab.calib import hold_table"
-          printf '%s\n' P1 P1n P2 P3 R1 R2 R3 | xargs -P 4 -I{} python tools/exp4/run.py part {}
+          printf '%s\n' P1 P1n P2 P3 R1 R2 R3 F1 F3 | xargs -P 4 -I{} python tools/exp4/run.py part {}
       - run: python tools/exp4/run.py judge
       - uses: actions/upload-artifact@v4
         if: always()
