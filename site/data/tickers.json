@@ -4,10 +4,10 @@
 {
 "ticker": "SOXL",
 "name": "반도체 3배",
-"price": 38.2,
+"price": 38.1,
 "chg_1d": -13.8,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 53%",
+"quarterly": "분기급 하락 중, 바닥 확률 59%",
 "big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 24%",
 "next_top": "다음 대고점 50% 구간 29.1~330 (범위가 넓어 참고만)"
 },
@@ -26,11 +26,11 @@
 "q_phase": "down",
 "q_forced": false,
 "big_phase": "down",
-"p_bottom_q": 53,
+"p_bottom_q": 59,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 53,
+"p_path_q": 59,
 "p_base_q": null,
 "p_bottom_big": 24,
 "p_top_big": null
@@ -41,7 +41,7 @@
 "price": 42.6,
 "chg_1d": -8.5,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 57%",
+"quarterly": "분기급 하락 중, 바닥 확률 60%",
 "big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 23%",
 "next_top": "다음 대고점 50% 구간 62.3~326 (범위가 넓어 참고만)"
 },
@@ -60,11 +60,11 @@
 "q_phase": "down",
 "q_forced": false,
 "big_phase": "down",
-"p_bottom_q": 57,
+"p_bottom_q": 60,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 57,
+"p_path_q": 60,
 "p_base_q": null,
 "p_bottom_big": 23,
 "p_top_big": null
@@ -75,7 +75,7 @@
 "price": 141.0,
 "chg_1d": -4.7,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 58%",
+"quarterly": "분기급 하락 중, 바닥 확률 64%",
 "big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 48%",
 "next_top": "다음 대고점 50% 구간 181~356 (범위가 넓어 참고만)"
 },
@@ -94,11 +94,11 @@
 "q_phase": "down",
 "q_forced": false,
 "big_phase": "down",
-"p_bottom_q": 58,
+"p_bottom_q": 64,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 58,
+"p_path_q": 64,
 "p_base_q": null,
 "p_bottom_big": 48,
 "p_top_big": null
@@ -211,7 +211,7 @@
 "price": 670.0,
 "chg_1d": -0.4,
 "lines": {
-"quarterly": "고점 대비 -7% 조정 중, 바닥 확률 64%",
+"quarterly": "고점 대비 -7% 조정 중, 바닥 확률 61%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 24%",
 "next_top": "다음 대바닥 50% 구간 498~779 (범위가 넓어 참고만)"
 },
@@ -230,11 +230,11 @@
 "q_phase": "down",
 "q_forced": true,
 "big_phase": "up",
-"p_bottom_q": 64,
+"p_bottom_q": 61,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 64,
+"p_path_q": 61,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 24
@@ -245,7 +245,7 @@
 "price": 34.3,
 "chg_1d": 0.4,
 "lines": {
-"quarterly": "고점 대비 -6% 조정 중, 바닥 확률 49%",
+"quarterly": "고점 대비 -6% 조정 중, 바닥 확률 44%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 36%",
 "next_top": "다음 대바닥 50% 구간 26.4~37.3 (범위가 넓어 참고만)"
 },
@@ -264,11 +264,11 @@
 "q_phase": "down",
 "q_forced": true,
 "big_phase": "up",
-"p_bottom_q": 49,
+"p_bottom_q": 44,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 49,
+"p_path_q": 44,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 36
@@ -310,10 +310,10 @@
 {
 "ticker": "VEA",
 "name": "선진국(미국 제외)",
-"price": 65.4,
+"price": 65.5,
 "chg_1d": 0.2,
 "lines": {
-"quarterly": "고점 대비 -12% 조정 중, 바닥 확률 39%",
+"quarterly": "고점 대비 -12% 조정 중, 바닥 확률 37%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 51%",
 "next_top": "다음 대바닥 50% 구간 49.7~69.5 (범위가 넓어 참고만)"
 },
@@ -332,11 +332,11 @@
 "q_phase": "down",
 "q_forced": true,
 "big_phase": "up",
-"p_bottom_q": 39,
+"p_bottom_q": 37,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 39,
+"p_path_q": 37,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 51
@@ -347,7 +347,7 @@
 "price": 89.5,
 "chg_1d": 0.0,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 61%",
+"quarterly": "분기급 하락 중, 바닥 확률 56%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 33%",
 "next_top": "다음 대바닥 50% 구간 58.5~104 (범위가 넓어 참고만)"
 },
@@ -366,11 +366,11 @@
 "q_phase": "down",
 "q_forced": false,
 "big_phase": "up",
-"p_bottom_q": 61,
+"p_bottom_q": 56,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 61,
+"p_path_q": 56,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 33
@@ -381,7 +381,7 @@
 "price": 46.9,
 "chg_1d": 0.3,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 21%",
+"quarterly": "분기급 하락 중, 바닥 확률 20%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 61%",
 "next_top": "다음 대바닥 50% 구간 21~39.1 (범위가 넓어 참고만)"
 },
@@ -400,11 +400,11 @@
 "q_phase": "down",
 "q_forced": false,
 "big_phase": "up",
-"p_bottom_q": 21,
+"p_bottom_q": 20,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 21,
+"p_path_q": 20,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 61
@@ -415,7 +415,7 @@
 "price": 52.3,
 "chg_1d": -0.7,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 76%",
+"quarterly": "분기급 하락 중, 바닥 확률 79%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 33%",
 "next_top": "다음 대바닥 50% 구간 30.9~57.8 (범위가 넓어 참고만)"
 },
@@ -434,11 +434,11 @@
 "q_phase": "down",
 "q_forced": false,
 "big_phase": "up",
-"p_bottom_q": 76,
+"p_bottom_q": 79,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 76,
+"p_path_q": 79,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 33
@@ -483,7 +483,7 @@
 "price": 125.0,
 "chg_1d": -2.2,
 "lines": {
-"quarterly": "고점 대비 -20% 조정 중, 바닥 확률 38%",
+"quarterly": "고점 대비 -20% 조정 중, 바닥 확률 43%",
 "big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 17%",
 "next_top": "다음 대고점 50% 구간 142~302 (범위가 넓어 참고만)"
 },
@@ -502,11 +502,11 @@
 "q_phase": "down",
 "q_forced": true,
 "big_phase": "down",
-"p_bottom_q": 38,
+"p_bottom_q": 43,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 38,
+"p_path_q": 43,
 "p_base_q": null,
 "p_bottom_big": 17,
 "p_top_big": null
@@ -517,7 +517,7 @@
 "price": 75.9,
 "chg_1d": -4.1,
 "lines": {
-"quarterly": "고점 대비 -19% 조정 중, 바닥 확률 44%",
+"quarterly": "고점 대비 -19% 조정 중, 바닥 확률 49%",
 "big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 21%",
 "next_top": "다음 대고점 50% 구간 90.7~175 (범위가 넓어 참고만)"
 },
@@ -536,11 +536,11 @@
 "q_phase": "down",
 "q_forced": true,
 "big_phase": "down",
-"p_bottom_q": 44,
+"p_bottom_q": 49,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 44,
+"p_path_q": 49,
 "p_base_q": null,
 "p_bottom_big": 21,
 "p_top_big": null
@@ -551,7 +551,7 @@
 "price": 61.5,
 "chg_1d": 1.5,
 "lines": {
-"quarterly": "고점 대비 -12% 조정 중, 바닥 확률 47%",
+"quarterly": "고점 대비 -12% 조정 중, 바닥 확률 42%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 16%",
 "next_top": "다음 대바닥 50% 구간 31.8~59.9 (범위가 넓어 참고만)"
 },
@@ -570,11 +570,11 @@
 "q_phase": "down",
 "q_forced": true,
 "big_phase": "up",
-"p_bottom_q": 47,
+"p_bottom_q": 42,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 47,
+"p_path_q": 42,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 16
@@ -585,7 +585,7 @@
 "price": 179.0,
 "chg_1d": 0.3,
 "lines": {
-"quarterly": "고점 대비 -7% 조정 중, 바닥 확률 40%",
+"quarterly": "고점 대비 -7% 조정 중, 바닥 확률 35%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 17%",
 "next_top": "다음 대바닥 50% 구간 134~195 (범위가 넓어 참고만)"
 },
@@ -604,11 +604,11 @@
 "q_phase": "down",
 "q_forced": true,
 "big_phase": "up",
-"p_bottom_q": 40,
+"p_bottom_q": 35,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 40,
+"p_path_q": 35,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 17
@@ -619,7 +619,7 @@
 "price": 55.2,
 "chg_1d": 0.5,
 "lines": {
-"quarterly": "고점 대비 -8% 조정 중, 바닥 확률 55%",
+"quarterly": "고점 대비 -8% 조정 중, 바닥 확률 50%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 11%",
 "next_top": "다음 대바닥 50% 구간 30.4~56.5 (범위가 넓어 참고만)"
 },
@@ -638,11 +638,11 @@
 "q_phase": "down",
 "q_forced": true,
 "big_phase": "up",
-"p_bottom_q": 55,
+"p_bottom_q": 50,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 55,
+"p_path_q": 50,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 11
@@ -653,7 +653,7 @@
 "price": 65.6,
 "chg_1d": 0.4,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 90%",
+"quarterly": "분기급 하락 중, 바닥 확률 89%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 35%",
 "next_top": "다음 대바닥 50% 구간 38.1~71.5 (범위가 넓어 참고만)"
 },
@@ -672,11 +672,11 @@
 "q_phase": "down",
 "q_forced": false,
 "big_phase": "up",
-"p_bottom_q": 90,
+"p_bottom_q": 89,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 90,
+"p_path_q": 89,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 35
@@ -687,9 +687,9 @@
 "price": 79.9,
 "chg_1d": -0.1,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 51%",
+"quarterly": "분기급 하락 중, 바닥 확률 53%",
 "big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 20%",
-"next_top": "다음 대고점 50% 구간 79.7~112 (범위가 넓어 참고만)"
+"next_top": "다음 대고점 50% 구간 80.3~112 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "채권·금",
@@ -706,11 +706,11 @@
 "q_phase": "down",
 "q_forced": false,
 "big_phase": "down",
-"p_bottom_q": 51,
+"p_bottom_q": 53,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 51,
+"p_path_q": 53,
 "p_base_q": null,
 "p_bottom_big": 20,
 "p_top_big": null
@@ -721,7 +721,7 @@
 "price": 71.2,
 "chg_1d": -0.4,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 32%",
+"quarterly": "분기급 하락 중, 바닥 확률 36%",
 "big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 22%",
 "next_top": "다음 대고점 50% 구간 87.1~162 (범위가 넓어 참고만)"
 },
@@ -740,11 +740,11 @@
 "q_phase": "down",
 "q_forced": false,
 "big_phase": "down",
-"p_bottom_q": 32,
+"p_bottom_q": 36,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 32,
+"p_path_q": 36,
 "p_base_q": null,
 "p_bottom_big": 22,
 "p_top_big": null
@@ -755,7 +755,7 @@
 "price": 46.2,
 "chg_1d": -0.4,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 46%",
+"quarterly": "분기급 하락 중, 바닥 확률 47%",
 "big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 45%",
 "next_top": "다음 대고점 50% 구간 53.9~87.7 (범위가 넓어 참고만)"
 },
@@ -774,11 +774,11 @@
 "q_phase": "down",
 "q_forced": false,
 "big_phase": "down",
-"p_bottom_q": 46,
+"p_bottom_q": 47,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 46,
+"p_path_q": 47,
 "p_base_q": null,
 "p_bottom_big": 45,
 "p_top_big": null
@@ -789,7 +789,7 @@
 "price": 33.0,
 "chg_1d": -0.3,
 "lines": {
-"quarterly": "고점 대비 -10% 조정 중, 바닥 확률 62%",
+"quarterly": "고점 대비 -10% 조정 중, 바닥 확률 60%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 34%",
 "next_top": "다음 대바닥 50% 구간 25~38.5 (범위가 넓어 참고만)"
 },
@@ -808,11 +808,11 @@
 "q_phase": "down",
 "q_forced": true,
 "big_phase": "up",
-"p_bottom_q": 62,
+"p_bottom_q": 60,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 62,
+"p_path_q": 60,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 34

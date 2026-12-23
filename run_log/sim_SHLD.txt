@@ -1,4 +1,4 @@
-SHLD simulated n=200000 H=2520 in 87.2s
+SHLD simulated n=200000 H=2520 in 75.1s
   P(bottom intraday low already in [55.13]) = 86.3% | P(closing low already in [55.34]) = 86.9% | bottom confirmed within horizon: 100.0%
   P(underlying closing trough already in) = 87.0%
   new-low branch (13.7%): bottom price pct [5,10,25,50,75,90,95] = [23.73 27.65 35.27 44.67 51.09 53.66 54.43] ; date pct = ['2027-01-26', '2027-02-09', '2027-03-29', '2027-09-01', '2028-06-26', '2029-01-16', '2029-06-27']
