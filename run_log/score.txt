@@ -30,9 +30,9 @@ GLDM  score  2 (pct  19) gap   -4.8% dd  -33.3% | n 185 diff -25.5 p 0.995 rho 0
         5~6 n  35  1y mean   +7.2 med   +6.6 up  69% worst10   -7.5 | 3y mean 34.7
         7~8 n  38  1y mean   +5.7 med   +1.7 up  61% worst10   -4.4 | 3y mean 34.9
        9~10 n  58  1y mean  +24.0 med  +24.3 up  79% worst10   -6.5 | 3y mean 29.4
-GDE   score  2 (pct  13) gap   +2.3% dd  -29.5% | n 185 diff -2.7 p 0.651 rho 0.124 -> 미통과
-        1~2 n  23  1y mean  +23.6 med  +23.2 up 100% worst10   +8.8 | 3y mean 111.9
-        3~4 n  30  1y mean  +14.3 med   +9.6 up  77% worst10   -7.9 | 3y mean 53.4
+GDE   score  2 (pct  13) gap   +2.3% dd  -29.5% | n 185 diff -2.7 p 0.651 rho 0.123 -> 미통과
+        1~2 n  22  1y mean  +24.4 med  +23.4 up 100% worst10  +12.1 | 3y mean 116.5
+        3~4 n  31  1y mean  +14.0 med   +8.2 up  77% worst10   -7.9 | 3y mean 52.0
         5~6 n  29  1y mean   +6.1 med   +1.1 up  59% worst10  -11.1 | 3y mean 52.0
         7~8 n  38  1y mean  +19.9 med  +15.1 up  79% worst10  -11.8 | 3y mean 51.4
        9~10 n  65  1y mean  +23.1 med  +19.6 up  82% worst10   -7.5 | 3y mean 45.2
