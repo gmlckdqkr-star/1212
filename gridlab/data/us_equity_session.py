@@ -1,7 +1,8 @@
 """Regular US equity sessions for the published NYSE calendar, 2026–2028.
 
 Source: https://www.nyse.com/trade/hours-calendars
-Outside the published range use the previous weekday/16:00 behavior.
+Outside the published range the same NYSE holiday rules are applied (rule_holidays); tests check that
+the rules reproduce the published 2026–2028 list exactly.
 """
 from datetime import date, datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -18,10 +19,49 @@ _EARLY = frozenset(date.fromisoformat(s) for s in """
 _ONE_DAY = timedelta(days=1)
 
 
+def _nth(year, month, weekday, n):
+    """n-th given weekday of a month (n = -1: the last one)."""
+    if n < 0:
+        d = date(year + month // 12, month % 12 + 1, 1) - _ONE_DAY
+        return d - timedelta(days=(d.weekday() - weekday) % 7)
+    d = date(year, month, 1)
+    return d + timedelta(days=(weekday - d.weekday()) % 7 + 7 * (n - 1))
+
+
+def _easter(y):
+    a, b, c = y % 19, y // 100, y % 100
+    h = (19 * a + b - b // 4 - (b - (b + 8) // 25 + 1) // 3 + 15) % 30
+    l = (32 + 2 * (b % 4) + 2 * (c // 4) - h - c % 4) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    n = h + l - 7 * m + 114
+    return date(y, n // 31, n % 31 + 1)
+
+
+def rule_holidays(year):
+    """({day: name}, {early close days}) by the exchange's standing rules."""
+    def observed(m, d):
+        x = date(year, m, d)
+        return x + timedelta(days={5: -1, 6: 1}.get(x.weekday(), 0))
+    closed = {_nth(year, 1, 0, 3): "마틴 루서 킹 데이", _nth(year, 2, 0, 3): "대통령의 날", _easter(year) - timedelta(days=2): "성금요일",
+              _nth(year, 5, 0, -1): "현충일", observed(6, 19): "노예해방기념일", observed(7, 4): "독립기념일",
+              _nth(year, 9, 0, 1): "노동절", _nth(year, 11, 3, 4): "추수감사절", observed(12, 25): "크리스마스"}
+    first = date(year, 1, 1)                   # New Year's Day on a Saturday is not moved to Friday
+    if first.weekday() != 5:
+        closed[first + (_ONE_DAY if first.weekday() == 6 else timedelta())] = "새해"
+    early = {_nth(year, 11, 3, 4) + _ONE_DAY, date(year, 7, 3), date(year, 12, 24)}
+    return closed, {d for d in early if d.weekday() < 5 and d not in closed}
+
+
 def regular_close(day):
-    if day.weekday() >= 5 or day in _CLOSED:
+    if day.weekday() >= 5:
         return None
-    return datetime.combine(day, time(13 if day in _EARLY else 16), NY)
+    if 2026 <= day.year <= 2028:
+        closed, early = _CLOSED, _EARLY
+    else:
+        closed, early = rule_holidays(day.year)
+    if day in closed:
+        return None
+    return datetime.combine(day, time(13 if day in early else 16), NY)
 
 
 def cutoff(day):

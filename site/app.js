@@ -11,6 +11,23 @@
   var offline = false;
   var loadState = {};
   var refreshSeq = 0;
+  var LOAD_MS = 30000;
+  /* 이 화면에 쓴 자료 가운데 받지 못한 것과 날짜가 뒤처진 것. 예전에는 자료가 빠져도 '특별한 것이 없다'고 말하는 칸이 있었고, 늦은 자료라는 말은 홈에만 있었다(2026-12-22) */
+  var gaps = {}, used = {};
+  var GAP_NAME = { tickers: '종목 목록', outlook: '시장 전망', econ: '경제 지표', market: '시장 지표', news: '뉴스', events: '일정', fundamentals: '기업 실적' };
+  function gapBlock(meta, home, skip) {
+    var gone = [], old = [];
+    if (!home) { var late = lateNote(meta); if (late) old.push(late.text + ' 아래는 마지막 결과입니다.'); }
+    Object.keys(GAP_NAME).forEach(function (k) {
+      var g = gaps[k];
+      if (!g || !used[k] || k === skip) return;
+      if (g.gone) gone.push(GAP_NAME[k]);
+      else if (k !== 'events' && isObj(meta) && has(g.asof) && has(meta.asof) && String(g.asof).slice(0, 10) < String(meta.asof).slice(0, 10)) old.push(GAP_NAME[k] + ' 자료는 ' + mdKo(g.asof) + ' 것입니다.');
+    });
+    var tx = (gone.length ? ['받지 못한 자료: ' + gone.join(', ') + '. 이 화면에서 빠져 있으니 잠시 뒤 새로 고침을 눌러 주세요.'] : []).concat(old);
+    return tx.length ? '<div class="banner warn gapnote" role="status">⚠ ' + tx.map(esc).join('<br>') + '</div>' : '';
+  }
+  function mdKo(d) { var p = String(d).slice(0, 10).split('-'); return p.length === 3 ? Number(p[1]) + '월 ' + Number(p[2]) + '일' : String(d); }
 
   function usableEconData(name, j) {
     if (name === "econ") return isObj(j) && !j.sample && typeof j.asof === "string" && Array.isArray(j.groups);
@@ -19,13 +36,16 @@
   }
 
   function load(name) {
+    used[name] = 1;
     if (!store[name]) {
       var states = loadState;
       states[name] = 'missing';
-      store[name] = fetch('data/' + name + '.json', { cache: 'no-cache' })
+      /* 2026-12-22: 파일 하나가 끝내 답하지 않으면 화면 전체가 '불러오는 중'에 멈춰 있었다. 30초가 지나면 그 자료 없이 그리고, 빠졌다고 적는다 */
+      var stop = null, late = new Promise(function (ok) { stop = setTimeout(function () { ok(null); }, LOAD_MS); });
+      var got = fetch('data/' + name + '.json', { cache: 'no-cache' })
         .then(function (r) {
           var cached = !!r.headers.get('X-SW-Fallback');
-          if (cached && states === loadState) offline = true;
+          if (cached && states === loadState && r.headers.get('X-SW-Fallback') !== 'slow') offline = true;
           if (!r.ok) return null;
           return r.json().then(function (j) {
             if (!usableEconData(name, j)) return null;
@@ -37,6 +57,11 @@
           if (states === loadState && navigator.onLine === false) offline = true;
           return null;
         });
+      store[name] = Promise.race([got, late]).then(function (j) {
+        clearTimeout(stop);
+        if (states === loadState) gaps[name] = j ? { asof: j.asof } : { gone: true };
+        return j;
+      });
     }
     return store[name];
   }
@@ -1295,7 +1320,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.70';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v70)와 같이 올린다 */
+  var APP_VER = '1.71';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v71)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls, id) {
     if (FOLD_ALL) return details(id || 'i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -1329,7 +1354,7 @@
     /* 조건이 오래 이어지면 카드가 계속 자리를 차지하지 않게, 생긴 지 7일이 지난 알림은 설정의 '최근 알림'에만 남긴다 */
     var base = Date.parse(al.asof);
     var list = arr(al.active).filter(function (a) {
-      if (!isObj(a) || !has(a.key) || seen.indexOf(alertId(a)) >= 0) return false;
+      if (!isObj(a) || !has(a.key) || a.kind === 'late' || seen.indexOf(alertId(a)) >= 0) return false;      /* 'late'(자료 멈춤)는 폰 알림용. 화면에는 늦음 안내가 따로 뜬다 */
       var t = Date.parse(a.since);
       return !(isFinite(base) && isFinite(t) && base - t > 7 * 86400000);
     });
@@ -1526,7 +1551,7 @@
     if (!isObj(t) || !has(t.ticker)) return '';
     var l = isObj(t.lines) ? t.lines : {};
     /* 2026-12-22: 대부분 통과라 '통과'는 적지 않고 예외만 적는다. 검증 안 된 가격 위치 점수는 종목 화면에서만 보인다 */
-    var badges = ((ownOk(t.check) && !t.check_weak) || nearLow(t) ? '' : checkBadge(t.check, t.check_weak)) + (t.score_ok ? posPill(t.score, t.score_ok, false, t.score_hit) : '') + (t.synth ? badge('합성 이력', 'warn') : '') + (has(t.short_years) ? badge('자료 ' + fmt(t.short_years) + '년뿐', 'warn') : '');
+    var badges = ((ownOk(t.check) && !t.check_weak) || nearLow(t) ? '' : checkBadge(t.check, t.check_weak)) + (t.score_ok ? posPill(t.score, t.score_ok, false, t.score_hit) : '') + (t.synth ? badge('합성 이력', 'warn') : '') + (has(t.short_years) ? badge('자료 ' + fmt(t.short_years) + '년뿐', 'warn') : '') + (t.held === true ? badge(mdKo(t.asof) + ' 값', 'warn') : '');
     return '<a class="tbtn" href="#/t/' + encodeURIComponent(t.ticker) + '">' +
       '<span class="trow"><span class="tid"><b>' + esc(t.ticker) + '</b><span class="tname">' + esc(t.name || '') + '</span></span>' +
       '<span class="tpx"><b>' + fmt(t.price) + '</b>' + chg(t.chg_1d, '%') + '</span></span>' +
@@ -1548,7 +1573,7 @@
   }
   function keyDataWarning(meta) {
     if (!meta) return '최신 자료 상태를 확인하지 못했습니다.';
-    return homeWarns(meta).filter(function (w) { return w.check || w.kind === 'close_health'; }).map(function (w) { return w.text; }).join(' ');
+    return homeWarns(meta).filter(function (w) { return w.check || w.kind === 'close_health' || w.kind === 'held' || w.kind === 'macro'; }).map(function (w) { return w.text; }).join(' ');
   }
 
   /* 늦었으면 { text: 화면 문장, say: 읽어 주기 문장 }, 아니면 null.
@@ -1658,7 +1683,7 @@
   }
   function situationBlock(tk, outlook, econ, market) {
     var m = sitMarket(outlook, econ, market);
-    var list = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker); });
+    var list = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker) && t.held !== true; });      /* 직전 값을 붙들어 둔 종목은 '지금 상황'에 넣지 않는다 */
     var rows = list.map(function (t) { return { t: t, s: sitTicker(t) }; }).filter(function (x) { return x.s && x.s.strong; });
     rows.sort(function (a, b) { return (b.s.agree === true) - (a.s.agree === true) || (a.t.score || 5) - (b.t.score || 5); });
     var nVal = list.filter(function (t) { return t.score_ok && typeof t.score === 'number'; }).length;
@@ -1673,7 +1698,7 @@
           '<p class="small sitread">' + esc(x.s.read) + '</p></a></li>';
       }).join('') + '</ul>';
     } else {
-      h += '<p class="small">검증된 숫자가 한쪽 끝에 있는 종목은 지금 없습니다' + (nVal ? ' (가격 위치 검증 통과 ' + nVal + '개 모두 중간)' : '') + '.</p>';
+      h += !list.length ? '<p class="small">종목 자료를 받지 못했습니다.</p>' : '<p class="small">검증된 숫자가 한쪽 끝에 있는 종목은 지금 없습니다' + (nVal ? ' (가격 위치 검증 통과 ' + nVal + '개 모두 중간)' : '') + '.</p>';
     }
     if (m && m.dn && rows.some(function (x) { return x.s.agree === false; })) {
       h += '<p class="small sitmix">시장 전체의 하락 위험이 평소보다 높은 때라, ‘싸지만 아직 떨어지는 중일 수 있음’인 종목은 더 내려갈 여지도 함께 보세요.</p>';
@@ -1694,7 +1719,7 @@
 
   /* 맨 위 '지금 눈여겨볼 것': 분기급 확률이 높은 종목과 극단 구간 지표 */
   function focusBlock(tk, market, opt) {
-    var list = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker) && qProb(t); });
+    var list = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker) && t.held !== true && qProb(t); });
     var byKind = function (k) {
       /* 검증 '좋음'을 먼저, 그 안에서 확률 순(빌린 검증이 확률만 높다고 맨 위에 오지 않게: 화면 중요도 규칙, 2026-12-10 최종 점검) */
       return list.filter(function (t) { return qProb(t).kind === k; })
@@ -1709,7 +1734,7 @@
     };
     var h = '', bot = byKind('bot'), top = byKind('top');
     /* 2026-12-09(C): 가장 엄하게 검증된 가격 위치 점수(가짜 가격 시험 통과)의 낮은·높은 쪽을 먼저 */
-    var all = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker) && t.score_ok && typeof t.score === 'number'; });
+    var all = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker) && t.held !== true && t.score_ok && typeof t.score === 'number'; });
     var posRow = function (t) {
       return '<li><a href="#/t/' + encodeURIComponent(t.ticker) + '@pos"><span class="fnm"><b>' + esc(t.ticker) + '</b> <span class="muted">' + esc(t.name || '') + '</span></span><b class="fpc">' + fmt(t.score) + '/10</b></a></li>';
     };
@@ -1809,7 +1834,7 @@
     var lab = !p ? '' : p.kind === 'top' ? '고점' : forced ? '조정' : '바닥';
     return '<a class="tkrow" href="#/t/' + encodeURIComponent(t.ticker) + '">' +
       '<span class="tkn"><b>' + esc(t.ticker) + '</b><small>' + esc(t.name || '') + '</small></span>' +
-      '<span class="tkp"><b>' + fmt(t.price) + '</b>' + (typeof v === 'number' ? '<span class="chg' + (v > 0 ? ' up' : v < 0 ? ' down' : '') + '">' + arrow(v) + ' ' + fmt(Math.abs(v)) + '%</span>' : '<span class="chg">–</span>') + '</span>' +
+      '<span class="tkp"><b>' + fmt(t.price) + '</b>' + (t.held === true ? '<span class="chg">' + esc(mdKo(t.asof)) + '</span>' : typeof v === 'number' ? '<span class="chg' + (v > 0 ? ' up' : v < 0 ? ' down' : '') + '">' + arrow(v) + ' ' + fmt(Math.abs(v)) + '%</span>' : '<span class="chg">–</span>') + '</span>' +
       '<span class="tkq ' + (p ? p.kind : 'none') + (p && !ownOk(t.check) ? ' refonly' : '') + '">' + (p ? '<small>' + lab + '</small> <b>' + fmt(p.v) + '%</b>' : '<small>' + noProbWord(t) + '</small>') + '</span></a>';
   }
   function sectorRows(list) {
@@ -1973,7 +1998,7 @@
     return out;
   }
   function conclusions(tk, outlook, econ, market, tf) {
-    var list = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker); });
+    var list = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker) && t.held !== true; });
     var pos = conPos(list, tf), used = {};
     pos.forEach(function (r) { r.tk.forEach(function (x) { used[x] = 1; }); });
     var rows = pos.concat(conMarket(outlook, econ, market), conQuarter(list, tf, used));
@@ -1989,11 +2014,13 @@
       return pos || q;
     }).map(function (t) { return t.ticker; });
   }
-  function conclusionBlock(rows, sm) {
+  function conclusionBlock(rows, sm, lack) {
     var h = '<section class="card concard" id="con"><p class="onekick">그래서 지금은</p>';
     var syn = rows.length ? conSynth(rows, sm) : [];
     if (syn.length) h += '<p class="consyn">' + syn.map(esc).join(' ') + '</p><p class="muted small consynnote">위 종합은 아래 검증된 숫자들을 이어 읽은 것이고, 이렇게 합친 판단 자체는 따로 검증하지 않았습니다.</p>';
-    if (!rows.length) {
+    if (!rows.length && lack) {
+      h += '<p class="connone">자료를 다 받지 못해 지금은 결론을 낼 수 없습니다.</p><p class="muted small">받지 못한 자료: ' + esc(lack) + '. 잠시 뒤 새로 고침을 눌러 주세요.</p>';
+    } else if (!rows.length) {
       h += '<p class="connone">검증된 신호 가운데 지금 평소와 뚜렷하게 다른 것은 없습니다.</p><p class="muted small">과거 기준으로는 특별히 다르게 볼 이유가 적은 때입니다.</p>';
     } else {
       var more = rows.length - CON_MAX;
@@ -2043,18 +2070,20 @@
         '<b class="oneword ' + cls + '">' + (c ? (WORD[cls] || esc(bandWord(c))) : '자료 없음') + '</b></button>';
     }).join('');
     var verdict = simpleVerdict(n);
+    var lack = ['tickers', 'outlook', 'econ', 'market'].filter(function (k, i) { return !isObj([tk, r[6], r[5], market][i]); }).map(function (k) { return GAP_NAME[k]; })
+      .concat(need.some(function (x) { return !tf[x]; }) ? ['종목 자료'] : []).join(', ');
     var late = lateNote(meta);
     /* 2026-12-22: 다섯 가운데 셋 이상이 과거 자료로 방향이 확인된 날에만 '우호적·부담' 한 줄 결론을 낸다. 아니면 결론 없이 지금 수준만 적는다
        (전에는 '통념 기준'이라는 딱지를 붙이고도 결론을 크게 보였다) */
     var h = '<h1 class="sr">홈</h1>' +
       (keyDataWarning(meta) ? '<p class="onewarn">' + esc(keyDataWarning(meta)) + '</p>' : '') + (late ? '<p class="onewarn">⚠ ' + esc(late.text) + '</p>' : '') +
-      alertBlock(alerts) + (con ? conclusionBlock(con, sm) : '') +
+      alertBlock(alerts) + (con ? conclusionBlock(con, sm, lack) : '') +
       (nData >= 3 ? '<section class="card onehead ' + verdict[1] + '"><p class="onekick">오늘 시장 여건</p><p class="oneverd">' + verdict[0] + '</p>' +
         '<p class="muted small">과거 자료로 방향이 확인된 지표 ' + nData + '개 가운데 우호 ' + n.good + ' · 중립 ' + n.mid + ' · 부담 ' + n.bad + '</p></section>' : '') +
       (sm && !con ? '<section class="card"><p class="onesit"><span class="muted small">검증된 신호</span> <b class="' + sm.cls + '">' + esc(sm.word) + '</b></p></section>' : '');
     h += '<section class="card onelist"><p class="onekick">핵심 지표 지금 수준</p>' + rows;
     /* 종목 한 줄: 분기급 바닥(없으면 고점) 형성 확률이 가장 높은 종목 */
-    var list = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker) && qProb(t); });
+    var list = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker) && t.held !== true && qProb(t); });
     /* 2026-12-10: 자기 자료로 검증을 통과한 종목(check '좋음')을 먼저 고른다. 빌린 검증 종목이 한 줄 대표로 뜨던 것 고침 */
     var own = list.filter(function (t) { return ownOk(t.check); });
     if (own.length) list = own;
@@ -2867,6 +2896,8 @@
       detail = '표시 가격 기준일 없음';
     } else if (!meta || typeof meta.asof !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(meta.asof) ) {
       detail = '최신 자료 기준일 확인 불가';
+    } else if (t.held === true && meta.asof !== day) {
+      label = mdKo(day) + ' 값'; detail = '이번 종가나 계산을 믿을 수 없어 앞선 결과를 그대로 보여 줍니다. 다음 계산에서 다시 확인합니다';
     } else if (offline) {
       label = '저장된 종가'; tone = 'muted'; detail = '인터넷 연결 없이 보는 지난 자료';
     } else if (meta.asof !== day) {
@@ -3488,7 +3519,7 @@
       if (!has(x.date)) return false;
       var end = has(x.end) ? Date.parse(x.end) : Date.parse(x.date + 'T23:59:00-05:00');
       return !(end < now);
-    });
+    }).map(function (x, i) { return { x: x, i: i, n: evWhen(x).n }; }).sort(function (a, b) { return a.n - b.n || a.i - b.i; }).map(function (o) { return o.x; });
   }
   function evDayDiff(d) {          /* 휴대폰 날짜로 오늘부터 며칠 뒤인가 */
     var t = new Date(); t.setHours(0, 0, 0, 0);
@@ -3539,8 +3570,9 @@
     var list = evItems(ev, econ);
     var h = '<p class="muted small">이미 지난 일정은 자동으로 빠집니다. 시각은 이 휴대폰 시각(한국이면 한국 시각)입니다.</p>';
     if (!list.length) return h + na('다가오는 일정 자료가 아직 없습니다. 다음 자동 실행 뒤에 채워집니다.');
+    /* 2026-12-22: 시각이 있는 일정(한국 날짜)과 날짜만 있는 일정(미국 날짜)이 섞이면 순서가 어긋나, 앞에서부터 세어 자르면 금리 결정이 빠지고 같은 실적이 두 번 나올 수 있었다 */
     var wk = list.filter(function (x) { return evWhen(x).n <= 7; });
-    var later = list.slice(wk.length);
+    var later = list.filter(function (x) { return evWhen(x).n > 7; });
     if (wk.length) h += section('이번 주 (7일 안)', '<ul class="evlist">' + wk.map(function (x) { return evLine(x, { note: true }); }).join('') + '</ul>');
     if (later.length) {
       var first = later.slice(0, wk.length ? 6 : 10), rest = later.slice(first.length);
@@ -3549,7 +3581,7 @@
     }
     if (isObj(ev)) {
       var warn = [];
-      if (ev.econ_stale) warn.push('경제 발표 일정(BLS)이 얼마 남지 않았습니다. 일정 목록을 새로 넣어야 합니다.');
+      if (ev.econ_stale) warn.push('경제 발표 일정(BLS)이 얼마 남지 않았고, 새 날짜를 아직 받지 못했습니다.');
       if (ev.earn_old) warn.push('이번에 실적 발표일을 새로 받지 못해 이전에 받은 날짜를 보여 줍니다.');
       if (warn.length) h += '<ul class="notes">' + warn.map(function (w) { return '<li>⚠ ' + esc(w) + '</li>'; }).join('') + '</ul>';
       if (arr(infos).length) h += '<ul class="notes">' + infos.map(function (w) { return '<li>ⓘ ' + esc(w.text) + '</li>'; }).join('') + '</ul>';
@@ -4196,11 +4228,9 @@
     addX('x-assume', '가정 다시 보기', function () {
       var a = ip.assumption_check;
       if (!isObj(a)) return null;
-      var due = a.due === true || (typeof a.days === 'number' && a.days > 45);
-      return (due ? '<p>' + badge('가정 점검 필요', 'warn') + '</p>' : '') +
-        (kv([
-          ['마지막 점검', has(a.last) ? fmt(a.last) : null],
-          ['지난 날수', has(a.days) ? fmt(a.days) + '일' : null]
+      /* 2026-12-22: 45일마다 사람이 다시 봐야 꺼지는 '점검 필요' 딱지를 뺐다. 볼 사람이 정해져 있지 않아 2027년 1월 19일부터 영영 켜져 있을 뻔했다. 날짜는 그대로 적는다 */
+      return (kv([
+          ['대단위급 가정을 마지막으로 살펴본 날', has(a.last) ? fmt(a.last) : null]
         ]) || '') +
         (has(a.summary_text) ? '<button type="button" class="btn" data-act="copy">가정 점검용 요약문 복사</button>' : na('요약문 자료 없음'));
     });
@@ -4307,6 +4337,7 @@
     var parts = hash.split('/').filter(Boolean).map(function (p) { try { return decodeURIComponent(p); } catch (e) { return p; } });
     var name = parts[0] || 'home';
     seen = {};
+    used = {};
     ics = {};
     scrollTarget = null;
     tickerCtx = null;
@@ -4336,6 +4367,8 @@
     if (tab === 'econ' && states.econ !== 'live') {
       html = '<p class="muted" role="status">' + (states.econ === 'cached' ? '이전 경제 자료를 표시합니다' : '경제 자료를 불러오지 못했습니다') + '</p>' + html;
     }
+    if (!viewFailed) html = gapBlock(await load('meta'), tab === 'home' && name === 'home', tab === 'econ' ? 'econ' : null) + html;
+    if (my !== renderSeq || states !== loadState) return false;
     if (anchor) { try { scrollTarget = decodeURIComponent(anchor); } catch (e) { scrollTarget = anchor; } }
     app.innerHTML = html;
     mountIcs();
@@ -4798,6 +4831,7 @@
     var my = ++refreshSeq, result = {};
     store = {};
     loadState = {};
+    gaps = {};
     offline = navigator.onLine === false;
     var meta = await load('meta');
     if (my !== refreshSeq) return;

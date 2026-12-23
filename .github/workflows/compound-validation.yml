@@ -2,7 +2,7 @@ name: compound-validation
 on:
   pull_request:
     branches: [claude/project-thread-bu8wdq]
-    paths: ['site/**', 'tests/compound_sim.test.js', 'tests/ticker_close_status.mjs', 'tools/uicheck/ticker-close-status.cjs', 'tools/uicheck/ui.js', '.github/workflows/compound-validation.yml']
+    paths: ['site/**', 'tests/compound_sim.test.js', 'tests/ticker_close_status.mjs', 'tests/sw_cache.mjs', 'tools/uicheck/ticker-close-status.cjs', 'tools/uicheck/ui.js', '.github/workflows/compound-validation.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +22,7 @@ jobs:
           node --check site/sw.js
           set -o pipefail
           node tests/ticker_close_status.mjs
+          node tests/sw_cache.mjs
           node tests/compound_sim.test.js | tee compound-results.log
       - name: Mobile UI setup
         run: |

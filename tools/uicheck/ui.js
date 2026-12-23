@@ -128,6 +128,26 @@ function ok(c, msg, extra) { stats.checks++; if (!c) bad(msg, extra); return c; 
     for (const w of [held, clash]) ok(tx.includes(w.text) === shown.includes(w), 'notice at ' + h + 'h: ' + w.text);
   }
   await ctx.unroute('**/data/meta.json*');
+  // 2026-12-23: 자료가 빠지거나 늦었으면 모든 화면에서 그렇다고 말하고, 결론을 내지 않는다
+  cur = 'missing data';
+  const look = async (h) => { await p.goto('about:blank'); await p.goto(base + 'index.html' + h, { waitUntil: 'networkidle' }); await sleep(p, 300); return p.evaluate(() => document.querySelector('#app').innerText); };
+  const gone = /\/data\/(outlook|econ)\.json/, sick = r => r.fulfill({ status: 404, body: 'x' });
+  ok(!/받지 못한 자료/.test(await look('#/')), 'gap note without a gap');
+  await ctx.route(gone, sick);
+  ok(/받지 못한 자료: 시장 전망, 경제 지표/.test(await look('#/')), 'home does not name the missing data');
+  await ctx.unroute(gone, sick);
+  const oldMeta = r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(Object.assign({}, m0, { next_due: new Date(Date.now() - 50 * 36e5).toISOString(), late_after: new Date(Date.now() - 26 * 36e5).toISOString() })) });
+  await ctx.route('**/data/meta.json*', oldMeta);
+  for (const h of ['#/t/SOXL', '#/market', '#/econ', '#/news', '#/info']) ok(/들어오지 않았습니다/.test(await look(h)), 'late note missing at ' + h);
+  await ctx.unroute('**/data/meta.json*', oldMeta);
+  cur = 'held ticker';
+  const holdDay = '2026-12-01';
+  const heldList = async r => { const j = JSON.parse(JSON.stringify(tk)); j.tickers[0].held = true; j.tickers[0].asof = holdDay; await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(j) }); };
+  await ctx.route('**/data/tickers.json*', heldList);
+  await look('#/');
+  ok(/12월 1일/.test(await p.evaluate(() => document.querySelector('.tkrow').innerText)), 'held ticker shows no date in the list');
+  await ctx.unroute('**/data/tickers.json*', heldList);
+  await look('#/');
   // 홈 버튼: 알림 닫기, 알림 끄기
   cur = 'home buttons';
   await p.goto(base + 'index.html#/', { waitUntil: 'networkidle' }); await sleep(p, 300);

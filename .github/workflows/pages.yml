@@ -16,7 +16,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      # 2026-12-22: 실행을 만든 순간의 커밋이 아니라 지금 가장 새 커밋을 올린다(그사이 자료 계산이 끝났으면 옛 자료로 되돌리지 않게)
       - uses: actions/checkout@v4
+        with: { ref: '${{ github.ref_name }}' }
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
   deploy:

@@ -21,7 +21,7 @@ def backup_close(path, expected, primary_close, order=("cnbc", "tradingview")):
     """Check the primary close against keyless backup sources (gridlab/data/close_backup.py).
 
     Returns None when the backups prove nothing, so the caller keeps the Nasdaq result.
-    matched  : at least one backup has the same close for the same session.
+    matched  : at least one backup has the same close for the same session, and no larger group says otherwise.
     mismatch : two or more backups agree with each other and differ from the primary.
     One backup alone differing is not called a mismatch: a single new source can be wrong itself.
     """
@@ -37,10 +37,13 @@ def backup_close(path, expected, primary_close, order=("cnbc", "tradingview")):
     names = [p for p in order if p in seen] + sorted(p for p in seen if p not in order)
     agree = [p for p in names if _same(primary, seen[p])]
     base = dict(primary_date=expected, secondary_date=expected, checked=names)
-    if agree:
+    # 2026-12-22: the primary plus one backup must not outvote two or more backups that agree on another price.
+    groups = [[q for q in names if _same(seen[p], seen[q])] for p in names if p not in agree]
+    other = max(groups, key=len, default=[])
+    if agree and len(agree) + 1 > len(other):
         return dict(base, status="matched", provider=agree[0], agree=agree)
-    if len(names) >= 2 and all(_same(seen[names[0]], seen[p]) for p in names[1:]):
-        return dict(base, status="mismatch", provider=names[0], agree=[])
+    if len(other) >= 2 and (agree or len(other) == len(names)):
+        return dict(base, status="mismatch", provider=other[0], agree=agree, other=float(seen[other[0]]))
     return None
 
 
@@ -79,6 +82,7 @@ def compare_close(path, expected, primary_date, primary_close, *, source_ok):
             return dict(result, status="stale" if rows else "missing")
         if source_ok is not True:
             return dict(result, status="unavailable")
-        return dict(result, status="matched" if _same(primary, _price(rows[expected])) else "mismatch")
+        other = _price(rows[expected])
+        return dict(result, status="matched") if _same(primary, other) else dict(result, status="mismatch", other=float(other))
     except (OSError, KeyError, ValueError, InvalidOperation, csv.Error):
         return dict(result, status="invalid")

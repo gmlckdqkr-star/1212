@@ -784,7 +784,7 @@ def _changes(base_rows, summary):
             if a is not None and b is not None and abs(a - b) >= 5:
                 out.append(dict(text=f"{x['ticker']} {word} 확률 {a}% → {b}% (가격 {p.get('price')} → {x['price']})", delta=b - a))
     out.sort(key=lambda d: -abs(d["delta"]))
-    return [d["text"] for d in out[:3]]
+    return [d["text"] for d in out[:3]] + ([f"그 밖에 5%p 이상 달라진 종목 {len(out) - 3}개: " + ", ".join(d["text"].split(" ")[0] for d in out[3:9]) + (" 등" if len(out) > 9 else "")] if len(out) > 3 else [])
 
 def changes_vs_previous(summary, asof):
     """'어제와 달라진 점'. 하루에 여러 번 계산해도 견주는 기준이 오늘 값으로 바뀌지 않도록,
@@ -795,7 +795,7 @@ def changes_vs_previous(summary, asof):
     except Exception:
         return [], None
     if str(old.get("asof") or "") < asof:          # 지난번 계산이 더 앞 날짜: 그 값이 곧 직전 거래일 값
-        base = dict(asof=old.get("asof"), rows={x["ticker"]: {k: x.get(k) for k in ("price", "p_bottom_q", "p_top_q")} for x in old.get("tickers", [])})
+        base = dict(asof=old.get("asof"), rows={x["ticker"]: {k: x.get(k) for k in ("price", "p_bottom_q", "p_top_q")} for x in old.get("tickers", []) if not x.get("held")})
     else:                                          # 같은 날 다시 계산: 들고 다니던 직전 거래일 값
         base = old.get("prev") if isinstance(old.get("prev"), dict) else None
     if not base or not base.get("rows"):           # 기준이 없으면(처음 한 번) 앞서 적어 둔 문장을 그대로 둔다
@@ -815,6 +815,19 @@ def _check(sc):
     if st == "passed": return ("겨우 통과" if sk.get("weak") else "좋음") if sc["kind"] == "own" else "빌림"
     if st == "demoted": return "참고만"
     return "미통과" if st == "failed" else "pending"
+
+# 기초 계열(tickers.yaml의 U)이 다른 종목의 가격으로 만들어지는 경우, 그 종목들(gridlib.build_underlyings)
+_DRIVERS = {"SEMI": ("SOXX",), "NDX": ("QQQ",), "SPX": ("SPY",)}
+
+def _driver_bad(t, asof):
+    """바탕 자료가 그날 것이 아니거나, 다른 두 곳이 크게 다르다고 답했나."""
+    try:
+        e = _raw(t); price = float(e["Close"].iloc[-1])
+        if e.index[-1].strftime("%Y-%m-%d") != asof: return True
+        q = backup_close(os.path.join(S.DATA, f"close2_{t}.csv"), asof, price) or {}
+        return q.get("status") == "mismatch" and abs(q["other"] / price - 1) > 0.005
+    except Exception:
+        return True
 
 def main():
     os.makedirs(SITE_DATA, exist_ok=True)
@@ -860,6 +873,12 @@ def main():
                 seen = backup_seen(os.path.join(S.DATA, f"close2_{t}.csv"), asof)      # 대조하지 못한 까닭을 기록으로 남긴다
                 if seen: quality[t]["backup"] = seen
         if quality[t]["status"] == "primary_stale": continue
+        # 2026-12-22: 바탕 자료(QQQ·SPY·금)가 하루 늦으면 오늘 가격 옆에 어제 확률이 붙는다. 두 곳이 크게 다르다고 답한 가격도 쓰지 않는다. → 직전 값을 유지(checks.hold_back)
+        late = [x for x in _DRIVERS.get(_TK[t].get("U"), ()) if x != t and _driver_bad(x, asof)]
+        if late:
+            quality[t] = dict(status="driver_stale", primary_date=observed, secondary_date=None, drivers=late); continue
+        if quality[t]["status"] == "mismatch" and abs(quality[t].get("other", price) / price - 1) > 0.005:
+            quality[t]["held"] = True; continue
         nb = None; bl = "대단위급 계산 준비 중"
         if b and b.get("phase") == "up":
             # 2026-12-09: 한 점 숫자(중앙값·날짜)는 범위가 너무 넓어 요약 줄에서 뺀다. 자세한 값은 대단위급 칸에 그대로 있다
@@ -915,9 +934,6 @@ def main():
     except (OSError, ValueError): prev_meta = {}
     _health.carry_unverified(quality, prev_meta, asof)
     unverified = [t for t, q in quality.items() if q["status"] != "matched"]
-    missing_primary = [t for t, q in quality.items() if q["status"] in ("missing_primary", "primary_stale")]
-    if missing_primary:
-        warns.insert(0, dict(level="warn", kind="close_health", text="최신 종가를 받지 못한 종목은 이번 결과에서 제외했습니다: " + ", ".join(missing_primary)))
     warns = _health.close_notice(quality, asof) + warns
     for source in src:
         if source["name"] == SRC_NAMES["nasdaq"]:
@@ -939,6 +955,16 @@ def main():
     if os.path.exists(bf):
         names = sorted({ln.split(":")[0] for ln in open(bf) if ln.strip()})
         warns.append(dict(level="warn", text=f"오늘 대단위급 계산이 실패한 종목({', '.join(names)})은 대단위급 결과를 표시하지 않습니다."))
+    retry = False
+    for nm, label, old in (("macro_market.json", "시장 지표", "market.json"), ("macro_econ.json", "경제 지표", "econ.json")):
+        if _j(nm): continue                          # 2026-12-22: 지표 계산이 멈춰도 어제 파일이 오늘 자료처럼 조용히 남던 것
+        retry = True
+        try: day = str(json.load(open(os.path.join(SITE_DATA, old), encoding="utf-8")).get("asof") or "")
+        except (OSError, ValueError): day = ""
+        warns.append(dict(level="warn", kind="macro", text=f"{label}를 이번에 새로 계산하지 못해 " + (f"{int(day[5:7])}월 {int(day[8:10])}일 값을" if len(day) >= 10 else "이전 값을") + " 보여 줍니다. 다음 계산에서 다시 합니다."))
+    if os.path.exists(os.path.join(S.OUT, "calib_failed.txt")):
+        retry = True
+        warns.append(dict(level="warn", kind="macro", text="이번 주 보정 계산이 끝나지 않아 확률과 가격 범위를 보정 없이 보여 줍니다. 다음 계산에서 다시 합니다."))
     for nm in ("macro_market.json", "macro_intl.json"):
         for w in (_j(nm) or {}).get("warnings", []): warns.append(dict(level="warn", text=w))
     try:                                             # 과거 비율 표를 못 만든 날은 예전 방식으로 보이므로 화면에 밝힌다(조용히 바뀌지 않게)
@@ -958,7 +984,7 @@ def main():
     wd = "월화수목금토일"[S.ASOF.weekday()]
     from ..data.us_equity_session import next_due, late_after
     meta = dict(asof=asof, next_due=next_due(S.ASOF.date()), late_after=late_after(S.ASOF.date()), generated_at=pd.Timestamp.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), data_time_note=f"{asof}({wd}) 미국 장 마감 기준",
-                warnings=warns, changes_today=changes, ok=True,
+                warnings=warns, changes_today=changes, ok=True, retry=retry,
                 close_verification=dict(ok=bool(quality) and not unverified, tickers=quality), preset="neutral", disclaimer=DISCLAIMER)
     json.dump(meta, open(os.path.join(SITE_DATA, "meta.json"), "w"), ensure_ascii=False, indent=1)
     from . import info as _info

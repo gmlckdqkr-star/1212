@@ -178,6 +178,35 @@ def build(now=None):
     return out
 
 
+LATE_KEY = "late"
+
+
+def outage(site=None, now=None):
+    """자료가 거래일 두 번 넘게 새로 들어오지 않으면 '자료 멈춤' 알림을 켠다(2026-12-22). 계산이 실패한 실행 끝에서 부른다.
+    왜: 계산이 며칠 계속 실패해도 앱을 열기 전에는 알 길이 없었다. 폰 앱(APK)은 alerts.json의 active만 보므로 여기에 적으면 새로 설치하지 않아도 폰에 뜬다.
+    새 계산이 성공하면 build()가 파일을 새로 만들면서 저절로 사라진다."""
+    from ..data.us_equity_session import latest_session, late_after
+    now = now or dt.datetime.now(dt.timezone.utc)
+    site = site or SITE_DATA
+    def load(name):
+        try: return json.load(open(os.path.join(site, name), encoding="utf-8"))
+        except (OSError, ValueError): return {}
+    a, meta = load("alerts.json"), load("meta.json")
+    asof = str(meta.get("asof") or "")
+    if not asof or not a.get("rules"): return False
+    due = dt.datetime.fromisoformat(late_after(dt.date.fromisoformat(asof)).replace("Z", "+00:00"))
+    late = now >= due
+    had = any(x.get("key") == LATE_KEY for x in a.get("active", []))
+    if late == had: return late
+    a["active"] = [x for x in a.get("active", []) if x.get("key") != LATE_KEY]
+    if late:
+        a["active"].insert(0, dict(kind=LATE_KEY, key=LATE_KEY, since=latest_session(now)[0].isoformat(), title="앱 자료가 새로 들어오지 않고 있습니다", href="#/info",
+                                   text=f"화면의 숫자는 {int(asof[5:7])}월 {int(asof[8:10])}일 미국 장 마감 값에 멈춰 있습니다. 자동으로 다시 시도하고 있습니다."))
+    with open(os.path.join(site, "alerts.json"), "w", encoding="utf-8") as fh:
+        json.dump(a, fh, ensure_ascii=False, separators=(",", ":"))
+    return late
+
+
 def _run_identity():
     run_id = os.environ.get("GITHUB_RUN_ID")
     return run_id + ":" + os.environ.get("GITHUB_RUN_ATTEMPT", "1") if run_id else None
@@ -221,7 +250,9 @@ def send(path):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 2 and sys.argv[1] == "--send":
+    if len(sys.argv) > 2 and sys.argv[1] == "--outage":
+        print("outage alert:", outage(sys.argv[2]))
+    elif len(sys.argv) > 2 and sys.argv[1] == "--send":
         send(sys.argv[2])
     else:
         r = build()
