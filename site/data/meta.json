@@ -1,24 +1,25 @@
 {
- "asof": "2026-12-22",
- "next_due": "2026-12-23T21:20:00Z",
- "late_after": "2026-12-24T18:20:00Z",
- "generated_at": "2026-12-23T02:08:39Z",
- "data_time_note": "2026-12-22(화) 미국 장 마감 기준",
- "warnings": [],
- "changes_today": [
-  "SOXL 분기급 바닥 확률 69% → 59% (가격 44.2 → 38.1)",
-  "SOXX 분기급 바닥 확률 74% → 64% (가격 148.0 → 141.0)",
-  "EWT 조정 저점 확률 57% → 49% (가격 79.1 → 75.9)",
-  "그 밖에 5%p 이상 달라진 종목 4개: USD, EWY, VOO, QLD"
+ "asof": "2026-12-23",
+ "next_due": "2026-12-24T18:20:00Z",
+ "late_after": "2026-12-28T21:20:00Z",
+ "generated_at": "2026-12-23T21:49:37Z",
+ "data_time_note": "2026-12-23(수) 미국 장 마감 기준",
+ "warnings": [
+  {
+   "level": "warn",
+   "kind": "close_health",
+   "text": "두 곳의 종가가 서로 다릅니다: XLE, XLF. 차이가 0.5% 안이라 야후 가격을 보여 줍니다."
+  }
  ],
+ "changes_today": [],
  "ok": true,
  "retry": false,
  "close_verification": {
-  "ok": true,
+  "ok": false,
   "tickers": {
    "SOXL": {
-    "primary_date": "2026-12-22",
-    "secondary_date": "2026-12-22",
+    "primary_date": "2026-12-23",
+    "secondary_date": "2026-12-23",
     "checked": [
      "cnbc",
      "tradingview",
@@ -33,8 +34,8 @@
     ]
    },
    "USD": {
-    "primary_date": "2026-12-22",
-    "secondary_date": "2026-12-22",
+    "primary_date": "2026-12-23",
+    "secondary_date": "2026-12-23",
     "checked": [
      "cnbc",
      "tradingview"
@@ -47,8 +48,8 @@
     ]
    },
    "SOXX": {
-    "primary_date": "2026-12-22",
-    "secondary_date": "2026-12-22",
+    "primary_date": "2026-12-23",
+    "secondary_date": "2026-12-23",
     "checked": [
      "cnbc",
      "tradingview"
@@ -61,8 +62,8 @@
     ]
    },
    "TQQQ": {
-    "primary_date": "2026-12-22",
-    "secondary_date": "2026-12-22",
+    "primary_date": "2026-12-23",
+    "secondary_date": "2026-12-23",
     "checked": [
      "cnbc",
      "tradingview"
@@ -75,8 +76,8 @@
     ]
    },
    "QLD": {
-    "primary_date": "2026-12-22",
-    "secondary_date": "2026-12-22",
+    "primary_date": "2026-12-23",
+    "secondary_date": "2026-12-23",
     "checked": [
      "cnbc",
      "tradingview"
@@ -89,8 +90,8 @@
     ]
    },
    "QQQM": {
-    "primary_date": "2026-12-22",
-    "secondary_date": "2026-12-22",
+    "primary_date": "2026-12-23",
+    "secondary_date": "2026-12-23",
     "checked": [
      "cnbc",
      "tradingview"
@@ -103,22 +104,21 @@
     ]
    },
    "VOO": {
-    "primary_date": "2026-12-22",
-    "secondary_date": "2026-12-22",
+    "primary_date": "2026-12-23",
+    "secondary_date": "2026-12-23",
     "checked": [
      "cnbc",
      "tradingview"
     ],
     "status": "matched",
-    "provider": "cnbc",
+    "provider": "tradingview",
     "agree": [
-     "cnbc",
      "tradingview"
     ]
    },
    "SCHD": {
-    "primary_date": "2026-12-22",
-    "secondary_date": "2026-12-22",
+    "primary_date": "2026-12-23",
+    "secondary_date": "2026-12-23",
     "checked": [
      "cnbc",
      "tradingview"
@@ -131,22 +131,21 @@
     ]
    },
    "IWM": {
-    "primary_date": "2026-12-22",
-    "secondary_date": "2026-12-22",
+    "primary_date": "2026-12-23",
+    "secondary_date": "2026-12-23",
     "checked": [
      "cnbc",
      "tradingview"
     ],
     "status": "matched",
-    "provider": "cnbc",
+    "provider": "tradingview",
     "agree": [
-     "cnbc",
      "tradingview"
     ]
    },
    "VEA": {
-    "primary_date": "2026-12-22",
-    "secondary_date": "2026-12-22",
+    "primary_date": "2026-12-23",
+    "secondary_date": "2026-12-23",
     "checked": [
      "cnbc",
      "tradingview"
@@ -159,8 +158,8 @@
     ]
    },
    "EWJ": {
-    "primary_date": "2026-12-22",
-    "secondary_date": "2026-12-22",
+    "primary_date": "2026-12-23",
+    "secondary_date": "2026-12-23",
     "checked": [
      "cnbc",
      "tradingview"
@@ -173,22 +172,20 @@
     ]
    },
    "MCHI": {
-    "primary_date": "2026-12-22",
-    "secondary_date": "2026-12-22",
+    "primary_date": "2026-12-23",
+    "secondary_date": "2026-12-23",
     "checked": [
-     "cnbc",
      "tradingview"
     ],
     "status": "matched",
-    "provider": "cnbc",
+    "provider": "tradingview",
     "agree": [
-     "cnbc",
      "tradingview"
     ]
    },
    "INDA": {
-    "primary_date": "2026-12-22",
-    "secondary_date": "2026-12-22",
+    "primary_date": "2026-12-23",
+    "secondary_date": "2026-12-23",
     "checked": [
      "cnbc",
      "tradingview"
@@ -201,8 +198,8 @@
     ]
    },
    "VGK": {
-    "primary_date": "2026-12-22",
-    "secondary_date": "2026-12-22",
+    "primary_date": "2026-12-23",
+    "secondary_date": "2026-12-23",
     "checked": [
      "cnbc",
      "tradingview"
@@ -215,8 +212,8 @@
     ]
    },
    "EWY": {
-    "primary_date": "2026-12-22",
-    "secondary_date": "2026-12-22",
+    "primary_date": "2026-12-23",
+    "secondary_date": "2026-12-23",
     "checked": [
      "cnbc",
      "tradingview"
@@ -229,36 +226,35 @@
     ]
    },
    "EWT": {
-    "primary_date": "2026-12-22",
-    "secondary_date": "2026-12-22",
+    "primary_date": "2026-12-23",
+    "secondary_date": "2026-12-23",
     "checked": [
-     "cnbc",
      "tradingview"
     ],
     "status": "matched",
-    "provider": "cnbc",
+    "provider": "tradingview",
     "agree": [
-     "cnbc",
      "tradingview"
     ]
    },
    "XLE": {
-    "primary_date": "2026-12-22",
-    "secondary_date": "2026-12-22",
+    "primary_date": "2026-12-23",
+    "secondary_date": "2026-12-23",
     "checked": [
      "cnbc",
      "tradingview"
     ],
-    "status": "matched",
+    "status": "mismatch",
     "provider": "cnbc",
     "agree": [
-     "cnbc",
      "tradingview"
-    ]
+    ],
+    "other": 61.54,
+    "since": "2026-12-23"
    },
    "XLV": {
-    "primary_date": "2026-12-22",
-    "secondary_date": "2026-12-22",
+    "primary_date": "2026-12-23",
+    "secondary_date": "2026-12-23",
     "checked": [
      "cnbc",
      "tradingview"
@@ -271,8 +267,23 @@
     ]
    },
    "XLF": {
-    "primary_date": "2026-12-22",
-    "secondary_date": "2026-12-22",
+    "primary_date": "2026-12-23",
+    "secondary_date": "2026-12-23",
+    "checked": [
+     "cnbc",
+     "tradingview"
+    ],
+    "status": "mismatch",
+    "provider": "cnbc",
+    "agree": [
+     "tradingview"
+    ],
+    "other": 55.52,
+    "since": "2026-12-23"
+   },
+   "SHLD": {
+    "primary_date": "2026-12-23",
+    "secondary_date": "2026-12-23",
     "checked": [
      "cnbc",
      "tradingview"
@@ -284,21 +295,9 @@
      "tradingview"
     ]
    },
-   "SHLD": {
-    "primary_date": "2026-12-22",
-    "secondary_date": "2026-12-22",
-    "checked": [
-     "tradingview"
-    ],
-    "status": "matched",
-    "provider": "tradingview",
-    "agree": [
-     "tradingview"
-    ]
-   },
    "TLT": {
-    "primary_date": "2026-12-22",
-    "secondary_date": "2026-12-22",
+    "primary_date": "2026-12-23",
+    "secondary_date": "2026-12-23",
     "checked": [
      "cnbc",
      "tradingview"
@@ -311,8 +310,8 @@
     ]
    },
    "GLDM": {
-    "primary_date": "2026-12-22",
-    "secondary_date": "2026-12-22",
+    "primary_date": "2026-12-23",
+    "secondary_date": "2026-12-23",
     "checked": [
      "cnbc",
      "tradingview"
@@ -325,8 +324,8 @@
     ]
    },
    "GDE": {
-    "primary_date": "2026-12-22",
-    "secondary_date": "2026-12-22",
+    "primary_date": "2026-12-23",
+    "secondary_date": "2026-12-23",
     "checked": [
      "tradingview"
     ],
@@ -337,8 +336,8 @@
     ]
    },
    "RSST": {
-    "primary_date": "2026-12-22",
-    "secondary_date": "2026-12-22",
+    "primary_date": "2026-12-23",
+    "secondary_date": "2026-12-23",
     "checked": [
      "tradingview"
     ],
@@ -349,8 +348,8 @@
     ]
    },
    "DBMF": {
-    "primary_date": "2026-12-22",
-    "secondary_date": "2026-12-22",
+    "primary_date": "2026-12-23",
+    "secondary_date": "2026-12-23",
     "checked": [
      "cnbc",
      "tradingview"
