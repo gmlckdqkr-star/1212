@@ -126,6 +126,12 @@ def judge():
         for c in ["now"] + list(CAND):
             m = G[g][c]; w = m["wobble"]; print(g, c, f"n={m['n']} lows={m['lows']} S={m['S']:.3f} dS={m.get('dS', 0):+.3f} h={m.get('dS_h1', 0):+.3f}/{m.get('dS_h2', 0):+.3f} lo={m.get('dS_lo', 0):+.3f} p={m['p']:.5f} bias={m['bias']:.3f} bins={[(round(b['p'] or 0, 2), round(b['y'] or 0, 2)) for b in m['bins']]} hi80={m['hi']['n']},{m['hi']['p'] or 0:.2f}->{m['hi']['y'] or 0:.2f} | day {w['mean']:.2f}pp big {w['big']:.1f}% flip {w['flip']:.1f}%")
     print("VERDICT", json.dumps(V, indent=1)); print("PICK", pick)
+    if pick:                                        # docs/state_table_result.json에 옮길 숫자
+        r2 = lambda v: None if v is None else round(v * 100)
+        print("NUMBERS", json.dumps({g: dict(S=round(G[g][pick]["S"], 3), dS=round(G[g][pick]["dS"], 3), p=G[g][pick]["p"], lows=G[g][pick]["lows"], rows=G[g][pick]["n"], first=G[g][pick]["first"][:4], last=G[g][pick]["last"][:4],
+              mean_p=round(G[g][pick]["mean_p"] * 100, 1), mean_y=round(G[g][pick]["mean_y"] * 100, 1), S_h1=round(G[g][pick]["S_h1"], 3), S_h2=round(G[g][pick]["S_h2"], 3),
+              day=[round(G[g][k]["wobble"]["mean"], 1) for k in ("now", pick)], big=[round(G[g][k]["wobble"]["big"], 1) for k in ("now", pick)],
+              bins=[dict(lo=r2(b["lo"]), hi=r2(b["hi"]), p=r2(b["p"]), y=r2(b["y"]), lows=b["lows"]) for b in G[g][pick]["bins"]]) for g in T}))
     json.dump(dict(groups=G, verdict=V, pick=pick), open(os.path.join(OUT, "results.json"), "w"), indent=1, default=float)
 
 
