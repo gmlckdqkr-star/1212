@@ -8,7 +8,7 @@
   --grid: #2a2e33;
   --text: #ececec;
   --muted: #9ba1a8;
-  --accent: #5aa2f0;
+  --accent: #5aa2f0; --on-accent: #0d1a28;
   --accent-weak: rgba(90, 162, 240, 0.16);
   --accent-fill: rgba(90, 162, 240, 0.22);
   --s1: #d9a066;
@@ -37,7 +37,7 @@
     --grid: #e8eaed;
     --text: #1a1c1f;
     --muted: #5f656d;
-    --accent: #1f6fc9;
+    --accent: #1f6fc9; --on-accent: #ffffff;
     --accent-weak: rgba(31, 111, 201, 0.10);
     --accent-fill: rgba(31, 111, 201, 0.16);
     --s1: #b4691f;
@@ -490,7 +490,7 @@ table.score td b { font-size: 16px; }
 /* 움직이는 시계열 차트 */
 .ic { margin: 2px 0 0; }
 .seg.per { gap: 2px; padding: 3px; }
-.seg.per button { padding: 0 2px; min-width: 0; font-size: 14px; min-height: 40px; }
+.seg.per button { padding: 0 2px; min-width: 0; font-size: 14px; min-height: 44px; }
 .icplot { position: relative; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 svg.icsvg { touch-action: pan-y; cursor: crosshair; }
 /* 차트 안의 선·글자는 누를 대상이 아니다: 다시 그릴 때 지워지는 요소가 손가락을 잡고 있으면 떼는 신호를 잃는다 */
@@ -678,7 +678,7 @@ body.locked .tabs, body.locked .topact { display: none; }
 #lockform input::placeholder { color: var(--muted); font-weight: 400; letter-spacing: 0; text-transform: none; font-size: 16px; }
 #lockform input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .lockbtn {
-  min-height: 50px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--accent); color: #fff;
+  min-height: 50px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent);
   font: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
 }
 .lockbtn:disabled { opacity: 0.6; }
@@ -836,9 +836,9 @@ h5 { font-size: 13.5px; margin: 14px 0 4px; font-weight: 600; }
 .alertx { display: block; font-size: 16px; margin-top: 6px; }
 .alerts2 { display: block; margin: 4px 16px 12px; }
 .alertmore { margin: 0 16px; }
-.alertmore > summary { list-style: none; cursor: pointer; font-size: 14px; color: var(--muted); min-height: 32px; display: flex; align-items: center; }
+.alertmore > summary { list-style: none; cursor: pointer; font-size: 14px; color: var(--muted); min-height: 44px; display: flex; align-items: center; }
 .alertmore .alertx { font-size: 15px; }
-.alertclose { position: absolute; top: 10px; right: 10px; min-height: 36px; padding: 4px 10px; border-radius: 18px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
+.alertclose { position: absolute; top: 6px; right: 8px; min-height: 44px; padding: 4px 10px; border-radius: 18px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
 .alertfoot { margin: 0; text-align: right; }
 /* 정보 탭 용어 설명 */
 dl.glossdl { margin: 4px 0 0; }
@@ -847,7 +847,8 @@ dl.glossdl dt:first-child { margin-top: 0; }
 dl.glossdl dd { margin: 3px 0 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
 
 /* 중요도 정리(2026-12-08): 검증이 약하거나 없는 것은 흐리게. 크기는 그대로 */
-.refonly { opacity: 0.6; }
+.refonly { opacity: 0.88; }
+.refonly .refonly { opacity: 1; }
 .refonly:active, details.refonly[open] { opacity: 1; }
 .focus .fref { margin-left: 6px; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
 .ppill.ref { opacity: 0.75; }

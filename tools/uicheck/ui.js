@@ -148,6 +148,10 @@ function ok(c, msg, extra) { stats.checks++; if (!c) bad(msg, extra); return c; 
   ok(/12월 1일/.test(await p.evaluate(() => document.querySelector('.tkrow').innerText)), 'held ticker shows no date in the list');
   await ctx.unroute('**/data/tickers.json*', heldList);
   await look('#/');
+  // 1.72: 대단위급의 '과거 비율'과 계산값이 같은 이름표로 나란히 나오지 않는다
+  cur = 'big frame';
+  await look('#/t/TQQQ@big');
+  if (/다른 방법으로 그려 본 후보/.test(await p.evaluate(() => document.querySelector('#app').innerText))) ok(!(await p.evaluate(() => [...document.querySelectorAll('table.rank')].some(t => t.checkVisibility()))), 'big frame shows the unverified table unfolded');
   // 홈 버튼: 알림 닫기, 알림 끄기
   cur = 'home buttons';
   await p.goto(base + 'index.html#/', { waitUntil: 'networkidle' }); await sleep(p, 300);
@@ -177,6 +181,8 @@ function ok(c, msg, extra) { stats.checks++; if (!c) bad(msg, extra); return c; 
   await p.evaluate(() => document.querySelectorAll('#app details').forEach(d => d.open = true)); await sleep(p, 150);
   const fill = async (k, v) => { const e = await p.$('#cf-' + k); await e.scrollIntoViewIfNeeded(); await e.tap(); await e.fill(''); await e.type(v, { delay: 5 }); await sleep(p, 150); };
   await tapEl(p, '[data-act=calcclear]');
+  await fill('p', '1억5천만'); await p.keyboard.press('Tab'); await sleep(p, 150);
+  ok(await p.evaluate(() => document.getElementById('cf-p').value) === '150,000,000', 'calculator cannot read 1억5천만');
   await fill('p', '1000만'); await fill('r', '7'); await fill('n', '10');
   // 1.62: 시뮬레이션은 입력이 0.5초 멈춘 뒤 한 번만 계산한다. 그 사이엔 '계산 중' 줄(.simwait)
   ok((await p.locator('.simwait').count()) === 2, 'simulation should wait while typing');

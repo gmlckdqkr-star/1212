@@ -49,6 +49,14 @@ def _date_of(t):
     t = int(round(t))
     return S.ASOF if t <= 0 else _FD[t - 1]
 
+def _sessions_since(t, day):
+    """그날 뒤로 지난 거래일 수(가격 자료의 줄 수). 예전엔 휴장일도 세어 몇 일 많았다."""
+    try:
+        i = _raw(t).index
+        return int(((i > pd.Timestamp(day)) & (i <= S.ASOF)).sum())
+    except Exception:
+        return int(np.busday_count(pd.Timestamp(day).date(), S.ASOF.date()))
+
 def span_t(c):
     return span(_date_of(c["t_lo"]), _date_of(c["t_hi"]))
 
@@ -382,7 +390,7 @@ def quarterly(t):
         state=dict(direction=("고점 대비 조정 중 (분기급 하락은 아직 미확정)" if r.get("forced") else "하락 파동 진행 중 (바닥 미확정)"), forced=bool(r.get("forced")), peak=sig(peak), peak_date=peak_date, from_peak_pct=round((price / peak - 1) * 100),
                    prior_low=sig(st["prior_low"]), prior_low_date=st["prior_low_date"], rebound_pct=round((price / st["prior_low"] - 1) * 100),
                    rebound_high=sig(st["rebound_high"]), rebound_high_date=st["rebound_high_date"],
-                   days_from_peak=int(np.busday_count(pd.Timestamp(peak_date).date(), S.ASOF.date())),
+                   days_from_peak=_sessions_since(t, peak_date),
                    underlying_depth_pct=round(st["U_depth"] * 100), confirm_up_pct=round(st["confirm_U_pct"] * 100)),
         p_bottom_in=dict(value=p100(B["p_hold"]), path_model=p100(B["p_hold_M1"]), history=p100(B["p_hold_emp"]) if B["p_hold_emp"] is not None else None,
                          close_basis=p100(B["p_hold_close_M1"]), before_calib=p100(B.get("p_hold_ref_method", B["p_hold"])), calib_method=B.get("calib_method")),
@@ -452,7 +460,7 @@ def reasons_q(q):
         R.append(f"과거에 고점에서 이만큼 내려온 조정 가운데 분기급 하락(고점 대비 -{round(q['theta'] * 100, 1):g}%)으로 이어진 비율은 {s['down_confirm_p']}%입니다.")
     if q.get("fair"):
         f = q["fair"]; gp = ("%+d" % f['gap_pct']) if f['gap_pct'] else "0"; R.append(f"적정가 중간값 {num(f['mid'])} 대비 현재가 괴리 {gp}% (방법별 범위 {f['spread_ratio']}배 차이{' → 불확실성 큼' if q['uncertain'] else ''}).")
-    t = q["top"]; R.append(f"다음 분기급 고점 50% 구간 {num(t['p50_price'][0])}~{num(t['p50_price'][1])}, 시점 {t['p80_when']}.")
+    t = q["top"]; R.append(f"다음 분기급 고점 50% 구간 {num(t['p50_price'][0])}~{num(t['p50_price'][1])}, 시점(80% 구간) {t['p80_when']}.")
     return R
 
 def big_generic(g):
@@ -742,7 +750,7 @@ def publish_macro(asof):
 SRC_NAMES = {"yahoo": "야후 파이낸스(가격·VIX·윌셔5000)", "nasdaq": "Nasdaq.com(종가 교차검증)", "close2": "보조 종가 출처(CNBC·TradingView)", "fred": "FRED(미국 경제지표)", "oecd_money": "OECD 통화량",
              "oecd_cpi": "OECD 물가", "ecb": "ECB(유로존 통화량·물가)", "bis": "BIS 정책금리", "reer": "BIS 실질실효환율", "cnn_fg": "CNN 공포탐욕", "wsts": "WSTS 반도체 매출", "cal": "연준·BEA 일정", "earn": "실적 발표일(야후·미국 SEC 공시)",
              "news": "뉴스 제목(구글 뉴스 검색·연준·MarketWatch)", "gpr": "지정학 위험 지수(Caldara·Iacoviello)", "edgar": "미국 SEC 공시(기업 재무)",
-             "aaii": "AAII 개인투자자 심리 조사", "naaim": "NAAIM 운용사 주식 비중", "cboe_pc": "CBOE 풋/콜 비율", "finra": "FINRA 신용 융자", "ff49": "파마·프렌치 업종 수익률"}
+             "aaii": "AAII 개인투자자 심리 조사", "naaim": "NAAIM 운용사 주식 비중", "cboe_pc": "CBOE 풋/콜 비율", "finra": "FINRA 신용 융자", "estat": "일본 통계청 물가", "ff49": "파마·프렌치 업종 수익률"}
 
 # 2026-12-10 점검: 실패 안내에 'IPG3344S' 같은 기호만 보이면 무엇이 빠졌는지 모름 → 이름을 앞에 붙인다
 _FRED_EXTRA = {"IPG3344S": "반도체 생산", "CAPUTLG3344S": "반도체 가동률", "PCU334413334413": "반도체 생산자물가", "WPU012": "곡물 생산자물가", "WPU0652": "비료 생산자물가"}
@@ -945,6 +953,15 @@ def main():
         elif source["name"] == SRC_NAMES["close2"]:      # 2026-12-21: 보조 출처는 일부가 답하지 않아도 대조가 끝났으면 정상이다
             source.update(ok=(bool(quality) and not unverified) or source["ok"],
                           note=None if source["ok_count"] == source["total"] else f"응답한 곳 {source['ok_count']}/{source['total']}")
+    # 2026-12-23: 새 값이 더 나오지 않는 자료를 '정상'이라 적지 않는다(심리 화면에서는 이미 뺀 것)
+    for it in (_j("macro_sent.json") or {}).get("items") or []:
+        day = str(it.get("asof") or "")[:10]
+        if it.get("id") in ("naaim", "aaii") and len(day) == 10 and (S.ASOF - pd.Timestamp(day)).days > 35:
+            for source in src:
+                if source["name"] == SRC_NAMES[it["id"]]: source.update(last=day, stopped="새 자료가 끊겨 쓰지 않음")
+    if quality and not any(q["status"] in ("matched", "mismatch") and not q.get("provider") for q in quality.values()):
+        for source in src:
+            if source["name"] == SRC_NAMES["nasdaq"]: source["stopped"] = "응답 없음"
     tf = os.path.join(S.OUT, "ticker_failed.txt")
     if os.path.exists(tf):
         names = sorted({ln.split(":")[0] for ln in open(tf) if ln.strip()})
