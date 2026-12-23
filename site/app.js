@@ -25,7 +25,7 @@
       else if (k !== 'events' && isObj(meta) && has(g.asof) && has(meta.asof) && String(g.asof).slice(0, 10) < String(meta.asof).slice(0, 10)) old.push(GAP_NAME[k] + ' 자료는 ' + mdKo(g.asof) + ' 것입니다.');
     });
     var tx = (gone.length ? ['받지 못한 자료: ' + gone.join(', ') + '. 이 화면에서 빠져 있으니 잠시 뒤 새로 고침을 눌러 주세요.'] : []).concat(old);
-    return tx.length ? '<div class="banner warn gapnote" role="status">⚠ ' + tx.map(esc).join('<br>') + '</div>' : '';
+    return tx.length ? '<div class="banner warn gapnote" role="note">⚠ ' + tx.map(esc).join('<br>') + '</div>' : '';
   }
   function mdKo(d) { var p = String(d).slice(0, 10).split('-'); return p.length === 3 ? Number(p[1]) + '월 ' + Number(p[2]) + '일' : String(d); }
 

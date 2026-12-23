@@ -25,10 +25,10 @@ jobs:
           const cache = {put: async (r,v) => entries.set(key(r),v.clone()), match: async r => entries.get(key(r))?.clone()};
           const actual = {asof:'2026-12-18',groups:[]};
           let econ = () => Response.json(actual), meta = () => Response.json({asof:actual.asof,ok:true}), mode = 'econ';
-          const sw = vm.createContext({Response, Headers, URL, Request:Req, self:{addEventListener(){}},
+          const sw = vm.createContext({Response, Headers, URL, Request:Req, setTimeout, self:{addEventListener(){}},
               caches:{open:async()=>cache},fetch: async r => key(r).endsWith('/econ.json') ? econ() : meta()});
           vm.runInContext(fs.readFileSync('site/sw.js','utf8') + '\nthis.run=networkFirst;', sw);
-          const ctx = vm.createContext({navigator:{onLine:true}, isObj:j=>!!j&&typeof j==='object'&&!Array.isArray(j),
+          const ctx = vm.createContext({navigator:{onLine:true}, setTimeout, clearTimeout, isObj:j=>!!j&&typeof j==='object'&&!Array.isArray(j),
             fetch:url=>sw.run(new Req('/'+url)), toast:s=>alerts.push(s)});
           ctx.route = async out => { out.tab = mode; if (mode === 'econ') await ctx.load('econ'); return true; };
           vm.runInContext(app.slice(start,end)+app.slice(rs,re),ctx);
