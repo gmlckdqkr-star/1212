@@ -20,6 +20,7 @@ jobs:
       - run: pip install -q -r requirements.txt
       - uses: actions/cache/restore@v4
         with: { path: data_raw, key: 'raw-none', restore-keys: 'raw-', fail-on-cache-miss: true }
+      - run: python tools/exp4/run.py today
       - run: python tools/exp4/run.py fetch
       - name: nine groups, four at a time
         run: |

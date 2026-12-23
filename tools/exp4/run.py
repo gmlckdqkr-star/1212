@@ -1,5 +1,5 @@
 """분기급 바닥 확률을 하루 등락에 덜 흔들리게. 계획: docs/steady_plan.md(결과 계산 전에 커밋).
-실행: python tools/exp4/run.py fetch | part P1|P1n|P2|P3|R1|R2|R3|F1|F3 | judge   (묶음마다 따로 돌려 한꺼번에 돌릴 수 있다)"""
+실행: python tools/exp4/run.py fetch | part P1|P1n|P2|P3|R1|R2|R3|F1|F3 | judge | today   (묶음마다 따로 돌려 한꺼번에 돌릴 수 있다)"""
 import os, sys, json, time, warnings
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 for p in (ROOT, os.path.join(ROOT, "tools", "exp2"), os.path.join(ROOT, "tools", "exp3")): sys.path.insert(0, p)
@@ -135,6 +135,20 @@ def judge():
     json.dump(dict(groups=G, verdict=V, pick=pick), open(os.path.join(OUT, "results.json"), "w"), indent=1, default=float)
 
 
+def today():
+    """매일 계산이 쓰는 코드(hold_now)를 실제 원자료로 돌려, 종목마다 이번 저점 뒤의 '그날 값 → 섞은 값'을 적는다."""
+    from gridlab.calib import hold_now as hn
+    H = hn.build()["tickers"]; bad = []
+    for t, e in H.items():
+        run = e.get("run")
+        if not run: print("TODAY", t, "no run"); continue
+        a = [hn.steady(run[:k + 1], run[k][1], run[k][2])[0] for k in range(len(run))]
+        if abs(a[0] - run[0][2]) > 1e-9 or run[-1][0] != str(S.ASOF.date()): bad.append(t)
+        print("TODAY", t, e["group"], "low", run[0][0], "day", [round(r[2] * 100) for r in run[-10:]], "mixed", [round(v * 100) for v in a[-10:]])
+    print("TODAY checked", len(H), "bad", bad)
+    if bad: sys.exit(1)
+
+
 def fetch():
     import yfinance as yf
     for t in FOREIGN13 + FRESH7:
@@ -147,4 +161,4 @@ def fetch():
 
 
 if __name__ == "__main__":
-    a = sys.argv[1]; fetch() if a == "fetch" else judge() if a == "judge" else part(sys.argv[2])
+    a = sys.argv[1]; fetch() if a == "fetch" else judge() if a == "judge" else today() if a == "today" else part(sys.argv[2])
