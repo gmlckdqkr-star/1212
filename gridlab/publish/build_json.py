@@ -271,7 +271,7 @@ def q_skill(t):
         from ..calib import hold_now
         gv = (hold_now.verdict().get("groups") or {}).get(tb.get("group")) or {}
         return dict(status="table", passed=True, weak=False, table=True, S=gv.get("S"), better_pct=round((gv.get("S") or 0) * 100), n=gv.get("lows"), groups=[tb.get("group")],
-                    base=None, borrow=False, n_family=tb.get("n_fam"), first=gv.get("first"), last=gv.get("last"), mean_p=gv.get("mean_p"), mean_y=gv.get("mean_y"), bins=gv.get("bins"))
+                    base=None, borrow=False, n_family=tb.get("n_fam"), first=gv.get("first"), last=gv.get("last"), steady=([gv["day"][0], gv["day"][1], round(-gv["dS"] * 100, 1)] if gv.get("day") else None), mean_p=gv.get("mean_p"), mean_y=gv.get("mean_y"), bins=gv.get("bins"))
     kind = CALIB_KIND.get(t, "none")
     if kind == "none": return dict(status="none", passed=False, base=None)
     sk = _j("bottom_skill.json")
@@ -302,6 +302,7 @@ def _table_scorecard(t, sk):
             f"이 종목 자신의 과거를 쓰고(지금과 같은 상태였던 저점 {sk.get('n_family'):,}번), 표본이 적은 칸은 비슷한 종목을 모은 값 쪽으로 당깁니다. "
             f"{sk.get('first')}년부터 그때그때 알 수 있던 자료만으로 냈을 때, 늘 평균 하나만 말하는 것보다 약 {sk.get('better_pct')}% 더 잘 맞았습니다"
             f"(묶음 전체 저점 {sk.get('n'):,}번). 평균 {round(sk.get('mean_p'))}%로 냈고 실제로 지켜진 비율은 {round(sk.get('mean_y'))}%였습니다. "
+            + ("하루 등락에 덜 흔들리도록 오늘 값과 어제까지의 값을 반씩 섞고, 새 저점을 찍으면 그날부터 새로 셉니다. 이렇게 하면 하루에 바뀌는 폭이 평균 {}%p에서 {}%p로 줄고, 맞는 정도는 섞지 않을 때보다 조금({}%p) 낮아집니다. ".format(*sk["steady"]) if sk.get("steady") else "") +
             f"{rep}에 같은 방법을 처음부터 다시 해 봐도 같은 결과였습니다. "
             "다만 이 숫자는 저점에서 얼마나 올라왔는지만 보고 낸 것이라, 바닥을 미리 알려 주는 숫자는 아닙니다. 새 저점을 찍으면 다시 낮아집니다.")
     return dict(kind="own", family=NAMES.get(t, t), grade="통과", skill=sk, n=sk.get("n"), period=[str(sk.get("first")), str(sk.get("last"))], table=True,
@@ -420,8 +421,8 @@ def quarterly(t):
     sk = out["skill"] = q_skill(t)
     tb = B.get("table"); dct = B.get("down_confirm_table")
     if tb:                                           # 지금 위치의 과거 비율(표). used=False면 참고만(깊은 조정의 낮은 위치, 계획서 7절)
-        out["p_bottom_in"]["table"] = dict(value=p100(tb["p"]), x_pct=round(tb["x"] * 100), depth_pct=round(tb["dep"] * 100), forced=tb["state"] != "C", n_fam=tb["n_fam"], n_pool=tb["n_pool"],
-                                           base=p100(tb["const"]), used=not tb["ref_only"], capped=bool(tb["raw"] > tb["p"] + 1e-9), split=bool(tb.get("split")))
+        out["p_bottom_in"]["table"] = dict(value=p100(tb["day"] if tb["ref_only"] and tb.get("steady") else tb["p"]), x_pct=round(tb["x"] * 100), depth_pct=round(tb["dep"] * 100), forced=tb["state"] != "C", n_fam=tb["n_fam"], n_pool=tb["n_pool"],
+                                           base=p100(tb["const"]), day=p100(tb["day"]) if tb.get("steady") else None, used=not tb["ref_only"], capped=bool(tb["raw"] > tb["p"] + 1e-9), split=bool(tb.get("split")))
         if not tb["ref_only"]: out["validation"] = "own"
     if dct and r.get("forced"): out["state"]["down_confirm_p"] = p100(dct["p"])
     if not sk["passed"]:                             # 구별력 검증 미통과·검증 없음 → 큰 숫자 대신 과거 평균(docs/bottom_skill_plan.md)
@@ -446,7 +447,8 @@ def reasons_q(q):
     elif tb.get("used"):
         where = (f"조정 저점에서 전고점까지 {tb['x_pct']}% 되돌아온 상태" + (", 조정 깊이도 비슷한 경우" if tb.get("split") else "")) if tb.get("forced") else f"저점에서 확정선까지 {tb['x_pct']}% 올라온 상태"
         R.append(f"바닥 확률 {p['value']}%: 과거에 지금과 같은 위치({where})였던 날들 가운데 그 저점이 끝내 지켜진 비율입니다. "
-                 f"지금과 같은 상태였던 이 종목의 과거 저점 {tb['n_fam']:,}번을 쓰고, 표본이 적은 칸은 비슷한 종목 모음으로 보탰습니다. 경로 시뮬레이션 값은 {p['path_model']}%입니다.")
+                 f"지금과 같은 상태였던 이 종목의 과거 저점 {tb['n_fam']:,}번을 쓰고, 표본이 적은 칸은 비슷한 종목 모음으로 보탰습니다. "
+                 + (f"하루 등락에 덜 흔들리도록 오늘 값과 어제까지의 값을 반씩 섞고, 새 저점을 찍으면 그날부터 새로 셉니다(오늘 가격만 보면 {tb['day']}%). " if tb.get("day") is not None else "") + f"경로 시뮬레이션 값은 {p['path_model']}%입니다.")
     elif p.get("demoted"):
         R.append((f"과거 비슷한 하락에서 저점이 지켜진 비율은 {p['base']}%입니다. " if p.get("base") is not None else "")
                  + f"지금 상황에 맞춘 계산값 {p['value']}%는 과거에 늘 평균만 말하는 것보다 낫지 않아(또는 검증할 과거가 없어) 참고만 하세요.")

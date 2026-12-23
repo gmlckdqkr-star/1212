@@ -111,3 +111,40 @@ def test_table_check_label_and_verdict_file():
     b = dict(generic=True, phase="up", extreme=dict(date="2026-10-30"), p_top_in=dict(value=38), p_bottom_in=None)
     assert B._bigp(b, "p_top_in") == 38 and B._bigp(b, "p_bottom_in") is None
     b["p_top_in"].update(table=dict(used=True), base=11); assert B._bigp(b, "p_top_in") == 11
+
+
+def test_steady_mix_restarts_at_new_low_and_uses_only_same_low():
+    """docs/steady_plan.md 7절: 같은 저점 안에서 오늘 값 절반 + 어제까지의 값 절반. 새 저점을 찍은 날은 그날 값 그대로."""
+    from gridlab.calib import hold_now as hn
+    curve = [0.05 + 0.09 * k for k in range(11)]; tabs = {"C": dict(curve=curve), "F": dict(curve=curve)}
+    seen = fresh = 0
+    for seed in (1, 4, 9):
+        U = synth(1500, seed, vol=0.02)
+        for n in range(700, 1500, 7):
+            u = U.iloc[:n]; run = hn.recent_run("X", u, 0.15, 1, None, tabs, False)
+            e = ht.frame_for(u, 1); m, f, pk, tr, xi, X, x, z = ht.track_q(u["idx"].values, e["Low"].values, 0.15)
+            if run is None: assert m[-1] != 0; continue
+            raw = float(np.interp(x[-1], ht.CENTERS, curve)); got, days = hn.steady(run, float(x[-1]), raw)
+            same = [i for i in range(n) if m[i] == 0 and pk[i] == pk[-1] and xi[i] == xi[-1]][-hn.RUN_DAYS:]
+            s = None
+            for i in same:
+                p = float(np.interp(x[i], ht.CENTERS, curve)); s = p if s is None else 0.5 * p + 0.5 * s
+            assert abs(got - s) < 1e-4 and days == len(same); seen += 1
+            if xi[-1] == n - 1: assert abs(got - raw) < 1e-4; fresh += 1        # 새 저점을 찍은 날은 섞지 않는다
+    assert seen > 100 and fresh > 5
+    run = [["2026-12-18", 0.2, 0.2], ["2026-12-21", 0.8, 0.8], ["2026-12-22", 0.7, 0.7]]
+    assert abs(hn.steady(run, 0.7, 0.7)[0] - 0.6) < 1e-9 and hn.steady(run, 0.7, 0.7, "2026-12-22") == (0.7, 1)
+    assert hn.steady(run, 0.4, 0.33) == (0.33, 1) and hn.steady(None, 0.4, 0.33) == (0.33, 1)      # 상태가 다르거나 없으면 오늘 값 그대로
+
+
+def test_steady_is_shown_only_with_a_passed_verdict(tmp_path, monkeypatch):
+    import json
+    from gridlab import settings as S
+    from gridlab.calib import hold_now as hn
+    q = {"C": dict(curve=[0.1 * k for k in range(11)], const=0.5, n_fam=50, n_pool=900)}; lo = float(ht.CENTERS[2])
+    H = dict(asof=str(S.ASOF.date()), tickers={"AAA": dict(group="T1", passed=True, split=False, q=q, run=[["2026-12-21", 0.95, 1.0], ["2026-12-22", lo, 0.2]])})
+    monkeypatch.setattr(S, "OUT", str(tmp_path)); json.dump(H, open(tmp_path / "hold_table.json", "w")); hn._H.clear()
+    monkeypatch.setitem(hn._V, "v", {"steady": {"passed": True, "alpha": 0.5}})
+    a = hn.lookup_bottom("AAA", False, lo, 1.2); assert abs(a["p"] - 0.6) < 1e-6 and abs(a["day"] - 0.2) < 1e-6 and a["days"] == 2 and a["steady"]
+    monkeypatch.setitem(hn._V, "v", {}); b = hn.lookup_bottom("AAA", False, lo, 1.2); assert abs(b["p"] - 0.2) < 1e-6 and not b["steady"]
+    hn._H.clear(); hn._V.clear()

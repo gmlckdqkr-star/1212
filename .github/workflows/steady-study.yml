@@ -1,0 +1,32 @@
+name: steady-study
+# 분기급 바닥 확률 흔들림 시험(docs/steady_plan.md). 앱에는 아무것도 올리지 않는다.
+on:
+  pull_request:
+    branches: [claude/project-thread-bu8wdq]
+    paths: ['tools/exp4/**', '.github/workflows/steady-study.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: 'steady-study-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env: { GRIDLAB_ASOF: '2026-12-22' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11', cache: 'pip' }
+      - run: pip install -q -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: { path: data_raw, key: 'raw-none', restore-keys: 'raw-', fail-on-cache-miss: true }
+      - run: python tools/exp4/run.py today
+      - run: python tools/exp4/run.py fetch
+      - name: nine groups, four at a time
+        run: |
+          python -c "from gridlab.calib import hold_table"
+          printf '%s\n' P1 P1n P2 P3 R1 R2 R3 F1 F3 | xargs -P 4 -I{} python tools/exp4/run.py part {}
+      - run: python tools/exp4/run.py judge
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: steady-study, path: work/exp4 }
