@@ -58,7 +58,7 @@ def today_rows(site):
                 tb = p.get("table") or {}; used = bool(tb.get("used")) and not p.get("demoted")      # 큰 숫자가 '지금 위치의 과거 비율'인 날
                 base = tb.get("base") if used else p.get("base")
                 rows.append(dict(asof=asof, ticker=t, kind="bottom", value=p["value"], shown=int(not p.get("demoted")), base=base if base is not None else "",
-                                 ref=st["prior_low"], ref_date=st.get("prior_low_date") or "", validated="", method="table" if used else ""))
+                                 ref=st["prior_low"], ref_date=st.get("prior_low_date") or "", validated="", method=("steady" if tb.get("day") is not None else "table") if used else ""))
         if x.get("score") is not None:
             rows.append(dict(asof=asof, ticker=t, kind="score", value=x["score"], shown=1, base="", ref=x.get("price"), ref_date=asof, validated=int(bool(x.get("score_ok")))))
     of = os.path.join(site, "outlook.json")
@@ -234,10 +234,12 @@ def summary(d):
         if not len(x): continue
         ep = x.sort_values("asof").groupby(["ticker", "ref_date"], as_index=False).first()      # 하락(상승) 하나 = 처음 기록한 날
         parts = [(name, ep)]
-        if kind == "bottom" and (ep["method"] == "table").any():                                 # 방법이 다른 숫자는 따로 채점
-            tb = ep["method"] == "table"
-            parts = [("바닥 확률 (과거 비율)", ep[tb])] + ([("바닥 확률 (예전 계산값)", ep[~tb])] if (~tb).any() else [])
-            s["notes"] = [f"바닥 확률은 {min(x.loc[x['method'] == 'table', 'asof'])} 기록부터 ‘지금 위치의 과거 비율’입니다. 그 전에 시작된 하락은 처음 기록한 예전 계산값으로 따로 채점합니다."]
+        if kind == "bottom" and ep["method"].isin(["table", "steady"]).any():                    # 방법이 다른 숫자는 따로 채점
+            mt = ep["method"]; parts = [(nm, ep[m]) for nm, m in (("바닥 확률 (과거 비율, 반씩 섞은 값)", mt == "steady"), ("바닥 확률 (과거 비율)", mt == "table"),
+                                                                  ("바닥 확률 (예전 계산값)", ~mt.isin(["table", "steady"]))) if m.any()]
+            since = lambda k: min(x.loc[x["method"].isin(k), "asof"])
+            s["notes"] = [f"바닥 확률은 {since(['table', 'steady'])} 기록부터 ‘지금 위치의 과거 비율’입니다. 그 전에 시작된 하락은 처음 기록한 예전 계산값으로 따로 채점합니다."]
+            if (x["method"] == "steady").any(): s["notes"].append(f"{since(['steady'])} 기록부터는 하루 등락에 덜 흔들리게 오늘 값과 어제까지의 값을 반씩 섞은 값입니다. 하락마다 처음 기록한 방법으로 채점합니다.")
         for nm, e in parts:
             keys = set(zip(e["ticker"], e["ref_date"]))
             done = e[e["y"] != ""]

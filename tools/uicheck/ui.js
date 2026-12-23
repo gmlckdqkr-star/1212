@@ -148,6 +148,15 @@ function ok(c, msg, extra) { stats.checks++; if (!c) bad(msg, extra); return c; 
   ok(/12월 1일/.test(await p.evaluate(() => document.querySelector('.tkrow').innerText)), 'held ticker shows no date in the list');
   await ctx.unroute('**/data/tickers.json*', heldList);
   await look('#/');
+  // 1.73: 며칠 값을 섞은 확률에는 '오늘 가격만 보면' 값이 함께 나온다
+  cur = 'steady probability';
+  const steadyDoc = async r => { const d = await j('t_VOO.json'); d.quarterly.phase = 'down'; d.quarterly.p_top_in = null; d.quarterly.p_bottom_in = { value: 61, table: { value: 61, day: 47, x_pct: 48, depth_pct: 60, used: true, n_fam: 100, n_pool: 900, base: 45 } }; await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(d) }); };
+  await ctx.route('**/data/t_VOO.json*', steadyDoc);
+  await look('#/t/VOO');
+  const bothTxt = await p.evaluate(() => document.querySelector('#both').innerText);
+  ok(/61%/.test(bothTxt) && /오늘 가격만 보면 47%/.test(bothTxt), 'mixed probability does not show today alone', { bothTxt: bothTxt.slice(0, 200) });
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'mixed probability makes the page scroll sideways');
+  await ctx.unroute('**/data/t_VOO.json*', steadyDoc);
   // 1.72: 대단위급의 '과거 비율'과 계산값이 같은 이름표로 나란히 나오지 않는다
   cur = 'big frame';
   for (const sym of ['TQQQ', 'SOXL', 'VOO']) {

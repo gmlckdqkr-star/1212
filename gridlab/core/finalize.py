@@ -64,7 +64,7 @@ def process(ticker, tag="", emp=None, seed=77, verbose=True):
         try:
             from ..calib import hold_now
             kq = -np.log(1 - st["theta"]); dep = float((st["Upeak"] - st["Uext"])/kq)
-            tab = hold_now.lookup_bottom(ticker, bool(st["forced"]), x_now, dep)
+            tab = hold_now.lookup_bottom(ticker, bool(st["forced"]), x_now, dep, str(st["X_i_date"].date()))
             top_tab = hold_now.lookup_top(ticker, float(st["Upeak"]/kq)) if st["forced"] else None
         except Exception as ex:
             print(f"  hold table {ticker}: {ex!r}", flush=True)

@@ -98,3 +98,12 @@ def test_table_days_judged_by_position():
     assert _jump_errs(_tdoc("2026-12-14", 100.0, 70, 80), _tdoc("2026-12-15", 98.0, 15, 0, forced=False, depth=100)) == []
     # 20%p 안쪽 변화는 위치가 그대로여도 통과
     assert _jump_errs(_tdoc("2026-12-14", 100.0, 40, 40), _tdoc("2026-12-15", 100.0, 55, 40)) == []
+
+
+def test_steady_days_judged_by_todays_own_value():
+    """2026-12-23: 섞은 값은 위치가 살짝 내린 날에도 따라 오를 수 있다. 멀쩡한 날을 막지 않고, 섞기 전 값이 이상하면 여전히 막는다."""
+    def s(asof, p, day, x):
+        d = _tdoc(asof, 100.0, p, x); d["quarterly"]["p_bottom_in"]["table"]["day"] = day; return d
+    assert _jump_errs(s("2026-12-14", 45, 85, 92), s("2026-12-15", 66, 84, 91)) == []
+    assert len(_jump_errs(s("2026-12-14", 45, 40, 40), s("2026-12-15", 58, 72, 41))) == 1
+    assert _jump_errs(_tdoc("2026-12-14", 100.0, 60, 60), s("2026-12-15", 50, 58, 58)) == []

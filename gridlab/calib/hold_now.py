@@ -34,9 +34,38 @@ def _tab(A, name, mode):
     return None if t is None else dict(curve=[round(float(x), 4) for x in t["curve"]], const=round(float(t["const"]), 4), n_fam=int(t["n_fam"]), n_pool=int(t["n_pool"]))
 
 
+RUN_DAYS = 40         # 섞는 비율이 절반이면 40일 전의 몫은 0에 가깝다
+
+
+def recent_run(fam_name, U, theta, L, rf, tabs, split):
+    """지금 저점(같은 고점·같은 저점)이 이어진 날마다의 표 값. 하루 등락에 덜 흔들리게 섞을 재료(docs/steady_plan.md 7절)."""
+    e = ht.frame_for(U, L, rf); v = U["idx"].values.astype(np.float64)
+    m, forced, peak_i, trough_i, xi, X, x, z = ht.track_q(v, e["Low"].values.astype(np.float64), theta)
+    n = len(v) - 1
+    if m[n] != 0: return None
+    k = -np.log(1.0 - theta); out = []
+    for i in range(max(0, n - 400), n + 1):
+        if m[i] != 0 or peak_i[i] != peak_i[n] or xi[i] != xi[n]: continue
+        dep = float(np.log(v[peak_i[i]] / v[trough_i[i]]) / k)
+        tab = tabs.get("C" if not forced[i] else ("F%d" % int(ht.depth_class(dep)) if split else "F"))
+        if tab is None: continue
+        out.append([str(U.index[i].date()), round(float(x[i]), 6), round(float(np.interp(x[i], ht.CENTERS, tab["curve"])), 5)])
+    return out[-RUN_DAYS:]
+
+
+def steady(run, x, raw, low_date=None, alpha=0.5):
+    """오늘 표 값(raw)과 어제까지 보여 준 값을 alpha : 1-alpha로 섞는다. 새 저점을 찍은 날(low_date)부터 새로 시작한다.
+    run의 마지막 날이 지금 상태(x)와 다르면 섞지 않는다. 반환 (섞은 값, 섞은 날수)."""
+    if not run or abs(run[-1][1] - x) > 1e-3: return raw, 1
+    ps = [r[2] for r in run if not low_date or r[0] >= low_date] or [raw]
+    s = ps[0]
+    for p in ps[1:]: s = alpha * p + (1 - alpha) * s
+    return float(s), len(ps)
+
+
 def build(verbose=True):
     from ..core import gridlib as gl, config as cf, cycles as cyc
-    V = verdict(); G = V.get("groups") or {}
+    V = verdict(); G = V.get("groups") or {}; ST = V.get("steady") or {}
     U = gl.build_underlyings(); rf = gl.rf_series(); asof = np.datetime64(S.ASOF.date())
     theta = {c["U"]: c["theta"] for c in cf.CFG.values()}
     cache = {}
@@ -57,6 +86,9 @@ def build(verbose=True):
         q = {m: _tab(A, name, m) for m in A.modes}
         out["tickers"][t] = dict(group=g, passed=bool(gv.get("passed")), split=split, q={m: v for m, v in q.items() if v},
                                  top=_tab(aggs(1)[2], fam, "F") if (V.get("top") or {}).get("passed") else None)
+        if ST.get("passed"):
+            try: out["tickers"][t]["run"] = recent_run(name, U[fam], theta[fam], L, rf, out["tickers"][t]["q"], split)
+            except Exception as ex: print(f"  hold_now run {t}: {ex!r}", flush=True)
     # 대단위급
     try:
         tick = [t for t in cf.CFG if t in out["tickers"] or os.path.exists(os.path.join(S.DATA, f"yf_{t}.csv"))]
@@ -92,16 +124,18 @@ def load():
     return h if h.get("asof") == str(S.ASOF.date()) else {}
 
 
-def lookup_bottom(ticker, forced, x, dep):
-    """분기급 바닥 표 값. 통과한 묶음만. 반환 dict(p 표시값(상한 적용), raw, state, ref_only …) 또는 None."""
+def lookup_bottom(ticker, forced, x, dep, low_date=None):
+    """분기급 바닥 표 값. 통과한 묶음만. 반환 dict(p 표시값(하루 등락에 덜 흔들리게 섞고 상한 적용), day 오늘 가격만 본 값, raw, state, ref_only …) 또는 None."""
     e = (load().get("tickers") or {}).get(ticker)
     if not e or not e.get("passed"): return None
     state = "C" if not forced else ("F%d" % int(ht.depth_class(dep)) if e.get("split") else "F")
     tab = (e.get("q") or {}).get(state)
     if tab is None: return None
     x = float(min(max(x, 0.0), 1.0)); raw = float(np.interp(x, ht.CENTERS, tab["curve"]))
+    day = min(raw, CAP); st = verdict().get("steady") or {}; days = 1
+    if st.get("passed"): raw, days = steady(e.get("run"), x, raw, low_date, float(st.get("alpha", 0.5)))
     ref = bool(forced and not e.get("split") and dep >= REF_DEPTH and x < REF_X)
-    return dict(p=min(raw, CAP), raw=raw, state=state, x=x, dep=float(dep), n_fam=tab["n_fam"], n_pool=tab["n_pool"], const=tab["const"], group=e["group"], split=bool(e.get("split")), ref_only=ref)
+    return dict(p=min(raw, CAP), raw=raw, day=day, days=days, steady=bool(st.get("passed")), state=state, x=x, dep=float(dep), n_fam=tab["n_fam"], n_pool=tab["n_pool"], const=tab["const"], group=e["group"], split=bool(e.get("split")), ref_only=ref)
 
 
 def lookup_top(ticker, z):

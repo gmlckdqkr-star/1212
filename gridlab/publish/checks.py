@@ -189,6 +189,9 @@ def check_ticker(doc, prev_doc, now):
             s0 = pq.get("state") or {}; s1 = q.get("state") or {}
             same = (bool(tbl0.get("forced")) == bool(tbl1.get("forced")) and tbl0.get("depth_pct") == tbl1.get("depth_pct")
                     and s0.get("prior_low_date") == s1.get("prior_low_date"))
+            if tbl1.get("day") is not None:       # 2026-12-23: 며칠 값을 섞은 날은 섞기 전 '오늘 가격만 본 값'끼리 위치로 견준다
+                if tbl0.get("day") is not None: pp = tbl0["day"]
+                p = tbl1["day"]
             dx = tbl1["x_pct"] - tbl0["x_pct"]; d = p - pp
             if same and abs(d) > JUMP_PP and (abs(d) > JUMP_PP + TABLE_PP_PER_X * abs(dx) or d * dx < 0):
                 errs.append(f"{t}: 분기급 바닥 확률 {pp}% → {p}% (위치 {tbl0['x_pct']}% → {tbl1['x_pct']}%로는 설명 안 되고 상태 변화 없이 {JUMP_PP}%p 초과)")
