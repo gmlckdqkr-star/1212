@@ -177,8 +177,8 @@ def check_ticker(doc, prev_doc, now):
             errs.append(f"{t}: 기준일 {asof}이 미래")
         elif (now.date() - d).days > STALE_DAYS:
             errs.append(f"{t}: 기준일 {asof}이 {(now.date() - d).days}일 전 (신선도 실패)")
-    # 원인 없는 급변
-    if prev_doc and prev_doc.get("asof") != asof:
+    # 원인 없는 급변. 지난번에 이 까닭으로 직전 값을 붙들어 둔 종목(held_for)은, 다음 거래일에도 같은 쪽으로 나오면 진짜 변화로 보고 받아들인다
+    if prev_doc and prev_doc.get("asof") != asof and not (prev_doc.get("held_for") and asof and prev_doc["held_for"] < asof):
         pq = prev_doc.get("quarterly") or {}
         pp = (pq.get("p_bottom_in") or pq.get("p_top_in") or {}).get("value")
         if pq.get("phase", "down") != q.get("phase", "down"): pp = None      # 파동 방향이 바뀌면 비교 대상이 아님
@@ -207,9 +207,14 @@ def check_ticker(doc, prev_doc, now):
     return errs
 
 
-def check_all(new_dir, site_dir, now=None):
+def check_all(new_dir, site_dir, now=None, by_ticker=None):
+    """발행을 막을 까닭들. by_ticker(빈 dict)를 주면 한 종목만의 문제는 거기에 {종목: [까닭]}으로 따로 담는다."""
     now = now or dt.datetime.now(dt.timezone.utc)
     errs = []
+    def one(t, found):
+        if not found: return
+        if by_ticker is None: errs.extend(found)
+        else: by_ticker.setdefault(t, []).extend(found)
     meta = _load(new_dir, "meta.json")
     summ = _load(new_dir, "tickers.json")
     if not meta or not summ:
@@ -227,6 +232,9 @@ def check_all(new_dir, site_dir, now=None):
             errs.append("전체 기준일이 미래이거나 오래됨")
     except (ValueError, TypeError):
         errs.append("전체 기준일이 없거나 잘못됨")
+    old = str((_load(site_dir, "meta.json") or {}).get("asof") or "")      # 2026-12-22: 새 계산이 이미 보여 주던 날보다 앞 날짜로 되돌아가면 안 된다
+    if old and str(meta.get("asof") or "") < old:
+        errs.append(f"새 계산의 기준일 {meta.get('asof')}이 지금 보여 주는 {old}보다 앞")
     if summ.get("asof") != meta.get("asof"):
         errs.append("종목 목록 기준일이 전체 기준일과 다름")
     if not summ.get("tickers"):
@@ -235,12 +243,12 @@ def check_all(new_dir, site_dir, now=None):
         t = x["ticker"]
         doc = _load(new_dir, f"t_{t}.json")
         if not doc:
-            errs.append(f"{t}: 종목 파일 없음")
+            one(t, [f"{t}: 종목 파일 없음"])
             continue
         if not doc.get("asof") or doc["asof"] != meta.get("asof"):
-            errs.append(f"{t}: 실제 기준일이 전체 기준일과 다르거나 없음")
+            one(t, [f"{t}: 실제 기준일이 전체 기준일과 다르거나 없음"])
             continue
-        errs += check_ticker(doc, _load(site_dir, f"t_{t}.json"), now)
+        one(t, check_ticker(doc, _load(site_dir, f"t_{t}.json"), now))
     for nm in ("market.json", "econ.json"):
         m = _load(new_dir, nm)
         if m is None:
@@ -249,6 +257,113 @@ def check_all(new_dir, site_dir, now=None):
             if math.isnan(v) or math.isinf(v):
                 errs.append(f"{nm}{path}: 빈 값(NaN/inf)")
     return errs
+
+
+MAX_BLANKS = 50
+
+
+def blank_numbers(new_dir):
+    """지표 파일에 섞인 빈 숫자(NaN·inf)를 null로 바꾼다. 브라우저는 NaN이 든 파일을 통째로 못 읽고, 예전엔 지표 하나의 NaN이 25종목 발행을 모두 막았다.
+    종목 파일(t_*)과 목록은 건드리지 않는다(거기 NaN은 그 종목의 문제로 다룬다). 바꾼 자리 목록을 돌려준다."""
+    found = []
+    def fix(x, path):
+        if isinstance(x, dict): return {k: fix(v, f"{path}.{k}") for k, v in x.items()}
+        if isinstance(x, list): return [fix(v, f"{path}[{i}]") for i, v in enumerate(x)]
+        if isinstance(x, float) and (math.isnan(x) or math.isinf(x)):
+            found.append(path); return None
+        return x
+    for f in sorted(os.listdir(new_dir)):
+        if not f.endswith(".json") or f.startswith("t_") or f in ("tickers.json", "meta.json"): continue
+        n = len(found)
+        try: doc = fix(_load(new_dir, f), f)
+        except ValueError: continue                      # 깨진 파일은 readable_errors가 막는다
+        if len(found) > n:
+            with open(os.path.join(new_dir, f), "w", encoding="utf-8") as fh:
+                json.dump(doc, fh, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    return found
+
+
+def readable_errors(new_dir):
+    out = []
+    for f in sorted(os.listdir(new_dir)):
+        if not f.endswith(".json"): continue
+        try: _load(new_dir, f)
+        except ValueError: out.append(f"{f}: 파일이 깨져 읽을 수 없음")
+    return out
+
+
+HOLD_DAYS = 6          # 직전 값을 이보다 오래 붙들지는 않는다(그 뒤에는 목록에서 뺌)
+HOLD_MAX = 8           # 이보다 많은 종목에 문제가 있으면 한 종목의 일이 아니므로 전체 발행을 막는다
+
+
+def configured_tickers():
+    import yaml
+    p = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "config", "tickers.yaml")
+    with open(p, encoding="utf-8") as fh:
+        return list(yaml.safe_load(fh))
+
+
+def _md(day):
+    return f"{int(day[5:7])}월 {int(day[8:10])}일"
+
+
+def hold_back(new_dir, site_dir, bad, tickers):
+    """새 값을 믿을 수 없는 종목은 그 종목만 직전 값(기준일 표시)을 유지한다. 예전엔 한 종목 때문에 25종목이 모두 멈추거나, 그 종목이 화면에서 사라졌다.
+    bad: {종목: [까닭]}. tickers: 설정에 있는 종목 순서. 돌려주는 것: ({종목: 보여 주는 날짜}, [뺀 종목])."""
+    summ = _load(new_dir, "tickers.json"); old = _load(site_dir, "tickers.json") or {}; meta = _load(new_dir, "meta.json")
+    asof = meta["asof"]
+    rows = {x["ticker"]: x for x in summ["tickers"] if x["ticker"] not in bad}
+    old_rows = {x["ticker"]: x for x in old.get("tickers", []) if isinstance(x, dict)}
+    kept, dropped = {}, []
+    for t in tickers:
+        if t in rows: continue
+        row, doc = old_rows.get(t), _load(site_dir, f"t_{t}.json")
+        day = str((doc or {}).get("asof") or "")
+        new_file = os.path.join(new_dir, f"t_{t}.json")
+        if not row or not day or (dt.date.fromisoformat(asof) - dt.date.fromisoformat(day)).days > HOLD_DAYS or check_ticker(doc, None, dt.datetime.fromisoformat(day + "T23:59:00+00:00")):
+            if t in bad or t in old_rows: dropped.append(t)
+            if os.path.exists(new_file): os.remove(new_file)
+            continue
+        if day == asof:                                  # 같은 날 앞선 계산에서 이미 확인된 값: 그대로 쓴다(늦은 값이 아님)
+            rows[t] = row
+        else:
+            doc["held"] = True
+            if any("확률" in e for e in bad.get(t, [])): doc["held_for"] = doc.get("held_for") or asof
+            rows[t] = dict(row, held=True, asof=day); kept[t] = day
+        with open(new_file, "w", encoding="utf-8") as fh:
+            json.dump(doc, fh, ensure_ascii=False, separators=(",", ":"))
+    summ["tickers"] = [rows[t] for t in tickers if t in rows] + [x for t, x in rows.items() if t not in tickers]
+    with open(os.path.join(new_dir, "tickers.json"), "w", encoding="utf-8") as fh:
+        json.dump(summ, fh, ensure_ascii=False, indent=0)
+    w = []
+    if kept:
+        days = sorted(set(kept.values()))
+        w.append(dict(level="warn", kind="held", text=f"{', '.join(kept)}: 이번 종가나 계산을 믿을 수 없어 {'·'.join(_md(x) for x in days)} 값을 그대로 보여 줍니다. 다음 계산에서 다시 확인합니다."))
+    if dropped:
+        w.append(dict(level="warn", kind="held", text=f"{', '.join(dropped)}: 믿을 수 있는 새 값이 없어 이번 화면에서 뺐습니다. 다음 계산에서 다시 확인합니다."))
+    out = set(kept) | set(dropped) | set(bad)
+    meta["warnings"] = w + (meta.get("warnings") or [])
+    meta["changes_today"] = [x for x in (meta.get("changes_today") or []) if str(x).split(" ")[0] not in out]
+    if kept: meta["held"] = kept
+    if kept or dropped: meta["retry"] = True
+    with open(os.path.join(new_dir, "meta.json"), "w", encoding="utf-8") as fh:
+        json.dump(meta, fh, ensure_ascii=False, indent=1)
+    _unring(new_dir, site_dir, set(bad))
+    return kept, dropped
+
+
+def _unring(new_dir, site_dir, bad):
+    """버린 값으로 켜진 종목 알림을 되돌린다."""
+    a = _load(new_dir, "alerts.json"); was = (_load(site_dir, "alerts.json") or {}).get("state") or {}
+    if not bad or not a: return
+    mine = lambda k: str(k).partition(":")[2] in bad
+    gen = a.get("generated_at")
+    a["active"] = [x for x in a.get("active", []) if not mine(x.get("key"))]
+    a["new"] = [k for k in a.get("new", []) if not mine(k)]
+    a["log"] = [x for x in a.get("log", []) if not (mine(x.get("key")) and x.get("at") == gen)]
+    a["state"] = {**{k: v for k, v in (a.get("state") or {}).items() if not mine(k)}, **{k: v for k, v in was.items() if mine(k)}}
+    with open(os.path.join(new_dir, "alerts.json"), "w", encoding="utf-8") as fh:
+        json.dump(a, fh, ensure_ascii=False, separators=(",", ":"))
 
 
 def _output(accepted):
@@ -274,8 +389,23 @@ def mark_rejected(site_dir, message):
 def main(argv):
     new_dir = argv[1] if len(argv) > 1 else os.path.join("work", "site_new")
     site_dir = argv[2] if len(argv) > 2 else os.path.join("site", "data")
-    errs = check_all(new_dir, site_dir)
     os.makedirs(site_dir, exist_ok=True)
+    errs = readable_errors(new_dir); bad = {}
+    if not errs:
+        blanks = blank_numbers(new_dir)
+        if blanks: print(f"blank numbers set to null: {len(blanks)}", blanks[:10])
+        if len(blanks) > MAX_BLANKS: errs.append(f"지표 파일에 빈 숫자가 {len(blanks)}개")
+        errs += check_all(new_dir, site_dir, by_ticker=bad)
+    if not errs:
+        tickers = configured_tickers()
+        have = {x["ticker"] for x in _load(new_dir, "tickers.json")["tickers"]}
+        gone = [t for t in tickers if t not in have]
+        if len(set(bad) | set(gone)) > HOLD_MAX:
+            errs = [e for v in bad.values() for e in v] + [f"{t}: 새 결과 없음" for t in gone]
+        elif bad or gone:
+            for t, v in bad.items(): print("held back", t, v)
+            kept, dropped = hold_back(new_dir, site_dir, bad, tickers)
+            print("previous values kept:", kept, "dropped:", dropped, "no new result:", gone)
     if not errs:
         for f in os.listdir(new_dir):
             if f.endswith(".json"):

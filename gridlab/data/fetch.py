@@ -162,6 +162,24 @@ def fill_last_close(df, meta, now=None):
     add = pd.DataFrame([row], index=pd.DatetimeIndex([key], name=idx.name))[df.columns]
     return pd.concat([df, add]), day
 
+def keep_history(path, df):
+    """야후가 가끔 이력 앞부분을 잘라 보낸다. 가진 파일보다 1년 넘게 늦게 시작하면 새 줄만 믿고 앞부분은 가진 것을 쓴다(2026-12-22).
+    겹치는 첫날 종가가 다르면(분할로 단위가 바뀜) 이을 수 없으므로 실패로 처리해 가진 파일을 그대로 둔다."""
+    if not os.path.exists(path): return df
+    try: old = pd.read_csv(path, index_col=0)
+    except Exception: return df
+    a, b = str(old.index[0])[:10] if len(old) else "", str(df.index[0])[:10]
+    if not a or (pd.Timestamp(b) - pd.Timestamp(a)).days <= 365: return df
+    days = [str(i)[:10] for i in old.index]
+    if b not in days: raise RuntimeError("history cut short")
+    k = days.index(b); x, y = float(old["Close"].iloc[k]), float(df["Close"].iloc[0])
+    if not (x > 0 and abs(y / x - 1) < 0.005): raise RuntimeError("history cut short")
+    new = df.copy(); new.index = [str(i) for i in df.index]
+    out = pd.concat([old.iloc[:k], new.reindex(columns=old.columns)]); out.index.name = "Date"
+    if "Adj Close" in out.columns and float(old["Adj Close"].iloc[k]) > 0:      # 앞부분의 배당 조정 비율을 새 자료에 맞춘다
+        out.iloc[:k, out.columns.get_loc("Adj Close")] *= float(df["Adj Close"].iloc[0]) / float(old["Adj Close"].iloc[k])
+    return out
+
 def _quote_meta(t):
     try:
         j = _get(f"https://query2.finance.yahoo.com/v8/finance/chart/{t}?range=5d&interval=1d", headers=UA_BROWSER, tries=2, timeout=(6, 15)).json()
@@ -183,7 +201,8 @@ def fetch_yahoo(d, st):
                     pass
                 time.sleep(3 * (k + 1))
             if df is None or len(df) < 50: raise RuntimeError("empty")
-            df = drop_open_bar(df, us_equity=not any(c in t for c in "^=-"))
+            # 2026-12-22: 지수(^)도 조기 폐장일엔 ETF와 같이 일찍 끝난다(12-24 13:00). 예전 16:20 기준이면 그날 낮 계산에서 VIX·S&P500이 하루 뒤처졌다.
+            df = drop_open_bar(df, us_equity=not any(c in t for c in "=-"))
             filled = None
             # 미국 상장 ETF·주식만(지수·선물·코인은 마감 시각이 달라 채우지 않음). 마지막 거래일 줄이 빠진 종목만 한 번 더 묻는다.
             if not any(c in t for c in "^=-") and str(df.index[-1])[:10] < last_session_day():
@@ -191,8 +210,10 @@ def fetch_yahoo(d, st):
                 if str(meta.get("instrumentType") or "ETF").upper() in ("ETF", "EQUITY", "MUTUALFUND"):
                     df, filled = fill_last_close(df, meta)
             df.index.name = "Date"
-            df.to_csv(os.path.join(d, f"yf_{_fname(t)}.csv"))
-            st.ok(key, df.index[-1].date(), note=f"{filled} 종가는 야후 마감 가격(일봉 줄이 아직 빔)" if filled else None)
+            path = os.path.join(d, f"yf_{_fname(t)}.csv")
+            df = keep_history(path, df)
+            df.to_csv(path + ".tmp"); os.replace(path + ".tmp", path)      # 도중에 끊겨도 반쪽 파일이 남지 않게
+            st.ok(key, str(df.index[-1])[:10], note=f"{filled} 종가는 야후 마감 가격(일봉 줄이 아직 빔)" if filled else None)
         except Exception as e:
             st.fail(key, e)
         time.sleep(0.4)
@@ -228,7 +249,8 @@ def fetch_nasdaq(d, st):
 def fetch_close2(d, st):
     """2026-12-21: 나스닥이 응답하지 않는 날에도 종가를 대조할 수 있게, 키 없이 쓰는 보조 출처 여러 곳에 같은 종가를 묻는다(gridlab/data/close_backup.py)."""
     from gridlab.data.close_backup import fetch_close_backups
-    fetch_close_backups(d, st, ETFS, _get, UA_BROWSER)
+    from gridlab.data.price_guard import DRIVERS
+    fetch_close_backups(d, st, ETFS + [t for t in DRIVERS if t not in ETFS], _get, UA_BROWSER)
 
 def parse_fred_api(payload):
     """api.stlouisfed.org 의 observations 응답을 fredgraph.csv 와 같은 date,value 표로 바꾼다(빈 값 '.' 은 버린다)."""
@@ -515,6 +537,17 @@ def fetch_calendars(d, st):
             open(os.path.join(d, f"cal_{nm}.html"), "w").write(_get(url, headers=UA_BROWSER).text); st.ok("cal:" + nm)
         except Exception as e:
             st.fail("cal:" + nm, e)
+    # 2026-12-22: 물가·고용·구인 발표일. 손으로 적은 표(calendar_manual.yaml)가 2027-12에 끝난 뒤를 저절로 잇는다. 열쇠가 든 주소는 오류 글에 남기지 않는다
+    key = re.sub(r"[^0-9a-z]", "", os.environ.get("FRED_API_KEY", ""))
+    if not key: return
+    try:
+        out = {}
+        for nm, rid in (("cpi", 10), ("jobs", 50), ("jolts", 192)):
+            j = _get(f"https://api.stlouisfed.org/fred/release/dates?release_id={rid}&include_release_dates_with_no_data=true&sort_order=desc&limit=40&api_key={key}&file_type=json", tries=2, timeout=(8, 30)).json()
+            out[nm] = sorted({str(x["date"]) for x in j["release_dates"]})
+        json.dump(out, open(os.path.join(d, "cal_fred.json"), "w")); st.ok("cal:fred", max(v[-1] for v in out.values() if v))
+    except Exception as e:
+        st.fail("cal:fred", str(e) if isinstance(e, RuntimeError) else type(e).__name__)
 
 def filing_habit(sub, need=3):
     """SEC 제출 목록에서 최근 실적 공시(8-K의 2.02항) 네 번이 장 시작 전이었나 마감 뒤였나. 뚜렷하지 않으면 None.
@@ -641,6 +674,8 @@ def fetch_all(d, parts=None):
     t0 = time.time()
     with ThreadPoolExecutor(len(lanes)) as ex: list(ex.map(run_lane, [l for l in lanes if l] or [[]]))
     print(f"  fetch all: {time.time()-t0:.0f}s", flush=True)
+    from gridlab.data.price_guard import settle
+    settle(d, st, {t: int(v.get("L") or 1) for t, v in _TCFG.items()}); st.save()
     bad = [k for k, v in st.s.items() if not v.get("ok")]
     print(f"  fetch done, failed: {bad if bad else 'none'}", flush=True)
     return st.s

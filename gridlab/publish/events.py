@@ -13,6 +13,7 @@
 import json, os, re, sys
 import pandas as pd
 from .. import settings as S
+from ..data.us_equity_session import rule_holidays
 
 ET = "America/New_York"
 HORIZON_DAYS = 120          # 이만큼 앞까지
@@ -99,15 +100,36 @@ def econ_events(raw_dir, today):
             add(d, k, t, e.get("source", "수동"), tm)
         except Exception:
             pass
+    # 2026-12-22: 손으로 적은 표가 끝난 뒤에도 비지 않게. 휴장일은 거래소 규칙으로, 물가·고용·구인 발표일은 FRED가 알려 주는 날짜로 잇는다
+    typed = [e for e in man.get("events") or [] if e.get("date")]
+    last_hol = max((str(e["date"]) for e in typed if e.get("kind") in ("holiday", "early")), default="")
+    for y in (today.year, today.year + 1):
+        closed, early = rule_holidays(y)
+        for d, nm in closed.items():
+            if str(d) > last_hol: add(pd.Timestamp(d), "holiday", f"미국 증시 휴장 ({nm})", "NYSE", None)
+        for d in early:
+            if str(d) > last_hol: add(pd.Timestamp(d), "early", "미국 증시 일찍 마감", "NYSE", "13:00")
+    try: rel = json.load(open(os.path.join(raw_dir, "cal_fred.json"), encoding="utf-8"))
+    except (OSError, ValueError): rel = {}
+    for k, (nm, tm, pre) in {"cpi": ("CPI 소비자물가", "08:30", "CPI"), "jobs": ("고용보고서", "08:30", "고용"), "jolts": ("JOLTS 구인", "10:00", "JOLTS")}.items():
+        last = max((str(e["date"]) for e in typed if str(e["event"]).startswith(pre)), default="")
+        for d in rel.get(k) or []:
+            if d > last: add(pd.Timestamp(d), k, nm, "FRED", tm)
     ev = sorted({(e["date"], e["title"]): e for e in ev}.values(), key=lambda e: (e["date"], e["at"] or "~"))
     return ev
 
 
-def manual_stale(today):
-    """수동 일정(BLS)이 앞으로 3개 미만 남았으면 갱신 필요."""
+def manual_stale(today, raw_dir=None):
+    """앞으로의 물가·고용·구인 발표일이 3개 미만이면(손으로 적은 표도 끝나고 FRED 날짜도 못 받음) 알린다."""
     man = _cfg("calendar_manual.yaml")
     fut = [e for e in man.get("events") or [] if e.get("source") == "BLS" and pd.Timestamp(e["date"]) >= pd.Timestamp(today)]
-    return len(fut) < 3
+    n = len(fut)
+    try:
+        rel = json.load(open(os.path.join(raw_dir or S.DATA, "cal_fred.json"), encoding="utf-8"))
+        n += sum(pd.Timestamp(d) >= pd.Timestamp(today) for v in rel.values() if isinstance(v, list) for d in v)
+    except (OSError, ValueError):
+        pass
+    return n < 3
 
 
 def _shown_companies(site_dir):
@@ -168,7 +190,7 @@ def build(site_dir, raw_dir=None, now=None):
     for x in items:                              # 다시 다가오는 일정에 있으면 '지난 발표'에서 빼지 않는다(날짜가 앞당겨진 경우 등)
         if x.get("kind") == "earn" and x.get("tk") in recent and pd.Timestamp(x["end"]) >= now and recent[x["tk"]] >= x["date"]: recent.pop(x["tk"])
     out = dict(generated_at=now.strftime("%Y-%m-%dT%H:%M:%SZ"), today_et=today.strftime("%Y-%m-%d"), items=items, recent_earn=recent,
-               econ_stale=manual_stale(today), earn_old=earn_old,
+               econ_stale=manual_stale(today, raw_dir), earn_old=earn_old,
                note="시각은 휴대폰 시각(한국이면 한국 시각)으로 바꿔 보여 줍니다. 실적 발표 시각은 그 회사가 지난 네 번 공시를 낸 때로 어림한 것이라 '쯤'으로 적었습니다. "
                     "실적 날짜 가운데 '추정'은 회사가 아직 확정하지 않은 날짜입니다. 경제 발표는 연준·BEA·BLS 공식 일정, 휴장일은 NYSE 발표입니다.")
     tmp = path + ".tmp"

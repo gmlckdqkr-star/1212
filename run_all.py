@@ -88,6 +88,9 @@ def main():
     def par(calls):
         list(pool.map(run1, calls))
     if "macro" in steps:
+        for nm in ("macro_market.json", "macro_econ.json", "macro_intl.json", "macro_global.json", "macro_sent.json"):      # 이번에 실패하면 지난 계산이 오늘 것처럼 남지 않게
+            fp = os.path.join(a.out, nm)
+            if os.path.exists(fp): os.remove(fp)
         r = subprocess.run([sys.executable, "-c", "from gridlab.macro import market, snapshot, intl, global_risk, sentiment\nfor m in (market, snapshot, intl, global_risk, sentiment):\n    try: m.build(); print('ok', m.__name__)\n    except Exception as e: print('FAILED', m.__name__, repr(e))"],
                            cwd=ROOT, capture_output=True, text=True)
         print("  macro:", r.stdout.strip().replace("\n", " | "), r.stderr.strip()[-300:], flush=True)
@@ -108,8 +111,13 @@ def main():
     if "btsum" in steps:
         sh("bt_analysis", "SEMI", "NDX", "SPX", log=f"{logs}/bt_analysis.txt"); sh("bt_summary_final", log=f"{logs}/bt_summary.txt")
     if "calib" in steps and os.environ.get("GRIDLAB_CALIB", "1") != "0":
-        subprocess.run([sys.executable, "-m", "gridlab.calib.calibrate"], cwd=ROOT, stdout=open(f"{logs}/calib.txt", "w"), stderr=subprocess.STDOUT)
-        print("  calib -> done", flush=True)
+        r = subprocess.run([sys.executable, "-m", "gridlab.calib.calibrate"], cwd=ROOT, stdout=open(f"{logs}/calib.txt", "w"), stderr=subprocess.STDOUT)
+        bad = os.path.join(a.out, "calib_failed.txt")
+        if r.returncode != 0 or not os.path.exists(os.path.join(a.out, "calibration.json")):
+            note("  calib FAILED"); open(bad, "w").write(str(r.returncode))      # 화면에 밝히고, 이번 주 캐시로 저장하지 않는다(daily.yml)
+        else:
+            if os.path.exists(bad): os.remove(bad)
+            print("  calib -> done", flush=True)
     if "finalize" in steps:
         try:  # 지금 위치의 과거 비율 표(docs/state_table_plan.md) → work/hold_table.json. 실패하면 표 없이(예전 방식) 계속
             subprocess.run([sys.executable, "-m", "gridlab.calib.hold_now"], cwd=ROOT, stdout=open(f"{logs}/hold_now.txt", "w"), stderr=subprocess.STDOUT, check=True)

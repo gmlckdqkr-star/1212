@@ -43,6 +43,7 @@ def today_rows(site):
     tk = json.load(open(os.path.join(site, "tickers.json")))
     asof = tk["asof"]; rows = []
     for x in tk.get("tickers", []):
+        if x.get("held"): continue                    # 직전 값을 붙들어 둔 종목은 그날의 새 예측이 아니다
         t = x["ticker"]; f = os.path.join(site, f"t_{t}.json")
         q = (json.load(open(f)).get("quarterly") or {}) if os.path.exists(f) else {}
         st = q.get("state") or {}
@@ -82,6 +83,14 @@ def save_log(d):
     os.makedirs(os.path.dirname(LOG), exist_ok=True)
     d = d[COLS].sort_values(["asof", "kind", "ticker"], kind="stable")
     d.to_csv(LOG, index=False, quoting=csv.QUOTE_MINIMAL)
+
+
+def _ref_now(r, e, col):
+    """기록해 둔 기준가를 지금 이력의 단위로 바꾼다. 분할이 있으면 야후는 이력 전체를 새 단위로 다시 적는데, 기록은 옛 단위로 남는다(2026-12-22)."""
+    ref = float(r["ref"]); k = pd.Timestamp(r["ref_date"]) if r.get("ref_date") else None
+    if k is None or k not in e.index: return ref
+    v = float(e.loc[k, col])
+    return v if np.isfinite(v) and v > 0 and abs(v / ref - 1) > 0.3 else ref      # 분할이 아닌 작은 수정에는 기록을 따른다
 
 
 def _exact_ref(rows, data):
@@ -186,7 +195,7 @@ def resolve(d, data):
         if e is None: continue
         a = pd.Timestamp(r["asof"]); fut = e.loc[e.index > a]
         if r["kind"] in ("bottom", "top"):
-            ref = float(r["ref"]); flip = "top" if r["kind"] == "bottom" else "bottom"
+            ref = _ref_now(r, e, "Low" if r["kind"] == "bottom" else "High"); flip = "top" if r["kind"] == "bottom" else "bottom"
             later = sorted(k for k, v in phase.get(r["ticker"], {}).items() if k > r["asof"] and v == flip)
             brk = fut.index[(fut["Low"] < ref * (1 - 1e-6)) if r["kind"] == "bottom" else (fut["High"] > ref * (1 + 1e-6))]
             b0 = brk[0] if len(brk) else None; f0 = pd.Timestamp(later[0]) if later else None

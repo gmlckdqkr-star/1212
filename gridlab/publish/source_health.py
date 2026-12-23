@@ -64,10 +64,10 @@ def close_notice(quality, asof):
     """종가 대조 알림. 두 곳이 다르다고 답한 것(불일치)은 바로, 답을 못 들은 것은 이틀째(거래일)부터 알린다.
     하루만 못 견준 날에는 종목 화면에 '야후 종가'라고만 적고, 예약 실행이 날마다 다시 견준다(daily.yml decide)."""
     out = []
-    differ = [t for t, q in quality.items() if q.get("status") == "mismatch"]
-    silent = [t for t, q in quality.items() if q.get("status") not in ("matched", "mismatch", "missing_primary", "primary_stale") and str(q.get("since") or asof) < asof]
+    differ = [t for t, q in quality.items() if q.get("status") == "mismatch" and not q.get("held")]      # 크게 다른 종목은 새 값을 쓰지 않는다(checks.hold_back이 따로 알림)
+    silent = [t for t, q in quality.items() if q.get("status") not in ("matched", "mismatch", "missing_primary", "primary_stale", "driver_stale") and str(q.get("since") or asof) < asof]
     if differ:
-        out.append(dict(level="warn", kind="close_health", text=f"두 곳의 종가가 서로 다릅니다: {', '.join(differ)}. 야후 가격을 보여 주지만 틀릴 수 있습니다."))
+        out.append(dict(level="warn", kind="close_health", text=f"두 곳의 종가가 서로 다릅니다: {', '.join(differ)}. 차이가 0.5% 안이라 야후 가격을 보여 줍니다."))
     if silent:
         since = min(quality[t]["since"] for t in silent)
         out.append(dict(level="warn", kind="close_health", text=f"{int(since[5:7])}월 {int(since[8:10])}일부터 다른 곳과 종가를 견주지 못했습니다({len(silent)}종목). 야후 한 곳의 가격입니다."))

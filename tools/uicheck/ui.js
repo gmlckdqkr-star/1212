@@ -128,6 +128,35 @@ function ok(c, msg, extra) { stats.checks++; if (!c) bad(msg, extra); return c; 
     for (const w of [held, clash]) ok(tx.includes(w.text) === shown.includes(w), 'notice at ' + h + 'h: ' + w.text);
   }
   await ctx.unroute('**/data/meta.json*');
+  // 2026-12-23: 자료가 빠지거나 늦었으면 모든 화면에서 그렇다고 말하고, 결론을 내지 않는다
+  cur = 'missing data';
+  const look = async (h) => { await p.goto('about:blank'); await p.goto(base + 'index.html' + h, { waitUntil: 'networkidle' }); await sleep(p, 300); return p.evaluate(() => document.querySelector('#app').innerText); };
+  const gone = /\/data\/(outlook|econ)\.json/, sick = r => r.fulfill({ status: 404, body: 'x' });
+  ok(!/받지 못한 자료/.test(await look('#/')), 'gap note without a gap');
+  await ctx.route(gone, sick);
+  ok(/받지 못한 자료: 시장 전망, 경제 지표/.test(await look('#/')), 'home does not name the missing data');
+  await ctx.unroute(gone, sick);
+  const oldMeta = r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(Object.assign({}, m0, { next_due: new Date(Date.now() - 50 * 36e5).toISOString(), late_after: new Date(Date.now() - 26 * 36e5).toISOString() })) });
+  await ctx.route('**/data/meta.json*', oldMeta);
+  for (const h of ['#/t/SOXL', '#/market', '#/econ', '#/news', '#/info']) ok(/들어오지 않았습니다/.test(await look(h)), 'late note missing at ' + h);
+  await ctx.unroute('**/data/meta.json*', oldMeta);
+  cur = 'held ticker';
+  const holdDay = '2026-12-01';
+  const heldList = async r => { const j = JSON.parse(JSON.stringify(tk)); j.tickers[0].held = true; j.tickers[0].asof = holdDay; await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(j) }); };
+  await ctx.route('**/data/tickers.json*', heldList);
+  await look('#/');
+  ok(/12월 1일/.test(await p.evaluate(() => document.querySelector('.tkrow').innerText)), 'held ticker shows no date in the list');
+  await ctx.unroute('**/data/tickers.json*', heldList);
+  await look('#/');
+  // 1.72: 대단위급의 '과거 비율'과 계산값이 같은 이름표로 나란히 나오지 않는다
+  cur = 'big frame';
+  for (const sym of ['TQQQ', 'SOXL', 'VOO']) {
+    const fd = (await j('t_' + sym + '.json')).big || {}, pin = fd.phase === 'up' ? fd.p_top_in : fd.p_bottom_in;
+    await look('#/t/' + sym); await tapEl(p, 'button[data-act=frame][data-v=big]'); await sleep(p, 200);
+    const folded = await p.evaluate(() => /다른 방법으로 그려 본 후보/.test(document.querySelector('#app').innerText));
+    ok(folded === !!(pin && pin.demoted === true), 'big frame: unverified candidates are not set apart', { sym, folded, pin });
+    if (folded) ok(!(await p.evaluate(() => [...document.querySelectorAll('table.rank')].some(t => t.checkVisibility()))), 'big frame shows the unverified table unfolded', { sym });
+  }
   // 홈 버튼: 알림 닫기, 알림 끄기
   cur = 'home buttons';
   await p.goto(base + 'index.html#/', { waitUntil: 'networkidle' }); await sleep(p, 300);
@@ -157,6 +186,8 @@ function ok(c, msg, extra) { stats.checks++; if (!c) bad(msg, extra); return c; 
   await p.evaluate(() => document.querySelectorAll('#app details').forEach(d => d.open = true)); await sleep(p, 150);
   const fill = async (k, v) => { const e = await p.$('#cf-' + k); await e.scrollIntoViewIfNeeded(); await e.tap(); await e.fill(''); await e.type(v, { delay: 5 }); await sleep(p, 150); };
   await tapEl(p, '[data-act=calcclear]');
+  await fill('p', '1억5천만'); await p.keyboard.press('Tab'); await sleep(p, 150);
+  ok(await p.evaluate(() => document.getElementById('cf-p').value) === '150,000,000', 'calculator cannot read 1억5천만');
   await fill('p', '1000만'); await fill('r', '7'); await fill('n', '10');
   // 1.62: 시뮬레이션은 입력이 0.5초 멈춘 뒤 한 번만 계산한다. 그 사이엔 '계산 중' 줄(.simwait)
   ok((await p.locator('.simwait').count()) === 2, 'simulation should wait while typing');

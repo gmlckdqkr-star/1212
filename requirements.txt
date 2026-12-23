@@ -1,11 +1,13 @@
-numpy>=1.26
-pandas>=2.1
-scipy>=1.11
-arch>=6.2
-numba>=0.59
-statsmodels>=0.14
-pyyaml>=6
-requests>=2.31
+# 2026-12-22: 큰 판이 바뀐 새 버전이 아무 예고 없이 밤 계산에 들어오지 않게 위쪽을 막는다(작은 수정판은 계속 받는다).
+# yfinance만 열어 둔다: 야후가 바뀌면 새 판이 있어야 받아진다.
+numpy>=1.26,<3
+pandas>=2.1,<4
+scipy>=1.11,<2
+arch>=6.2,<9
+numba>=0.59,<1
+statsmodels>=0.14,<1
+pyyaml>=6,<7
+requests>=2.31,<3
 yfinance>=0.2.40
-openpyxl>=3.1
-xlrd>=2.0
+openpyxl>=3.1,<4
+xlrd>=2.0,<3
