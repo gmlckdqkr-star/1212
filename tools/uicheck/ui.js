@@ -150,8 +150,13 @@ function ok(c, msg, extra) { stats.checks++; if (!c) bad(msg, extra); return c; 
   await look('#/');
   // 1.72: 대단위급의 '과거 비율'과 계산값이 같은 이름표로 나란히 나오지 않는다
   cur = 'big frame';
-  await look('#/t/TQQQ@big');
-  if (/다른 방법으로 그려 본 후보/.test(await p.evaluate(() => document.querySelector('#app').innerText))) ok(!(await p.evaluate(() => [...document.querySelectorAll('table.rank')].some(t => t.checkVisibility()))), 'big frame shows the unverified table unfolded');
+  for (const sym of ['TQQQ', 'SOXL', 'VOO']) {
+    const fd = (await j('t_' + sym + '.json')).big || {}, pin = fd.phase === 'up' ? fd.p_top_in : fd.p_bottom_in;
+    await look('#/t/' + sym); await tapEl(p, 'button[data-act=frame][data-v=big]'); await sleep(p, 200);
+    const folded = await p.evaluate(() => /다른 방법으로 그려 본 후보/.test(document.querySelector('#app').innerText));
+    ok(folded === !!(pin && pin.demoted === true), 'big frame: unverified candidates are not set apart', { sym, folded, pin });
+    if (folded) ok(!(await p.evaluate(() => [...document.querySelectorAll('table.rank')].some(t => t.checkVisibility()))), 'big frame shows the unverified table unfolded', { sym });
+  }
   // 홈 버튼: 알림 닫기, 알림 끄기
   cur = 'home buttons';
   await p.goto(base + 'index.html#/', { waitUntil: 'networkidle' }); await sleep(p, 300);
