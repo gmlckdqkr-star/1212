@@ -90,6 +90,7 @@ small { font-size: 0.82em; }
   background: var(--bg);
 }
 .brand { color: var(--text); text-decoration: none; font-weight: 700; font-size: 17px; letter-spacing: -0.01em; min-height: 44px; display: inline-flex; align-items: center; }
+.brand img { width: 26px; height: 26px; margin-right: 6px; flex: none; }
 .iconbtn {
   min-width: 44px; min-height: 44px; border-radius: 22px; border: 1px solid var(--line);
   background: var(--card); font-size: 20px; cursor: pointer;
@@ -660,6 +661,14 @@ table.ptable td { white-space: nowrap; }
   font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;
 }
 .modeseg button[aria-pressed="true"] { background: var(--accent-weak); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
+/* 360 폭 휴대폰: 미오 표시가 들어간 만큼 머리글을 조금씩 줄여 한 줄에 맞춘다. 글자가 큰 폰에서도 오른쪽 단추가 밀려나지 않게 이름 쪽이 먼저 줄어든다. 더 좁으면 표시를 뺀다 */
+@media (max-width: 389px) {
+  .brand { min-width: 0; overflow: hidden; white-space: nowrap; font-size: 16px; letter-spacing: -0.02em; }
+  .brand img { width: 24px; height: 24px; margin-right: 5px; }
+  .topact { gap: 5px; flex: none; }
+  .modeseg button { padding: 0 6px; }
+}
+@media (max-width: 351px) { .brand img { display: none; } }
 body.simple .x-detail, body.simple .tapnote { display: none !important; }
 .simplenote { margin: 4px 2px 14px; font-size: 14px; color: var(--muted); text-align: center; }
 .linkbtn { border: 0; background: none; padding: 10px 2px; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
@@ -669,7 +678,11 @@ body.simple .x-detail, body.simple .tapnote { display: none !important; }
 body.locked .tabs, body.locked .topact { display: none; }
 .lockcard { margin-top: 24px; text-align: center; padding: 26px 18px 20px; }
 .lockcard h1 { font-size: 22px; margin: 6px 0 8px; }
-.lockmark { margin: 0; color: var(--accent); }
+/* 시그니처 캐릭터 미오(2026-12-24): 숫자를 읽는 화면이라 머리글 표시와 코드 넣는 화면, 앱 아이콘에만 작게 쓴다 */
+.lockmark { position: relative; width: 104px; height: 104px; margin: 0 auto 10px; color: var(--accent); }
+.lockmio { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: #9dbbda; }
+.lockmio img { position: absolute; left: 50%; bottom: 0; width: 71px; height: 92px; margin-left: -35px; }
+.lockmark svg { position: absolute; right: -2px; bottom: 2px; box-sizing: content-box; padding: 6px; border-radius: 50%; background: var(--card); border: 1px solid var(--line); }
 #lockform { display: flex; gap: 8px; margin: 18px 0 8px; }
 #lockform input {
   flex: 1; min-width: 0; min-height: 50px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line);
