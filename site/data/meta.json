@@ -2,20 +2,19 @@
  "asof": "2026-12-23",
  "next_due": "2026-12-24T18:20:00Z",
  "late_after": "2026-12-28T21:20:00Z",
- "generated_at": "2026-12-23T21:49:37Z",
+ "generated_at": "2026-12-24T02:25:59Z",
  "data_time_note": "2026-12-23(수) 미국 장 마감 기준",
- "warnings": [
-  {
-   "level": "warn",
-   "kind": "close_health",
-   "text": "두 곳의 종가가 서로 다릅니다: XLE, XLF. 차이가 0.5% 안이라 야후 가격을 보여 줍니다."
-  }
+ "warnings": [],
+ "changes_today": [
+  "XLV 조정 저점 확률 35% → 41% (가격 179.0 → 180.0)",
+  "VOO 조정 저점 확률 61% → 66% (가격 670.0 → 675.0)",
+  "SCHD 조정 저점 확률 44% → 49% (가격 34.3 → 34.5)",
+  "그 밖에 5%p 이상 달라진 종목 1개: EWT"
  ],
- "changes_today": [],
  "ok": true,
  "retry": false,
  "close_verification": {
-  "ok": false,
+  "ok": true,
   "tickers": {
    "SOXL": {
     "primary_date": "2026-12-23",
@@ -111,8 +110,9 @@
      "tradingview"
     ],
     "status": "matched",
-    "provider": "tradingview",
+    "provider": "cnbc",
     "agree": [
+     "cnbc",
      "tradingview"
     ]
    },
@@ -138,8 +138,9 @@
      "tradingview"
     ],
     "status": "matched",
-    "provider": "tradingview",
+    "provider": "cnbc",
     "agree": [
+     "cnbc",
      "tradingview"
     ]
    },
@@ -244,13 +245,12 @@
      "cnbc",
      "tradingview"
     ],
-    "status": "mismatch",
+    "status": "matched",
     "provider": "cnbc",
     "agree": [
+     "cnbc",
      "tradingview"
-    ],
-    "other": 61.54,
-    "since": "2026-12-23"
+    ]
    },
    "XLV": {
     "primary_date": "2026-12-23",
@@ -273,13 +273,12 @@
      "cnbc",
      "tradingview"
     ],
-    "status": "mismatch",
+    "status": "matched",
     "provider": "cnbc",
     "agree": [
+     "cnbc",
      "tradingview"
-    ],
-    "other": 55.52,
-    "since": "2026-12-23"
+    ]
    },
    "SHLD": {
     "primary_date": "2026-12-23",

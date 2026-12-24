@@ -5,11 +5,11 @@
 "ticker": "SOXL",
 "name": "반도체 3배",
 "price": 40.0,
-"chg_1d": -9.5,
+"chg_1d": 5.0,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 62%",
+"quarterly": "분기급 하락 중, 바닥 확률 59%",
 "big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 26%",
-"next_top": "다음 대고점 50% 구간 29.5~332 (범위가 넓어 참고만)"
+"next_top": "다음 대고점 50% 구간 29.7~333 (범위가 넓어 참고만)"
 },
 "uncertain": true,
 "group": "반도체",
@@ -26,11 +26,11 @@
 "q_phase": "down",
 "q_forced": false,
 "big_phase": "down",
-"p_bottom_q": 62,
+"p_bottom_q": 59,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 62,
+"p_path_q": 59,
 "p_base_q": null,
 "p_bottom_big": 26,
 "p_top_big": null
@@ -39,11 +39,11 @@
 "ticker": "USD",
 "name": "반도체 2배",
 "price": 44.7,
-"chg_1d": -4.0,
+"chg_1d": 4.9,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 62%",
+"quarterly": "분기급 하락 중, 바닥 확률 61%",
 "big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 26%",
-"next_top": "다음 대고점 50% 구간 69.1~344 (범위가 넓어 참고만)"
+"next_top": "다음 대고점 50% 구간 68.9~344 (범위가 넓어 참고만)"
 },
 "uncertain": true,
 "group": "반도체",
@@ -60,11 +60,11 @@
 "q_phase": "down",
 "q_forced": false,
 "big_phase": "down",
-"p_bottom_q": 62,
+"p_bottom_q": 61,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 62,
+"p_path_q": 61,
 "p_base_q": null,
 "p_bottom_big": 26,
 "p_top_big": null
@@ -73,9 +73,9 @@
 "ticker": "SOXX",
 "name": "반도체",
 "price": 143.0,
-"chg_1d": -3.0,
+"chg_1d": 1.8,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 66%",
+"quarterly": "분기급 하락 중, 바닥 확률 63%",
 "big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 52%",
 "next_top": "다음 대고점 50% 구간 183~362 (범위가 넓어 참고만)"
 },
@@ -94,11 +94,11 @@
 "q_phase": "down",
 "q_forced": false,
 "big_phase": "down",
-"p_bottom_q": 66,
+"p_bottom_q": 63,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 66,
+"p_path_q": 63,
 "p_base_q": null,
 "p_bottom_big": 52,
 "p_top_big": null
@@ -107,11 +107,11 @@
 "ticker": "TQQQ",
 "name": "나스닥100 3배",
 "price": 53.7,
-"chg_1d": -0.9,
+"chg_1d": 3.1,
 "lines": {
 "quarterly": "고점 대비 -39% 조정 중, 바닥 확률 63%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 29%",
-"next_top": "다음 대바닥 50% 구간 5.47~41.7 (범위가 넓어 참고만)"
+"next_top": "다음 대바닥 50% 구간 5.48~41.3 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "나스닥100",
@@ -140,12 +140,12 @@
 {
 "ticker": "QLD",
 "name": "나스닥100 2배",
-"price": 77.1,
-"chg_1d": -0.5,
+"price": 77.0,
+"chg_1d": 2.2,
 "lines": {
 "quarterly": "고점 대비 -24% 조정 중, 바닥 확률 65%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 25%",
-"next_top": "다음 대바닥 50% 구간 23.8~95.2 (범위가 넓어 참고만)"
+"next_top": "다음 대바닥 50% 구간 23.9~94.3 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "나스닥100",
@@ -175,11 +175,11 @@
 "ticker": "QQQM",
 "name": "나스닥100",
 "price": 279.0,
-"chg_1d": -0.1,
+"chg_1d": 1.2,
 "lines": {
 "quarterly": "고점 대비 -11% 조정 중, 바닥 확률 69%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 21%",
-"next_top": "다음 대바닥 50% 구간 178~295 (범위가 넓어 참고만)"
+"next_top": "다음 대바닥 50% 구간 178~294 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "나스닥100",
@@ -209,11 +209,11 @@
 "ticker": "VOO",
 "name": "S&P500",
 "price": 675.0,
-"chg_1d": 0.4,
+"chg_1d": 0.8,
 "lines": {
-"quarterly": "고점 대비 -6% 조정 중, 바닥 확률 64%",
+"quarterly": "고점 대비 -6% 조정 중, 바닥 확률 66%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 20%",
-"next_top": "다음 대바닥 50% 구간 502~801 (범위가 넓어 참고만)"
+"next_top": "다음 대바닥 50% 구간 502~803 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "대형주",
@@ -230,11 +230,11 @@
 "q_phase": "down",
 "q_forced": true,
 "big_phase": "up",
-"p_bottom_q": 64,
+"p_bottom_q": 66,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 64,
+"p_path_q": 66,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 20
@@ -243,11 +243,11 @@
 "ticker": "SCHD",
 "name": "미국 배당",
 "price": 34.5,
-"chg_1d": 0.9,
+"chg_1d": 0.5,
 "lines": {
-"quarterly": "고점 대비 -5% 조정 중, 바닥 확률 46%",
+"quarterly": "고점 대비 -5% 조정 중, 바닥 확률 49%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 32%",
-"next_top": "다음 대바닥 50% 구간 26.6~37.7 (범위가 넓어 참고만)"
+"next_top": "다음 대바닥 50% 구간 26.6~37.9 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "대형주",
@@ -264,11 +264,11 @@
 "q_phase": "down",
 "q_forced": true,
 "big_phase": "up",
-"p_bottom_q": 46,
+"p_bottom_q": 49,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 46,
+"p_path_q": 49,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 32
@@ -277,7 +277,7 @@
 "ticker": "IWM",
 "name": "미국 소형주",
 "price": 267.0,
-"chg_1d": -0.3,
+"chg_1d": 0.4,
 "lines": {
 "quarterly": "고점 대비 -13% 조정 중, 바닥 확률 39%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 42%",
@@ -311,11 +311,11 @@
 "ticker": "VEA",
 "name": "선진국(미국 제외)",
 "price": 66.0,
-"chg_1d": 1.0,
+"chg_1d": 0.8,
 "lines": {
-"quarterly": "고점 대비 -11% 조정 중, 바닥 확률 39%",
+"quarterly": "고점 대비 -11% 조정 중, 바닥 확률 41%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 49%",
-"next_top": "다음 대바닥 50% 구간 50~71 (범위가 넓어 참고만)"
+"next_top": "다음 대바닥 50% 구간 50~71.8 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "소형주·해외",
@@ -332,11 +332,11 @@
 "q_phase": "down",
 "q_forced": true,
 "big_phase": "up",
-"p_bottom_q": 39,
+"p_bottom_q": 41,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 39,
+"p_path_q": 41,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 49
@@ -347,9 +347,9 @@
 "price": 89.8,
 "chg_1d": 0.4,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 57%",
+"quarterly": "분기급 하락 중, 바닥 확률 60%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 33%",
-"next_top": "다음 대바닥 50% 구간 58.7~106 (범위가 넓어 참고만)"
+"next_top": "다음 대바닥 50% 구간 58.8~106 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "나라별",
@@ -366,11 +366,11 @@
 "q_phase": "down",
 "q_forced": false,
 "big_phase": "up",
-"p_bottom_q": 57,
+"p_bottom_q": 60,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 57,
+"p_path_q": 60,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 33
@@ -379,9 +379,9 @@
 "ticker": "MCHI",
 "name": "중국",
 "price": 47.3,
-"chg_1d": 1.1,
+"chg_1d": 0.8,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 21%",
+"quarterly": "분기급 하락 중, 바닥 확률 22%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 58%",
 "next_top": "다음 대바닥 50% 구간 21.1~39.2 (범위가 넓어 참고만)"
 },
@@ -400,11 +400,11 @@
 "q_phase": "down",
 "q_forced": false,
 "big_phase": "up",
-"p_bottom_q": 21,
+"p_bottom_q": 22,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 21,
+"p_path_q": 22,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 58
@@ -413,11 +413,11 @@
 "ticker": "INDA",
 "name": "인도",
 "price": 52.3,
-"chg_1d": -0.7,
+"chg_1d": -0.1,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 79%",
+"quarterly": "분기급 하락 중, 바닥 확률 77%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 33%",
-"next_top": "다음 대바닥 50% 구간 30.9~57.8 (범위가 넓어 참고만)"
+"next_top": "다음 대바닥 50% 구간 30.9~57.9 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "나라별",
@@ -434,11 +434,11 @@
 "q_phase": "down",
 "q_forced": false,
 "big_phase": "up",
-"p_bottom_q": 79,
+"p_bottom_q": 77,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 79,
+"p_path_q": 77,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 33
@@ -447,11 +447,11 @@
 "ticker": "VGK",
 "name": "유럽",
 "price": 84.6,
-"chg_1d": 1.3,
+"chg_1d": 0.7,
 "lines": {
-"quarterly": "고점 대비 -9% 조정 중, 바닥 확률 32%",
+"quarterly": "고점 대비 -9% 조정 중, 바닥 확률 34%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 36%",
-"next_top": "다음 대바닥 50% 구간 54.5~95 (범위가 넓어 참고만)"
+"next_top": "다음 대바닥 50% 구간 54.5~95.1 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "나라별",
@@ -468,11 +468,11 @@
 "q_phase": "down",
 "q_forced": true,
 "big_phase": "up",
-"p_bottom_q": 32,
+"p_bottom_q": 34,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 32,
+"p_path_q": 34,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 36
@@ -481,7 +481,7 @@
 "ticker": "EWY",
 "name": "한국",
 "price": 127.0,
-"chg_1d": -0.1,
+"chg_1d": 2.2,
 "lines": {
 "quarterly": "고점 대비 -18% 조정 중, 바닥 확률 47%",
 "big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 24%",
@@ -515,11 +515,11 @@
 "ticker": "EWT",
 "name": "대만",
 "price": 75.0,
-"chg_1d": -5.2,
+"chg_1d": -1.2,
 "lines": {
-"quarterly": "고점 대비 -20% 조정 중, 바닥 확률 47%",
+"quarterly": "고점 대비 -20% 조정 중, 바닥 확률 44%",
 "big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 18%",
-"next_top": "다음 대고점 50% 구간 88.9~173 (범위가 넓어 참고만)"
+"next_top": "다음 대고점 50% 구간 88.6~172 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "나라별",
@@ -536,11 +536,11 @@
 "q_phase": "down",
 "q_forced": true,
 "big_phase": "down",
-"p_bottom_q": 47,
+"p_bottom_q": 44,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 47,
+"p_path_q": 44,
 "p_base_q": null,
 "p_bottom_big": 18,
 "p_top_big": null
@@ -549,11 +549,11 @@
 "ticker": "XLE",
 "name": "에너지",
 "price": 61.5,
-"chg_1d": 1.6,
+"chg_1d": 0.1,
 "lines": {
-"quarterly": "고점 대비 -12% 조정 중, 바닥 확률 42%",
+"quarterly": "고점 대비 -12% 조정 중, 바닥 확률 44%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 16%",
-"next_top": "다음 대바닥 50% 구간 32.1~61.4 (범위가 넓어 참고만)"
+"next_top": "다음 대바닥 50% 구간 32.2~61.6 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "업종",
@@ -570,11 +570,11 @@
 "q_phase": "down",
 "q_forced": true,
 "big_phase": "up",
-"p_bottom_q": 42,
+"p_bottom_q": 44,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 42,
+"p_path_q": 44,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 16
@@ -583,9 +583,9 @@
 "ticker": "XLV",
 "name": "헬스케어",
 "price": 180.0,
-"chg_1d": 1.0,
+"chg_1d": 0.7,
 "lines": {
-"quarterly": "고점 대비 -7% 조정 중, 바닥 확률 39%",
+"quarterly": "고점 대비 -7% 조정 중, 바닥 확률 41%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 15%",
 "next_top": "다음 대바닥 50% 구간 135~199 (범위가 넓어 참고만)"
 },
@@ -604,11 +604,11 @@
 "q_phase": "down",
 "q_forced": true,
 "big_phase": "up",
-"p_bottom_q": 39,
+"p_bottom_q": 41,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 39,
+"p_path_q": 41,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 15
@@ -617,11 +617,11 @@
 "ticker": "XLF",
 "name": "금융",
 "price": 55.5,
-"chg_1d": 1.0,
+"chg_1d": 0.5,
 "lines": {
-"quarterly": "고점 대비 -8% 조정 중, 바닥 확률 52%",
+"quarterly": "고점 대비 -8% 조정 중, 바닥 확률 54%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 11%",
-"next_top": "다음 대바닥 50% 구간 30.7~57.6 (범위가 넓어 참고만)"
+"next_top": "다음 대바닥 50% 구간 30.7~57.5 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "업종",
@@ -638,11 +638,11 @@
 "q_phase": "down",
 "q_forced": true,
 "big_phase": "up",
-"p_bottom_q": 52,
+"p_bottom_q": 54,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 52,
+"p_path_q": 54,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 11
@@ -651,11 +651,11 @@
 "ticker": "SHLD",
 "name": "방산",
 "price": 66.0,
-"chg_1d": 1.0,
+"chg_1d": 0.6,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 89%",
+"quarterly": "분기급 하락 중, 바닥 확률 90%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 33%",
-"next_top": "다음 대바닥 50% 구간 38.2~72.5 (범위가 넓어 참고만)"
+"next_top": "다음 대바닥 50% 구간 38.3~72.9 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "업종",
@@ -672,11 +672,11 @@
 "q_phase": "down",
 "q_forced": false,
 "big_phase": "up",
-"p_bottom_q": 89,
+"p_bottom_q": 90,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 89,
+"p_path_q": 90,
 "p_base_q": null,
 "p_bottom_big": null,
 "p_top_big": 33
@@ -685,11 +685,11 @@
 "ticker": "TLT",
 "name": "미국 장기국채",
 "price": 79.9,
-"chg_1d": -0.1,
+"chg_1d": 0.0,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 53%",
+"quarterly": "분기급 하락 중, 바닥 확률 52%",
 "big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 20%",
-"next_top": "다음 대고점 50% 구간 79.7~112 (범위가 넓어 참고만)"
+"next_top": "다음 대고점 50% 구간 79.6~112 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "채권·금",
@@ -706,11 +706,11 @@
 "q_phase": "down",
 "q_forced": false,
 "big_phase": "down",
-"p_bottom_q": 53,
+"p_bottom_q": 52,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 53,
+"p_path_q": 52,
 "p_base_q": null,
 "p_bottom_big": 20,
 "p_top_big": null
@@ -719,11 +719,11 @@
 "ticker": "GLDM",
 "name": "금",
 "price": 71.6,
-"chg_1d": 0.0,
+"chg_1d": 0.5,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 38%",
+"quarterly": "분기급 하락 중, 바닥 확률 36%",
 "big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 24%",
-"next_top": "다음 대고점 50% 구간 87.5~162 (범위가 넓어 참고만)"
+"next_top": "다음 대고점 50% 구간 87.7~163 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "채권·금",
@@ -740,11 +740,11 @@
 "q_phase": "down",
 "q_forced": false,
 "big_phase": "down",
-"p_bottom_q": 38,
+"p_bottom_q": 36,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 38,
+"p_path_q": 36,
 "p_base_q": null,
 "p_bottom_big": 24,
 "p_top_big": null
@@ -753,11 +753,11 @@
 "ticker": "GDE",
 "name": "S&P500+금",
 "price": 46.8,
-"chg_1d": 0.9,
+"chg_1d": 1.3,
 "lines": {
 "quarterly": "분기급 하락 중, 바닥 확률 51%",
 "big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 53%",
-"next_top": "다음 대고점 50% 구간 54.4~88.5 (범위가 넓어 참고만)"
+"next_top": "다음 대고점 50% 구간 54.5~88.9 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "혼합·대체",
@@ -787,10 +787,10 @@
 "ticker": "RSST",
 "name": "S&P500+추세추종",
 "price": 33.4,
-"chg_1d": 0.9,
+"chg_1d": 1.2,
 "lines": {
 "quarterly": "고점 대비 -9% 조정 중, 바닥 확률 63%",
-"big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 28%",
+"big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 27%",
 "next_top": "다음 대바닥 50% 구간 25.2~39.9 (범위가 넓어 참고만)"
 },
 "uncertain": false,
@@ -815,13 +815,13 @@
 "p_path_q": 63,
 "p_base_q": null,
 "p_bottom_big": null,
-"p_top_big": 28
+"p_top_big": 27
 },
 {
 "ticker": "DBMF",
 "name": "추세추종 선물",
 "price": 32.0,
-"chg_1d": 0.0,
+"chg_1d": 0.1,
 "lines": {
 "quarterly": "고점 대비 -5% 조정 중, 바닥 확률 47%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 22%",
