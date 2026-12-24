@@ -462,7 +462,7 @@
       empty: '코드를 넣어 주세요.',
       wait: '확인하는 중…'
     }[L.why] || '';
-    return '<section class="card lockcard"><p class="lockmark" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></p>' +
+    return '<section class="card lockcard"><p class="lockmark" aria-hidden="true"><span class="lockmio"><img src="icons/mio.webp" width="71" height="92" alt=""></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></p>' +
       '<h1>초대 코드를 넣어 주세요</h1>' +
       '<p class="muted">초대받은 사람만 보는 화면입니다. 코드를 한 번 넣으면 이 기기에서는 다시 묻지 않습니다.</p>' +
       '<form id="lockform" autocomplete="off" novalidate><label class="sr" for="lockcode">초대 코드</label>' +
@@ -1320,7 +1320,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.73';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v73)와 같이 올린다 */
+  var APP_VER = '1.74';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v74)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls, id) {
     if (FOLD_ALL) return details(id || 'i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
