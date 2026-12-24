@@ -246,7 +246,7 @@
 "chg_1d": 0.9,
 "lines": {
 "quarterly": "고점 대비 -4% 조정 중, 바닥 확률 54%",
-"big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 23%",
+"big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 24%",
 "next_top": "다음 대바닥 50% 구간 26.9~38.9 (범위가 넓어 참고만)"
 },
 "uncertain": false,
@@ -271,7 +271,7 @@
 "p_path_q": 54,
 "p_base_q": null,
 "p_bottom_big": null,
-"p_top_big": 23
+"p_top_big": 24
 },
 {
 "ticker": "IWM",
@@ -514,7 +514,7 @@
 {
 "ticker": "EWT",
 "name": "대만",
-"price": 75.5,
+"price": 75.4,
 "chg_1d": 0.6,
 "lines": {
 "quarterly": "고점 대비 -20% 조정 중, 바닥 확률 43%",
@@ -650,12 +650,12 @@
 {
 "ticker": "SHLD",
 "name": "방산",
-"price": 66.3,
-"chg_1d": 0.5,
+"price": 66.4,
+"chg_1d": 0.6,
 "lines": {
 "quarterly": "분기급 하락 중, 바닥 확률 90%",
 "big": "대단위급 상승 중, 대고점이 이미 났을 과거 비율 31%",
-"next_top": "다음 대바닥 50% 구간 38.6~73.9 (범위가 넓어 참고만)"
+"next_top": "다음 대바닥 50% 구간 38.6~74 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "업종",
@@ -719,7 +719,7 @@
 "ticker": "GLDM",
 "name": "금",
 "price": 71.8,
-"chg_1d": 0.4,
+"chg_1d": 0.3,
 "lines": {
 "quarterly": "분기급 하락 중, 바닥 확률 37%",
 "big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 25%",
@@ -752,12 +752,12 @@
 {
 "ticker": "GDE",
 "name": "S&P500+금",
-"price": 47.2,
-"chg_1d": 0.7,
+"price": 47.1,
+"chg_1d": 0.5,
 "lines": {
-"quarterly": "분기급 하락 중, 바닥 확률 55%",
-"big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 56%",
-"next_top": "다음 대고점 50% 구간 54.8~89.7 (범위가 넓어 참고만)"
+"quarterly": "분기급 하락 중, 바닥 확률 54%",
+"big": "대단위급 하락 중, 대바닥이 이미 났을 과거 비율 55%",
+"next_top": "다음 대고점 50% 구간 54.7~89.5 (범위가 넓어 참고만)"
 },
 "uncertain": false,
 "group": "혼합·대체",
@@ -774,13 +774,13 @@
 "q_phase": "down",
 "q_forced": false,
 "big_phase": "down",
-"p_bottom_q": 55,
+"p_bottom_q": 54,
 "p_top_q": null,
 "q_near": false,
 "q_demoted": false,
-"p_path_q": 55,
+"p_path_q": 54,
 "p_base_q": null,
-"p_bottom_big": 56,
+"p_bottom_big": 55,
 "p_top_big": null
 },
 {

@@ -1,4 +1,4 @@
-XLV simulated n=200000 H=2520 in 72.7s
+XLV simulated n=200000 H=2520 in 105.6s
   P(bottom intraday low already in [173.55]) = 53.4% | P(closing low already in [175.89]) = 50.1% | bottom confirmed within horizon: 100.0%
   P(underlying closing trough already in) = 53.3%
   new-low branch (46.6%): bottom price pct [5,10,25,50,75,90,95] = [100.2  114.53 139.68 159.3  168.7  171.93 172.79] ; date pct = ['2027-01-06', '2027-01-12', '2027-02-01', '2027-03-17', '2027-08-09', '2028-05-31', '2028-10-20']

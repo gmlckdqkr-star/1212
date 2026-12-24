@@ -2,15 +2,9 @@
  "asof": "2026-12-24",
  "next_due": "2026-12-28T21:20:00Z",
  "late_after": "2026-12-29T21:20:00Z",
- "generated_at": "2026-12-24T18:49:06Z",
+ "generated_at": "2026-12-24T19:39:35Z",
  "data_time_note": "2026-12-24(목) 미국 장 마감 기준",
- "warnings": [
-  {
-   "level": "warn",
-   "kind": "close_health",
-   "text": "두 곳의 종가가 서로 다릅니다: QLD. 차이가 0.5% 안이라 야후 가격을 보여 줍니다."
-  }
- ],
+ "warnings": [],
  "changes_today": [
   "XLV 조정 저점 확률 41% → 51% (가격 180.0 → 181.0)",
   "VOO 조정 저점 확률 66% → 72% (가격 675.0 → 681.0)",
@@ -20,7 +14,7 @@
  "ok": true,
  "retry": false,
  "close_verification": {
-  "ok": false,
+  "ok": true,
   "tickers": {
    "SOXL": {
     "primary_date": "2026-12-24",
@@ -34,6 +28,7 @@
     "provider": "cnbc",
     "agree": [
      "cnbc",
+     "tradingview",
      "stockanalysis"
     ]
    },
@@ -86,13 +81,12 @@
      "cnbc",
      "tradingview"
     ],
-    "status": "mismatch",
+    "status": "matched",
     "provider": "cnbc",
     "agree": [
-     "cnbc"
-    ],
-    "other": 77.81,
-    "since": "2026-12-24"
+     "cnbc",
+     "tradingview"
+    ]
    },
    "QQQM": {
     "primary_date": "2026-12-24",
@@ -146,7 +140,8 @@
     "status": "matched",
     "provider": "cnbc",
     "agree": [
-     "cnbc"
+     "cnbc",
+     "tradingview"
     ]
    },
    "VEA": {
@@ -269,7 +264,8 @@
     "status": "matched",
     "provider": "cnbc",
     "agree": [
-     "cnbc"
+     "cnbc",
+     "tradingview"
     ]
    },
    "XLF": {
@@ -282,25 +278,21 @@
     "status": "matched",
     "provider": "cnbc",
     "agree": [
-     "cnbc"
+     "cnbc",
+     "tradingview"
     ]
    },
    "SHLD": {
-    "status": "stale",
     "primary_date": "2026-12-24",
-    "secondary_date": "2026-12-15",
-    "fetch_status": "skipped",
-    "backup": {
-     "cnbc": [
-      "2026-12-23",
-      65.98
-     ],
-     "tradingview": [
-      "2026-12-24",
-      66.36
-     ]
-    },
-    "since": "2026-12-24"
+    "secondary_date": "2026-12-24",
+    "checked": [
+     "tradingview"
+    ],
+    "status": "matched",
+    "provider": "tradingview",
+    "agree": [
+     "tradingview"
+    ]
    },
    "TLT": {
     "primary_date": "2026-12-24",
@@ -317,34 +309,30 @@
     ]
    },
    "GLDM": {
-    "status": "stale",
     "primary_date": "2026-12-24",
-    "secondary_date": "2026-12-15",
-    "fetch_status": "failed",
-    "backup": {
-     "cnbc": [
-      "2026-12-23",
-      71.56
-     ],
-     "tradingview": [
-      "2026-12-24",
-      71.79
-     ]
-    },
-    "since": "2026-12-24"
+    "secondary_date": "2026-12-24",
+    "checked": [
+     "cnbc",
+     "tradingview"
+    ],
+    "status": "matched",
+    "provider": "cnbc",
+    "agree": [
+     "cnbc",
+     "tradingview"
+    ]
    },
    "GDE": {
-    "status": "stale",
     "primary_date": "2026-12-24",
-    "secondary_date": "2026-12-15",
-    "fetch_status": "skipped",
-    "backup": {
-     "tradingview": [
-      "2026-12-24",
-      47.08
-     ]
-    },
-    "since": "2026-12-24"
+    "secondary_date": "2026-12-24",
+    "checked": [
+     "tradingview"
+    ],
+    "status": "matched",
+    "provider": "tradingview",
+    "agree": [
+     "tradingview"
+    ]
    },
    "RSST": {
     "primary_date": "2026-12-24",
@@ -362,11 +350,13 @@
     "primary_date": "2026-12-24",
     "secondary_date": "2026-12-24",
     "checked": [
+     "cnbc",
      "tradingview"
     ],
     "status": "matched",
-    "provider": "tradingview",
+    "provider": "cnbc",
     "agree": [
+     "cnbc",
      "tradingview"
     ]
    }
