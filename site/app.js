@@ -1693,12 +1693,12 @@
     if (!s.parts.length) return { st: 'wash', b: '미오가 딴청을 부립니다', p: '검증된 숫자가 없는 종목이라 판단하지 않습니다.' };
     var own = ownOk(t.check), bp = own && typeof t.p_bottom_q === 'number' ? t.p_bottom_q : null, tp = own && bp == null && typeof t.p_top_q === 'number' ? t.p_top_q : null;
     if (s.agree === false) return { st: 'care', b: '미오가 털을 세웠습니다', p: '두 신호가 서로 엇갈립니다.' };
-    if (tp != null && tp >= SIT_HI) return { st: 'care', b: '미오가 털을 세웠습니다', p: '고점이 이미 났을 확률이 ' + SIT_HI + '%를 넘었습니다.' };
+    if (tp != null && tp >= SIT_HI) return { st: 'care', b: '미오가 털을 세웠습니다', p: '고점이 이미 났을 확률이 ' + SIT_HI + '% 이상입니다.' };
     if (s.tone === 'warn') return { st: 'care', b: '미오가 털을 세웠습니다', p: '길게 보면 비싼 쪽입니다.' };
     if (bp != null && bp < SIT_LO) return { st: 'care', b: '미오가 털을 세웠습니다', p: '저점이 났을 확률이 ' + SIT_LO + '%보다 낮아, 아직 떨어지는 중일 수 있습니다.' };
-    if (s.strong) return { st: 'up', b: '미오가 일어났습니다', p: bp != null && bp >= SIT_HI ? '바닥이 이미 났을 확률이 ' + SIT_HI + '%를 넘었습니다.' : '길게 보면 싼 쪽입니다.' };
+    if (s.strong) return { st: 'up', b: '미오가 일어났습니다', p: bp != null && bp >= SIT_HI ? '바닥이 이미 났을 확률이 ' + SIT_HI + '% 이상입니다.' : '길게 보면 싼 쪽입니다.' };
     if (bp != null && bp >= SIT_HI) return { st: 'nap', b: '미오가 자고 있습니다', p: '크게 떨어졌던 종목이 아니라서 바닥 신호로 치지 않습니다.' };
-    return { st: 'nap', b: '미오가 자고 있습니다', p: bp != null ? '바닥이 났을 확률이 ' + SIT_HI + '%를 넘으면 일어납니다.' : tp != null ? '고점이 났을 확률이 ' + SIT_HI + '%를 넘으면 털을 세웁니다.' : '한쪽으로 뚜렷한 숫자가 없습니다.' };
+    return { st: 'nap', b: '미오가 자고 있습니다', p: bp != null ? '바닥이 났을 확률이 ' + SIT_HI + '% 이상이면 일어납니다.' : tp != null ? '고점이 났을 확률이 ' + SIT_HI + '% 이상이면 털을 세웁니다.' : '한쪽으로 뚜렷한 숫자가 없습니다.' };
   }
   /* 홈: 큰 하락 위험만 높을 때는 조심이 먼저, 그다음 한쪽 끝에 있는 종목. 어제와 달라졌으면 '새로'라고 말한다 */
   function mioHome(meta, tk, m) {

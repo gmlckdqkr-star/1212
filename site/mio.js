@@ -121,6 +121,8 @@
       else if (pose === 'care') play(HISS, 'care');
       else { hx = lookTo = near(hx); pat = rnd(1.3, 1.6); washT = 0; hold = pat + 10; }
     };
+    /* 앉아 있을 때 잠깐 그쪽을 본다(-1 왼쪽 ~ 1 오른쪽) */
+    this.see = function (x) { if (!clips.length && !pat && !washT) { lookTo = near(6 + Math.max(-1, Math.min(1, x)) * 5); hold = rnd(2, 3); glance = 1; } };
     this.stop = function () { dead = true; clearTimeout(timer); if (io) io.disconnect(); };
     this.pose = function () { return want; };
     var io = 'IntersectionObserver' in g ? new IntersectionObserver(function (e) { vis = e[e.length - 1].isIntersecting; go(); }) : null;
