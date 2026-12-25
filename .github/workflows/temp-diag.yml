@@ -1,0 +1,36 @@
+name: temp-diag
+# temporary: does the phone app stay open on the virtual phone? (new icon vs the version before). Deleted after use.
+on:
+  push: { branches: [claude/mio-diag] }
+permissions: { contents: read }
+jobs:
+  t:
+    strategy:
+      fail-fast: false
+      matrix: { v: [new1, new2, new3, old1, old2] }
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 3 }
+      - name: build
+        env: { VERSION_CODE: '900', VERSION_NAME: 1.0.900 }
+        run: |
+          set -euo pipefail
+          case "${{ matrix.v }}" in old*) git checkout -q 5a458cf91828fddd421246db507a303a4fd03b9a -- android 2>/dev/null || { git fetch -q --depth=1 origin 5a458cf91828fddd421246db507a303a4fd03b9a; git checkout -q FETCH_HEAD -- android; };; esac
+          bash android/build.sh
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout "$RUNNER_TEMP/k.pem" -out "$RUNNER_TEMP/c.pem" -days 30 -subj "/CN=temp" >/dev/null 2>&1
+          openssl pkcs8 -topk8 -nocrypt -inform PEM -outform DER -in "$RUNNER_TEMP/k.pem" -out "$RUNNER_TEMP/k.pk8"
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          "$BT/apksigner" sign --key "$RUNNER_TEMP/k.pk8" --cert "$RUNNER_TEMP/c.pem" --out etf-app.apk android/build/aligned.apk
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash .github/diag.sh
