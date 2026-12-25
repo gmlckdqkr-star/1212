@@ -1,7 +1,7 @@
 /* 미오 신호: Hee의 시그니처 고양이가 화면의 상태를 몸으로 보여 준다. 앱마다 뜻이 같다.
      nap  잔다            = 지금 볼 것이 없다
      up   일어나 앉는다    = 볼 것이 있다
-     care 하악 하고 노려본다 = 조심하거나 손볼 것이 있다
+     care 하악 하고 털을 세운 채 있다 = 조심하거나 손볼 것이 있다
      wash 딴청(세수)       = 자료를 기다리거나, 판단할 자료가 없다
      hide 눈을 감고 발로 가린다 = 안 볼게요(비밀 번호·코드 넣는 동안)
    그림: 블렌더로 만든 미오(game-MOON focus-civ/tools/mio3d)를 폰에 맞게 줄인 것. 좌우로 뒤집지 않는다(흰 고리는 미오의 왼쪽 눈에만).
@@ -23,10 +23,10 @@
     return imgs[u];
   }
   /* 한 자세에서 다른 자세로 가는 길: [묶음, 처음, 끝, 초당 장수] */
-  var LIE = ['lie', 0, 24, 13], RISE = ['lie', 24, 0, 16], WAKE = ['wake', 0, 28, 12], GLARE = ['mad', 0, 5, 9], CALM = ['mad', 5, 0, 9];
-  var HISS = [['mad', 5, 13, 11], ['mad', 14, 17, 14], ['mad', 14, 17, 14], ['mad', 14, 17, 14], ['mad', 13, 5, 11]];
+  var LIE = ['lie', 0, 24, 13], RISE = ['lie', 24, 0, 16], WAKE = ['wake', 0, 28, 12], GLARE = ['mad', 0, 5, 9], CALM = ['mad', 13, 0, 14];
+  var HISS = [['mad', 5, 13, 11], ['mad', 14, 17, 14], ['mad', 14, 17, 14], ['mad', 14, 17, 14]];
   function road(a, b, quiet) {
-    var hiss = quiet ? [] : HISS;
+    var hiss = quiet ? [HISS[0]] : HISS;
     if (a === b) return [];
     if (a === 'hide') return [['wash', 5, 0, 15]].concat(road('up', b, quiet));
     if (b === 'hide') return road(a, 'up', quiet).concat([['wash', 0, 5, 15]]);
@@ -72,7 +72,7 @@
       ctx.fillStyle = 'rgba(10,14,24,.26)'; ctx.beginPath(); ctx.ellipse(0, 1, wide ? 46 : 28, 3.6, 0, 0, 7); ctx.fill();
       if (c) cel(c[0], c[1] + (c[2] > c[1] ? cf : -cf));
       else if (pose === 'nap') cel('nap', Math.round((1 - Math.cos(t / FPS * 1.25)) / 2 * 8));
-      else if (pose === 'care') cel('mad', 5 + (t % 60 > 40 && t % 60 < 52 ? 1 : 0));
+      else if (pose === 'care') cel('mad', t % 56 > 47 ? 14 + t % 4 : 13);
       else if (pose === 'hide') cel('wash', 5 + (t % 50 > 38 ? 1 : 0));
       else if (pose === 'wash' && washT > 0) cel('wash', 23 - washT);
       else sit();
@@ -117,8 +117,8 @@
     /* 건드리면: 자다가 노려보고 다시 잔다 · 앉아서는 눈을 감는다 · 조심 중이면 한 번 더 하악 */
     this.poke = function () {
       if (!ready || clips.length || slow.matches) return;
-      if (pose === 'nap') play([GLARE, ['mad', 5, 5, 1], ['mad', 5, 5, 1], CALM], 'nap');
-      else if (pose === 'care') play(HISS, 'care');
+      if (pose === 'nap') play([GLARE, ['mad', 5, 5, 1], ['mad', 5, 5, 1], ['mad', 5, 0, 9]], 'nap');
+      else if (pose === 'care') play(HISS.slice(1).concat(HISS.slice(1)), 'care');
       else { hx = lookTo = near(hx); pat = rnd(1.3, 1.6); washT = 0; hold = pat + 10; }
     };
     /* 앉아 있을 때 잠깐 그쪽을 본다(-1 왼쪽 ~ 1 오른쪽) */

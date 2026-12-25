@@ -1684,7 +1684,7 @@
   }
   /* ---------------- 미오 신호 (2026-12-25 Hee "특징이 있는 게 아니라 그냥 들어가기만 했네?") ----------------
      미오가 이 화면의 숫자에 반응한다. 뜻은 어디서나 같다: 자면 볼 것 없음 · 일어나 앉으면 볼 것 있음 · 털을 세우면 조심 · 딴청(세수)이면 판단할 숫자가 없음.
-     새 판단을 만들지 않는다. 문턱은 바로 아래 '지금 상황' 칸(sitTicker·sitMarket)과 같고, 숫자는 적지 않고 규칙만 적는다. 움직임은 mio.js. */
+     새 판단을 만들지 않는다. 숫자와 문턱은 바로 아래 '지금 상황' 칸(sitTicker·sitMarket)과 같다. 움직임은 mio.js. */
   var LS_MIO = 'gv_mio';
   function mioTicker(t) {
     var s = sitTicker(t);
@@ -1693,12 +1693,13 @@
     if (!s.parts.length) return { st: 'wash', b: '미오가 딴청을 부립니다', p: '검증된 숫자가 없는 종목이라 판단하지 않습니다.' };
     var own = ownOk(t.check), bp = own && typeof t.p_bottom_q === 'number' ? t.p_bottom_q : null, tp = own && bp == null && typeof t.p_top_q === 'number' ? t.p_top_q : null;
     if (s.agree === false) return { st: 'care', b: '미오가 털을 세웠습니다', p: '두 신호가 서로 엇갈립니다.' };
-    if (tp != null && tp >= SIT_HI) return { st: 'care', b: '미오가 털을 세웠습니다', p: '고점이 이미 났을 확률이 ' + SIT_HI + '% 이상입니다.' };
+    var pb = bp != null ? '바닥이 이미 났을 확률 ' + fmt(bp) + '%' : '';
+    if (tp != null && tp >= SIT_HI) return { st: 'care', b: '미오가 털을 세웠습니다', p: '고점이 이미 났을 확률 ' + fmt(tp) + '%로 높은 편입니다.' };
     if (s.tone === 'warn') return { st: 'care', b: '미오가 털을 세웠습니다', p: '길게 보면 비싼 쪽입니다.' };
-    if (bp != null && bp < SIT_LO) return { st: 'care', b: '미오가 털을 세웠습니다', p: '저점이 났을 확률이 ' + SIT_LO + '%보다 낮아, 아직 떨어지는 중일 수 있습니다.' };
-    if (s.strong) return { st: 'up', b: '미오가 일어났습니다', p: bp != null && bp >= SIT_HI ? '바닥이 이미 났을 확률이 ' + SIT_HI + '% 이상입니다.' : '길게 보면 싼 쪽입니다.' };
-    if (bp != null && bp >= SIT_HI) return { st: 'nap', b: '미오가 자고 있습니다', p: '크게 떨어졌던 종목이 아니라서 바닥 신호로 치지 않습니다.' };
-    return { st: 'nap', b: '미오가 자고 있습니다', p: bp != null ? '바닥이 났을 확률이 ' + SIT_HI + '% 이상이면 일어납니다.' : tp != null ? '고점이 났을 확률이 ' + SIT_HI + '% 이상이면 털을 세웁니다.' : '한쪽으로 뚜렷한 숫자가 없습니다.' };
+    if (bp != null && bp < SIT_LO) return { st: 'care', b: '미오가 털을 세웠습니다', p: pb + '. 아직 떨어지는 중일 수 있습니다.' };
+    if (s.strong) return { st: 'up', b: '미오가 일어났습니다', p: bp != null && bp >= SIT_HI ? pb + '로 높은 편입니다.' : '길게 보면 싼 쪽입니다.' };
+    if (bp != null && bp >= SIT_HI) return { st: 'nap', b: '미오가 자고 있습니다', p: '이번 조정의 저점이 이미 났을 확률 ' + fmt(bp) + '%. 이번엔 크게 떨어진 것이 아니라서 바닥으로 치지 않습니다.' };
+    return { st: 'nap', b: '미오가 자고 있습니다', p: bp != null ? (t.q_forced === true ? '이번 조정의 저점이 이미 났을 확률 ' + fmt(bp) + '%' : pb) + '. ' + (t.q_forced === true ? '한쪽으로 뚜렷하지 않습니다.' : SIT_HI + '% 이상이면 일어납니다.') : tp != null ? '고점이 이미 났을 확률 ' + fmt(tp) + '%. ' + SIT_HI + '% 이상이면 털을 세웁니다.' : '한쪽으로 뚜렷한 숫자가 없습니다.' };
   }
   /* 홈: 큰 하락 위험만 높을 때는 조심이 먼저, 그다음 한쪽 끝에 있는 종목. 어제와 달라졌으면 '새로'라고 말한다 */
   function mioHome(meta, tk, m) {
@@ -1711,8 +1712,8 @@
     var to = function (x) { return '#/t/' + encodeURIComponent(x.t.ticker) + '@sitt'; };
     var mk = m && (m.dn || m.up) ? (m.dn && m.up ? '시장 전체는 크게 흔들릴 수 있는 때입니다.' : m.dn ? '시장 전체는 큰 하락 위험이 평소보다 높습니다.' : '') : '';
     var o;
-    if (m && m.dn && !m.up) o = { st: 'care', key: 'dn', b: '미오가 털을 세웠습니다', p: '큰 하락 위험이 평소보다 높습니다.' + (ups.length ? ' 바닥 신호는 ' + nm(ups) + '.' : ''), href: m.facts.length ? m.facts[0].href : '' };
-    else if (ups.length) o = { st: 'up', key: 'up:' + ups.map(function (x) { return x.t.ticker; }).sort().join(), b: '미오가 일어났습니다', p: nm(ups) + (ups.every(function (x) { return x.t.p_bottom_q >= SIT_HI; }) ? '에 바닥 신호가 켜져 있습니다.' : '의 숫자가 한쪽 끝에 있습니다.'), href: to(ups[0]) };
+    if (m && m.dn && !m.up) o = { st: 'care', key: 'dn', b: '미오가 털을 세웠습니다', p: '큰 하락 위험이 평소보다 높습니다.' + (ups.length ? ' 바닥 쪽 종목: ' + nm(ups) + '.' : ''), href: m.facts.length ? m.facts[0].href : '' };
+    else if (ups.length) o = { st: 'up', key: 'up:' + ups.map(function (x) { return x.t.ticker; }).sort().join(), b: '미오가 일어났습니다', p: nm(ups) + (ups.every(function (x) { return x.t.p_bottom_q >= SIT_HI; }) ? ': 바닥이 이미 났을 가능성이 높습니다.' : ': 숫자가 한쪽 끝에 있습니다.'), href: to(ups[0]) };
     else if (bad.length) o = { st: 'care', key: 'bad:' + bad.map(function (x) { return x.t.ticker; }).sort().join(), b: '미오가 털을 세웠습니다', p: nm(bad) + '의 신호가 고점 쪽이거나 엇갈립니다.', href: to(bad[0]) };
     else if (m && m.dn && m.up) o = { st: 'care', key: 'both', b: '미오가 털을 세웠습니다', p: mk, href: m.facts.length ? m.facts[0].href : '' };
     else o = { st: 'nap', key: 'nap', b: '미오가 자고 있습니다', p: '오늘은 한쪽으로 뚜렷한 신호가 없습니다.' };
