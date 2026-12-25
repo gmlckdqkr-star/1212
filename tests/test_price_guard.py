@@ -55,6 +55,45 @@ def test_a_missing_last_row_is_filled_only_when_one_session_is_missing(tmp_path)
     assert "바로잡" in (pg.settle_frame(frame([44, 45, 40]), DAY, TWO(44.2), 3)[1])
 
 
+def bars(closes, days, adj=.5):
+    df = frame(closes, days); df["Adj Close"] = df["Close"] * adj
+    df.index = pd.DatetimeIndex([pd.Timestamp(d, tz="America/New_York") for d in days], name="Date"); return df
+
+
+def test_a_day_yahoo_blanks_again_comes_back_from_the_last_run(tmp_path):
+    """2026-12-23 마감 뒤 실제로 있었던 일: 12-22 줄이 비어 SOXL 하루 등락 +5.0%가 -9.5%로 나갔다."""
+    p = str(tmp_path / "yf_SOXL.csv"); nan = float("nan")
+    d = ["2026-12-18", "2026-12-21", "2026-12-22", "2026-12-23"]
+    bars([42., 44.25, 38.15], d[:3]).to_csv(p)
+    now = pd.Timestamp("2026-12-23T21:25:00Z")
+    end = int(pd.Timestamp("2026-12-23T21:00:00Z").timestamp())
+    meta = dict(regularMarketPrice=40.05, regularMarketTime=end, currentTradingPeriod=dict(regular=dict(end=end)))
+    got = fetch.drop_open_bar(bars([42., 44.25, nan, nan], d, adj=.4), now)          # 끝의 빈 두 줄이 함께 빠진다
+    assert len(got) == 2
+    out, back = fetch.fill_gaps(p, got); out, filled = fetch.fill_last_close(out, meta, now)
+    c = out["Close"]
+    assert back == ["2026-12-22"] and filled == "2026-12-23" and [str(i)[:10] for i in out.index] == d
+    assert round((c.iloc[-1] / c.iloc[-2] - 1) * 100, 1) == 5.0 and out["Adj Close"].iloc[2] == pytest.approx(38.15 * .4)
+    out, back = fetch.fill_gaps(p, bars([42., 44.25, nan, 40.05], d))                 # 가운데 낀 빈 줄
+    assert back == ["2026-12-22"] and out["Close"].tolist() == [42., 44.25, 38.15, 40.05]
+    assert pg.empty_days([str(i)[:10] for i in out.index]) == []
+
+
+def test_a_gap_is_not_filled_with_another_unit_and_is_reported(tmp_path):
+    p = str(tmp_path / "yf_X.csv"); d = ["2026-12-18", "2026-12-21", "2026-12-22", "2026-12-23"]
+    bars([420., 442.5, 381.5], d[:3]).to_csv(p)                                       # 10:1 분할 전 단위
+    new = bars([42., 44.25, 40.05], [d[0], d[1], d[3]])
+    out, back = fetch.fill_gaps(p, new)
+    assert back == [] and len(out) == 3 and pg.empty_days([str(i)[:10] for i in out.index]) == ["2026-12-22"]
+    assert fetch.fill_gaps(str(tmp_path / "none.csv"), new)[1] == []
+    same = bars([42., 44.25, 38.2, 40.05], d); bars([42., 44.25, 38.15], d[:3]).to_csv(p)
+    out, back = fetch.fill_gaps(p, same)                                              # 새 자료에 값이 있으면 그 값이 이긴다
+    assert back == [] and out["Close"].iloc[2] == 38.2
+    assert pg.empty_days(["2026-12-23", "2026-12-24", "2026-12-28"]) == []            # 휴장일은 빈 날이 아니다
+    text = source_health.hole_text({"SOXL": ["2026-12-22"]}, 25)
+    assert "SOXL" in text and "12월 22일" in text
+
+
 def test_a_shortened_history_keeps_the_old_beginning(tmp_path):
     p = tmp_path / "yf_X.csv"; days = [d.strftime("%Y-%m-%d") for d in pd.bdate_range("2020-01-01", "2026-12-18")]
     old = frame([100.] * len(days), days); old.to_csv(p, index_label="Date")

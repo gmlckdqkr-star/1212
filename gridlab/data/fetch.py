@@ -180,6 +180,42 @@ def keep_history(path, df):
         out.iloc[:k, out.columns.get_loc("Adj Close")] *= float(df["Adj Close"].iloc[0]) / float(old["Adj Close"].iloc[k])
     return out
 
+def _ny_day(i):
+    ts = pd.Timestamp(i)
+    return (ts.tz_convert(NY) if ts.tzinfo is not None else ts).strftime("%Y-%m-%d")
+
+def fill_gaps(path, df, days=30):
+    """2026-12-25: 야후는 새 하루가 끝난 직후 그 전날 줄을 도로 비워 보내기도 한다(12-23 마감 뒤 25종목 모두 12-22 줄이 빔).
+    그대로 두면 하루 등락이 이틀치로 계산된다(SOXL +5.0%가 -9.5%로 나감). 앞선 실행이 받아 둔 파일에 그날 줄이 있으면 그 줄을 되살린다.
+    · 최근 days일만 보고, 새 자료에 값이 있는 날은 건드리지 않는다. 겹치는 날 종가가 다르면(분할로 단위가 바뀜) 잇지 않는다.
+    반환: (df, 되살린 날짜들)"""
+    if not len(df) or "Close" not in df.columns: return df, []
+    since = (pd.Timestamp(_ny_day(df.index[-1])) - pd.Timedelta(days=days)).strftime("%Y-%m-%d")
+    empty = [pd.isna(c) and _ny_day(i) >= since for i, c in zip(df.index[-days:], df["Close"].iloc[-days:])]
+    if any(empty): df = df[[True] * (len(df) - len(empty)) + [not x for x in empty]]      # 가운데에 낀 빈 줄도 없는 날로 본다
+    if not len(df) or not os.path.exists(path): return df, []
+    try: old = pd.read_csv(path, index_col=0).iloc[-days:]
+    except Exception: return df, []
+    if "Close" not in old.columns: return df, []
+    have = {_ny_day(i): k for k, i in enumerate(df.index[-days:], max(0, len(df) - days))}
+    old = old[pd.to_numeric(old["Close"], errors="coerce") > 0]; was = [_ny_day(i) for i in old.index]
+    first = min(have); add, got = [], []
+    for k, day in enumerate(was):
+        if day in have or day < since or day < first: continue
+        near = next((j for j in range(k - 1, -1, -1) if was[j] in have), None)            # 바로 앞의 겹치는 날로 단위를 맞춰 본다
+        if near is None: continue
+        o, n = old.iloc[near], df.iloc[have[was[near]]]
+        if abs(float(n["Close"]) / float(o["Close"]) - 1) > 0.005: continue
+        row = old.iloc[k].reindex(df.columns)
+        if "Adj Close" in df.columns and float(o.get("Adj Close") or 0) > 0:
+            row["Adj Close"] = float(row["Adj Close"]) * float(n["Adj Close"]) / float(o["Adj Close"])
+        add.append(row); got.append(day)
+    if not add: return df, []
+    tz = getattr(df.index, "tz", None)
+    idx = pd.DatetimeIndex([pd.Timestamp(d, tz=tz) for d in got], name=df.index.name)
+    more = pd.DataFrame([r.values for r in add], index=idx, columns=df.columns).apply(pd.to_numeric, errors="coerce")
+    return pd.concat([df, more]).sort_index(), got
+
 def _quote_meta(t):
     try:
         j = _get(f"https://query2.finance.yahoo.com/v8/finance/chart/{t}?range=5d&interval=1d", headers=UA_BROWSER, tries=2, timeout=(6, 15)).json()
@@ -203,6 +239,10 @@ def fetch_yahoo(d, st):
             if df is None or len(df) < 50: raise RuntimeError("empty")
             # 2026-12-22: 지수(^)도 조기 폐장일엔 ETF와 같이 일찍 끝난다(12-24 13:00). 예전 16:20 기준이면 그날 낮 계산에서 VIX·S&P500이 하루 뒤처졌다.
             df = drop_open_bar(df, us_equity=not any(c in t for c in "=-"))
+            path = os.path.join(d, f"yf_{_fname(t)}.csv")
+            back = []
+            if not any(c in t for c in "=-"): df, back = fill_gaps(path, df)      # 마감 값을 채우기 전에: 전날 줄이 있어야 하루 등락이 맞다
+            if back: print(f"  yahoo {t}: {', '.join(back)} 줄이 비어 앞서 받은 값으로 되살림", flush=True)
             filled = None
             # 미국 상장 ETF·주식만(지수·선물·코인은 마감 시각이 달라 채우지 않음). 마지막 거래일 줄이 빠진 종목만 한 번 더 묻는다.
             if not any(c in t for c in "^=-") and str(df.index[-1])[:10] < last_session_day():
@@ -210,7 +250,6 @@ def fetch_yahoo(d, st):
                 if str(meta.get("instrumentType") or "ETF").upper() in ("ETF", "EQUITY", "MUTUALFUND"):
                     df, filled = fill_last_close(df, meta)
             df.index.name = "Date"
-            path = os.path.join(d, f"yf_{_fname(t)}.csv")
             df = keep_history(path, df)
             df.to_csv(path + ".tmp"); os.replace(path + ".tmp", path)      # 도중에 끊겨도 반쪽 파일이 남지 않게
             st.ok(key, str(df.index[-1])[:10], note=f"{filled} 종가는 야후 마감 가격(일봉 줄이 아직 빔)" if filled else None)

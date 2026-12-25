@@ -72,3 +72,10 @@ def close_notice(quality, asof):
         since = min(quality[t]["since"] for t in silent)
         out.append(dict(level="warn", kind="close_health", text=f"{int(since[5:7])}월 {int(since[8:10])}일부터 다른 곳과 종가를 견주지 못했습니다({len(silent)}종목). 야후 한 곳의 가격입니다."))
     return out
+
+
+def hole_text(holes, total):
+    """holes: {종목: [가격이 빈 거래일]}. 하루 등락이 며칠치로 계산됐을 수 있음을 밝힌다."""
+    who = f"{len(holes)}종목" if len(holes) == total or len(holes) > 5 else ", ".join(holes)
+    days = "·".join(f"{int(x[5:7])}월 {int(x[8:10])}일" for x in sorted({d for v in holes.values() for d in v}))
+    return f"{who}: {days} 가격을 받지 못해 하루 등락이 며칠치로 계산됐을 수 있습니다. 다음 계산에서 다시 받습니다."
