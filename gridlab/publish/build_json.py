@@ -4,6 +4,7 @@ import json, os, glob
 import numpy as np, pandas as pd
 from .. import settings as S
 from .close_health import backup_close, backup_seen, compare_close
+from ..data.price_guard import empty_days
 from .fmt import sig, pct_int, p100, xun, month, span, num, zone
 
 SITE_DATA = os.environ.get("GRIDLAB_SITE_DATA", os.path.join(S.ROOT, "site", "data"))
@@ -842,7 +843,7 @@ def _driver_bad(t, asof):
 def main():
     os.makedirs(SITE_DATA, exist_ok=True)
     asof = S.ASOF.strftime("%Y-%m-%d"); summary = []; recompute = []
-    quality = {}
+    quality = {}; holes = {}
     try:
         with open(os.path.join(S.DATA, "_status.json"), encoding="utf-8") as fh:
             source_state = json.load(fh)
@@ -862,6 +863,8 @@ def main():
             quality[t] = dict(status="missing_primary", primary_date=None, secondary_date=None)
             continue
         observed = e.index[-1].strftime("%Y-%m-%d")
+        hole = empty_days([x.strftime("%Y-%m-%d") for x in e.index[-10:]])
+        if hole: holes[t] = hole
         price = float(e["Close"].iloc[-1]); prev = float(e["Close"].iloc[-2])
         state = source_state.get("nasdaq:" + t) or {}
         quality[t] = compare_close(os.path.join(S.DATA, f"nasdaq_{t}.csv"), asof, observed, price,
@@ -975,6 +978,9 @@ def main():
         names = sorted({ln.split(":")[0] for ln in open(bf) if ln.strip()})
         warns.append(dict(level="warn", text=f"오늘 대단위급 계산이 실패한 종목({', '.join(names)})은 대단위급 결과를 표시하지 않습니다."))
     retry = False
+    if holes:                                        # 2026-12-25: 가운데 하루가 비면 하루 등락이 이틀치가 된다. 되살리지 못했으면 밝히고 다음 예약에서 다시 받는다
+        retry = True
+        warns.append(dict(level="warn", kind="close_health", text=_health.hole_text(holes, len(quality))))
     for nm, label, old in (("macro_market.json", "시장 지표", "market.json"), ("macro_econ.json", "경제 지표", "econ.json")):
         if _j(nm): continue                          # 2026-12-22: 지표 계산이 멈춰도 어제 파일이 오늘 자료처럼 조용히 남던 것
         retry = True

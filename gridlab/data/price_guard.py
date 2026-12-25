@@ -103,6 +103,19 @@ def missed_sessions(last, day):
     return n
 
 
+def empty_days(days, n=10):
+    """가진 날짜(글자, 오름차순)의 마지막 n거래일 안에서 가운데가 빈 거래일들. 비어 있으면 하루 등락이 이틀치 이상으로 계산된다(2026-12-25)."""
+    from datetime import date, timedelta
+    from gridlab.data.us_equity_session import regular_close
+    have = {str(x)[:10] for x in days[-n:]}
+    if len(have) < 2: return []
+    a, b, out = date.fromisoformat(min(have)), date.fromisoformat(max(have)), []
+    while a < b:
+        a += timedelta(days=1)
+        if a < b and regular_close(a) is not None and a.isoformat() not in have: out.append(a.isoformat())
+    return out
+
+
 def settle(d, st, lev, now=None):
     """lev: {티커: 배수}. 화면 종목과 DRIVERS의 마지막 줄을 바로잡아 파일에 다시 적는다."""
     now = now if now is not None else pd.Timestamp.now(tz="UTC")
