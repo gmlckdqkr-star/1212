@@ -1698,7 +1698,7 @@
     if (tp != null && tp >= SIT_HI) return { st: 'care', f: pt, p: SIT_HI + '% 이상이라 미오가 털을 세웠습니다.' };
     if (s.tone === 'warn') return { st: 'care', f: '길게 보면 비싼 쪽입니다', p: '그래서 미오가 털을 세웠습니다.' };
     if (bp != null && bp < SIT_LO) return { st: 'care', f: pb, p: '아직 떨어지는 중일 수 있어 미오가 털을 세웠습니다.' };
-    if (s.strong) return bp != null && bp >= SIT_HI ? { st: 'up', f: pb, p: SIT_HI + '% 이상이라 미오가 일어났습니다.', b: bp } : { st: 'up', f: '길게 보면 싼 쪽입니다', p: '그래서 미오가 일어났습니다.' };
+    if (s.strong) return bp != null && bp >= SIT_HI ? { st: 'up', f: pb, p: SIT_HI + '% 이상이라 미오가 일어났습니다. ' + (t.synth ? '상장 전 기간은 대략치이고, ' : '') + '매수\u00a0신호는\u00a0아닙니다.', b: bp } : { st: 'up', f: '길게 보면 싼 쪽입니다', p: '그래서 미오가 일어났습니다. 매수\u00a0신호는\u00a0아닙니다.' };
     if (bp != null && bp >= SIT_HI) return { st: 'nap', f: pb, p: '크게 떨어진 것이 아니라서 미오는 자고 있습니다.' };
     return { st: 'nap', f: pb || pt || '한쪽으로 뚜렷하지 않습니다', p: fz || !(pb || pt) ? '뚜렷한 신호가 없어 미오는 자고 있습니다.' : pb ? SIT_HI + '% 이상이면 미오가 일어납니다.' : SIT_HI + '% 이상이면 미오가 털을 세웁니다.' };
   }
@@ -1709,7 +1709,7 @@
     var got = list.map(function (t) { return { t: t, s: sitTicker(t), v: mioTicker(t) }; }).filter(function (x) { return x.s && x.s.strong && x.v; });
     got.sort(function (a, b) { return (b.s.agree === true) - (a.s.agree === true) || (b.t.p_bottom_q || 0) - (a.t.p_bottom_q || 0); });
     var ups = got.filter(function (x) { return x.v.st === 'up'; }), bad = got.filter(function (x) { return x.v.st === 'care'; });
-    var nm = function (l) { return l.slice(0, 2).map(function (x) { return x.t.ticker + (x.v.b != null ? '\u00a0' + fmt(x.v.b) + '%' : ''); }).join(' · ') + (l.length > 2 ? ' 외 ' + (l.length - 2) + '개' : ''); };
+    var nm = function (l) { return l.slice(0, 2).map(function (x) { return x.t.ticker + (x.v.b != null ? (x.t.synth ? '\u00a0약' : '') + '\u00a0' + fmt(x.v.b) + '%' : ''); }).join(' · ') + (l.length > 2 ? ' 외 ' + (l.length - 2) + '개' : ''); };
     var to = function (x) { return '#/t/' + encodeURIComponent(x.t.ticker) + '@sitt'; };
     var keys = function (l) { return l.map(function (x) { return x.t.ticker; }).sort().join(); }, risk = m && m.facts.length ? m.facts[0].href : '', o;
     if (m && m.dn && !m.up) o = { st: 'care', key: 'dn', f: '큰 하락 위험이 평소보다 높습니다', p: '그래서 {미오}.' + (ups.length ? ' 바닥 쪽 종목: ' + nm(ups) : ''), href: risk };
@@ -3034,7 +3034,7 @@
     /* 2026-12-22 Hee "신뢰도 부족이 자주 뜬다": 시험을 통과하지 못한 점수를 머리에 세우고 '참고만'을 붙이던 것을 그만둔다. 통과한 것만 머리에 두고, 못 한 것은 맨 아래 접힌 칸에 */
     if (psc && psc.validated) chk += posPill(psc.score, true, true, isObj(psc.validation) ? psc.validation.hit : null);
     var mio = null;
-    try { mio = row ? mioTicker(row) : null; if (mio) { mio.go = 'sitt'; if (mio.b != null && isObj(t.history) && t.history.synthetic && synthWeak(t.history)) mio.p += ' 상장 전 기간은 대략치입니다.'; } } catch (e) { mio = null; }
+    try { mio = row ? mioTicker(row) : null; if (mio) mio.go = 'sitt'; } catch (e) { mio = null; }
     h += '<header class="thead">' + mioBand(mio, 't-' + sym, '<h1>' + esc(t.ticker || sym) + ' <span class="tname">' + esc(t.name || '') + '</span></h1>' +
       '<p class="tprice"><b>' + fmt(t.price) + '</b> ' + chg(t.chg_1d, '%') + '</p>', 'miotk') +
       tickerCloseBadge(t, meta) +
@@ -3167,12 +3167,9 @@
       (weak ? ' 겹치는 기간에 차이가 있었으니 상장 전 기간은 참고로만 보세요.' : '') +
       (o ? '<details class="synthd"><summary>실제와 얼마나 비슷했나</summary>' + overlapList(o) + '</details>' : '');
   }
-  function synthWeak(hh) {
-    var o = isObj(hh.overlap) ? hh.overlap : null;
-    return !!o && ((typeof o.corr_w === 'number' && o.corr_w < 0.85) || (typeof o.corr_m === 'number' && o.corr_m < 0.90) || (typeof o.cum_actual === 'number' && typeof o.cum_synth === 'number' && Math.abs(o.cum_actual - o.cum_synth) > 30));
-  }
   function synthText(hh) {
-    var o = isObj(hh.overlap) ? hh.overlap : null, weak = synthWeak(hh);
+    var o = isObj(hh.overlap) ? hh.overlap : null;
+    var weak = !!o && ((typeof o.corr_w === 'number' && o.corr_w < 0.85) || (typeof o.corr_m === 'number' && o.corr_m < 0.90) || (typeof o.cum_actual === 'number' && typeof o.cum_synth === 'number' && Math.abs(o.cum_actual - o.cum_synth) > 30));
     var yrs = o && typeof o.n_days === 'number' ? Math.round(o.n_days / 252 * 10) / 10 : null;
     return '상장' + (has(hh.listed) ? '(' + esc(String(hh.listed).slice(0, 7)) + ')' : '') + ' 전 기간은 ' + esc(hh.parts || '다른 자료') + '의 실제 수익률로 이어 붙였습니다(' + esc(hh.since) + '년부터). ' +
       (weak ? '겹치는 기간에 실제와 차이가 컸습니다. 상장 전 기간은 대략적인 참고로만 보세요.' : '실제와 똑같지 않으니 숫자보다 범위를 보세요.') +

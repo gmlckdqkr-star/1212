@@ -1,0 +1,24 @@
+name: temp-shots
+on: { push: { branches: ['claude/mio-shots'] } }
+permissions: { contents: read }
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: |
+          node tests/sw_cache.mjs && echo "INFO sw_cache pass"
+          mkdir -p "$RUNNER_TEMP/t" && cd "$RUNNER_TEMP/t"
+          npm install --no-save --no-package-lock playwright@1.51.1 >/dev/null 2>&1
+          npx playwright install --with-deps chromium >/dev/null 2>&1
+          sudo apt-get install -y fonts-noto-cjk >/dev/null 2>&1
+          mkdir o && git -C "$GITHUB_WORKSPACE" archive origin/claude/project-thread-bu8wdq site | tar x -C o
+          cp -a "$GITHUB_WORKSPACE/site" open; cp -a "$GITHUB_WORKSPACE/site" lock; cp -a o/site old; cp -a o/site oldlock
+          rm -rf open/data lock/data; cp -a old/data open/data; cp -a old/data lock/data
+          printf '{"enabled":false}' > open/access.json; cp open/access.json old/access.json
+          python3 -m http.server 8765 >/dev/null 2>&1 & sleep 1
+          cd "$RUNNER_TEMP/t"; cp "$GITHUB_WORKSPACE/temp-shots.cjs" "$GITHUB_WORKSPACE/plan.json" . && node temp-shots.cjs
