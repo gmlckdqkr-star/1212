@@ -2,7 +2,7 @@
  "asof": "2026-12-24",
  "next_due": "2026-12-28T21:20:00Z",
  "late_after": "2026-12-29T21:20:00Z",
- "generated_at": "2026-12-24T19:39:35Z",
+ "generated_at": "2026-12-25T01:00:41Z",
  "data_time_note": "2026-12-24(목) 미국 장 마감 기준",
  "warnings": [],
  "changes_today": [
@@ -286,11 +286,13 @@
     "primary_date": "2026-12-24",
     "secondary_date": "2026-12-24",
     "checked": [
+     "cnbc",
      "tradingview"
     ],
     "status": "matched",
-    "provider": "tradingview",
+    "provider": "cnbc",
     "agree": [
+     "cnbc",
      "tradingview"
     ]
    },
@@ -326,11 +328,13 @@
     "primary_date": "2026-12-24",
     "secondary_date": "2026-12-24",
     "checked": [
+     "cnbc",
      "tradingview"
     ],
     "status": "matched",
-    "provider": "tradingview",
+    "provider": "cnbc",
     "agree": [
+     "cnbc",
      "tradingview"
     ]
    },

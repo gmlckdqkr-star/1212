@@ -1,4 +1,4 @@
-EWT simulated n=200000 H=2520 in 98.1s
+EWT simulated n=200000 H=2520 in 50.1s
   P(bottom intraday low already in [70.92]) = 31.9% | P(closing low already in [70.92]) = 37.0% | bottom confirmed within horizon: 100.0%
   P(underlying closing trough already in) = 38.0%
   new-low branch (68.1%): bottom price pct [5,10,25,50,75,90,95] = [27.6  35.19 47.57 58.75 65.98 69.23 70.12] ; date pct = ['2026-12-30', '2026-12-31', '2027-01-11', '2027-02-03', '2027-03-25', '2027-07-06', '2027-11-08']
