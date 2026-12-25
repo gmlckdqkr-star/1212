@@ -90,7 +90,9 @@ small { font-size: 0.82em; }
   background: var(--bg);
 }
 .brand { color: var(--text); text-decoration: none; font-weight: 700; font-size: 17px; letter-spacing: -0.01em; min-height: 44px; display: inline-flex; align-items: center; }
-.brand img { width: 26px; height: 26px; margin-right: 6px; flex: none; }
+.mioface { width: 28px; height: 28px; margin-right: 6px; flex: none; border-radius: 50%; background: url(mio/faces.webp) 50% 0 / 300% 100% no-repeat; }
+.mioface.nap { background-position: 0 0; }
+.mioface.care { background-position: 100% 0; }
 .iconbtn {
   min-width: 44px; min-height: 44px; border-radius: 22px; border: 1px solid var(--line);
   background: var(--card); font-size: 20px; cursor: pointer;
@@ -664,11 +666,11 @@ table.ptable td { white-space: nowrap; }
 /* 360 폭 휴대폰: 미오 표시가 들어간 만큼 머리글을 조금씩 줄여 한 줄에 맞춘다. 글자가 큰 폰에서도 오른쪽 단추가 밀려나지 않게 이름 쪽이 먼저 줄어든다. 더 좁으면 표시를 뺀다 */
 @media (max-width: 389px) {
   .brand { min-width: 0; overflow: hidden; white-space: nowrap; font-size: 16px; letter-spacing: -0.02em; }
-  .brand img { width: 24px; height: 24px; margin-right: 5px; }
+  .mioface { width: 26px; height: 26px; margin-right: 5px; }
   .topact { gap: 5px; flex: none; }
   .modeseg button { padding: 0 6px; }
 }
-@media (max-width: 351px) { .brand img { display: none; } }
+@media (max-width: 351px) { .mioface { display: none; } }
 body.simple .x-detail, body.simple .tapnote { display: none !important; }
 .simplenote { margin: 4px 2px 14px; font-size: 14px; color: var(--muted); text-align: center; }
 .linkbtn { border: 0; background: none; padding: 10px 2px; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
@@ -678,11 +680,8 @@ body.simple .x-detail, body.simple .tapnote { display: none !important; }
 body.locked .tabs, body.locked .topact { display: none; }
 .lockcard { margin-top: 24px; text-align: center; padding: 26px 18px 20px; }
 .lockcard h1 { font-size: 22px; margin: 6px 0 8px; }
-/* 시그니처 캐릭터 미오(2026-12-24): 숫자를 읽는 화면이라 머리글 표시와 코드 넣는 화면, 앱 아이콘에만 작게 쓴다 */
-.lockmark { position: relative; width: 104px; height: 104px; margin: 0 auto 10px; color: var(--accent); }
-.lockmio { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: #9dbbda; }
-.lockmio img { position: absolute; left: 50%; bottom: 0; width: 71px; height: 92px; margin-left: -35px; }
-.lockmark svg { position: absolute; right: -2px; bottom: 2px; box-sizing: content-box; padding: 6px; border-radius: 50%; background: var(--accent); color: var(--on-accent); border: 3px solid var(--card); }
+.lockmio { width: 170px; height: 132px; margin: 0 auto 8px; border-radius: 16px; display: flex; justify-content: center; align-items: flex-end; background: var(--mio-bg); border-bottom: 2px solid var(--mio-floor); }
+.lockmio .miobox { width: 112px; height: 120px; }
 #lockform { display: flex; gap: 8px; margin: 18px 0 8px; }
 #lockform input {
   flex: 1; min-width: 0; min-height: 50px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line);
@@ -1015,3 +1014,33 @@ table.cmptbl th[scope="row"] { font-weight: 600; text-align: left; }
 .cmpnote { margin: 4px 0 0; }
 p.mine { margin: 10px 0 0; opacity: 0.8; }
 .cfcost { width: 4.2em; min-height: 36px; margin: 0 4px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card2); color: var(--text); font: inherit; font-weight: 600; text-align: right; }
+
+/* ---------- 미오 신호 (2026-12-25) ----------
+   카드 맨 위의 띠. 왼쪽에 미오가 하는 일과 까닭, 오른쪽에 미오. 숫자 위에는 올라가지 않는다. 뜻: 자면 볼 것 없음, 일어나면 볼 것 있음, 털을 세우면 조심, 딴청이면 판단할 숫자 없음 */
+:root { --mio-bg: linear-gradient(#3b4553, #323b48); --mio-floor: #566477; --mio-ink: #eef1f5; --mio-sub: #bcc6d3; --mio-glow: #93a8c2; }
+.mioband.up { --mio-bg: linear-gradient(#2f435a, #293a4e); --mio-floor: #4f78a6; --mio-sub: #b7c9dc; --mio-glow: #82a7d0; }
+.mioband.care { --mio-bg: linear-gradient(#4c4335, #433b2f); --mio-floor: #7b6c52; --mio-sub: #d3c6af; --mio-glow: #b5a07a; }
+@media (prefers-color-scheme: light) {
+  :root { --mio-bg: linear-gradient(#e9eef4, #dfe6ee); --mio-floor: #bcc8d6; --mio-ink: #1d2126; --mio-sub: #4e5864; --mio-glow: #ffffff; }
+  .mioband.up { --mio-bg: linear-gradient(#e2edf9, #d3e3f5); --mio-floor: #93b7dd; --mio-sub: #44586e; --mio-glow: #ffffff; }
+  .mioband.care { --mio-bg: linear-gradient(#f5eddd, #eee3cd); --mio-floor: #d6c29b; --mio-sub: #61533a; --mio-glow: #ffffff; }
+}
+.mioband { position: relative; display: flex; align-items: stretch; min-height: 104px; margin: -16px -16px 14px; border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0; background: var(--mio-bg); border-bottom: 2px solid var(--mio-floor); color: var(--mio-ink); }
+.concard .mioband { margin-top: -12px; }
+.miotext { flex: 1; min-width: 0; padding: 12px 0 12px 16px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.mioband .miokick { margin: 0 0 4px; font-size: 13.5px; font-weight: 600; color: var(--mio-sub); }
+.miosay { margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; border: 0; background: none; color: inherit; font: inherit; text-align: left; line-height: 1.4; }
+button.miosay { cursor: pointer; min-height: 44px; }
+.miosay b { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+/* 종목 화면 머리: 이름과 값 옆에서 반응한다 */
+.miotk { margin: 0 0 12px; border-radius: var(--radius); overflow: hidden; }
+.miotk h1 { margin: 0; } .miotk .tprice { margin: 0 0 8px; }
+.miotk .tname { color: var(--mio-sub); }
+.miotk .miosay b { font-size: 15.5px; }
+.miowhy { font-size: 13.5px; color: var(--mio-sub); font-weight: 400; }
+.miobox { position: relative; flex: none; align-self: flex-end; width: 97px; height: 104px; margin: 0 4px 0 2px; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.miobox::before { content: ""; position: absolute; inset: 14% 0 0; border-radius: 50%; background: radial-gradient(closest-side, var(--mio-glow), transparent); opacity: .7; }
+.miobox canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .25s; }
+.miobox.on canvas { opacity: 1; }
+@media (min-width: 390px) { .miobox { width: 108px; height: 116px; } .mioband { min-height: 116px; } }
+@media (prefers-reduced-motion: reduce) { .miobox canvas { transition: none; } }

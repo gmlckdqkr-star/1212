@@ -3,12 +3,12 @@
    - data/*.json, access.json: 네트워크 우선, 실패하면 마지막 캐시 (X-SW-Fallback 헤더로 표시) */
 /* 이 주소(github.io)는 다른 앱과 저장 공간을 같이 쓴다. 이름을 이 앱 것으로 구별하고, 남의 저장분은 건드리지 않는다(2026-12-22) */
 const PREFIX = 'ch1212-';
-const SHELL_CACHE = PREFIX + 'shell-v74';
+const SHELL_CACHE = PREFIX + 'shell-v75';
 const DATA_CACHE = PREFIX + 'data-v1';
 const SLOW_MS = 6000;          /* 저장된 자료가 있는데 새 자료가 이보다 늦으면 저장된 것을 먼저 보여 준다 */
 const SHELL = [
   './', 'index.html', 'style.css', 'app.js', 'compound-sim.js', 'manifest.webmanifest',
-  'icons/mio-mark.webp', 'icons/mio.webp', 'icons/mio-192.png', 'icons/apple-touch-icon.png'
+  'mio.js', 'mio/nap.webp', 'mio/faces.webp', 'icons/mio-192.png', 'icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (e) => {

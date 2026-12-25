@@ -462,7 +462,7 @@
       empty: '코드를 넣어 주세요.',
       wait: '확인하는 중…'
     }[L.why] || '';
-    return '<section class="card lockcard"><p class="lockmark" aria-hidden="true"><span class="lockmio"><img src="icons/mio.webp" width="71" height="92" alt=""></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></p>' +
+    return '<section class="card lockcard"><div class="lockmio" aria-hidden="true"><div class="miobox" data-mio="lock" data-st="' + ({ bad: 'care', off: 'care', expired: 'care', wait: 'wash', offline: 'wash' }[L.why] || 'up') + '"></div></div>' +
       '<h1>초대 코드를 넣어 주세요</h1>' +
       '<p class="muted">초대받은 사람만 보는 화면입니다. 코드를 한 번 넣으면 이 기기에서는 다시 묻지 않습니다.</p>' +
       '<form id="lockform" autocomplete="off" novalidate><label class="sr" for="lockcode">초대 코드</label>' +
@@ -1320,7 +1320,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.74';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v74)와 같이 올린다 */
+  var APP_VER = '1.75';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v75)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls, id) {
     if (FOLD_ALL) return details(id || 'i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -1671,6 +1671,7 @@
   function sitHow() {
     return subFold('sit-how', '이 칸은 어떻게 만들었나',
       '<ul class="plain small sithow">' +
+      '<li>미오: 자고 있으면 한쪽으로 뚜렷한 신호가 없는 것, 일어나 있으면 볼 종목이 있는 것, 털을 세우면 조심할 것이 있는 것, 딴청이면 판단할 숫자가 없는 것입니다. 이 칸과 같은 숫자와 기준으로 움직이고, 사거나 팔라는 뜻이 아닙니다.</li>' +
       '<li>과거 검증을 통과한 숫자만 씁니다: S&amp;P500 급락·급등 전망(예측 검증 ‘조금 나은 편’), 세계 위험 신호 가운데 통과한 것, 심리 쏠림 신호 가운데 통과한 것(업종 폭 극단), 가격 위치 ‘검증됨’, 자기 자료로 검증을 통과한 종목의 분기급 바닥·고점 확률.</li>' +
       '<li>넣지 않은 것: 경기침체·장기 호황 전망, ‘통념’ 지표, ‘참고만’ 점수, 빌려 쓴 검증, 대단위급 숫자.</li>' +
       '<li>읽는 구간: 평소보다 2%p 이상이면 ‘높음’. 가격 위치 3 이하는 싼 쪽, 8 이상은 비싼 쪽. 분기급 확률 ' + SIT_HI + '% 이상은 ‘높음’, ' + SIT_LO + '% 미만은 ‘아직일 수 있음’.</li>' +
@@ -1681,14 +1682,91 @@
       return '<li><a href="' + f.href + '">' + esc(f.t) + (f.s ? ' <span class="muted">(' + esc(f.s) + ')</span>' : '') + ' ›</a></li>';
     }).join('') + '</ul>';
   }
-  function situationBlock(tk, outlook, econ, market) {
+  /* ---------------- 미오 신호 (2026-12-25 Hee "특징이 있는 게 아니라 그냥 들어가기만 했네?") ----------------
+     미오가 이 화면의 숫자에 반응한다. 뜻은 어디서나 같다: 자면 볼 것 없음 · 일어나 앉으면 볼 것 있음 · 털을 세우면 조심 · 딴청(세수)이면 판단할 숫자가 없음.
+     새 판단을 만들지 않는다. 문턱은 바로 아래 '지금 상황' 칸(sitTicker·sitMarket)과 같고, 숫자는 적지 않고 규칙만 적는다. 움직임은 mio.js. */
+  var LS_MIO = 'gv_mio';
+  function mioTicker(t) {
+    var s = sitTicker(t);
+    if (!s) return null;
+    if (t.held === true) return { st: 'wash', b: '미오가 딴청을 부립니다', p: '직전 값을 보여 주는 중이라 판단하지 않습니다.' };
+    if (!s.parts.length) return { st: 'wash', b: '미오가 딴청을 부립니다', p: '검증된 숫자가 없는 종목이라 판단하지 않습니다.' };
+    var own = ownOk(t.check), bp = own && typeof t.p_bottom_q === 'number' ? t.p_bottom_q : null, tp = own && bp == null && typeof t.p_top_q === 'number' ? t.p_top_q : null;
+    if (s.agree === false) return { st: 'care', b: '미오가 털을 세웠습니다', p: '두 신호가 서로 엇갈립니다.' };
+    if (tp != null && tp >= SIT_HI) return { st: 'care', b: '미오가 털을 세웠습니다', p: '고점이 이미 났을 확률이 ' + SIT_HI + '%를 넘었습니다.' };
+    if (s.tone === 'warn') return { st: 'care', b: '미오가 털을 세웠습니다', p: '길게 보면 비싼 쪽입니다.' };
+    if (bp != null && bp < SIT_LO) return { st: 'care', b: '미오가 털을 세웠습니다', p: '저점이 났을 확률이 ' + SIT_LO + '%보다 낮아, 아직 떨어지는 중일 수 있습니다.' };
+    if (s.strong) return { st: 'up', b: '미오가 일어났습니다', p: bp != null && bp >= SIT_HI ? '바닥이 이미 났을 확률이 ' + SIT_HI + '%를 넘었습니다.' : '길게 보면 싼 쪽입니다.' };
+    if (bp != null && bp >= SIT_HI) return { st: 'nap', b: '미오가 자고 있습니다', p: '크게 떨어졌던 종목이 아니라서 바닥 신호로 치지 않습니다.' };
+    return { st: 'nap', b: '미오가 자고 있습니다', p: bp != null ? '바닥이 났을 확률이 ' + SIT_HI + '%를 넘으면 일어납니다.' : tp != null ? '고점이 났을 확률이 ' + SIT_HI + '%를 넘으면 털을 세웁니다.' : '한쪽으로 뚜렷한 숫자가 없습니다.' };
+  }
+  /* 홈: 큰 하락 위험만 높을 때는 조심이 먼저, 그다음 한쪽 끝에 있는 종목. 어제와 달라졌으면 '새로'라고 말한다 */
+  function mioHome(meta, tk, m) {
+    var list = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker) && t.held !== true; });
+    if (!list.length || !meta || lateNote(meta)) return { st: 'wash', key: '', b: '미오가 딴청을 부립니다', p: !list.length || !meta ? '자료를 받지 못해 판단하지 않습니다.' : '새 자료가 늦어져 판단을 미룹니다.' };
+    var got = list.map(function (t) { return { t: t, s: sitTicker(t), v: mioTicker(t) }; }).filter(function (x) { return x.s && x.s.strong && x.v; });
+    got.sort(function (a, b) { return (b.s.agree === true) - (a.s.agree === true) || (b.t.p_bottom_q || 0) - (a.t.p_bottom_q || 0); });
+    var ups = got.filter(function (x) { return x.v.st === 'up'; }), bad = got.filter(function (x) { return x.v.st === 'care'; });
+    var nm = function (l) { return joinNm(l.slice(0, 2).map(function (x) { return x.t.ticker; })) + (l.length > 2 ? ' 등 ' + l.length + '개' : ''); };
+    var to = function (x) { return '#/t/' + encodeURIComponent(x.t.ticker) + '@sitt'; };
+    var mk = m && (m.dn || m.up) ? (m.dn && m.up ? '시장 전체는 크게 흔들릴 수 있는 때입니다.' : m.dn ? '시장 전체는 큰 하락 위험이 평소보다 높습니다.' : '') : '';
+    var o;
+    if (m && m.dn && !m.up) o = { st: 'care', key: 'dn', b: '미오가 털을 세웠습니다', p: '큰 하락 위험이 평소보다 높습니다.' + (ups.length ? ' 바닥 신호는 ' + nm(ups) + '.' : ''), href: m.facts.length ? m.facts[0].href : '' };
+    else if (ups.length) o = { st: 'up', key: 'up:' + ups.map(function (x) { return x.t.ticker; }).sort().join(), b: '미오가 일어났습니다', p: nm(ups) + (ups.every(function (x) { return x.t.p_bottom_q >= SIT_HI; }) ? '에 바닥 신호가 켜져 있습니다.' : '의 숫자가 한쪽 끝에 있습니다.'), href: to(ups[0]) };
+    else if (bad.length) o = { st: 'care', key: 'bad:' + bad.map(function (x) { return x.t.ticker; }).sort().join(), b: '미오가 털을 세웠습니다', p: nm(bad) + '의 신호가 고점 쪽이거나 엇갈립니다.', href: to(bad[0]) };
+    else if (m && m.dn && m.up) o = { st: 'care', key: 'both', b: '미오가 털을 세웠습니다', p: mk, href: m.facts.length ? m.facts[0].href : '' };
+    else o = { st: 'nap', key: 'nap', b: '미오가 자고 있습니다', p: '오늘은 한쪽으로 뚜렷한 신호가 없습니다.' };
+    /* 지난번과 견주기: 같은 자료 날짜 안에서는 처음 본 말이 유지된다 */
+    var day = String((meta && meta.asof) || '').slice(0, 10), rec = null;
+    try { rec = JSON.parse(lsGet(LS_MIO) || 'null'); } catch (e) { rec = null; }
+    if (!isObj(rec) || typeof rec.k !== 'string') rec = { k: o.key, was: '', day: day };
+    else if (rec.k !== o.key) rec = { k: o.key, was: rec.k, day: day };
+    else if (rec.day !== day) rec = { k: o.key, was: o.key, day: day };
+    rec.st = o.st; lsSet(LS_MIO, JSON.stringify(rec));
+    if (rec.was && rec.was !== rec.k) o.b = { up: '미오가 새로 일어났습니다', care: '미오가 새로 털을 세웠습니다', nap: '미오가 다시 잠들었습니다' }[o.st] || o.b;
+    else if (rec.was && o.st === 'up') o.b = '미오가 계속 보고 있습니다';
+    return o;
+  }
+  function mioBox(key, st) { return '<div class="miobox" data-mio="' + esc(key) + '" data-st="' + st + '" aria-hidden="true"></div>'; }
+  /* head: 띠 안 맨 위에 둘 것(칸 제목, 종목 화면에서는 이름과 값). 말을 누르면 까닭이 있는 자리로 간다 */
+  function mioBand(o, key, head, cls) {
+    if (!o) return head;
+    var say = '<b>' + esc(o.b) + (o.href || o.go ? ' ›' : '') + '</b><span class="miowhy">' + esc(o.p) + '</span>';
+    return '<div class="mioband ' + o.st + (cls ? ' ' + cls : '') + '"><div class="miotext">' + head +
+      (o.go ? '<button type="button" class="miosay" data-act="goto" data-v="' + esc(o.go) + '">' + say + '</button>' :
+        o.href ? '<button type="button" class="miosay" data-act="godetail" data-v="' + esc(o.href) + '">' + say + '</button>' : '<p class="miosay">' + say + '</p>') +
+      '</div>' + mioBox(key, o.st) + '</div>';
+  }
+  /* 화면을 그린 뒤 미오를 세운다. 처음 보는 화면에서는 자다가 반응하고, 다시 온 화면에서는 바로 그 자세로 있다 */
+  var mioNow = null, mioSeen = {};
+  function mountMio() {
+    var b = app.querySelector('[data-mio]'), k = b && b.getAttribute('data-mio'), st = b && b.getAttribute('data-st');
+    if (mioNow && (!b || mioNow.k !== k)) { mioNow.m.stop(); mioNow = null; }
+    mioLight();
+    if (!b || !window.Mio) return;
+    if (mioNow) { b.parentNode.replaceChild(mioNow.box, b); mioNow.m.set(st); return; }
+    try {
+      mioNow = { k: k, box: b, m: new window.Mio(b, { base: 'mio/', state: st, from: k === 'lock' || mioSeen[k] === st ? null : 'nap', look: -0.8 }) };
+      mioSeen[k] = st;
+    } catch (e) { mioNow = null; if (window.console && console.warn) console.warn('mio', e); }
+  }
+  /* 머리글의 미오 얼굴은 홈 신호를 어느 화면에서나 보여 주는 표시등이다 */
+  function mioLight() {
+    var a = document.querySelector('.brand'), i = a && a.querySelector('.mioface'), st = '';
+    if (!i) return;
+    try { st = lock ? '' : (JSON.parse(lsGet(LS_MIO) || '{}') || {}).st || ''; } catch (e) { st = ''; }
+    i.className = 'mioface ' + ({ up: 'up', care: 'care', nap: 'nap', wash: 'nap' }[st] || 'up');
+    a.setAttribute('aria-label', 'CH바닥탐지 홈' + ({ up: ', 미오가 보고 있는 종목 있음', care: ', 미오가 조심하는 중', nap: ', 미오는 자는 중' }[st] || ''));
+  }
+
+  function situationBlock(tk, outlook, econ, market, meta) {
     var m = sitMarket(outlook, econ, market);
     var list = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker) && t.held !== true; });      /* 직전 값을 붙들어 둔 종목은 '지금 상황'에 넣지 않는다 */
     var rows = list.map(function (t) { return { t: t, s: sitTicker(t) }; }).filter(function (x) { return x.s && x.s.strong; });
     rows.sort(function (a, b) { return (b.s.agree === true) - (a.s.agree === true) || (a.t.score || 5) - (b.t.score || 5); });
     var nVal = list.filter(function (t) { return t.score_ok && typeof t.score === 'number'; }).length;
     if (!m && !rows.length) return '';
-    var h = '<section class="card lead-sec sit" id="sit"><h2>지금 상황 한눈에</h2>';
+    var h = '<section class="card lead-sec sit" id="sit">' + mioBand(mioHome(meta, tk, m), 'home', '<h2 class="miokick">지금 상황 한눈에</h2>');
     if (m) h += '<p class="sitkick muted small">시장 전체(S&amp;P500)</p><p class="sitverd ' + m.cls + '">' + esc(m.word) + '</p>' + (m.note ? '<p class="small sitnote">' + esc(m.note) + '</p>' : '') + sitFacts(m);
     h += '<p class="sitkick muted small">종목 (검증된 숫자가 한쪽 끝에 있는 곳)</p>';
     if (rows.length) {
@@ -2015,8 +2093,8 @@
       return pos || q;
     }).map(function (t) { return t.ticker; });
   }
-  function conclusionBlock(rows, sm, lack) {
-    var h = '<section class="card concard" id="con"><p class="onekick">그래서 지금은</p>';
+  function conclusionBlock(rows, sm, lack, mio) {
+    var h = '<section class="card concard" id="con">' + mioBand(mio, 'home', '<p class="onekick miokick">그래서 지금은</p>');
     var syn = rows.length ? conSynth(rows, sm) : [];
     if (syn.length) h += '<p class="consyn">' + syn.map(esc).join(' ') + '</p><p class="muted small consynnote">위 종합은 아래 검증된 숫자들을 이어 읽은 것이고, 이렇게 합친 판단 자체는 따로 검증하지 않았습니다.</p>';
     if (!rows.length && lack) {
@@ -2078,7 +2156,7 @@
        (전에는 '통념 기준'이라는 딱지를 붙이고도 결론을 크게 보였다) */
     var h = '<h1 class="sr">홈</h1>' +
       (keyDataWarning(meta) ? '<p class="onewarn">' + esc(keyDataWarning(meta)) + '</p>' : '') + (late ? '<p class="onewarn">⚠ ' + esc(late.text) + '</p>' : '') +
-      alertBlock(alerts) + (con ? conclusionBlock(con, sm, lack) : '') +
+      alertBlock(alerts) + (con ? conclusionBlock(con, sm, lack, mioHome(meta, tk, sm)) : '') +
       (nData >= 3 ? '<section class="card onehead ' + verdict[1] + '"><p class="onekick">오늘 시장 여건</p><p class="oneverd">' + verdict[0] + '</p>' +
         '<p class="muted small">과거 자료로 방향이 확인된 지표 ' + nData + '개 가운데 우호 ' + n.good + ' · 중립 ' + n.mid + ' · 부담 ' + n.bad + '</p></section>' : '') +
       (sm && !con ? '<section class="card"><p class="onesit"><span class="muted small">검증된 신호</span> <b class="' + sm.cls + '">' + esc(sm.word) + '</b></p></section>' : '');
@@ -2149,7 +2227,7 @@
        검증이 약하거나 없는 것은 아래로, 흐리게(.refonly). 크기는 키우지 않는다. */
     /* 1. 지금 눈여겨볼 것 — 바닥·고점 확률 (25종목 중 대부분 과거 검증 '좋음') */
     var sitH = '';
-    try { sitH = situationBlock(tk, outlook, econ, market); } catch (e) { if (window.console && console.warn) console.warn('situation', e); }
+    try { sitH = situationBlock(tk, outlook, econ, market, meta); } catch (e) { if (window.console && console.warn) console.warn('situation', e); }
     h += sitH;
     var fb = focusBlock(tk, market, { noPos: !!sitH });
     var grOn = grOnNow(isObj(econ) && econ.global_risk);          /* 검증 통과한 세계 위험 신호가 켜져 있을 때만 한 줄 */
@@ -2954,8 +3032,10 @@
     var psc = isObj(t.score) ? t.score : null;
     /* 2026-12-22 Hee "신뢰도 부족이 자주 뜬다": 시험을 통과하지 못한 점수를 머리에 세우고 '참고만'을 붙이던 것을 그만둔다. 통과한 것만 머리에 두고, 못 한 것은 맨 아래 접힌 칸에 */
     if (psc && psc.validated) chk += posPill(psc.score, true, true, isObj(psc.validation) ? psc.validation.hit : null);
-    h += '<header class="thead"><h1>' + esc(t.ticker || sym) + ' <span class="tname">' + esc(t.name || '') + '</span></h1>' +
-      '<p class="tprice"><b>' + fmt(t.price) + '</b> ' + chg(t.chg_1d, '%') + '</p>' +
+    var mio = null;
+    try { mio = row ? mioTicker(row) : null; if (mio) mio.go = 'sitt'; } catch (e) { mio = null; }
+    h += '<header class="thead">' + mioBand(mio, 't-' + sym, '<h1>' + esc(t.ticker || sym) + ' <span class="tname">' + esc(t.name || '') + '</span></h1>' +
+      '<p class="tprice"><b>' + fmt(t.price) + '</b> ' + chg(t.chg_1d, '%') + '</p>', 'miotk') +
       tickerCloseBadge(t, meta) +
       (chk ? '<p class="tbadges">' + chk + '</p>' : '') +
       (isObj(t.history) && t.history.synthetic ? '<div class="warnline">' + badge('합성 이력', 'warn') + ' ' + synthText(t.history) + '</div>' : '') +
@@ -4347,6 +4427,7 @@
     var states = loadState, viewFailed = false;
     if (lock) {
       app.innerHTML = lockView();
+      mountMio();
       document.title = '초대 코드 · CH바닥탐지';
       return false;
     }
@@ -4391,6 +4472,7 @@
     if (my !== renderSeq || states !== loadState) return false;
     if (anchor) { try { scrollTarget = decodeURIComponent(anchor); } catch (e) { scrollTarget = anchor; } }
     app.innerHTML = html;
+    mountMio();
     mountIcs();
     calcRun();
     markTw();
@@ -4904,6 +4986,8 @@
     if (d && d.open) Object.keys(ics).forEach(function (id) { var ic = ics[id]; if (ic.root && d.contains(ic.root)) icSched(ic); });
   }, true);
   app.addEventListener('input', calcInput);
+  /* 초대 코드를 넣는 동안 미오는 눈을 감는다 */
+  app.addEventListener('input', function (ev) { if (lock && mioNow && ev.target && ev.target.id === 'lockcode') mioNow.m.set(ev.target.value ? 'hide' : 'up'); });
   app.addEventListener('change', function (ev) {      /* 금액 칸은 입력을 마치면 1,000,000처럼 쉼표를 넣어 다시 보여 준다 */
     var t = ev.target, k = t && t.dataset && t.dataset.calc;
     if (!k || (k !== 'p' && k !== 'f')) return;
