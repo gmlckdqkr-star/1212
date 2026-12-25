@@ -1686,37 +1686,37 @@
      미오가 이 화면의 숫자에 반응한다. 뜻은 어디서나 같다: 자면 볼 것 없음 · 일어나 앉으면 볼 것 있음 · 털을 세우면 조심 · 딴청(세수)이면 판단할 숫자가 없음.
      새 판단을 만들지 않는다. 숫자와 문턱은 바로 아래 '지금 상황' 칸(sitTicker·sitMarket)과 같다. 움직임은 mio.js. */
   var LS_MIO = 'gv_mio';
+  /* f = 굵게 보일 사실(숫자), p = 왜 그 자세인지. 사실이 먼저고 미오 말은 작게 */
   function mioTicker(t) {
     var s = sitTicker(t);
     if (!s) return null;
-    if (t.held === true) return { st: 'wash', b: '미오가 딴청을 부립니다', p: '직전 값을 보여 주는 중이라 판단하지 않습니다.' };
-    if (!s.parts.length) return { st: 'wash', b: '미오가 딴청을 부립니다', p: '검증된 숫자가 없는 종목이라 판단하지 않습니다.' };
-    var own = ownOk(t.check), bp = own && typeof t.p_bottom_q === 'number' ? t.p_bottom_q : null, tp = own && bp == null && typeof t.p_top_q === 'number' ? t.p_top_q : null;
-    if (s.agree === false) return { st: 'care', b: '미오가 털을 세웠습니다', p: '두 신호가 서로 엇갈립니다.' };
-    var pb = bp != null ? '바닥이 이미 났을 확률 ' + fmt(bp) + '%' : '';
-    if (tp != null && tp >= SIT_HI) return { st: 'care', b: '미오가 털을 세웠습니다', p: '고점이 이미 났을 확률 ' + fmt(tp) + '%로 높은 편입니다.' };
-    if (s.tone === 'warn') return { st: 'care', b: '미오가 털을 세웠습니다', p: '길게 보면 비싼 쪽입니다.' };
-    if (bp != null && bp < SIT_LO) return { st: 'care', b: '미오가 털을 세웠습니다', p: pb + '. 아직 떨어지는 중일 수 있습니다.' };
-    if (s.strong) return { st: 'up', b: '미오가 일어났습니다', p: bp != null && bp >= SIT_HI ? pb + '로 높은 편입니다.' : '길게 보면 싼 쪽입니다.' };
-    if (bp != null && bp >= SIT_HI) return { st: 'nap', b: '미오가 자고 있습니다', p: '이번 조정의 저점이 이미 났을 확률 ' + fmt(bp) + '%. 이번엔 크게 떨어진 것이 아니라서 바닥으로 치지 않습니다.' };
-    return { st: 'nap', b: '미오가 자고 있습니다', p: bp != null ? (t.q_forced === true ? '이번 조정의 저점이 이미 났을 확률 ' + fmt(bp) + '%' : pb) + '. ' + (t.q_forced === true ? '한쪽으로 뚜렷하지 않습니다.' : SIT_HI + '% 이상이면 일어납니다.') : tp != null ? '고점이 이미 났을 확률 ' + fmt(tp) + '%. ' + SIT_HI + '% 이상이면 털을 세웁니다.' : '한쪽으로 뚜렷한 숫자가 없습니다.' };
+    if (t.held === true) return { st: 'wash', f: '판단하지 않습니다', p: '직전 값을 보여 주는 중이라 미오가 딴청을 부립니다.' };
+    if (!s.parts.length) return { st: 'wash', f: '판단하지 않습니다', p: '검증된 숫자가 없는 종목이라 미오가 딴청을 부립니다.' };
+    var own = ownOk(t.check), bp = own && typeof t.p_bottom_q === 'number' ? t.p_bottom_q : null, tp = own && bp == null && typeof t.p_top_q === 'number' ? t.p_top_q : null, fz = t.q_forced === true;
+    var pb = bp != null ? (fz ? '조정의 저점이 이미 났을 확률\u00a0' : '바닥이 이미 났을 확률\u00a0') + fmt(bp) + '%' : '', pt = tp != null ? '고점이 이미 났을 확률\u00a0' + fmt(tp) + '%' : '';
+    if (s.agree === false) return { st: 'care', f: '두 신호가 엇갈립니다', p: '그래서 미오가 털을 세웠습니다.' };
+    if (tp != null && tp >= SIT_HI) return { st: 'care', f: pt, p: SIT_HI + '% 이상이라 미오가 털을 세웠습니다.' };
+    if (s.tone === 'warn') return { st: 'care', f: '길게 보면 비싼 쪽입니다', p: '그래서 미오가 털을 세웠습니다.' };
+    if (bp != null && bp < SIT_LO) return { st: 'care', f: pb, p: '아직 떨어지는 중일 수 있어 미오가 털을 세웠습니다.' };
+    if (s.strong) return bp != null && bp >= SIT_HI ? { st: 'up', f: pb, p: SIT_HI + '% 이상이라 미오가 일어났습니다.', b: bp } : { st: 'up', f: '길게 보면 싼 쪽입니다', p: '그래서 미오가 일어났습니다.' };
+    if (bp != null && bp >= SIT_HI) return { st: 'nap', f: pb, p: '크게 떨어진 것이 아니라서 미오는 자고 있습니다.' };
+    return { st: 'nap', f: pb || pt || '한쪽으로 뚜렷하지 않습니다', p: fz || !(pb || pt) ? '뚜렷한 신호가 없어 미오는 자고 있습니다.' : pb ? SIT_HI + '% 이상이면 미오가 일어납니다.' : SIT_HI + '% 이상이면 미오가 털을 세웁니다.' };
   }
   /* 홈: 큰 하락 위험만 높을 때는 조심이 먼저, 그다음 한쪽 끝에 있는 종목. 어제와 달라졌으면 '새로'라고 말한다 */
   function mioHome(meta, tk, m) {
     var list = arr(tk && tk.tickers).filter(function (t) { return isObj(t) && has(t.ticker) && t.held !== true; });
-    if (!list.length || !meta || lateNote(meta)) return { st: 'wash', key: '', b: '미오가 딴청을 부립니다', p: !list.length || !meta ? '자료를 받지 못해 판단하지 않습니다.' : '새 자료가 늦어져 판단을 미룹니다.' };
+    if (!list.length || !meta || lateNote(meta)) return { st: 'wash', key: '', f: !list.length || !meta ? '자료를 받지 못했습니다' : '새 자료가 늦어집니다', p: '그래서 미오가 딴청을 부립니다.' };
     var got = list.map(function (t) { return { t: t, s: sitTicker(t), v: mioTicker(t) }; }).filter(function (x) { return x.s && x.s.strong && x.v; });
     got.sort(function (a, b) { return (b.s.agree === true) - (a.s.agree === true) || (b.t.p_bottom_q || 0) - (a.t.p_bottom_q || 0); });
     var ups = got.filter(function (x) { return x.v.st === 'up'; }), bad = got.filter(function (x) { return x.v.st === 'care'; });
-    var nm = function (l) { return joinNm(l.slice(0, 2).map(function (x) { return x.t.ticker; })) + (l.length > 2 ? ' 등 ' + l.length + '개' : ''); };
+    var nm = function (l) { return l.slice(0, 2).map(function (x) { return x.t.ticker + (x.v.b != null ? '\u00a0' + fmt(x.v.b) + '%' : ''); }).join(' · ') + (l.length > 2 ? ' 외 ' + (l.length - 2) + '개' : ''); };
     var to = function (x) { return '#/t/' + encodeURIComponent(x.t.ticker) + '@sitt'; };
-    var mk = m && (m.dn || m.up) ? (m.dn && m.up ? '시장 전체는 크게 흔들릴 수 있는 때입니다.' : m.dn ? '시장 전체는 큰 하락 위험이 평소보다 높습니다.' : '') : '';
-    var o;
-    if (m && m.dn && !m.up) o = { st: 'care', key: 'dn', b: '미오가 털을 세웠습니다', p: '큰 하락 위험이 평소보다 높습니다.' + (ups.length ? ' 바닥 쪽 종목: ' + nm(ups) + '.' : ''), href: m.facts.length ? m.facts[0].href : '' };
-    else if (ups.length) o = { st: 'up', key: 'up:' + ups.map(function (x) { return x.t.ticker; }).sort().join(), b: '미오가 일어났습니다', p: nm(ups) + (ups.every(function (x) { return x.t.p_bottom_q >= SIT_HI; }) ? ': 바닥이 이미 났을 가능성이 높습니다.' : ': 숫자가 한쪽 끝에 있습니다.'), href: to(ups[0]) };
-    else if (bad.length) o = { st: 'care', key: 'bad:' + bad.map(function (x) { return x.t.ticker; }).sort().join(), b: '미오가 털을 세웠습니다', p: nm(bad) + '의 신호가 고점 쪽이거나 엇갈립니다.', href: to(bad[0]) };
-    else if (m && m.dn && m.up) o = { st: 'care', key: 'both', b: '미오가 털을 세웠습니다', p: mk, href: m.facts.length ? m.facts[0].href : '' };
-    else o = { st: 'nap', key: 'nap', b: '미오가 자고 있습니다', p: '오늘은 한쪽으로 뚜렷한 신호가 없습니다.' };
+    var keys = function (l) { return l.map(function (x) { return x.t.ticker; }).sort().join(); }, risk = m && m.facts.length ? m.facts[0].href : '', o;
+    if (m && m.dn && !m.up) o = { st: 'care', key: 'dn', f: '큰 하락 위험이 평소보다 높습니다', p: '그래서 {미오}.' + (ups.length ? ' 바닥 쪽 종목: ' + nm(ups) : ''), href: risk };
+    else if (ups.length) o = { st: 'up', key: 'up:' + keys(ups), f: nm(ups), p: ups.every(function (x) { return x.v.b != null; }) ? '바닥이 이미 났을 확률이 ' + SIT_HI + '%\u00a0이상이라 {미오}. 매수\u00a0신호는\u00a0아닙니다.' : '숫자가 싼 쪽이나 바닥 쪽에 있어 {미오}. 매수\u00a0신호는\u00a0아닙니다.', href: to(ups[0]) };
+    else if (bad.length) o = { st: 'care', key: 'bad:' + keys(bad), f: nm(bad), p: '신호가 고점 쪽이거나 엇갈려 {미오}.', href: to(bad[0]) };
+    else if (m && m.dn && m.up) o = { st: 'care', key: 'both', f: '시장이 크게 흔들릴 수 있는 때입니다', p: '그래서 {미오}.', href: risk };
+    else o = { st: 'nap', key: 'nap', f: '뚜렷한 신호가 없습니다', p: '그래서 {미오}.' };
     /* 지난번과 견주기: 같은 자료 날짜 안에서는 처음 본 말이 유지된다 */
     var day = String((meta && meta.asof) || '').slice(0, 10), rec = null;
     try { rec = JSON.parse(lsGet(LS_MIO) || 'null'); } catch (e) { rec = null; }
@@ -1724,15 +1724,15 @@
     else if (rec.k !== o.key) rec = { k: o.key, was: rec.k, day: day };
     else if (rec.day !== day) rec = { k: o.key, was: o.key, day: day };
     rec.st = o.st; lsSet(LS_MIO, JSON.stringify(rec));
-    if (rec.was && rec.was !== rec.k) o.b = { up: '미오가 새로 일어났습니다', care: '미오가 새로 털을 세웠습니다', nap: '미오가 다시 잠들었습니다' }[o.st] || o.b;
-    else if (rec.was && o.st === 'up') o.b = '미오가 계속 보고 있습니다';
+    var fresh = rec.was && rec.was !== rec.k;
+    o.p = o.p.replace('{미오}', o.st === 'up' ? (fresh ? '미오가 새로 일어났습니다' : rec.was ? '미오가 계속 보고 있습니다' : '미오가 일어났습니다') : o.st === 'care' ? (fresh ? '미오가 새로 털을 세웠습니다' : '미오가 털을 세웠습니다') : fresh ? '미오가 다시 잠들었습니다' : '미오는 자고 있습니다');
     return o;
   }
   function mioBox(key, st) { return '<div class="miobox" data-mio="' + esc(key) + '" data-st="' + st + '" aria-hidden="true"></div>'; }
   /* head: 띠 안 맨 위에 둘 것(칸 제목, 종목 화면에서는 이름과 값). 말을 누르면 까닭이 있는 자리로 간다 */
   function mioBand(o, key, head, cls) {
     if (!o) return head;
-    var say = '<b>' + esc(o.b) + (o.href || o.go ? ' ›' : '') + '</b><span class="miowhy">' + esc(o.p) + '</span>';
+    var say = '<b>' + esc(o.f) + (o.href || o.go ? ' ›' : '') + '</b><span class="miowhy">' + esc(o.p) + '</span>';
     return '<div class="mioband ' + o.st + (cls ? ' ' + cls : '') + '"><div class="miotext">' + head +
       (o.go ? '<button type="button" class="miosay" data-act="goto" data-v="' + esc(o.go) + '">' + say + '</button>' :
         o.href ? '<button type="button" class="miosay" data-act="godetail" data-v="' + esc(o.href) + '">' + say + '</button>' : '<p class="miosay">' + say + '</p>') +
@@ -3034,7 +3034,7 @@
     /* 2026-12-22 Hee "신뢰도 부족이 자주 뜬다": 시험을 통과하지 못한 점수를 머리에 세우고 '참고만'을 붙이던 것을 그만둔다. 통과한 것만 머리에 두고, 못 한 것은 맨 아래 접힌 칸에 */
     if (psc && psc.validated) chk += posPill(psc.score, true, true, isObj(psc.validation) ? psc.validation.hit : null);
     var mio = null;
-    try { mio = row ? mioTicker(row) : null; if (mio) mio.go = 'sitt'; } catch (e) { mio = null; }
+    try { mio = row ? mioTicker(row) : null; if (mio) { mio.go = 'sitt'; if (mio.b != null && isObj(t.history) && t.history.synthetic && synthWeak(t.history)) mio.p += ' 상장 전 기간은 대략치입니다.'; } } catch (e) { mio = null; }
     h += '<header class="thead">' + mioBand(mio, 't-' + sym, '<h1>' + esc(t.ticker || sym) + ' <span class="tname">' + esc(t.name || '') + '</span></h1>' +
       '<p class="tprice"><b>' + fmt(t.price) + '</b> ' + chg(t.chg_1d, '%') + '</p>', 'miotk') +
       tickerCloseBadge(t, meta) +
@@ -3167,9 +3167,12 @@
       (weak ? ' 겹치는 기간에 차이가 있었으니 상장 전 기간은 참고로만 보세요.' : '') +
       (o ? '<details class="synthd"><summary>실제와 얼마나 비슷했나</summary>' + overlapList(o) + '</details>' : '');
   }
-  function synthText(hh) {
+  function synthWeak(hh) {
     var o = isObj(hh.overlap) ? hh.overlap : null;
-    var weak = !!o && ((typeof o.corr_w === 'number' && o.corr_w < 0.85) || (typeof o.corr_m === 'number' && o.corr_m < 0.90) || (typeof o.cum_actual === 'number' && typeof o.cum_synth === 'number' && Math.abs(o.cum_actual - o.cum_synth) > 30));
+    return !!o && ((typeof o.corr_w === 'number' && o.corr_w < 0.85) || (typeof o.corr_m === 'number' && o.corr_m < 0.90) || (typeof o.cum_actual === 'number' && typeof o.cum_synth === 'number' && Math.abs(o.cum_actual - o.cum_synth) > 30));
+  }
+  function synthText(hh) {
+    var o = isObj(hh.overlap) ? hh.overlap : null, weak = synthWeak(hh);
     var yrs = o && typeof o.n_days === 'number' ? Math.round(o.n_days / 252 * 10) / 10 : null;
     return '상장' + (has(hh.listed) ? '(' + esc(String(hh.listed).slice(0, 7)) + ')' : '') + ' 전 기간은 ' + esc(hh.parts || '다른 자료') + '의 실제 수익률로 이어 붙였습니다(' + esc(hh.since) + '년부터). ' +
       (weak ? '겹치는 기간에 실제와 차이가 컸습니다. 상장 전 기간은 대략적인 참고로만 보세요.' : '실제와 똑같지 않으니 숫자보다 범위를 보세요.') +
