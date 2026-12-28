@@ -1,17 +1,7 @@
 {
-"generated_at": "2026-12-26T12:55:20Z",
-"today_et": "2026-12-26",
+"generated_at": "2026-12-28T22:11:30Z",
+"today_et": "2026-12-28",
 "items": [
-{
-"date": "2026-12-25",
-"at": null,
-"end": "2026-12-26T04:59:00Z",
-"kind": "holiday",
-"title": "미국 증시 휴장 (크리스마스)",
-"src": "NYSE",
-"note": "미국 증시가 열리지 않습니다.",
-"big": false
-},
 {
 "date": "2027-01-01",
 "at": null,
