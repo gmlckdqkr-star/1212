@@ -3,6 +3,7 @@
 음성 모델이 숫자·영어·기호를 제멋대로 읽지 않게, 90퍼센트 → '구십 퍼센트', S&P500 → '에스앤피 오백'처럼 미리 풀어 쓴다.
 풀지 못한 글자가 남으면 Unsayable 을 던진다. 그 문장은 녹음하지 않고, 앱은 휴대폰 목소리로 읽는다.
 """
+import difflib
 import re
 
 
@@ -114,10 +115,28 @@ def cer(a, b):
     return row[-1] / len(a)
 
 
+NUM_WORD = re.compile(r'(?:[영일이삼사오육칠팔구십백천만]+|유|시|(?:열|스물|서른|마흔|쉰|예순|일흔|여든|아흔)?(?:한|두|세|네|다섯|여섯|일곱|여덟|아홉)|열|스무|서른|마흔|쉰|예순|일흔|여든|아흔)'
+                      r'(?:월|일|일째|에서|이|가|은|는|을|를|의|보다)?')
+
+
+def number_spans(text):
+    """plain(text) 안에서 숫자를 읽은 자리 [(시작, 끝)]. 바로 앞뒤 한 글자까지 넣어, 앞에 '이'가 붙어 십삼이 이십삼이 되는 것도 잡는다."""
+    out, at = [], 0
+    for w in say(text).split():
+        w = re.sub(r'[^가-힣]', '', w)
+        if NUM_WORD.fullmatch(w):
+            out.append((max(0, at - 1), at + len(w) + 1))
+        at += len(w)
+    return [(a, min(b, at)) for a, b in out]
+
+
 def heard_ok(text, heard, limit=0.12):
-    """받아쓴 글이 원문과 맞는가. 중요한 숫자는 하나도 달라선 안 된다."""
+    """받아쓴 글이 원문과 맞는가. 숫자는 퍼센트·날짜뿐 아니라 '3배', '13개월', '1가지'까지 하나도 달라선 안 된다."""
+    heard = re.sub(r'(나스닥\s*)10([23])\s*배', r'\g<1>100 \2배', str(heard))   # '나스닥 백 두 배'를 받아쓰기가 102배로 적는 것
     a, b = plain(text), plain(heard)
     if a == b:
         return True, 0.0
     e = cer(a, b)
-    return figures(text) == figures(heard) and e <= limit, e
+    same = [(m.a, m.a + m.size) for m in difflib.SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks()]
+    exact = all(any(x <= s and t <= y for x, y in same) for s, t in number_spans(text))
+    return exact and figures(text) == figures(heard) and e <= limit, e
