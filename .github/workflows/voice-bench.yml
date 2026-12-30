@@ -8,14 +8,13 @@ permissions:
 concurrency: { group: voice-bench, cancel-in-progress: true }
 jobs:
   make:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { id: melo, py: '3.11', voices: '', pip: 'numpy', pip2: 'numpy' }
-          - { id: voxcpm, py: '3.11', voices: 'voxcpm', pip: 'torch torchaudio torchcodec --index-url https://download.pytorch.org/whl/cpu', pip2: 'voxcpm==2.0.3' }
+          - { id: voxcpm, py: '3.11', voices: 'voxcpm', pip: 'torch==2.9.1 torchaudio==2.9.1 torchcodec==0.9.1 --index-url https://download.pytorch.org/whl/cpu', pip2: 'voxcpm==2.0.3' }
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
@@ -50,7 +49,7 @@ jobs:
         with: { path: all, pattern: 'bench-*', merge-multiple: true }
       - env: { T: '${{ github.token }}' }
         run: |
-          cd all && git init -q -b voice-bench-out2
+          cd all && git init -q -b voice-bench-out3
           git config user.name "github-actions[bot]" && git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "voice bench ${{ github.sha }}"
-          git push -qf "https://x-access-token:$T@github.com/${{ github.repository }}" voice-bench-out2
+          git push -qf "https://x-access-token:$T@github.com/${{ github.repository }}" voice-bench-out3
