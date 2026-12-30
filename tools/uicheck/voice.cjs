@@ -100,6 +100,10 @@ const tone = (hz, sec) => execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', 
     ok((await st(p)).on && !(await bar(p)).on, '속도: 속도를 못 바꾸는 예전 앱의 휴대폰 음성에서는 조절기를 숨긴다');
     p = await open('newapp'); await p.tap('#speak'); await p.waitForFunction(() => window.__phone, null, { timeout: 15000 }); await p.tap('#spkfast');
     ok(JSON.stringify(await p.evaluate(() => window.__rate)) === '[1.575,1.838]' && (await bar(p)).on, '속도: 새 앱의 휴대폰 음성은 1.5배로 시작하고 바꿀 수 있다');
+    // 인사말만 녹음이고 나머지는 휴대폰 음성일 때도 조절기가 휴대폰 음성 쪽에 듣는다
+    voice = { 'intro.mp3': tone(400, 0.6), 'voice.json': Buffer.from('{"intro":"voice/intro.mp3"}') };
+    p = await open('newapp'); await p.tap('#speak'); await p.waitForFunction(() => window.__phone, null, { timeout: 15000 }); await p.tap('#spkslow');
+    ok(JSON.stringify(await p.evaluate(() => window.__rate)) === '[1.575,1.313]', '속도: 인사말 녹음 뒤 휴대폰 음성도 바뀐다');
     // 녹음
     const files = Object.fromEntries(lines.map((t, i) => ['c' + i + '.mp3', tone(400, 2)]));
     voice = { ...files, 'voice.json': Buffer.from(JSON.stringify({ clips: Object.fromEntries(lines.map((t, i) => [t, 'c' + i + '.mp3'])) })) };

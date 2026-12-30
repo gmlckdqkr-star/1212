@@ -4769,6 +4769,7 @@
   }
   function speakTts(lines, gen) {
     if (gen !== SPK.gen) return;
+    SPK.audio = null;                                      /* 앞서 튼 인사말 녹음이 남아 있으면 속도 조절이 그쪽으로 간다 */
     if (window.GridApp && window.GridApp.speak) {          /* 갤럭시 앱 */
       SPK.rated = !!window.GridApp.speakRate;
       rateUi();
