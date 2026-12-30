@@ -63,8 +63,12 @@ N1="$(grep -c "android.title=String (" "$OUT/notif.txt")"
 adb shell cmd jobscheduler run -f "$PKG" 1; sleep 20
 N2="$(adb shell dumpsys notification --noredact | tr -d '\r' | grep -c "android.title=String (")"
 echo "두 번째 확인 뒤 알림 수: $N1 -> $N2"
-LIVE="$(curl -s https://gmlckdqkr-star.github.io/1212/data/alerts.json | python3 -c "import json,sys; print(len(json.load(sys.stdin).get('active',[])))" 2>/dev/null || echo 0)"
-echo "지금 켜진 알림 수(자료 파일): $LIVE"
+# 앱은 7일 안에 생긴 알림만 띄운다(AlertCheck.MAX_AGE_MS). 오래 켜져 있는 알림만 남은 날에 앱 탓으로 실패하지 않게 같은 기준으로 센다(2026-12-30)
+LIVE="$(curl -s https://gmlckdqkr-star.github.io/1212/data/alerts.json | python3 -c "
+import datetime as d, json, sys
+j = json.load(sys.stdin); day = lambda x: d.date.fromisoformat(str(x)[:10])
+print(sum((day(j['asof']) - day(a['since'])).days <= 7 for a in j.get('active', [])))" 2>/dev/null || echo 0)"
+echo "7일 안에 생겨 켜져 있는 알림 수(자료 파일): $LIVE"
 
 fail=0
 [ "$JOBS" -ge 1 ] || { echo "실패: 알림 확인 작업이 예약되지 않았습니다"; fail=1; }
