@@ -1,0 +1,5 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.16.0
+torchaudio==2.11.1
+qwen-tts==0.1.1
+faster-whisper==1.2.1

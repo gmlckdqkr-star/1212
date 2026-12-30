@@ -1320,7 +1320,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.75';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v75)와 같이 올린다 */
+  var APP_VER = '1.76';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v76)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls, id) {
     if (FOLD_ALL) return details(id || 'i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -4560,12 +4560,26 @@
      자료 기준 → 알림 → 검증 '좋음' 종목의 바닥·고점 확률 → 어제와 달라진 점 → 시장 전망(예측 검증이 나은 카드만)
      → 핵심 지표 여건 → 맺음말. 검증 미통과 숫자(가격 위치 '참고만', 과거 확률 검증 '주의'·없음, 침체 확률 등)는 읽지 않는다.
      목소리는 세 갈래이고 앞에 있는 것을 먼저 쓴다.
-       1) 녹음 목소리: voice/voice.json 이 있으면 씀(나중에 수노 등으로 만든 목소리를 넣는 자리).
-          { "intro": "voice/intro.mp3" }                         → 인사말 녹음을 먼저 틀고, 나머지는 휴대폰 목소리로
-          { "daily": { "asof": "2026-12-08", "url": "voice/2026-12-08.mp3" } } → 그날 자료로 만든 녹음이면 통째로 틀기
+       1) 녹음 목소리: 계산이 끝날 때마다 .github/workflows/voice.yml 이 문장마다 만들어 voice/voice.json 에 적어 둔다(목소리 고르기: tools/voice/VOICE).
+          { "clips": { "읽을 문장 그대로": "조각.mp3", … } }
+          지금 읽을 문장이 하나도 빠짐없이 '글자 그대로' 있을 때만 튼다. 날짜가 같아도 숫자가 한 자라도 다르면 쓰지 않는다(옛 숫자를 읽지 않게).
+          녹음이 없거나 늦거나 틀 수 없으면 휴대폰 목소리로 읽는다.
+          { "intro": "voice/intro.mp3" } → 인사말 녹음만 먼저 틀고, 나머지는 휴대폰 목소리로
        2) 갤럭시 앱: 앱 안 화면은 브라우저 음성 기능이 없어 앱의 휴대폰 목소리(GridApp.speak)를 쓴다.
        3) 브라우저(크롬·사파리): speechSynthesis, 한국어 목소리. */
-  var SPK = { on: false, gen: 0, audio: null, poll: 0 };
+  var SPK = { on: false, gen: 0, audio: null, poll: 0, el: null, blob: null };
+  var CLIP_MS = 10000;   /* 녹음을 이 안에 못 받으면 휴대폰 목소리로 */
+  /* 0.05초짜리 빈 소리. 갤럭시 앱과 아이폰은 '손으로 누른 그 순간'에 튼 소리 상자만 나중에도 소리를 낼 수 있어, 누르자마자 이것을 틀어 둔다. */
+  var HUSH = 'data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACA' + new Array(134).join('gICA');
+  function spkUnlock() {
+    try {
+      if (!SPK.el) SPK.el = new Audio();
+      SPK.el.onended = SPK.el.onerror = null;
+      SPK.el.src = HUSH;
+      var p = SPK.el.play();
+      if (p && p.catch) p.catch(function () { /* 못 열면 휴대폰 목소리로 읽는다 */ });
+    } catch (e) { SPK.el = null; }
+  }
   function spkBtn() { return document.getElementById('speak'); }
   function spkUi(on) {
     SPK.on = on;
@@ -4681,6 +4695,7 @@
     SPK.gen++;
     clearInterval(SPK.poll);
     if (SPK.audio) { try { SPK.audio.pause(); } catch (e) { /* 무시 */ } SPK.audio = null; }
+    if (SPK.blob) { URL.revokeObjectURL(SPK.blob); SPK.blob = null; }
     if (window.GridApp && window.GridApp.stopSpeak) { try { window.GridApp.stopSpeak(); } catch (e) { /* 무시 */ } }
     if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) { /* 무시 */ } }
     spkUi(false);
@@ -4754,34 +4769,48 @@
   function playClip(url, gen) {
     return new Promise(function (res) {
       if (gen !== SPK.gen) return res(false);
-      var a = new Audio(url);
+      var a = SPK.el || new Audio();                        /* 누를 때 열어 둔 소리 상자 */
       SPK.audio = a;
       a.onended = function () { res(true); };
       a.onerror = function () { res(false); };
+      a.src = url;
       var p = a.play();
       if (p && p.catch) p.catch(function () { res(false); });
     });
   }
-  function loadVoice() {
-    if (!SPK.voice) {
-      SPK.voice = fetch('voice/voice.json', { cache: 'no-cache' })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (j) { return isObj(j) ? j : null; }, function () { return null; });
-    }
-    return SPK.voice;
+  function loadVoice() {                                    /* 화면을 밤새 켜 둬도 새 녹음을 쓰게 누를 때마다 확인한다 */
+    return fetch('voice/voice.json', { cache: 'no-cache' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { return isObj(j) ? j : null; }, function () { return null; });
+  }
+  /* 읽을 문장이 모두 녹음돼 있으면 조각들을 한 덩어리로 이어 그 주소를, 아니면 null */
+  function clipsUrl(vc, lines) {
+    var c = vc && isObj(vc.clips) ? vc.clips : null;
+    var files = c ? lines.map(function (s) { return Object.prototype.hasOwnProperty.call(c, s) ? c[s] : null; }) : [];
+    if (!files.length || !files.every(function (f) { return /^[\w-]+\.mp3$/.test(f); })) return Promise.resolve(null);
+    var got = Promise.all(files.map(function (f) {
+      return fetch('voice/' + f).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); });
+    })).then(function (parts) { return new Blob(parts, { type: 'audio/mpeg' }); });
+    return Promise.race([got, new Promise(function (ok) { setTimeout(ok, CLIP_MS, null); })])
+      .then(function (b) { return b && b.size > 1000 ? URL.createObjectURL(b) : null; }, function () { return null; });
   }
   async function spkStart() {
     if (lock) { toast('초대 코드를 먼저 넣어 주세요'); return; }
     var gen = ++SPK.gen;
+    spkUnlock();
     spkUi(true);
     toast('주요 사항을 읽어 드립니다. 다시 누르면 멈춥니다');
     if (window.speechSynthesis && !IN_APK) { try { window.speechSynthesis.getVoices(); } catch (e) { /* 목소리 목록 미리 깨우기 */ } }
-    var r = await Promise.all([briefLines().catch(function () { return null; }), loadVoice(), load('meta')]);
+    var r = await Promise.all([briefLines().catch(function () { return null; }), loadVoice()]);
     if (gen !== SPK.gen) return;
-    var lines = r[0], vc = r[1], meta = r[2];
+    var lines = r[0], vc = r[1];
     if (!lines || !lines.length) { spkUi(false); toast('읽을 자료를 받지 못했습니다'); return; }
-    if (vc && isObj(vc.daily) && has(vc.daily.url) && meta && vc.daily.asof === meta.asof) {
-      if (await playClip(String(vc.daily.url), gen)) { if (gen === SPK.gen) spkUi(false); return; }
+    var url = await clipsUrl(vc, lines);
+    if (gen !== SPK.gen) { if (url) URL.revokeObjectURL(url); return; }
+    if (url) {
+      SPK.blob = url;
+      if (await playClip(url, gen)) { if (gen === SPK.gen) spkStop(); return; }
+      if (gen !== SPK.gen) return;
     } else if (vc && has(vc.intro)) {
       if (await playClip(String(vc.intro), gen)) lines = lines.slice(1);   /* 녹음 인사말이 첫 문장을 대신한다 */
     }

@@ -1,0 +1,73 @@
+name: voice
+# 읽어 주기(스피커 버튼)에서 틀 녹음을 만든다. daily-update 가 끝날 때마다 불린다.
+# 앱이 실제로 읽을 문장을 뽑아, 아직 녹음이 없는 문장만 무료 음성 모델로 만들고, 받아써서 숫자·이름이 맞는 것만 싣는다.
+# 계산(daily-update)과 따로 돈다: 여기서 탈이 나거나 늦어도 자료 갱신은 그대로이고, 앱은 휴대폰 목소리로 읽는다.
+# 목소리 바꾸기: tools/voice/VOICE 한 줄(고를 수 있는 이름은 tools/voice/engines.py 위쪽).
+# 녹음은 voice-audio 가지에 '커밋 하나'로만 둔다(날마다 쌓이지 않게 통째로 바꿔 올린다). 배포 때 daily.yml·pages.yml 이 site/voice/ 로 합친다.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-bu8wdq]
+    paths: ['tools/voice/**', 'site/app.js', '.github/workflows/voice.yml']
+permissions:
+  contents: read
+concurrency: { group: voice, cancel-in-progress: false }
+jobs:
+  make:
+    # 남이 만든 모델과 꾸러미를 돌리는 일이라 쓰기 권한 없이 한다. 화면 점검 도구(Playwright 1.51)가 도는 24.04로 고정
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    outputs: { need: '${{ steps.need.outputs.need }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ github.ref_name }}', persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: lines the app will read today
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm install --no-save --no-package-lock --silent playwright@1.51.1
+          npx playwright install --with-deps chromium-headless-shell >/dev/null
+          cd "$GITHUB_WORKSPACE"
+          (cd site && python3 -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 2
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" node tools/voice/lines.cjs http://localhost:8765/ "$RUNNER_TEMP/lines.json"
+          cat "$RUNNER_TEMP/lines.json"
+      - name: which lines still need a recording
+        id: need
+        run: |
+          git clone -q --depth 1 -b voice-audio "https://github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/old" || mkdir -p "$RUNNER_TEMP/old"
+          python tools/voice/make.py need "$RUNNER_TEMP/lines.json" "$RUNNER_TEMP/old" | tee -a "$GITHUB_OUTPUT"
+      - name: install the voice model
+        if: steps.need.outputs.need != '0'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg sox libsndfile1 >/dev/null
+          pip install -q -r "tools/voice/requirements-$(cut -d- -f1 tools/voice/VOICE | tr -d '[:space:]').txt"
+          pip list 2>/dev/null | grep -i "^torch\|^qwen\|whisper\|^transformers\|^supertonic\|^voxcpm"
+      - name: record and check by transcription
+        if: steps.need.outputs.need != '0'
+        run: python tools/voice/make.py make "$RUNNER_TEMP/lines.json" "$RUNNER_TEMP/old" voice_out
+      - uses: actions/upload-artifact@v4
+        if: steps.need.outputs.need != '0'
+        with: { name: voice, path: voice_out, retention-days: 3 }
+  publish:
+    needs: make
+    if: needs.make.outputs.need != '0'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: voice, path: voice }
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cd voice && test -s voice.json
+          git init -q -b voice-audio
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add voice.json ./*.mp3 && git commit -qm "voice: $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" voice-audio
+          gh workflow run pages.yml -R "$GITHUB_REPOSITORY" --ref claude/project-thread-bu8wdq
