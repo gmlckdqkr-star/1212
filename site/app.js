@@ -176,7 +176,7 @@
       ['통념', '흔히 알려진 해석이지만 과거 자료로는 방향이 뚜렷하지 않거나 시기마다 반대였던 것입니다. 화면에는 우호·부담으로 적지 않고, 지표 카드의 ‘근거’ 칸에만 적습니다.'],
       ['색', '초록은 시장에 우호적, 주황은 부담이라는 뜻입니다. 빨강 ▲·파랑 ▼는 가격이 오르고 내린 방향일 뿐 좋고 나쁨이 아닙니다. 지표 카드의 오르내림은 회색으로 적습니다.'],
       ['자료 짧음', '자료가 30년이 안 돼, 과거 자료로 정한 좋은 쪽·나쁜 쪽이 우연일 수 있다는 표시입니다.'],
-      ['스피커 버튼', '맨 위 스피커를 누르면 알림, 검증이 좋은 종목의 바닥·고점 확률, 어제와 달라진 점, 시장 전망, 핵심 지표 여건을 짧게 읽어 줍니다. 검증을 넘지 못한 숫자는 읽지 않습니다. 다시 누르면 멈춥니다.'],
+      ['스피커 버튼', '맨 위 스피커를 누르면 알림, 검증이 좋은 종목의 바닥·고점 확률, 어제와 달라진 점, 시장 전망, 핵심 지표 여건을 짧게 읽어 줍니다. 검증을 넘지 못한 숫자는 읽지 않습니다. 다시 누르면 멈춥니다. 읽는 동안 스피커 아래에 나오는 −, + 로 속도를 바꿀 수 있고(처음에는 1.5배), 고른 속도는 이 기기에 남습니다.'],
       ['엇갈림', '심플 보기의 한 줄 결론입니다. 우호와 부담의 개수 차이가 2개 미만이라 한쪽으로 기울지 않았다는 뜻입니다.'],
       ['참고만', '미리 정한 과거 검증 기준을 넘지 못한 숫자입니다. 첫 시험은 넘었지만 아래 ‘여러 번 시험 걸러 내기’를 못 넘은 것도 여기에 듭니다. 숨기지는 않지만 판단 근거로는 약합니다.'],
       ['여러 번 시험 걸러 내기', '숫자를 수백 개 시험하면 그중 몇 개는 우연히 좋아 보입니다. 그래서 시험한 개수만큼 기준을 더 엄하게 잡고, 다른 자료로 한 번 더 확인해 둘 다 넘은 것만 ‘검증됨’이라 부릅니다.'],
@@ -1320,7 +1320,7 @@
     var when = meta ? (meta.data_time_note || meta.asof) : null;
     return '<footer class="foot"><p>' + DISCLAIMER + '</p><p>자료 기준: ' + (has(when) ? esc(when) : '자료 없음') + '</p></footer>';
   }
-  var APP_VER = '1.76';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v76)와 같이 올린다 */
+  var APP_VER = '1.77';   /* 화면 버전: site/sw.js의 SHELL_CACHE 숫자(shell-v77)와 같이 올린다 */
   var FOLD_ALL = false;   /* 정보 탭: 모든 칸을 접힌 채로 보여 준다 (2026-12-08 Hee 요청) */
   function section(title, body, extraCls, id) {
     if (FOLD_ALL) return details(id || 'i-' + String(title).replace(/<[^>]*>/g, ''), title, body, false);
@@ -4567,7 +4567,7 @@
           { "intro": "voice/intro.mp3" } → 인사말 녹음만 먼저 틀고, 나머지는 휴대폰 목소리로
        2) 갤럭시 앱: 앱 안 화면은 브라우저 음성 기능이 없어 앱의 휴대폰 목소리(GridApp.speak)를 쓴다.
        3) 브라우저(크롬·사파리): speechSynthesis, 한국어 목소리. */
-  var SPK = { on: false, gen: 0, audio: null, poll: 0, el: null, blob: null };
+  var SPK = { on: false, gen: 0, audio: null, poll: 0, el: null, blob: null, run: 0, tts: null, rated: false };
   var CLIP_MS = 10000;   /* 녹음을 이 안에 못 받으면 휴대폰 목소리로 */
   /* 0.05초짜리 빈 소리. 갤럭시 앱과 아이폰은 '손으로 누른 그 순간'에 튼 소리 상자만 나중에도 소리를 낼 수 있어, 누르자마자 이것을 틀어 둔다. */
   var HUSH = 'data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACA' + new Array(134).join('gICA');
@@ -4588,6 +4588,38 @@
     b.setAttribute('aria-pressed', String(on));
     b.setAttribute('aria-label', on ? '읽기 멈추기' : '주요 사항 읽어 주기');
     b.title = on ? '읽기 멈추기' : '주요 사항 읽어 주기';
+    if (!on) { SPK.rated = false; SPK.tts = null; }
+    rateUi();
+  }
+  /* 읽는 속도(2026-12-30 요청: 처음부터 1.5배, 조절기). 조절기는 소리가 나는 동안에만 보인다.
+     녹음은 다시 만들지 않고 틀 때 빠르게 한다. 목소리 높이는 그대로 둔다(preservesPitch).
+     휴대폰 목소리는 예전 빠르기(1.05)를 1배로 삼는다. 빠르기 단추가 없는 예전 갤럭시 앱의 휴대폰 목소리는 바꿀 수 없어, 그때는 조절기를 숨긴다. */
+  var LS_RATE = 'gv_spk_rate', RATES = [1, 1.25, 1.5, 1.75, 2], RATE0 = 1.5, PHONE_RATE = 1.05;
+  function spkRate() {
+    var v = Number(lsGet(LS_RATE));
+    return RATES.indexOf(v) >= 0 ? v : RATE0;
+  }
+  function rateUi() {
+    var bar = document.getElementById('spkbar'), r = spkRate();
+    if (!bar) return;
+    bar.hidden = !(SPK.on && SPK.rated);
+    document.getElementById('spkrate').textContent = r + '배';
+    document.getElementById('spkslow').disabled = r === RATES[0];
+    document.getElementById('spkfast').disabled = r === RATES[RATES.length - 1];
+  }
+  function clipRate(a) {
+    a.preservesPitch = a.webkitPreservesPitch = a.mozPreservesPitch = true;
+    a.defaultPlaybackRate = a.playbackRate = spkRate();   /* 새 소리를 넣으면 playbackRate 가 default 값으로 돌아간다 */
+  }
+  function rateStep(d) {
+    var i = RATES.indexOf(spkRate()) + d;
+    if (i < 0 || i >= RATES.length) return;
+    lsSet(LS_RATE, String(RATES[i]));
+    rateUi();
+    if (!SPK.on) return;
+    if (SPK.audio) clipRate(SPK.audio);                    /* 녹음: 듣던 자리에서 바로 */
+    else if (SPK.tts) speakTts(SPK.tts.lines.slice(SPK.tts.at), SPK.gen);   /* 브라우저 음성은 도중에 못 바꿔, 읽던 문장부터 다시 */
+    else if (window.GridApp && window.GridApp.speakRate) { try { window.GridApp.speakRate(PHONE_RATE * spkRate()); } catch (e) { /* 무시 */ } }
   }
   function say(v) { return fmt(v) + '퍼센트'; }
   function spkDate(s) {
@@ -4738,7 +4770,9 @@
   function speakTts(lines, gen) {
     if (gen !== SPK.gen) return;
     if (window.GridApp && window.GridApp.speak) {          /* 갤럭시 앱 */
-      try { window.GridApp.speak(lines.join('\n')); return; } catch (e) { spkUi(false); spkHelp('fail'); return; }
+      SPK.rated = !!window.GridApp.speakRate;
+      rateUi();
+      try { if (SPK.rated) window.GridApp.speakRate(PHONE_RATE * spkRate()); window.GridApp.speak(lines.join('\n')); return; } catch (e) { spkUi(false); spkHelp('fail'); return; }
     }
     var ss = window.speechSynthesis;
     if (IN_APK) { spkUi(false); spkHelp('old'); return; }  /* 예전 앱: 앱 안 화면에는 브라우저 음성 기능이 없다 */
@@ -4747,14 +4781,17 @@
       toast('이 브라우저는 읽어 주기를 지원하지 않습니다');
       return;
     }
-    var voice = webVoice();
+    var voice = webVoice(), run = ++SPK.run, now = SPK.tts = { lines: lines, at: 0 };   /* run: 속도를 바꿔 다시 시작하면 앞 것의 끝 신호를 무시 */
+    SPK.rated = true;
+    rateUi();
     ss.cancel();
     lines.forEach(function (s, i) {                       /* 문장마다 따로: 긴 글은 안드로이드 크롬에서 중간에 끊긴다 */
       var u = new SpeechSynthesisUtterance(s);
-      u.lang = 'ko-KR'; u.rate = 1.05;
+      u.lang = 'ko-KR'; u.rate = PHONE_RATE * spkRate();
+      u.onstart = function () { now.at = i; };
       if (voice) u.voice = voice;
-      if (i === lines.length - 1) u.onend = function () { if (gen === SPK.gen) spkUi(false); };
-      u.onerror = function (e) { if (gen === SPK.gen && e && e.error !== 'interrupted' && e.error !== 'canceled') { spkUi(false); toast('읽어 주기를 시작하지 못했습니다'); } };
+      if (i === lines.length - 1) u.onend = function () { if (gen === SPK.gen && run === SPK.run) spkUi(false); };
+      u.onerror = function (e) { if (gen === SPK.gen && run === SPK.run && e && e.error !== 'interrupted' && e.error !== 'canceled') { spkUi(false); toast('읽어 주기를 시작하지 못했습니다'); } };
       ss.speak(u);
     });
     /* 끝 신호가 오지 않는 기기가 있어, 말이 멈췄는지 따로 살핀다 */
@@ -4772,10 +4809,14 @@
       var a = SPK.el || new Audio();                        /* 누를 때 열어 둔 소리 상자 */
       SPK.audio = a;
       a.onended = function () { res(true); };
-      a.onerror = function () { res(false); };
+      a.onerror = function () { SPK.audio = null; SPK.rated = false; res(false); };
+      clipRate(a);
       a.src = url;
+      clipRate(a);
+      SPK.rated = true;
+      rateUi();
       var p = a.play();
-      if (p && p.catch) p.catch(function () { res(false); });
+      if (p && p.catch) p.catch(function () { SPK.audio = null; SPK.rated = false; rateUi(); res(false); });
     });
   }
   function loadVoice() {                                    /* 화면을 밤새 켜 둬도 새 녹음을 쓰게 누를 때마다 확인한다 */
@@ -4816,6 +4857,10 @@
     }
     speakTts(lines, gen);
   }
+  [['spkslow', -1], ['spkfast', 1]].forEach(function (x) {   /* 저장된 옛 화면 틀(index.html)과 섞여 단추가 없을 때도 앱은 열려야 한다 */
+    var b = document.getElementById(x[0]);
+    if (b) b.addEventListener('click', function () { rateStep(x[1]); });
+  });
   document.getElementById('speak').addEventListener('click', function () {
     if (SPK.on) spkStop(); else spkStart();
   });

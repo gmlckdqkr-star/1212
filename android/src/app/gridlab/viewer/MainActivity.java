@@ -51,6 +51,9 @@ public class MainActivity extends Activity {
     private int ttsState = 0;             // 0 아직, 1 준비 중, 2 준비됨, -1 실패, -2 한국어 음성 없음
     private String ttsPending = null;     // 준비되는 동안 들어온 글
     private static final String LAST_ID = "gv-last";
+    private float ttsRate = 1.05f;        // 화면의 속도 조절기가 정한다
+    private String ttsText = "";          // 지금 읽는 글
+    private volatile int ttsLine = 0;     // 지금 읽는 문장. 속도를 바꾸면 이 문장부터 다시 읽는다
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -138,6 +141,18 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() { @Override public void run() { speakNow(text); } });
         }
 
+        /** 읽는 빠르기(1.0이 엔진 기본). 읽는 중이면 읽던 문장부터 새 빠르기로 다시 읽는다. */
+        @JavascriptInterface
+        public void speakRate(final double rate) {
+            runOnUiThread(new Runnable() { @Override public void run() {
+                if (!(rate >= 0.5 && rate <= 4.0)) return;
+                ttsRate = (float) rate;
+                if (tts == null || ttsState != 2) return;
+                tts.setSpeechRate(ttsRate);
+                if (tts.isSpeaking()) speakFrom(ttsLine);
+            } });
+        }
+
         @JavascriptInterface
         public void stopSpeak() {
             runOnUiThread(new Runnable() { @Override public void run() {
@@ -175,13 +190,20 @@ public class MainActivity extends Activity {
             if (tts == null) startTts();
             return;
         }
+        ttsText = text;
+        speakFrom(0);
+    }
+
+    private void speakFrom(int from) {
         tts.stop();
-        String[] lines = text.split("\n");
+        String[] lines = ttsText.split("\n");
         int last = -1;
         for (int i = 0; i < lines.length; i++) if (!lines[i].trim().isEmpty()) last = i;
         if (last < 0) { speakEnd("done"); return; }
+        from = Math.min(from, last);      // 마지막 문장을 읽던 중이면 그 문장부터
         boolean first = true;
-        for (int i = 0; i <= last; i++) {
+        ttsLine = from;
+        for (int i = from; i <= last; i++) {
             String line = lines[i].trim();
             if (line.isEmpty()) continue;
             int r = tts.speak(line, first ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, i == last ? LAST_ID : "gv-" + i);
@@ -197,9 +219,12 @@ public class MainActivity extends Activity {
         if (lang == TextToSpeech.LANG_MISSING_DATA || lang == TextToSpeech.LANG_NOT_SUPPORTED) {
             ttsState = -2; ttsPending = null; speakEnd("nokorean"); return;
         }
-        tts.setSpeechRate(1.05f);
+        tts.setSpeechRate(ttsRate);
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-            @Override public void onStart(String id) { }
+            @Override public void onStart(String id) {
+                if (id != null && id.startsWith("gv-") && !LAST_ID.equals(id)) try { ttsLine = Integer.parseInt(id.substring(3)); } catch (NumberFormatException ignored) { }
+                else if (LAST_ID.equals(id)) ttsLine = Integer.MAX_VALUE;
+            }
             @Override public void onDone(String id) { if (LAST_ID.equals(id)) speakEnd("done"); }
             @Override public void onError(String id) { speakEnd("error"); }
         });
