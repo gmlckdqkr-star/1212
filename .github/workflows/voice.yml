@@ -7,7 +7,7 @@ name: voice
 on:
   workflow_dispatch:
   push:
-    branches: [claude/project-thread-bu8wdq, claude/voice-tts]
+    branches: [claude/project-thread-bu8wdq]
     paths: ['tools/voice/**', 'site/app.js', '.github/workflows/voice.yml']
 permissions:
   contents: read
