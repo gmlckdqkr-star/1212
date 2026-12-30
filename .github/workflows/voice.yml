@@ -14,8 +14,8 @@ permissions:
 concurrency: { group: voice, cancel-in-progress: false }
 jobs:
   make:
-    # 남이 만든 모델과 꾸러미를 돌리는 일이라 쓰기 권한 없이 한다
-    runs-on: ubuntu-latest
+    # 남이 만든 모델과 꾸러미를 돌리는 일이라 쓰기 권한 없이 한다. 화면 점검 도구(Playwright 1.51)가 도는 24.04로 고정
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     outputs: { need: '${{ steps.need.outputs.need }}' }
     steps:
