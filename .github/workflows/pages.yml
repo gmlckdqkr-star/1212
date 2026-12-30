@@ -19,6 +19,15 @@ jobs:
       # 2026-12-22: 실행을 만든 순간의 커밋이 아니라 지금 가장 새 커밋을 올린다(그사이 자료 계산이 끝났으면 옛 자료로 되돌리지 않게)
       - uses: actions/checkout@v4
         with: { ref: '${{ github.ref_name }}' }
+      # 읽어 주기 녹음(voice.yml 이 만들어 voice-audio 가지에 둔 것)을 합친다. 없거나 못 받아도 배포는 그대로 하고, 앱은 휴대폰 목소리로 읽는다.
+      - name: add read-aloud recordings
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          git fetch -q --depth=1 origin voice-audio
+          rm -rf site/voice && mkdir -p site/voice
+          git archive FETCH_HEAD | tar -x -C site/voice
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
   deploy:

@@ -191,6 +191,15 @@ jobs:
         continue-on-error: true
         env: { NTFY_TOPIC: '${{ secrets.NTFY_TOPIC }}' }
         run: python -m gridlab.publish.alerts --send site/data/alerts.json
+      # 읽어 주기 녹음(voice.yml 이 만들어 voice-audio 가지에 둔 것)을 합친다. 없거나 못 받아도 배포는 그대로 하고, 앱은 휴대폰 목소리로 읽는다.
+      - name: add read-aloud recordings
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          git fetch -q --depth=1 origin voice-audio
+          rm -rf site/voice && mkdir -p site/voice
+          git archive FETCH_HEAD | tar -x -C site/voice
       - uses: actions/upload-pages-artifact@v3
         if: always()
         with: { path: site }
@@ -202,3 +211,14 @@ jobs:
     steps:
       - id: dp
         uses: actions/deploy-pages@v4
+  # 새 자료의 읽어 주기 녹음을 만들게 한다(voice.yml). 계산·배포가 끝난 뒤에 따로 불러, 여기에 탈이 나도 자료 갱신에는 영향이 없다.
+  voice:
+    needs: deploy
+    if: '!cancelled()'
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { actions: write }
+    steps:
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh workflow run voice.yml -R "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
