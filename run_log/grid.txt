@@ -30,7 +30,7 @@
    dwell[3y] median 24.34 mode 23.62 value-area70 22.00~32.81 | touch-mode 23.54
    dwell[1y] median 32.60 mode 33.18 value-area70 29.69~34.40 | touch-mode 32.73
    fair comps: {'추세회귀(전체기간)': 31.4, '추세회귀(최근15년)': 31.59, '체류중앙값(1년)': 32.61, '체류중앙값(3년)': 24.34, '200일 로그평균': 32.8, '52주 기하중간': 31.61}
-   FAIR low/mid/high = 31.45 / 31.60 / 32.36 | gap vs mid +0.3% | vol band(200d±1sd) 30.93~34.77 | trend z full 0.06 (growth 16.0%/yr, sd 0.15), z 15y 0.02 (growth 16.1%/yr) | own: SMA200 32.85 SMA50 32.89 52w 27.38~36.68
+   FAIR low/mid/high = 31.44 / 31.60 / 32.36 | gap vs mid +0.3% | vol band(200d±1sd) 30.93~34.77 | trend z full 0.06 (growth 16.0%/yr, sd 0.15), z 15y 0.02 (growth 16.2%/yr) | own: SMA200 32.85 SMA50 32.89 52w 27.38~36.68
 === DBMF: grid levels 333 (0.25% log step) | price 32.15
    dwell[all] median 27.72 mode 27.93 value-area70 25.56~31.05 | touch-mode 28.24
    dwell[5y] median 28.42 mode 27.79 value-area70 26.20~31.60 | touch-mode 26.40

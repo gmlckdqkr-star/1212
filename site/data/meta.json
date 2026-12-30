@@ -2,7 +2,7 @@
  "asof": "2026-12-29",
  "next_due": "2026-12-30T21:20:00Z",
  "late_after": "2026-12-31T21:20:00Z",
- "generated_at": "2026-12-29T21:48:57Z",
+ "generated_at": "2026-12-30T12:14:58Z",
  "data_time_note": "2026-12-29(화) 미국 장 마감 기준",
  "warnings": [],
  "changes_today": [
@@ -110,9 +110,9 @@
      "tradingview"
     ],
     "status": "matched",
-    "provider": "tradingview",
+    "provider": "cnbc",
     "agree": [
-     "tradingview"
+     "cnbc"
     ]
    },
    "SCHD": {
@@ -148,13 +148,15 @@
     "secondary_date": "2026-12-29",
     "checked": [
      "cnbc",
-     "tradingview"
+     "tradingview",
+     "stockanalysis"
     ],
     "status": "matched",
     "provider": "cnbc",
     "agree": [
      "cnbc",
-     "tradingview"
+     "tradingview",
+     "stockanalysis"
     ]
    },
    "EWJ": {
@@ -175,11 +177,13 @@
     "primary_date": "2026-12-29",
     "secondary_date": "2026-12-29",
     "checked": [
+     "cnbc",
      "tradingview"
     ],
     "status": "matched",
-    "provider": "tradingview",
+    "provider": "cnbc",
     "agree": [
+     "cnbc",
      "tradingview"
     ]
    },
@@ -187,11 +191,13 @@
     "primary_date": "2026-12-29",
     "secondary_date": "2026-12-29",
     "checked": [
+     "cnbc",
      "tradingview"
     ],
     "status": "matched",
-    "provider": "tradingview",
+    "provider": "cnbc",
     "agree": [
+     "cnbc",
      "tradingview"
     ]
    },
@@ -217,9 +223,9 @@
      "tradingview"
     ],
     "status": "matched",
-    "provider": "tradingview",
+    "provider": "cnbc",
     "agree": [
-     "tradingview"
+     "cnbc"
     ]
    },
    "EWT": {
@@ -258,9 +264,9 @@
      "tradingview"
     ],
     "status": "matched",
-    "provider": "tradingview",
+    "provider": "cnbc",
     "agree": [
-     "tradingview"
+     "cnbc"
     ]
    },
    "XLF": {
@@ -281,12 +287,14 @@
     "primary_date": "2026-12-29",
     "secondary_date": "2026-12-29",
     "checked": [
-     "tradingview"
+     "tradingview",
+     "stockanalysis"
     ],
     "status": "matched",
     "provider": "tradingview",
     "agree": [
-     "tradingview"
+     "tradingview",
+     "stockanalysis"
     ]
    },
    "TLT": {
@@ -321,30 +329,35 @@
     "primary_date": "2026-12-29",
     "secondary_date": "2026-12-29",
     "checked": [
-     "tradingview"
+     "tradingview",
+     "stockanalysis"
     ],
     "status": "matched",
     "provider": "tradingview",
     "agree": [
-     "tradingview"
+     "tradingview",
+     "stockanalysis"
     ]
    },
    "RSST": {
     "primary_date": "2026-12-29",
     "secondary_date": "2026-12-29",
     "checked": [
-     "tradingview"
+     "tradingview",
+     "stockanalysis"
     ],
     "status": "matched",
     "provider": "tradingview",
     "agree": [
-     "tradingview"
+     "tradingview",
+     "stockanalysis"
     ]
    },
    "DBMF": {
     "primary_date": "2026-12-29",
     "secondary_date": "2026-12-29",
     "checked": [
+     "cnbc",
      "tradingview"
     ],
     "status": "matched",

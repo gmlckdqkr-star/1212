@@ -36,5 +36,5 @@ GDE   score  2 (pct  11) gap   +1.0% dd  -30.1% | n 185 diff -2.7 p 0.662 rho 0.
         5~6 n  30  1y mean   +5.9 med   +1.3 up  60% worst10  -11.1 | 3y mean 51.1
         7~8 n  38  1y mean  +19.8 med  +15.0 up  79% worst10  -11.9 | 3y mean 51.2
        9~10 n  65  1y mean  +23.0 med  +19.5 up  82% worst10   -7.6 | 3y mean 45.0
-RSST  score  2 (pct  12) gap   +0.3% dd  -13.0% | n 66 diff None p None rho None -> 미통과
+RSST  score  2 (pct  13) gap   +0.3% dd  -13.0% | n 66 diff None p None rho None -> 미통과
 DBMF 과거 기록이 짧아 계산 불가
