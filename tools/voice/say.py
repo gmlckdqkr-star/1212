@@ -59,6 +59,7 @@ def say(text):
     s = re.sub(r'%\s*p\b|퍼센트\s*p\b', '퍼센트포인트', s).replace('%', '퍼센트')
     for k in sorted(WORDS, key=len, reverse=True):
         s = re.sub(r'(?<![A-Za-z])' + re.escape(k) + r'(?![A-Za-z])', ' ' + WORDS[k] + ' ', s, flags=re.I)   # 조사는 아래에서 다시 붙인다
+    s = re.sub(r'(?<=[가-힣] )(500)(?=\s\d)|(?<=[가-힣])(100)(?=\s\d+배)', lambda m: m.group() + ',', s)   # '나스닥 백 두 배'가 102배로 들리지 않게 쉰다
     s = re.sub(r'(?<![A-Za-z])[A-Za-z]{1,6}(?![A-Za-z])', lambda m: ' ' + ''.join(LETTER[c] for c in m.group().upper()) + ' ', s)
     s = re.sub(r'(?<=[가-힣]) +(이|가|은|는|을|를|의|와|과|로|으로|에|에서|보다)(?=[ .,?!]|$)', r'\1', s)
     s = re.sub(r'(?<![\d가-힣])-\s*(?=\d)', '마이너스 ', s)

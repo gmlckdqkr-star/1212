@@ -22,7 +22,7 @@ for j in sorted(glob.glob(os.path.join(sys.argv[1], '*', 'bench.json'))):
     d, r = os.path.dirname(j), json.load(open(j))
     for it in r['items']:
         p = os.path.join(d, it['file'])
-        seg, _ = asr.transcribe(p, language='ko', beam_size=5, condition_on_previous_text=False)
+        seg, _ = asr.transcribe(p, language='ko', beam_size=5, condition_on_previous_text=False, vad_filter=True)
         it['heard'] = ' '.join(s.text.strip() for s in seg)
         it['ok'], e = heard_ok(it['text'], it['heard'])
         it['cer'] = round(e, 4)

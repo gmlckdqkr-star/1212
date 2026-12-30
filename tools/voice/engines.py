@@ -5,6 +5,7 @@
   supertonic-F1 …  Supertonic 3 의 F1~F5, M1~M5 (모델 OpenRAIL-M)
   qwen-sohee       Qwen3-TTS 1.7B 의 한국어 기본 목소리 Sohee (Apache-2.0)
   qwen-sohee-lite  같은 목소리의 0.6B 판 (Apache-2.0)
+  voxcpm           VoxCPM2 가 설명만으로 지어낸 목소리 (Apache-2.0)
 """
 import os
 
@@ -62,6 +63,25 @@ def _qwen(size):
     return f
 
 
+REF_TEXT = '안녕하세요. 오늘 시장이 어떻게 움직였는지, 차근차근 편하게 이야기해 드릴게요. 어려운 말은 풀어서 말씀드리겠습니다.'
+
+
+def _voxcpm(ref):
+    """목소리 설명만으로 새로 지어낸 목소리. 처음 한 번 지어낸 소리(ref)를 본으로 삼아 문장마다 같은 목소리가 나게 한다."""
+    import soundfile as sf
+    from voxcpm import VoxCPM
+    m = VoxCPM.from_pretrained('openbmb/VoxCPM2', load_denoiser=False, optimize=False, device='cpu')
+    sr = m.tts_model.sample_rate
+    if not os.path.exists(ref):
+        _seed(7)
+        sf.write(ref, m.generate(text='(A Korean woman in her thirties, warm and friendly radio host, natural conversational tone, medium pace)' + REF_TEXT, cfg_value=2.0, inference_timesteps=10), sr)
+
+    def f(text, n=0):
+        _seed(n)
+        return m.generate(text=text, reference_wav_path=ref, cfg_value=2.0, inference_timesteps=10), sr
+    return f
+
+
 def load(name):
     if name == 'melo':
         return _melo()
@@ -71,4 +91,6 @@ def load(name):
         return _qwen('1.7B')
     if name == 'qwen-sohee-lite':
         return _qwen('0.6B')
+    if name == 'voxcpm':
+        return _voxcpm(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'voxcpm_ref.wav'))
     raise SystemExit('모르는 목소리: ' + name)
