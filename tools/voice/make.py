@@ -108,7 +108,7 @@ def main():
     asr = WhisperModel(ASR, device='cpu', compute_type='int8', cpu_threads=os.cpu_count() or 4)
 
     def listen(p):
-        seg, _ = asr.transcribe(p, language='ko', beam_size=5, condition_on_previous_text=False)
+        seg, _ = asr.transcribe(p, language='ko', beam_size=5, condition_on_previous_text=False, vad_filter=True)
         return ' '.join(s.text.strip() for s in seg)
     clips, failed = make(lines, have, old, out, voice, today, f, listen, lambda w, sr, p: mp3(w, sr, p, TEMPO.get(voice, 1.0)))
     json.dump({'voice': voice, 'asof': j.get('asof'), 'made_at': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
